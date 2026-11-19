@@ -1,0 +1,15 @@
+import { spawn } from "node:child_process";
+import WebSocket from "ws";
+const PORT = 8797;
+const env = { ...process.env, CEREBRO_STUB: "1", PORT: String(PORT) };
+delete env.CEREBRO_DRIVE_STUB_DIR; delete env.GOOGLE_ACCESS_TOKEN;
+const brain = spawn("node", ["brain.mjs"], { env });
+await new Promise((r) => brain.stdout.on("data", (d) => String(d).includes("listening") && r()));
+const ws = new WebSocket(`ws://localhost:${PORT}`); const seen = [];
+ws.on("message", (d) => seen.push(JSON.parse(d.toString())));
+await new Promise((r) => ws.on("open", r));
+ws.send(JSON.stringify({ agentCode: "DR", task: "FIND: HAMZA" }));
+await new Promise((r) => setTimeout(r, 400));
+const ok = seen.some((e) => e.type === "blocked" && /not connected/.test(e.message));
+console.log((ok ? "PASS" : "FAIL") + "  without a Google sign-in Driver reports blocked, not a fake result");
+ws.close(); brain.kill(); process.exit(ok ? 0 : 1);

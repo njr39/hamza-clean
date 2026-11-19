@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hamza Live</title>
+<style>
+  :root{--bg:#05090e;--panel:rgba(8,16,24,.10);--line:rgba(180,221,255,.14);--text:#f2f6f8;--dim:#bdcbd3;--work:#f2b66d;--done:#4c8dff;--bad:#ff5666;--cyan:#b4ddff}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  body{display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% -10%,rgba(94,225,255,.08),transparent 60%),var(--bg)}
+  header{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 16px 10px}
+  header img{height:20px}
+  header span{font-size:9.5px;letter-spacing:.5em;padding-left:.5em;color:var(--cyan);font-weight:600}
+  #orbrow{display:flex;align-items:center;gap:12px;margin-top:8px}#ob{width:64px;height:64px;flex:0 0 64px;opacity:.5;transition:opacity .4s}#orbrow.on #ob{opacity:1}
+  #ol{display:block;font-size:15px;font-weight:600;letter-spacing:.04em}#os{display:block;font-size:11.5px;color:var(--dim);min-height:1.2em;margin-top:2px}
+  #conn{font-size:11px;color:var(--dim);margin-top:4px}
+  main{flex:1;display:grid;grid-template-rows:minmax(0,1.4fr) minmax(0,1fr);gap:12px;padding:0 16px 16px;min-height:0}
+  @media (min-width:900px){main{grid-template-rows:1fr;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+  section{background:rgba(8,16,24,.10);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);border:1px solid rgba(180,221,255,.13);border-radius:16px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  h2{margin:0;padding:10px 14px;border-bottom:1px solid var(--line);font-size:10.5px;letter-spacing:.18em;color:var(--cyan);display:flex;gap:8px;align-items:center}
+  h2 small{letter-spacing:.03em;font-weight:500;color:var(--dim);font-size:11.5px}
+  .tx{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:9px;overscroll-behavior:contain}
+  .tx:empty::before{content:"Waiting for a call with Hamza. Start it from the Call Hamza button on the stage.";color:var(--dim);font-size:12.5px}
+  .ln{max-width:88%;align-self:flex-start}.ln b{display:block;font-size:9.5px;letter-spacing:.16em;color:var(--dim);margin:0 2px 3px}
+  .ln span{display:inline-block;padding:8px 11px;border-radius:12px 12px 12px 4px;background:rgba(94,225,255,.08);border:1px solid rgba(94,225,255,.2)}
+  .ln.you{align-self:flex-end;text-align:right}.ln.you span{border-radius:12px 12px 4px 12px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+  .act{align-self:center;font-size:11.5px;color:#ffc27a;border:1px dashed rgba(255,180,84,.45);border-radius:999px;padding:3px 11px;text-align:center}
+  .mark{align-self:center;font-size:10px;letter-spacing:.16em;color:var(--dim)}
+  .rows{flex:1;overflow:auto;padding:6px 8px}
+  .empty{padding:10px;color:var(--dim);font-size:12.5px}
+  .row{display:grid;grid-template-columns:10px 1fr auto;gap:3px 9px;padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.05)}
+  .row:last-child{border-bottom:0}
+  .row i{width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--work)}.row.done i{background:var(--done)}.row.blocked i{background:var(--bad)}
+  .row.working i{animation:p 1.4s ease-out infinite}
+  @keyframes p{0%{box-shadow:0 0 0 0 rgba(255,180,84,.6)}100%{box-shadow:0 0 0 9px rgba(255,180,84,0)}}
+  .nm{font-weight:600}.tm{font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .tk{grid-column:2/4;font-size:12px;color:#b8c3dc}
+  .pk{grid-column:2/4;font-size:11.5px;color:var(--dim)}.pk:empty{display:none}
+  #gate{display:none;position:fixed;inset:0;background:rgba(4,6,11,.96);align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;text-align:center}
+  #gate.show{display:flex}
+  #gate input{width:min(340px,100%);padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);font-size:15px;text-align:center;letter-spacing:.08em}
+  #gate button{padding:10px 18px;border-radius:12px;border:0;background:var(--done);color:#04101f;font-weight:600;font-size:14px;cursor:pointer}
+  #gerr{color:var(--bad);font-size:12.5px;min-height:1em}
+  @media (prefers-reduced-motion:reduce){.row.working i{animation:none}}
+</style>
+</head>
+<body>
+<header><img src="assets/nojara-logo-white.png" alt="NOJARA"><span>HAMZA LIVE</span><div id="orbrow"><canvas id="ob" aria-hidden="true"></canvas><div><b id="ol">No call</b><small id="os"></small></div></div><div id="conn">Connecting to Hamza...</div></header>
+<main>
+  <section><h2>CALL <small id="callst">no call</small></h2><div class="tx" id="tx" role="log" aria-live="polite"></div></section>
+  <section><h2>TASKS <small id="livest">nothing running</small></h2><div class="rows" id="rows"></div></section>
+</main>
+<div id="gate"><img src="assets/nojara-logo-white.png" alt="NOJARA" style="height:22px"><p style="color:var(--dim);max-width:340px;margin:0">Enter your Hamza key, or open this window from the Pop out button on the stage.</p>
+  <input id="key" autocomplete="off" placeholder="XXXXX-XXXXX-XXXXX-XXXXX"><button id="go" type="button">Connect</button><div id="gerr"></div></div>
+<script src="vendor/thinking-orbs.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $=function(i){return document.getElementById(i);};
+  var T=null;try{T=sessionStorage.getItem("hamza.t");}catch(e){}
+  var h=(location.hash.match(/t=([a-f0-9]{48})/)||[])[1];if(h){T=h;try{sessionStorage.setItem("hamza.t",T);}catch(e){}history.replaceState(null,"",location.pathname);}
+  var names={},LIVE={},ws=null,tries=0,tent=null;
+  function withT(u){return T?u+(u.indexOf("?")>=0?"&":"?")+"t="+T:u;}
+  function line(who,text,final){var tx=$("tx");
+    if(who==="hamza"&&!final){if(!tent){tent=document.createElement("div");tent.className="ln hamza";tent.style.opacity=".65";tent.innerHTML="<b>HAMZA</b><span></span>";tx.append(tent);}tent.querySelector("span").textContent=text;tx.scrollTop=tx.scrollHeight;return;}
+    if(who==="hamza"&&tent){tent.remove();tent=null;}
+    var d=document.createElement("div");
+    if(who==="call"){d.className="mark";d.textContent=text.toUpperCase()+" "+new Date().toTimeString().slice(0,5);$("callst").textContent=/ended/i.test(text)?"call ended":"on a call";}
+    else if(who==="act"){d.className="act";d.textContent=text;}
+    else{d.className="ln "+who;d.innerHTML="<b>"+(who==="you"?"YOU":"HAMZA")+"</b><span></span>";d.querySelector("span").textContent=text;}
+    tx.append(d);while(tx.children.length>300)tx.firstChild.remove();tx.scrollTop=tx.scrollHeight;}
+  var ORBP=null,orbCall=false,orbThink=false,orbOv=null,orbOvT=0,orbSpk=0,orbCol="";
+  function orbSet(){if(!ORBP&&window.CerebroOrb){try{ORBP=CerebroOrb.mount($("ob"),{size:64,state:"working",paused:true});}catch(e){}}if(!ORBP)return;
+    var s="listening",l="Listening",sub="";
+    if(!orbCall){ORBP.pause(true);$("orbrow").className="";$("ol").textContent="No call";$("os").textContent="";return;}
+    var spk=Date.now()<orbSpk;
+    if(spk){s="composing";l="Speaking";}else if(orbOv==="read"){s="searching";l="Reading";}else if(orbOv==="do"){s="working";l="Working on it";}else if(orbThink){s="solving";l="Thinking";}
+    var c=spk?"#f2b66d":"#b4ddff";if(c!==orbCol){orbCol=c;ORBP.color(c);}
+    $("orbrow").className="on";ORBP.pause(false);ORBP.set(s);$("ol").textContent=l;$("os").textContent=(orbOv&&!spk)?orbSub:"";}
+  var orbSub="";
+  function orbHold(kind,ms,sub){orbOv=kind;orbSub=sub||"";clearTimeout(orbOvT);orbOvT=setTimeout(function(){orbOv=null;orbSet();},ms);orbSet();}
+  function orbEvent(e){
+    if(e.type==="hamza_line"){
+      if(e.who==="call"){orbCall=!/ended/i.test(e.text);orbThink=false;orbSpk=0;}
+      else if(e.who==="you"&&e.final!==false){orbThink=true;orbSpk=0;}
+      else if(e.who==="hamza"){orbThink=false;orbSpk=Date.now()+(e.final===false?2200:Math.min(9000,1500+String(e.text||"").length*55));clearTimeout(orbEvent.t);orbEvent.t=setTimeout(orbSet,Math.max(0,orbSpk-Date.now())+80);orbCall=true;}
+      orbSet();}
+    if(e.type==="hamza_act"){orbCall=true;orbThink=false;orbHold(/^(status|list_waiting|agents|roll_call|round_up)$/.test(e.tool)?"read":"do",3200,ACT[e.tool]||e.tool);}
+  }
+  function fmt(ms){var s=Math.max(0,Math.round(ms/1000));return s<60?s+"s":Math.floor(s/60)+"m "+("0"+s%60).slice(-2)+"s";}
+  function upd(code,p){if(!code)return;var x=LIVE[code]||(LIVE[code]={code:code,since:Date.now(),state:"working",task:"",peek:""});for(var k in p)x[k]=p[k];render();}
+  function render(){var now=Date.now(),list=Object.keys(LIVE).map(function(k){return LIVE[k];}).filter(function(x){return x.state==="working"||now-(x.end||now)<15*60e3;});
+    list.sort(function(a,b){return (a.state==="working"?0:1)-(b.state==="working"?0:1)||b.since-a.since;});
+    var nw=list.filter(function(x){return x.state==="working";}).length;$("livest").textContent=nw?nw+" working now":(list.length?"all quiet":"nothing running");
+    var rows=$("rows");if(!list.length){rows.innerHTML='<div class="empty">When an agent starts a task, it shows here with what it is doing.</div>';return;}
+    rows.innerHTML="";list.forEach(function(x){var r=document.createElement("div");r.className="row "+x.state;
+      r.innerHTML='<i></i><span class="nm"></span><span class="tm"></span><span class="tk"></span><span class="pk"></span>';
+      r.querySelector(".nm").textContent=names[x.code]||x.code;
+      r.querySelector(".tm").textContent=x.state==="working"?fmt(now-x.since):(x.state==="done"?"done ":"blocked ")+fmt((x.end||now)-x.since);
+      r.querySelector(".tk").textContent=x.task||"";r.querySelector(".pk").textContent=x.peek||"";rows.append(r);});}
+  setInterval(render,1000);render();
+  var ACT={status:"checking the status",list_waiting:"checking what waits for you",agents:"reading the team",give_task:"giving a task",ask_agent:"asking",roll_call:"calling the roll",prepare_approval:"preparing your approval",confirm_approval:"approving",send_back:"sending it back",propose_change:"proposing a change",prepare_change:"preparing the change",confirm_change:"making it live",round_up:"rounding up"};
+  function onEv(e){
+    if(e.type==="hello")(e.agents||[]).forEach(function(a){names[a.code]=a.name;});
+    try{orbEvent(e);}catch(_){}
+    if(e.type==="hamza_line")line(e.who,e.text,e.final);
+    if(e.type==="hamza_act")line("act","Hamza: "+(ACT[e.tool]||e.tool)+(e.code&&names[e.code]?" · "+names[e.code]:"")+(e.text?" — "+e.text:""),true);
+    if(e.type==="start")upd(e.code,{since:Date.now(),state:"working",task:e.task,peek:"",end:0});
+    if(e.type==="working"&&e.peek)upd(e.code,{peek:e.peek});
+    if(e.type==="file")upd(e.code,{peek:"Wrote "+e.path});
+    if(e.type==="done")upd(e.code,{state:"done",end:Date.now()});
+    if(e.type==="blocked")upd(e.code,{state:"blocked",end:Date.now(),peek:e.message||""});
+  }
+  function connect(){
+    var url=(location.protocol==="https:"?"wss://":"ws://")+location.host;
+    try{ws=new WebSocket(withT(url));}catch(e){return;}
+    ws.onopen=function(){tries=0;$("conn").textContent="Connected to Hamza";$("gate").classList.remove("show");};
+    ws.onmessage=function(m){try{onEv(JSON.parse(m.data));}catch(e){}};
+    ws.onclose=function(){$("conn").textContent="Not connected. Retrying...";tries++;
+      fetch(withT("/api/whoami"),{cache:"no-store"}).then(function(r){return r.json();}).then(function(w){if(!w.authed){$("gate").classList.add("show");}else setTimeout(connect,Math.min(8000,800*tries));})
+      .catch(function(){setTimeout(connect,Math.min(8000,800*tries));});};
+  }
+  $("go").onclick=function(){var c=$("key").value.trim();if(!c)return;$("gerr").textContent="";
+    fetch("/auth?code="+encodeURIComponent(c),{cache:"no-store",credentials:"include"}).then(function(r){
+      if(r.status===200)return r.json().then(function(j){if(j.token){T=j.token;try{sessionStorage.setItem("hamza.t",T);}catch(e){}}$("key").value="";connect();});
+      $("gerr").textContent=r.status===429?"Too many tries. Wait a minute.":"That key is not right.";}).catch(function(){$("gerr").textContent="Cannot reach the Mac.";});};
+  $("key").addEventListener("keydown",function(e){if(e.key==="Enter")$("go").click();});
+  connect();
+})();
+</script>
+</body>
+</html>

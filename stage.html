@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Hamza | Nojara Studios — همزة</title>
+<meta name="application-name" content="Hamza | Nojara Studios">
+<meta name="description" content="Hamza OS by Nojara Studios — the spatial agent stage.">
+<meta property="og:title" content="Hamza | Nojara Studios">
+<meta property="og:description" content="Hamza OS — spatial agent stage.">
+<link rel="stylesheet" href="dist/stage.css">
+</head>
+<body class="wshud">
+<main id="stagemain" aria-label="Hamza agent stage">
+<canvas id="gl" role="img" aria-label="3D view of the Hamza agent sphere. A text list of every agent and its state follows."></canvas>
+<ul id="srmirror" class="srx" aria-label="Agents and their current state"></ul>
+<div class="grain"></div><div class="vig"></div>
+<div id="fallback"></div>
+
+<div id="glegend" class="panel"><b>CAMERA MODE · GESTURES</b>
+  <div><i>Point</i><span>move the cursor</span></div>
+  <div><i>Quick pinch</i><span>tap / select</span></div>
+  <div><i>Pinch and move</i><span>orbit, scroll the list under your hand, or drag a panel</span></div>
+  <div><i>Two-hand pinch</i><span>zoom in and out</span></div>
+  <div><i>Open hand, swipe</i><span>sideways: next or previous agent, tab or station. Up or down: scroll, or tilt the view</span></div>
+  <div><i>Hold a fist</i><span>close the card</span></div>
+  <div><i>Hold thumbs up</i><span>opens the review. You press Approve yourself</span></div>
+  <div><i>Hold thumbs down</i><span>opens the send-back note. You press Send back yourself</span></div>
+  <button id="glx" type="button" class="ghost">Hide</button></div>
+<div id="langb" role="group" aria-label="Language"><button type="button" data-l="en">EN</button><button type="button" data-l="ar">ع</button></div>
+<div id="brand"><img src="assets/nojara-logo-white.png" alt="NOJARA"><span>HAMZA</span></div>
+<div id="top" class="panel">
+  <h1>HAMZA</h1>
+  <button id="hzopen" type="button" aria-expanded="false" aria-controls="hzw" title="Hamza: type or call (V to call)"><i class="dot" aria-hidden="true"></i><span>Hamza</span></button>
+  <button id="prdb" type="button" class="ghost" title="Attach a PRD for Hamza: PDF, Word, Markdown or text">Attach PRD</button><input id="prdfile" type="file" accept=".pdf,.docx,.md,.markdown,.txt,application/pdf,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+  <button id="snd" type="button" class="ghost">Sound: off</button>
+  <button id="full" type="button" class="ghost">Full screen</button>
+  <button id="roll" type="button" class="ghost">Roll call</button>
+  <button id="work" type="button" class="ghost">Work</button>
+  <button id="refsb" type="button" class="ghost" title="Bilal scouts visual references (F)">References</button>
+  <button id="handsb" type="button" class="ghost" aria-pressed="false" title="Camera mode and hand tracking (H). The camera starts only when you press this.">Camera mode: off</button>
+  <div id="hstat"></div>
+  <button id="tog" type="button" class="ghost">Menu</button>
+  <div id="status">Connecting to the brain...</div>
+  <div id="more">
+    <form id="f"><select id="who"></select><input id="task" placeholder="Task for one agent" autocomplete="off"><button>Send</button></form>
+    <form id="cf"><select id="c1"></select><select id="c2"></select><input id="ctask" placeholder="Chain of two" autocomplete="off"><button>Run</button></form>
+  </div>
+</div>
+
+<div id="hold" class="panel"><div id="holdtxt"></div><div id="folder"></div>
+  <div id="deckrow"></div>
+  <div id="mailrow"><label>EMAIL TO</label><input id="mailto" placeholder="Leave empty to not email" autocomplete="off" inputmode="email"></div><div id="mailmsg"></div>
+  <div id="actions"><input id="note" placeholder="Note (required to send back)" autocomplete="off"><button id="approve" type="button">Approve</button><button id="sendback" type="button" class="ghost">Send back</button></div>
+</div>
+<div id="gate"><img src="assets/nojara-logo-white.png" alt="NOJARA"><p id="gtxt">Enter the access code shown in the Terminal window on the Mac.</p>
+  <input id="gcode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="000000"><button id="gbtn" type="button">Connect</button><div class="err" id="gerr"></div></div>
+<div id="jy" aria-label="HAMZA access">
+  <section id="jyload" class="jys" aria-label="Loading HAMZA"><div class="jyline"><i id="jybar"></i></div><div class="jynum"><b id="jypc">000</b> / 100</div><p>Preparing the stage</p><span id="jysnd">Tap anywhere for sound</span></section>
+  <section id="jycode" class="jys" aria-label="Access code"><h2>Enter your access code</h2><p>Your code opens your own route into HAMZA.</p>
+    <form id="jyf" autocomplete="off"><input id="jyin" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="128" aria-label="Access code" aria-describedby="jyerr"><button id="jygo" type="submit">Enter</button></form>
+    <div id="jyerr" role="alert"></div><div id="jyhint"></div></section>
+  <section id="jypartner" class="jys" aria-label="HAMZA partner journey">
+    <header id="jyh"><b id="jyroute"></b><span id="jylabel">Example work. Not a real client.</span><span class="sp"></span><button id="jyvoice" type="button" aria-pressed="false" hidden>Talk to the guide</button><button id="jyskip" type="button">Skip</button></header>
+    <ol id="jysteps" aria-label="Steps"><li data-s="ask"><em>1</em><span>Ask</span></li><li data-s="plan"><em>2</em><span>Draft plan</span></li><li data-s="try"><em>3</em><span>Try it</span></li><li data-s="next"><em>4</em><span>Next step</span></li></ol>
+    <div id="jybody"></div></section>
+</div>
+<div id="hzw" class="wdg" role="dialog" aria-label="Hamza"><div class="wh" id="hzwh"><b class="hzwm">HAMZA</b><span class="st" id="hzst">ready</span>
+  <button id="hz" type="button" class="hzcall" aria-pressed="false" title="Call Hamza (V)" aria-label="Call Hamza"><svg class="phn" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Call</span><canvas id="hzo" class="orb" width="20" height="20" aria-hidden="true"></canvas></button>
+  <button type="button" class="ghost mute" id="hzmute" title="Mute (M)">Mute</button><button type="button" class="ghost" id="hzx" title="Hide">Hide</button></div><div id="hzorb"><canvas id="hzob" aria-hidden="true"></canvas><div><b id="hzol"></b><small id="hzos"></small></div></div><div class="tx" id="hztx" role="log" aria-live="polite"></div></div>
+<div id="live" class="wdg"><div class="wh" id="livewh">LIVE <span class="st" id="livest">nothing running</span><button type="button" class="ghost" id="livemin">Hide</button></div><div class="rows" id="liverows"></div></div>
+<div id="prdchip" role="status"><b>PRD</b><span id="prdname"></span><em id="prdst"></em><button type="button" class="ghost" id="prdtalk">Talk to Hamza</button><button type="button" class="ghost" id="prdx">Remove</button></div>
+<div id="prddrop"><div><b>DROP THE PRD</b><span>PDF, Word, Markdown or text. Hamza reads it and asks you his questions first.</span></div></div>
+<div id="hzhand"><img src="assets/gloves/right-point.webp" alt=""><div class="bub" id="hzbub"></div></div>
+<div id="acard" class="panel" role="dialog" aria-modal="false" aria-label="Agent details" tabindex="-1"></div>
+<div id="dock" class="panel"><div class="tabs"><button data-t="projects" class="on" type="button">Projects</button><button data-t="portfolio" type="button">Portfolio</button><button data-t="insights" type="button">Insights</button></div><div id="dockbody"></div></div>
+<section id="refs" aria-label="Reference scout" aria-hidden="true">
+  <header class="rh"><div><b>REFERENCES</b><span id="refst">Bilal scouts, you choose</span></div>
+    <button type="button" class="ghost" id="refsfull" title="Full screen">Expand</button><button type="button" class="ghost" id="refsx" title="Close (Esc)">Close</button></header>
+  <form id="refq"><input id="refin" placeholder="Describe the world you want, e.g. UNMADE spatial environment" autocomplete="off"><button>Scout</button></form>
+  <div id="refsrc" role="group" aria-label="Sources"><label><input type="checkbox" id="refopen" checked> Open web</label><label><input type="checkbox" id="refaward" checked> Award archives</label></div>
+  <div id="refstage"><div id="refstack" aria-live="polite"></div>
+    <div id="refempty"><b>No references yet</b><span>Tell Bilal what you are looking for. Swipe right to keep, left to drop, up to open the source.</span></div></div>
+  <div id="refctl"><button type="button" class="ghost" id="refno" title="Drop (left arrow)">Drop</button><button type="button" class="ghost" id="reflink" title="Open source (up arrow)">Open source</button><button type="button" id="refyes" title="Keep (right arrow)">Keep</button></div>
+  <footer id="refkept"><div class="kh"><b>BOARD</b><span id="refcount">0 kept</span><button type="button" id="reflock" disabled>Lock board for the PRD</button><button type="button" class="ghost" id="refbuild" disabled>Send to Banna</button></div><div id="refstrip"></div></footer>
+</section>
+<div id="lightbox"><div id="lbmedia"></div><div class="cap" id="lbcap"></div></div>
+<canvas id="hands"></canvas><div id="hcursor"><div class="prog"></div></div><video id="hcam" muted playsinline autoplay webkit-playsinline></video><div id="gest"></div>
+<div id="logwrap" class="panel"><div id="log"></div></div>
+<div id="hint">DRAG TO ORBIT  /  W WORK  /  F REFERENCES  /  H CAMERA MODE  /  ESC CLOSE</div>
+
+</main>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/eleven-client.js" defer></script>
+<script src="vendor/thinking-orbs.js"></script>
+<script src="dist/boot.js"></script>
+<script src="vendor/three-extras.js"></script>
+<script src="hands.js"></script>
+<script src="vendor/crb-gloves.js" defer></script>
+<script src="vendor/omggif.js"></script>
+<script src="dist/stage.js"></script>
+</body>
+</html>

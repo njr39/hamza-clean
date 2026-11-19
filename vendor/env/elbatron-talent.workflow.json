@@ -1,0 +1,13 @@
+{
+  "orchestrator_note": "Yang (the merged Yang and Batron talent agent) will orchestrate El Batron Talent once he is on the roster. Until then each step goes to the agent named here. Sources: El Batron founding document (conversation, strategy as touchstone, representation, two phases), 07_EL_BATRON_TALENT_OS (diagnose first, evidence discipline).",
+  "agent_map_note": "Role to agent map ASSUMED by Claude on 17 Nov 2026, Tarek to confirm: Conversation=Bilal (BL), Diagnosis=Samna (SM), Strategy and Talent DNA=Fakir (FK), Image and concepts=Rasma (RS), Representation=Account Manager (AM), Growth and deals=Hesab (HS), Regional stage package=Grandy (GD, final audit). London debut (phase 2) is not a step yet.",
+  "steps": [
+    { "title": "Conversation", "detail": "The artist's story: where they come from, where they are, where they want to be in ten years. Output: story page. Facts the artist said are unchecked until sourced.", "agent": "Bilal", "code": "BL" },
+    { "title": "Diagnosis", "detail": "Scan and read: current state, strongest asset, the one blocker. Every fact sourced; an assessment score is never performance data. Approval of this exact read enables Strategy.", "agent": "Samna", "code": "SM", "gate": "approval" },
+    { "title": "Strategy + Talent DNA", "detail": "The long-term strategy and the locked identity lines. The touchstone for every short-term plan. Approval enables Image and concepts.", "agent": "Fakir", "code": "FK", "gate": "approval" },
+    { "title": "Image + concepts", "detail": "Artistic direction (artwork, shoots, music videos, social profiles, merch) and three campaign concepts, each traced to one DNA line. Approval picks the concept.", "agent": "Rasma", "code": "RS", "gate": "approval" },
+    { "title": "Representation", "detail": "El Batron as point of contact; who to work with (labels, directors, venues); rights and IP to secure on each project. Drafts only, no outreach.", "agent": "Account Manager", "code": "AM" },
+    { "title": "Growth + deals", "detail": "Collaborations and business opportunities with revenue logic and a 90-day path. Deal terms are drafts for a lawyer and Hesab.", "agent": "Hesab", "code": "HS" },
+    { "title": "Regional stage", "detail": "One talent package: diagnosis, DNA, chosen concept, path, release plan or deal summary. Audited, then recorded as Prepared. Nothing is released, signed or sent automatically.", "agent": "Grandy", "code": "GD" }
+  ]
+}

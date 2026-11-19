@@ -1,0 +1,69 @@
+{
+  "orchestrator": "EG",
+  "orchestrator_note": "El Generator orchestrates UNMADE and owns every output: he runs first, briefs each role, and signs off the final delivery. Higgsfield and Lovart generation follows his rulebook; nothing that spends credits runs before Tarek approves.",
+  "steps": [
+    {
+      "title": "Arrival and Profile",
+      "detail": "User opens UNMADE and answers the profile. Output: saved profile draft. Gate: none.",
+      "agent": "Karsa",
+      "code": "KR"
+    },
+    {
+      "title": "17 inputs (UB00-UB16)",
+      "detail": "One question per input, canonical order. Output: 17 answered or marked missing. Question wording pending from the SOP.",
+      "agent": "Strategist",
+      "code": "BL"
+    },
+    {
+      "title": "U19 Foundation review",
+      "detail": "Sort statements: user statement, supported fact, hypothesis, missing research. Approval of this exact version enables Concept.",
+      "agent": "Strategist",
+      "code": "BL",
+      "gate": "approval"
+    },
+    {
+      "title": "U20 Concept",
+      "detail": "Starts only from the approved foundation. Alternatives arrive as a revised draft. Approval enables Storyboard, Cast and Edit plan.",
+      "agent": "Creative Director",
+      "code": "FK",
+      "gate": "approval"
+    },
+    {
+      "title": "U21 Storyboard",
+      "detail": "Scenes and beats, each with a message purpose. A new version makes dependants stale.",
+      "agent": "Director",
+      "code": "EG"
+    },
+    {
+      "title": "U22 Cast",
+      "detail": "Cast list artifact against the approved concept.",
+      "agent": "Director",
+      "code": "MU"
+    },
+    {
+      "title": "U23 Edit plan",
+      "detail": "Shot and edit plan. Needs the approved concept.",
+      "agent": "Director",
+      "code": "HR"
+    },
+    {
+      "title": "U24 Client PPM",
+      "detail": "Ten sections, missing content marked pending. Needs U20 to U23 all current.",
+      "agent": "Producer",
+      "code": "KT"
+    },
+    {
+      "title": "U25 Actual-media review",
+      "detail": "Inspect the real media. PASS, FAIL, BLOCKED or NOT TESTED per item. Needs a current PPM.",
+      "agent": "Review",
+      "code": "GD"
+    },
+    {
+      "title": "U26 Prepared handoff and archive",
+      "detail": "Needs final QA. Records Prepared, never Sent. No automatic external dispatch.",
+      "agent": "Producer",
+      "code": "EG"
+    }
+  ],
+  "agent_map_note": "Role to agent map ASSUMED by Claude on 17 Nov 2026, Tarek to confirm: Karsa=KR, Strategist=Bilal (BL), Creative Director=Fakir (FK), Storyboard=El Generator (EG), Cast=Musa (MU), Edit plan=Haraka (HR), Client PPM=Katib (KT), Actual-media review=Grandy (GD), Prepared handoff=El Generator (EG, signs off as orchestrator). Change a step code here to reassign it."
+}

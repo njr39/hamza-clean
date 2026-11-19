@@ -1,0 +1,399 @@
+// Hamza: the door Hamza HQ (ElevenLabs voice agent) calls to run the studio.
+// POST /hamza/<tool> with JSON, header X-Hamza-Key. Every call leaves receipts/HAMZA-*.json.
+// Approvals and live changes (environments, sub-agents, skins, upgrades) only run when Tarek's own words
+// contain "approve" and they follow a read-back made less than 2 minutes earlier. This is checked here, in code.
+import { readFileSync, writeFileSync, existsSync, appendFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
+import { randomBytes, timingSafeEqual } from "node:crypto";
+import path from "node:path";
+import { computeStats } from "./stats.mjs";
+
+const APPROVE_WORD = /\b(approve|approved|i approve)\b|وافق|موافق/i;
+export const HAMZA_KEY_FILE = process.env.CEREBRO_HAMZA_KEY_FILE || ".cerebro-hamza-key";
+export const WORLD_FILE = process.env.CEREBRO_WORLD_FILE || "world.json";
+const PALETTES = { atrium: ["#5ee1ff", "#ffb454"], ember: ["#ff8a3d", "#ff5a64"], ice: ["#dff6ff", "#5ee1ff"], gold: ["#ffd27a", "#b8862e"], mono: ["#eaf0ff", "#8d9ab5"], jade: ["#59f0a0", "#2fa37a"], ocean: ["#4f9dff", "#223C73"] };
+const SHAPES = ["lattice", "rings", "crystal", "particles"];
+const MAX_BODY = 64 * 1024;
+
+export const ENV_DIR = process.env.CEREBRO_ENV_DIR || "vendor/env";
+// v1.26 an environment can carry its own scene (vendor/env/<id>.js) and workflow (vendor/env/<id>.workflow.json), built by Banna or Wasla
+function envExtras(e) {
+  const id = String(e.id || "").replace(/[^a-z0-9-]/gi, ""); if (!id) return e;
+  const out = { ...e }, js = path.join(ENV_DIR, id + ".js"), wf = path.join(ENV_DIR, id + ".workflow.json");
+  try { if (existsSync(js)) out.scene = `vendor/env/${id}.js?v=${Math.round(statSync(js).mtimeMs)}`; } catch {}
+  try { if (existsSync(wf)) { const j = JSON.parse(readFileSync(wf, "utf8")); const steps = Array.isArray(j) ? j : j.steps; if (!Array.isArray(j) && j.orchestrator) { out.orchestrator = clip(j.orchestrator, 8); out.orchestratorNote = clip(j.orchestrator_note || "", 400); } if (Array.isArray(steps)) out.workflow = steps.slice(0, 16).map((s) => typeof s === "string" ? { title: clip(s, 80) } : { title: clip(s.title || s.name || "", 80), detail: clip(s.detail || s.does || "", 200), agent: clip(s.agent || "", 40), code: /^[A-Z]{2}$/.test(String(s.code || "")) ? s.code : null, gate: s.gate === "approval" ? "approval" : null }); } } catch {}
+  return out;
+}
+export function loadWorld() {
+  try { const w = JSON.parse(readFileSync(WORLD_FILE, "utf8")); return { skin: w.skin || "atrium", environments: (w.environments || []).map(envExtras), subagents: w.subagents || [] }; }
+  catch { return { skin: "atrium", environments: [], subagents: [] }; }
+}
+const saveWorld = (w) => writeFileSync(WORLD_FILE, JSON.stringify(w, null, 2) + "\n");
+const slug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32);
+const clip = (s, n = 900) => { s = String(s ?? ""); return s.length > n ? s.slice(0, n) + " …" : s; };
+
+export function makeHamza(ctx) {
+  // ctx: { roster, runTask, runBrief, runRollCall, decide, held, send, STUB, contractDir, recipientsFromBrief, deliverablesRoot }
+  const keyRaw = existsSync(HAMZA_KEY_FILE) ? readFileSync(HAMZA_KEY_FILE, "utf8").trim() : (process.env.CEREBRO_HAMZA_KEY || "");
+  const KEY = keyRaw ? Buffer.from(keyRaw) : null;
+  const working = new Map(), blocked = [], pending = new Map(), proposals = new Map();
+  const log = (rec) => { try { writeFileSync(`receipts/HAMZA-${Date.now()}-${randomBytes(2).toString("hex")}.json`, JSON.stringify({ at: new Date().toISOString(), ...rec }, null, 2)); } catch {} };
+  const agentBy = (q) => { const s = String(q || "").trim().toLowerCase(); if (!s) return null;
+    return ctx.roster.agents.find((a) => a.code.toLowerCase() === s || a.name.toLowerCase() === s || a.name.toLowerCase().startsWith(s)) || null; };
+  const subBy = (q) => { const s = slug(q); return loadWorld().subagents.find((x) => x.code.toLowerCase() === String(q || "").toLowerCase() || slug(x.name) === s) || null; };
+
+  // Hamza listens to the same events as the stage
+  // ---------- v1.21 the ledger: every task, step, file and result, kept on disk so Hamza never starts a call blank ----------
+  const LEDGER_DIR = path.resolve(ctx.deliverablesRoot || "deliverables", "_ledger"), LEDGER = path.join(LEDGER_DIR, "ledger.jsonl");
+  try { mkdirSync(LEDGER_DIR, { recursive: true }); } catch {}
+  const steps = new Map();      // code -> last steps while working
+  const tasks = [];             // newest last: {id, code, agent, task, chain, start, end, state, steps, files, result}
+  const open = new Map();       // code -> task in progress
+  const ledger = (rec) => { try { appendFileSync(LEDGER, JSON.stringify({ at: new Date().toISOString(), ...rec }) + "\n"); } catch {} };
+  try { // reload the last 300 lines so memory survives restarts
+    const lines = readFileSync(LEDGER, "utf8").trim().split("\n").slice(-300);
+    for (const l of lines) { let r; try { r = JSON.parse(l); } catch { continue; } if (r.kind === "task") tasks.push(r.task); if (r.kind === "call") lastCallAt = r.at; }
+  } catch {}
+  var lastCallAt = lastCallAt || null;
+  function track(e) {
+    const now = new Date().toISOString();
+    if (e.type === "start" && e.code) { const t = { id: `${e.code}-${Date.now()}`, code: e.code, agent: e.agent, task: clip(e.task, 400), chain: e.chainId || null, start: now, end: null, state: "working", steps: [], files: [], result: "" }; open.set(e.code, t); }
+    const t = e.code ? open.get(e.code) : null;
+    if (e.type === "working" && t && e.step) { t.steps.push(clip(e.peek, 160)); if (t.steps.length > 12) t.steps.shift(); }
+    if (e.type === "file" && t) t.files.push(e.path);
+    if ((e.type === "done" || e.type === "blocked") && t) {
+      t.end = now; t.state = e.type === "done" ? "done" : "blocked"; t.result = clip(e.type === "done" ? (e.output || "") : (e.message || e.reason || ""), 4000); t.receipt = e.receipt || null;
+      open.delete(e.code); tasks.push(t); if (tasks.length > 300) tasks.shift(); ledger({ kind: "task", task: t });
+    }
+    if (e.type === "chain_stopped") ledger({ kind: "chain_stopped", chain: e.chainId, reason: e.reason || "", message: clip(e.message || "", 300) });
+    if (e.type === "refs_done") ledger({ kind: "refs", count: e.count });
+    if (e.type === "refs_locked") ledger({ kind: "refs_board", board: e.board, count: e.count, folder: e.folder });
+  }
+  const firstLine = (s) => clip(String(s || "").split("\n").map((x) => x.trim()).filter(Boolean)[0] || "", 220);
+  function briefing() {
+    const since = lastCallAt ? Date.parse(lastCallAt) : 0;
+    const fresh = tasks.filter((t) => Date.parse(t.end || t.start) > since).slice(-12).reverse();
+    const recent = (fresh.length ? fresh : tasks.slice(-8).reverse()).map((t) => ({ agent: t.agent, task: clip(t.task, 160), state: t.state, finished: t.end, found: firstLine(t.result), files: t.files.slice(0, 5), chain_id: t.chain }));
+    const now_working = [...open.values()].map((t) => ({ agent: t.agent, task: clip(t.task, 160), since: t.start, last_steps: t.steps.slice(-4) }));
+    const out = { since_last_call: lastCallAt, new_since_last_call: fresh.length, now_working, recent_tasks: recent, waiting_for_tarek: waitingList(), blocked_last_day: blocked.filter((x) => Date.now() - x.at < 86400e3).slice(0, 5).map((x) => `${x.name}: ${x.why}`),
+      say_first: fresh.length ? `Since we last spoke: ${fresh.slice(0, 4).map((t) => `${t.agent} ${t.state === "done" ? "finished" : "got blocked on"} ${clip(t.task, 70)}${t.state === "done" ? ` (${clip(firstLine(t.result), 90)})` : ""}`).join("; ")}.` : "Nothing new finished since we last spoke." };
+    lastCallAt = new Date().toISOString(); ledger({ kind: "call" });
+    out.today = new Date().toString().slice(0, 21);
+    if (ctx.register) try { const mb = ctx.register.morningBrief({}); out.due_today = mb.due_today.map((d) => d.title); out.overdue = mb.overdue.map((d) => d.title); out.projects_waiting_on_tarek = mb.waiting_on_39.map((w) => w.name); out.projects_blocked = mb.blocked.map((b) => b.name); } catch {}
+    if (ctx.inbox && ctx.inbox.length) out.typed_on_stage = ctx.inbox.slice(0, 3).map((i) => clip(i.text || (i.attachment && i.attachment.name), 200));
+    return out;
+  }
+  function onEvent(e) {
+    track(e);
+    if (e.type === "start") working.set(e.code, { name: e.agent, task: clip(e.task, 160), since: Date.now(), chainId: e.chainId });
+    if (e.type === "done") working.delete(e.code);
+    if (e.type === "blocked") { working.delete(e.code); blocked.unshift({ name: e.agent, code: e.code, why: clip(e.message || e.reason || e.error, 200), at: Date.now() }); blocked.length = Math.min(blocked.length, 20); }
+    if (e.type === "proposal_ready" && proposals.has(e.id)) proposals.get(e.id).plan = e.plan;
+  }
+
+  const waitingList = () => [...ctx.held.entries()].reverse().map(([chainId, h]) => ({
+    chain_id: chainId, task: clip(h.task, 160), pages: h.deck ? h.deck.pages : null, deck_ready: !!h.deck,
+    client: h.deck && h.deck.deck.client ? h.deck.deck.client.name : null, suggested_email: ctx.recipientsFromBrief(h.task) }));
+
+  function plainStatus() {
+    const w = [...working.values()], h = waitingList(), b = blocked.filter((x) => Date.now() - x.at < 3600e3).slice(0, 3);
+    const parts = [];
+    parts.push(w.length ? `Working now: ${w.map((x) => `${x.name} (${x.task})`).join("; ")}.` : "No agent is working right now.");
+    parts.push(h.length ? `Waiting for Tarek: ${h.length} — ${h.map((x) => `${x.task}${x.pages ? `, ${x.pages}-page deck` : ""} [${x.chain_id}]`).join("; ")}.` : "Nothing is waiting for Tarek.");
+    if (b.length) parts.push(`Blocked in the last hour: ${b.map((x) => `${x.name}: ${x.why}`).join("; ")}.`);
+    const prd = ctx.intake && ctx.intake.current();
+    if (prd) parts.push(prd.handed ? `PRD "${prd.name}" is with Karsa.` : `PRD attached and not yet sent to Karsa: "${prd.name}". Ask Tarek your questions, then give_task with his answers and no agent.`);
+    const pr = [...proposals.values()].filter((p) => p.status === "waiting");
+    if (pr.length) parts.push(`Changes waiting for approval: ${pr.map((p) => `${p.title} [${p.id}]`).join("; ")}.`);
+    return parts.join(" ");
+  }
+
+  function needWords(words) { return APPROVE_WORD.test(String(words || "")); }
+  function takePending(token, kind) {
+    const p = pending.get(String(token || "").trim()); if (!p || p.kind !== kind) return { err: "That read-back is unknown. Make a new read-back first." };
+    pending.delete(p.token); if (Date.now() > p.expires) return { err: "That read-back expired (2 minutes). Make a new one." }; return { p };
+  }
+  function newPending(kind, data) { const token = String(1000 + (randomBytes(2).readUInt16BE() % 9000)); const p = { token, kind, ...data, expires: Date.now() + 120e3 }; pending.set(token, p); return p; }
+
+  // ---------- live changes ----------
+  function applyProposal(p) {
+    const w = (() => { try { const j = JSON.parse(readFileSync(WORLD_FILE, "utf8")); return { ...j, environments: j.environments || [], subagents: j.subagents || [] }; } catch { return { skin: "atrium", environments: [], subagents: [] }; } })();   // raw file: scene and workflow are never written into world.json
+    let newEnv = null;
+    if (p.kind === "skin") { w.skin = p.palette; }
+    if (p.kind === "environment") { if (!w.environments.some((e) => e.id === p.envId)) { newEnv = { id: p.envId, name: p.name, palette: p.palette, shape: p.shape, purpose: p.details, created: new Date().toISOString() }; w.environments.push(newEnv); } }
+    if (p.kind === "subagent") { if (!w.subagents.some((s) => s.code === p.subCode)) w.subagents.push({ code: p.subCode, name: p.name, parent: p.parent, env: p.env || null, role: p.details, workflow: `Copied from ${p.parentName}'s contract`, created: new Date().toISOString() }); }
+    if (p.kind === "upgrade") {
+      const a = ctx.roster.agents.find((x) => x.code === p.parent); if (!a || !a.file) throw new Error("This agent has no contract file to upgrade");
+      const f = path.join(ctx.contractDir, a.file); const head = readFileSync(f, "utf8").includes("## Upgrades approved by Tarek") ? "" : "\n\n## Upgrades approved by Tarek\n";
+      appendFileSync(f, `${head}- ${new Date().toISOString().slice(0, 10)}: ${p.details.replace(/\s+/g, " ").trim()}\n`);
+    }
+    if (p.kind !== "upgrade") saveWorld(w);
+    ctx.send({ type: "world", world: loadWorld() });
+    if (newEnv && ctx.onEnvironmentLive) try { ctx.onEnvironmentLive(newEnv, p.plan || ""); } catch {}   // v1.26 Banna builds its world while Tarek watches
+  }
+  function propose({ kind, name, target, details, palette, shape, env }) {
+    kind = String(kind || "").toLowerCase().replace(/[^a-z_]/g, "");
+    const map = { new_environment: "environment", environment: "environment", sub_agent: "subagent", subagent: "subagent", skin: "skin", change_skin: "skin", upgrade: "upgrade", upgrade_agent: "upgrade" };
+    kind = map[kind]; if (!kind) return { error: "kind must be new_environment, sub_agent, skin or upgrade" };
+    details = clip(String(details || "").trim(), 1200);
+    const id = `CHG-${Date.now().toString(36).toUpperCase()}`;
+    const p = { id, kind, status: "waiting", created: Date.now(), details };
+    if (kind === "skin" || kind === "environment") { p.palette = PALETTES[String(palette || "").toLowerCase()] ? String(palette).toLowerCase() : (kind === "skin" ? "atrium" : "jade"); }
+    if (kind === "environment") { p.name = clip(name || "New environment", 40); p.envId = slug(p.name) || id.toLowerCase(); p.shape = SHAPES.includes(shape) ? shape : "lattice";
+      if (loadWorld().environments.some((e) => e.id === p.envId)) return { error: `An environment called ${p.name} already exists` };
+      p.title = `New environment "${p.name}" (${p.shape}, ${p.palette})`; p.worker = "BN";
+      p.prep = `Tarek wants a new environment "${p.name}" next to the main Hamza sphere, wired to it. Purpose: ${details}. In under 120 words: what it is for, which agents or sub-agents should live there, and the first job it should do. Do no other work.`; }
+    if (kind === "subagent") { const parent = agentBy(target); if (!parent) return { error: `No agent called ${target}` };
+      p.parent = parent.code; p.parentName = parent.name; p.name = clip(name || `${parent.name} 2`, 40); p.subCode = `${parent.code}-${slug(p.name).slice(0, 10).toUpperCase() || "SUB"}`;
+      p.env = env ? slug(env) : null; if (p.env && !loadWorld().environments.some((e) => e.id === p.env)) return { error: `No environment called ${env}. Create it first.` };
+      p.title = `Sub-agent "${p.name}" copied from ${parent.name}${p.env ? ` for ${p.env}` : ""}`; p.worker = parent.code;
+      p.prep = `Tarek wants a sub-agent "${p.name}" that copies your workflow${p.env ? ` for the "${p.env}" environment` : ""}. Its role: ${details}. In under 120 words: which parts of your workflow it keeps, what it changes, and what it must never do. Do no other work.`; }
+    if (kind === "skin") { p.title = `New skin "${p.palette}" for the stage`; p.worker = "RS"; p.prep = `Tarek wants the stage skin changed to the "${p.palette}" palette. Notes: ${details}. In under 80 words: how it should feel and anything to keep readable. Do no other work.`; }
+    if (kind === "upgrade") { const a = agentBy(target); if (!a) return { error: `No agent called ${target}` }; if (!details) return { error: "Say what the upgrade is" };
+      p.parent = a.code; p.title = `Upgrade for ${a.name}: ${clip(details, 80)}`; p.worker = a.code;
+      p.prep = `Tarek wants to add this to your instructions: "${details}". In under 80 words: say how it changes your work and whether it conflicts with your contract or the hard rules. Do no other work.`; }
+    proposals.set(id, p);
+    ctx.send({ type: "proposal", id, title: p.title, kind, status: "waiting" });
+    // the agent prepares it on stage, so Tarek sees the work happen
+    ctx.runTask({ agentCode: p.worker, task: p.prep, receiver: "Tarek", chainId: id, step: null })
+      .then((r) => { if (r) { p.plan = clip(r.output, 700); ctx.send({ type: "proposal_ready", id, plan: p.plan }); } }).catch(() => {});
+    return { proposal_id: id, title: p.title, say: `${p.title}. ${AGENT_NAME(ctx, p.worker)} is preparing it now. When you want it live, I'll read it back and you say approve.` };
+  }
+
+
+
+  // ---------- memory from disk: survives restarts, so Hamza never says "nothing waiting" when work exists ----------
+  function historyFromDisk(limit = 8) {
+    const recs = [], decided = new Map();
+    let files = []; try { files = readdirSync("receipts").filter((f) => f.endsWith(".json")); } catch { return { recent: [], awaiting: [] }; }
+    for (const f of files) {
+      if (f.startsWith("HAMZA-")) continue;
+      let r; try { r = JSON.parse(readFileSync(`receipts/${f}`, "utf8")); } catch { continue; }
+      if (f.startsWith("APPROVAL-")) { decided.set(r.chain_id, "approved"); continue; }
+      if (f.startsWith("SENTBACK-")) { decided.set(r.chain_id, "sent back"); continue; }
+      if (r.stub && !ctx.STUB) continue;
+      if (f.startsWith("BLOCKED-")) { recs.push({ t: Number(String(f).match(/(\d{12,})/)?.[1] || 0), agent: AGENT_NAME(ctx, r.code), task: clip(r.task || r.message || "", 140), chain: r.chain_id, state: "blocked" }); continue; }
+      if (String(r.chain_id || "").startsWith("ROLL-")) continue;
+      const t = Number(String(r.receipt_id).match(/-(\d{12,})$/)?.[1] || 0);
+      recs.push({ t, agent: r.sender || AGENT_NAME(ctx, String(r.receipt_id).split("-")[0]), task: clip(r.task, 140), chain: r.chain_id, state: "done" });
+    }
+    recs.sort((a, b) => b.t - a.t);
+    const fmt = (x) => ({ when: x.t ? new Date(x.t).toISOString().slice(0, 16).replace("T", " ") + " UTC" : "unknown", agent: x.agent, task: x.task, chain_id: x.chain || null,
+      state: x.state === "blocked" ? "blocked" : (decided.get(x.chain) || "done, waiting for Tarek's decision") });
+    const recent = recs.slice(0, limit).map(fmt);
+    const seen = new Set(), awaiting = [];
+    for (const x of recs) { if (!x.chain || seen.has(x.chain)) continue; seen.add(x.chain);
+      if (x.state === "done" && !decided.has(x.chain)) awaiting.push({ chain_id: x.chain, agent: x.agent, task: x.task, when: new Date(x.t).toISOString().slice(0, 16).replace("T", " ") + " UTC" }); }
+    return { recent, awaiting: awaiting.slice(0, 8) };
+  }
+
+  // ---------- team audit: Hamza keeps watching the whole team, not only when asked ----------
+  const WORK_LONG_MS = 8 * 60e3, WAIT_LONG_MS = 10 * 60e3, seenWaiting = new Map(), told = new Set();
+  const mins = (ms) => Math.max(1, Math.round(ms / 60e3));
+  function teamAudit() {
+    const now = Date.now(), st = computeStats("receipts", ctx.roster, { includeStub: !!ctx.STUB });
+    const flags = [], lines = [];
+    for (const [code, w] of working) if (now - w.since > WORK_LONG_MS) flags.push({ key: `long:${code}:${w.since}`, text: `${w.name} has been on "${w.task}" for ${mins(now - w.since)} minutes.` });
+    const ids = new Set();
+    for (const h of waitingList()) { ids.add(h.chain_id); if (!seenWaiting.has(h.chain_id)) seenWaiting.set(h.chain_id, now);
+      const age = now - seenWaiting.get(h.chain_id); if (age > WAIT_LONG_MS) flags.push({ key: `wait:${h.chain_id}`, text: `"${h.task}" has waited ${mins(age)} minutes for Tarek.` }); }
+    for (const k of [...seenWaiting.keys()]) if (!ids.has(k)) seenWaiting.delete(k);
+    for (const b of blocked.filter((x) => now - x.at < 3600e3)) flags.push({ key: `blk:${b.code}:${b.at}`, text: `${b.name} was blocked: ${b.why}.` });
+    for (const a of ctx.roster.agents) { const s = st[a.code] || {}, w = working.get(a.code);
+      lines.push(`${a.name}: ${s.tasks || 0} tasks, ${s.done || 0} done, ${s.blocked || 0} blocked, ` + (s.avgMs != null ? `average ${Math.round(s.avgMs / 1000)}s, ` : "") +
+        (s.approvalRate != null ? `${Math.round(s.approvalRate * 100)}% approved, ` : "") + (w ? `working now (${mins(now - w.since)} min)` : (s.lastAt ? `last active ${s.lastAt.slice(0, 16).replace("T", " ")}` : "no runs yet"))); }
+    const tot = Object.values(st).reduce((m, s) => ({ t: m.t + s.tasks, d: m.d + s.done, b: m.b + s.blocked }), { t: 0, d: 0, b: 0 });
+    const hist = historyFromDisk(), ranked = ctx.roster.agents.map((a) => ({ n: a.name, s: st[a.code] || {} })).filter((x) => x.s.done > 0);
+    const best = [...ranked].sort((a, b) => (b.s.done - b.s.blocked) - (a.s.done - a.s.blocked) || ((b.s.approvalRate ?? 0) - (a.s.approvalRate ?? 0)))[0];
+    const slow = [...ranked].filter((x) => x.s.avgMs != null).sort((a, b) => b.s.avgMs - a.s.avgMs)[0];
+    const awaitingN = Math.max(ids.size, hist.awaiting.length);
+    return { summary: `Team: ${tot.t} tasks, ${tot.d} done, ${tot.b} blocked. Working now: ${working.size}. Waiting for Tarek's decision: ${awaitingN}.`,
+      best_performer: best ? `${best.n}: ${best.s.done} done, ${best.s.blocked} blocked${best.s.approvalRate != null ? `, ${Math.round(best.s.approvalRate * 100)}% approved` : ""}` : "not enough finished work yet",
+      slowest: slow ? `${slow.n}: average ${Math.round(slow.s.avgMs / 1000)}s` : null,
+      recent_tasks: hist.recent, awaiting_decision: hist.awaiting,
+      flags: flags.map((f) => f.text), per_agent: lines, _keys: flags };
+  }
+  setInterval(() => { try { const a = teamAudit(), fresh = a._keys.filter((f) => !told.has(f.key));
+    if (!fresh.length) return; fresh.forEach((f) => told.add(f.key));
+    ctx.send({ type: "audit", say: fresh.map((f) => f.text).join(" "), flags: fresh.map((f) => f.text) }); } catch {} }, 60e3).unref();
+
+  // ---------- v1.23 one agent's page: role, now, past tasks and numbers ----------
+  function crew(code) {
+    const a = ctx.roster.agents.find((x) => x.code === code || x.name.toLowerCase() === String(code || "").toLowerCase()); if (!a) return null;
+    const st = ctx.stats ? (ctx.stats()[a.code] || null) : null, now = open.get(a.code);
+    const mine = tasks.filter((t) => t.code === a.code && !String(t.chain || "").startsWith("ROLL-")).slice(-15).reverse();
+    const cs = ctx.contractSummary ? ctx.contractSummary(a) : {};
+    return { code: a.code, name: a.name, role: a.role, summary: cs.summary || null, delivers: cs.delivers || [],
+      now: now ? { task: clip(now.task, 240), since: now.start, steps: now.steps.slice(-6) } : null,
+      recent: mine.map((t) => ({ task: clip(t.task, 200), state: t.state, finished: t.end, found: firstLine(t.result), files: t.files.slice(0, 4), chain: t.chain })),
+      numbers: st ? { tasks: st.tasks, done: st.done, blocked: st.blocked, approved: st.approved, sent_back: st.sentBack, approval_rate: st.approvalRate, avg_minutes: st.avgMs ? Math.round(st.avgMs / 6000) / 10 : null, last: st.lastAt, days: st.days } : null,
+      say: `${a.name}, ${a.role}. ${now ? `Working now on: ${clip(now.task, 120)}.` : "Not working right now."} ${mine.length ? `Last: ${clip(mine[0].task, 100)} (${mine[0].state}).` : "No tasks yet."}` };
+  }
+  // ---------- the tools ----------
+  const TOOLS = {
+    status: () => ({ say: plainStatus() }),
+    briefing: async (a) => { const out = briefing(); out.channel = a._channel || "stage";
+      if (a._channel === "whatsapp") out.channel_rules = "This is WhatsApp text, not the stage: short typed replies, no stage_show, no voice cues. Work you start still runs on the stage.";
+      if (ctx.channels) try { const lc = await ctx.channels.recentCalls({ exclude: a._conv, limit: 3 }); out.last_calls = lc.map((c) => ({ when: c.at, channel: c.channel, minutes: c.minutes, title: c.title, summary: c.summary, decisions: c.decisions || null, open_items: c.open_items || null, next_step: c.next_step || null }));
+        out.where_we_stopped = ctx.channels.stopLine(lc[0]) || "No earlier call on record."; } catch (e) { out.where_we_stopped = "I could not read the last calls just now (" + String(e.message || e) + ")."; }
+      if (ctx.gcal && ctx.gcal.state().linked) try { const g = await ctx.gcal.events(new Date().toISOString().slice(0, 10), 1); out.google_today = g.map((e) => `${e.time || "all day"} ${e.title}`); } catch {}
+      return out; },
+    last_calls: async (a) => { if (!ctx.channels) return { error: "Call history is not available on this brain." };
+      const lc = await ctx.channels.recentCalls({ exclude: a._conv, limit: Math.min(5, Number(a.count) || 3) });
+      return { calls: lc, say: lc.length ? lc.map((c) => ctx.channels.stopLine(c)).join(" ") : "No earlier calls on record." }; },
+    live_steps: () => ({ working: [...open.values()].map((t) => ({ agent: t.agent, task: clip(t.task, 200), since: t.start, steps: t.steps.slice(-8), files: t.files })), say: open.size ? [...open.values()].map((t) => `${t.agent}: ${t.steps.length ? t.steps[t.steps.length - 1] : "starting"}`).join(". ") : "No agent is working right now." }),
+    task_result: ({ agent, chain_id }) => {
+      const a = agent ? agentBy(agent) : null; const list = tasks.filter((t) => (!a || t.code === a.code) && (!chain_id || t.chain === chain_id));
+      const t = list[list.length - 1]; if (!t) return { error: agent ? `No finished task from ${agent} yet.` : "No finished task matches." };
+      return { agent: t.agent, task: t.task, state: t.state, finished: t.end, steps: t.steps, files: t.files, result: clip(t.result, 3500) };
+    },
+    scout_references: ({ brief, open_web, award_archives }) => {
+      if (!ctx.scout) return { error: "The reference scout is not available on this brain." };
+      const q = String(brief || "").trim(); if (!q) return { error: "Say what the references are for, in one or two sentences." };
+      ctx.scout.scout({ query: q, sources: { open: open_web !== false, award: award_archives !== false } });
+      return { started: "BL", say: "Bilal is scouting now. The references slide in on the stage; Tarek swipes right to keep, left to drop, up to open the source, then locks the board for the PRD." };
+    },
+    // v1.22 drive the widgets on every open stage: portfolio, tarek (personal media), live, hamza, work, references, card, all
+    stage_widget: ({ widget, op, item }) => {
+      const W = ["projects", "project", "board", "crew", "insights", "brief", "calendar", "media", "viewer", "showreel", "portfolio", "tarek", "live", "hamza", "work", "references", "card", "all"],
+        O = ["show", "open", "hide", "close", "toggle", "minimize", "expand", "focus", "play", "next", "prev", "close_fullscreen", "reset", "list", "filter", "tab", "select"];
+      widget = String(widget || "").toLowerCase().trim(); op = String(op || "show").toLowerCase().trim();
+      if (!W.includes(widget)) return { error: "Widget must be one of: " + W.join(", ") };
+      if (!O.includes(op)) return { error: "Op must be one of: " + O.join(", ") };
+      ctx.send({ type: "stage_widget", widget, op, item: item == null ? "" : String(item).slice(0, 120) });
+      return { ok: true, say: op === "play" ? "Playing it full screen on the stage." : "Done on the stage." };
+    },
+    team_audit: () => { const { _keys, ...a } = teamAudit(); return a; },
+    // ---------- v1.23 the project register, the calendar and the morning brief ----------
+    projects: ({ filter, project, archived }) => {
+      if (!ctx.register) return { error: "The project register is not running on this brain." };
+      if (project) { const d = ctx.register.detail(project); if (!d) return { error: `No project called ${project}. Ask for the project list.` };
+        return { ...d, tasks: d.tasks.slice(-25).map((t) => ({ id: t.id, title: t.title, owner: t.owner, status: t.status, due: t.due })), files: d.files.slice(0, 12).map((f) => f.name), activity: d.activity.slice(0, 10),
+          say: `${d.name}: ${d.status}${d.progress != null ? `, ${d.progress}% done` : ", no tasks yet"}${d.need ? `. Needs from you: ${clip(d.need, 160)}` : ""}${d.next_date ? `. Next: ${d.next_date.title} on ${d.next_date.date}` : ""}.` }; }
+      const ps = ctx.register.list({ filter: filter || null, archived: !!archived });
+      return { today: new Date().toISOString().slice(0, 10), count: ps.length, projects: ps.slice(0, 30).map((p) => ({ name: p.name, status: p.status, progress: p.progress, need: p.need, waiting: p.waiting, next: p.next_date, last_activity: p.last_activity })),
+        say: ps.length ? ps.slice(0, 6).map((p) => `${p.name}: ${p.status}${p.progress != null ? ` ${p.progress}%` : ""}`).join("; ") : (filter ? `No projects are ${filter}.` : "No projects on the register yet.") };
+    },
+    project_update: (a) => ctx.register ? ctx.register.update(a || {}) : { error: "The project register is not running on this brain." },
+    calendar: async (a) => { if (!ctx.register) return { error: "The calendar is not running on this brain." }; const r = ctx.register.dateOp(a || {});
+      const linked = !!(ctx.gcal && ctx.gcal.state().linked);
+      if (a && a.action && a.action !== "list") { if (linked && r.ok) ctx.gcal.soon(1500); return linked && r.ok ? { ...r, google: "It will appear in the Hamza calendar in Google within a minute." } : r; }
+      const out = { ...r, now: new Date().toString().slice(0, 24), google_linked: linked };
+      if (linked) try { out.google_events = await ctx.gcal.events(r.from, r.days); if (out.google_events.length) out.say += ` Google: ${out.google_events.slice(0, 4).map((e) => `${e.date}${e.time ? " " + e.time : ""} ${e.title}`).join("; ")}.`; } catch {}
+      return out; },
+    morning_brief: async () => { if (!ctx.register) return { error: "The register is not running on this brain." }; const mb = ctx.register.morningBrief({ mark: true });
+      if (ctx.gcal && ctx.gcal.state().linked) try { const g = await ctx.gcal.events(mb.date, 1); mb.google_today = g; if (g.length) mb.say += ` On your Google calendar today: ${g.slice(0, 4).map((e) => `${e.time || "all day"} ${e.title}`).join("; ")}.`; } catch {}
+      return mb; },
+    crew: ({ agent }) => { const a = agentBy(agent); if (!a) return { error: `No agent called ${agent}` }; return crew(a.code); },
+    stage_state: () => { const st = ctx.stageState ? ctx.stageState() : null; if (!st || !st.at) return { say: "No stage is open right now, or it has not reported yet." };
+      const open = st.panels.filter((p) => p.state !== "hidden"); return { ...st, say: open.length ? "Open on the stage: " + open.map((p) => `${p.title}${p.state === "min" ? " (minimised)" : ""}${p.focus ? " (in front)" : ""}`).join(", ") : "Nothing is open on the stage." }; },
+    inbox: () => { const box = (ctx.inbox || []).slice(0, 8).map((it, i) => it.attachment && it.attachment.text ? { ...it, attachment: { ...it.attachment, text: it.attachment.text.slice(0, i ? 400 : 6000) } } : it); return { items: box, say: box.length ? `${box.length} message${box.length === 1 ? "" : "s"} from Tarek on the stage; newest: ${clip(box[0].text || (box[0].attachment && box[0].attachment.name) || "", 160)}` : "Nothing typed or attached on the stage yet." }; },
+    read_prd: ({ part }) => { const prd = ctx.intake && ctx.intake.current(); if (!prd) return { error: "No PRD is attached. Tarek can attach one with the Attach PRD button on the stage." };
+      const n = Math.max(0, Number(part) || 0), size = 12000; const chunk = prd.text.slice(n * size, (n + 1) * size);
+      return { name: prd.name, handed_to_karsa: prd.handed, part: n, parts: Math.ceil(prd.text.length / size), text: chunk }; },
+    list_waiting: () => ({ waiting: waitingList(), changes: [...proposals.values()].filter((p) => p.status === "waiting").map((p) => ({ id: p.id, title: p.title, plan: p.plan || "being prepared" })) }),
+    agents: () => ({ agents: ctx.roster.agents.map((a) => `${a.code} ${a.name}: ${a.role}`), subagents: loadWorld().subagents.map((s) => `${s.code} ${s.name} (from ${s.parent}${s.env ? `, ${s.env}` : ""}): ${clip(s.role, 100)}`), environments: loadWorld().environments.map((e) => `${e.name} (${e.shape}, ${e.palette})`), skin: loadWorld().skin }),
+    give_task: ({ task, agent, email_to, client, project, _channel }) => {
+      task = String(task || "").trim(); if (!task) return { error: "The task is empty" };
+      const wa = _channel === "whatsapp"; if (wa) task += "\nSent by Tarek on WhatsApp.";
+      if (project) task += `\nProject: ${String(project).slice(0, 80)}`;
+      if (client) task += `\nClient: ${client}`; if (email_to) task += `\nEmail to: ${[].concat(email_to).join(", ")}`;
+      const sub = agent ? subBy(agent) : null, a = agent ? (sub ? ctx.roster.agents.find((x) => x.code === sub.parent) : agentBy(agent)) : null;
+      if (agent && !a) return { error: `No agent called ${agent}. Ask for the agents list.` };
+      const prd = ctx.intake && ctx.intake.current();
+      if (!a && prd && !prd.handed) {
+        // the attached PRD goes to Karsa with Tarek's answers from the call
+        const body = prd.text.length > 40000 ? prd.text.slice(0, 40000) + "\n[PRD continues; full text saved at " + prd.dir + "/PRD.txt]" : prd.text;
+        const full = `${task}\n\nThis brief comes with a PRD Tarek attached on the stage: "${prd.name}". Hamza already asked Tarek the open questions; his answers are in the lines above. ` +
+          `Karsa: pick the team for it. If the PRD needs a specialist the team does not have, name it in your plan as a sub-agent to copy from the closest agent's workflow; Tarek approves new sub-agents through Hamza before they go live.\n\n--- PRD: ${prd.name} ---\n${body}\n--- END PRD ---`;
+        ctx.runBrief({ task: full, project: project || null, client: client || null }); ctx.intake.handed(clip(task, 300));
+        return { started: "brief", prd: prd.name, say: `The PRD and your answers went to Karsa. He is choosing the team now; watch it on the stage.` };
+      }
+      if (!a) { ctx.runBrief({ task, project: project || null, client: client || null }); return { started: "brief", say: wa ? "Brief sent to Karsa. The team is working on the stage now; message me 'status' anytime and I'll tell you where it is." : "Brief sent to Karsa. He is choosing the team now; you can watch it on the stage." }; }
+      const t = sub ? `You are working as ${sub.name}, a sub-agent copied from your workflow${sub.env ? ` for the ${sub.env} environment` : ""}. Role: ${sub.role}\n\n${task}` : task;
+      ctx.runChain({ agents: [a.code, "GD"], task: t, project: project || null, assign: [t, "Audit this work against what done looks like and the locked elements. Pass it or send it back with a written note."] });
+      return { started: a.code, say: `${sub ? sub.name : a.name} is on it, then Grandy checks it. It will wait for you at the end.` };
+    },
+    ask_agent: async ({ agent, question }) => {
+      const a = agentBy(agent); if (!a) return { error: `No agent called ${agent}` }; if (!String(question || "").trim()) return { error: "The question is empty" };
+      const run = ctx.runTask({ agentCode: a.code, task: `Tarek asks you directly. Answer in three sentences or fewer. Do no other work.\n\n${question}`, receiver: "Tarek", chainId: `ASK-${Date.now()}`, step: null });
+      const r = await Promise.race([run, new Promise((res) => setTimeout(() => res("timeout"), ctx.STUB ? 5000 : 100000))]);
+      if (r === "timeout") return { say: `${a.name} is still thinking. The answer will show on the stage.` };
+      return r ? { say: clip(r.output, 900) } : { error: `${a.name} could not answer. Check the blocked list.` };
+    },
+    roll_call: () => { ctx.runRollCall(); return { say: "Roll call started. All agents will answer, six at a time." }; },
+    prepare_approval: ({ chain_id, email_to }) => {
+      const list = waitingList(); if (!list.length) return { error: "Nothing is waiting for approval." };
+      const w = chain_id ? list.find((x) => x.chain_id === chain_id) : list[0]; if (!w) return { error: `Nothing waiting with id ${chain_id}` };
+      const to = email_to ? [].concat(email_to).flatMap((x) => String(x).split(/[,\s;]+/)).filter(Boolean) : w.suggested_email;
+      const p = newPending("approve", { chainId: w.chain_id, to });
+      return { readback_id: p.token, say: `Approving "${w.task}"${w.pages ? `, ${w.pages} pages` : ""}${to.length ? `, and emailing ${to.join(" and ")}` : ", with no email"}. Say approve to confirm.` };
+    },
+    confirm_approval: ({ readback_id, owner_words }) => {
+      if (!needWords(owner_words)) return { error: "Not approved. Tarek must say the word approve. Yes or ok does not count." };
+      const { p, err } = takePending(readback_id, "approve"); if (err) return { error: err };
+      if (!ctx.held.has(p.chainId)) return { error: "That item is no longer waiting." };
+      ctx.decide({ chainId: p.chainId, decision: "approve", mailTo: p.to.join(", ") });
+      log({ tool: "confirm_approval", chain_id: p.chainId, to: p.to, owner_words });
+      return { say: `Approved by Tarek.${p.to.length ? ` Emailing ${p.to.join(" and ")} now.` : ""}` };
+    },
+    send_back: ({ chain_id, note }) => {
+      const list = waitingList(); const w = chain_id ? list.find((x) => x.chain_id === chain_id) : list[0];
+      if (!w) return { error: "Nothing is waiting to send back." }; if (!String(note || "").trim()) return { error: "A send-back needs a note." };
+      ctx.decide({ chainId: w.chain_id, decision: "send_back", note: String(note).trim() });
+      return { say: `Sent back with: "${clip(note, 160)}". The team is reworking it.` };
+    },
+    propose_change: (a) => propose(a),
+    prepare_change: ({ proposal_id }) => {
+      const p = proposals.get(String(proposal_id || "")) || [...proposals.values()].reverse().find((x) => x.status === "waiting");
+      if (!p || p.status !== "waiting") return { error: "No change is waiting." };
+      const pe = newPending("change", { proposalId: p.id });
+      return { readback_id: pe.token, say: `Making live: ${p.title}.${p.plan ? ` Plan: ${clip(p.plan, 300)}` : ""} Say approve to make it live.` };
+    },
+    confirm_change: ({ readback_id, owner_words }) => {
+      if (!needWords(owner_words)) return { error: "Not approved. Tarek must say the word approve." };
+      const { p, err } = takePending(readback_id, "change"); if (err) return { error: err };
+      const pr = proposals.get(p.proposalId); if (!pr || pr.status !== "waiting") return { error: "That change is no longer waiting." };
+      try { applyProposal(pr); } catch (e) { return { error: "Could not apply: " + String(e.message || e) }; }
+      pr.status = "live"; ctx.send({ type: "proposal", id: pr.id, title: pr.title, kind: pr.kind, status: "live" });
+      log({ tool: "confirm_change", proposal: pr, owner_words });
+      return { say: `Live: ${pr.title}.` };
+    },
+    round_up: ({ summary, tasks }) => {
+      const list = Array.isArray(tasks) ? tasks.slice(0, 8) : [];
+      const dir = path.join(ctx.deliverablesRoot, "_sessions"); mkdirSync(dir, { recursive: true });
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 16);
+      const lines = [`HAMZA SESSION ROUND-UP · ${new Date().toISOString().slice(0, 16).replace("T", " ")}`, "", "SUMMARY", String(summary || "(none given)").trim(), "", "TASKS STARTED"];
+      const started = [];
+      for (const t of list) { const r = TOOLS.give_task({ task: t.task, agent: t.agent }); lines.push(`- ${t.agent || "Karsa (brief)"}: ${t.task}${r.error ? `  [NOT STARTED: ${r.error}]` : ""}`); if (!r.error) started.push(t.agent || "Karsa"); }
+      writeFileSync(path.join(dir, `${stamp}-round-up.txt`), lines.join("\n") + "\n");
+      ctx.send({ type: "roundup", summary: clip(summary, 400), started });
+      return { say: `Round-up saved. ${started.length ? `Started ${started.length} task${started.length > 1 ? "s" : ""}: ${started.join(", ")}. Watch them on the stage.` : "No tasks were started."}` };
+    },
+  };
+
+  async function handler(req, res, tool) {
+    const done = (code, obj) => { res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(obj)); };
+    if (!KEY) return done(503, { error: "Hamza is not set up on this Mac (no .cerebro-hamza-key)" });
+    const got = Buffer.from(String(req.headers["x-hamza-key"] || ""));
+    if (got.length !== KEY.length || !timingSafeEqual(got, KEY)) return done(401, { error: "Not allowed" });
+    if (req.method !== "POST") return done(405, { error: "POST only" });
+    const fn = TOOLS[tool]; if (!fn) return done(404, { error: `Unknown tool ${tool}` });
+    let body = ""; for await (const c of req) { body += c; if (body.length > MAX_BODY) return done(413, { error: "Too large" }); }
+    let args = {}; try { args = body ? JSON.parse(body) : {}; } catch { return done(400, { error: "Bad JSON" }); }
+    // v1.24 who is talking: the stage, or WhatsApp from Tarek's number. Anyone else is refused before any tool runs.
+    const conv = String((args && args.conv) || req.headers["x-hamza-conv"] || ""); if (args) delete args.conv;
+    let gate = { ok: true, channel: "unknown" };
+    if (ctx.channels) { gate = await ctx.channels.check(conv); if (!gate.ok) { log({ tool, refused: gate.channel, caller: gate.caller || null, guest: !!gate.guest }); return done(200, gate.guest ? { guest: true, mode: "explainer", say: gate.say } : { error: gate.say, say: gate.say, refused: true }); } }
+    args._channel = gate.channel; args._conv = conv;
+    if (gate.channel === "whatsapp" && !/^(briefing|status|live_steps|task_result|projects|crew|stage_state|inbox|list_waiting|agents|team_audit|last_calls|read_prd)$/.test(tool))
+      try { ctx.send({ type: "whatsapp_in", tool, text: clip(args.task || args.title || args.note || args.question || args.summary || args.action || "", 200), project: args.project || null }); } catch {}
+    // show Hamza's hand on the stage, pointing at what he is working on
+    try { const tgt = args && (args.agent ? (subBy(args.agent) ? ctx.roster.agents.find((x) => x.code === subBy(args.agent).parent) : agentBy(args.agent)) : null);
+      ctx.send({ type: "hamza_act", tool, code: tgt ? tgt.code : (tool === "give_task" || tool === "round_up" ? "KR" : null), text: clip(args.task || args.question || args.note || args.name || args.summary || "", 120) }); } catch {}
+    try { const out = await fn(args || {}); const { _channel, _conv, ...shown } = args; log({ tool, channel: _channel, args: shown, result: out }); return done(200, out); }
+    catch (e) { log({ tool, args, error: String(e) }); return done(500, { error: "Hamza tool failed: " + String(e.message || e) }); }
+  }
+  return { handler, onEvent, enabled: !!KEY, tools: Object.keys(TOOLS), crew };
+}
+const AGENT_NAME = (ctx, code) => (ctx.roster.agents.find((a) => a.code === code) || {}).name || code;
+export const HAMZA_PALETTES = PALETTES;

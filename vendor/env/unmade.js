@@ -1,0 +1,258 @@
+/* UNMADE environment scene (Banna, 17 Nov 2026). Environment id ASSUMED to be "unmade"; confirm against world.json.
+   Layout: a horseshoe factory line opening toward the viewer, seven zones, gate chain as a flow line.
+   Step wording not confirmed by the SOP is labelled proposed in the workflow file.
+   Logo: the real wordmark PNG at the Arrival gate (vendor/env/unmade-logo.png). Fallback: text card, no invented logo.
+   Reduced motion: the flow packet stays still. Not run or tested by Banna. */
+HAMZA_ENV(function (ctx) {
+  var T = ctx.THREE, root = new T.Group(), R = 3.5;
+  ctx.group.add(root);
+  var CYAN = 0x5ee1ff, ICE = 0xb4ddff, COBALT = 0x3a6fb0, AMBER = 0xffb454, RED = 0xff7d86;
+  var geos = [], mats = [], stations = [], cards = [], pulse = [];
+
+  function mat(c, o) { var m = new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o == null ? 1 : o }); mats.push(m); return m; }
+  function lineMat(c, o) { var m = new T.LineBasicMaterial({ color: c, transparent: true, opacity: o == null ? 1 : o }); mats.push(m); return m; }
+  function geo(g) { geos.push(g); return g; }
+  function pos(a) { var r = a * Math.PI / 180; return new T.Vector3(R * Math.cos(r), 0, -R * Math.sin(r)); }
+  function wire(g, c, o) { var l = new T.LineSegments(geo(new T.EdgesGeometry(g)), lineMat(c, o)); geos.push(g); return l; }
+
+  var floor = new T.Mesh(geo(new T.RingGeometry(R - 0.55, R + 0.55, 64, 1, 0, Math.PI)), mat(COBALT, 0.16));
+  floor.rotation.x = Math.PI / 2; floor.rotation.z = 0; floor.scale.y = -1; root.add(floor);
+  // v1.49 (Banna, 19 Nov 2026, Tarek's live prompt): SPATIAL OVERHAUL. Four layouts (orbital helix, grid depth matrix, constellation force graph, studio gallery arc) driven by
+  // window.HamzaScene.get() (35-scene-controller.js; read only, this file never writes it). Every station group (plinth, outline, card, pods, frames, logo) moves with its zone
+  // through the registry att(z, obj); z.p is the live position, z.p0 the studio spot. Studio floor: polished obsidian PBR over a Reflector mirror, a soft-shadow key spot and a
+  // #5EE1FF rim light. Not run or tested by Banna (no terminal, no browser): see the build record.
+  function pmat(c, o, rough, metal) { var m = new T.MeshPhysicalMaterial({ color: c, roughness: rough, metalness: metal, clearcoat: 0.6, clearcoatRoughness: 0.15, transparent: true, opacity: o, envMapIntensity: 1.2 }); mats.push(m); return m; }
+  var base = new T.Mesh(geo(new T.CylinderGeometry(4.3, 4.3, 0.04, 64)), pmat(0x0a141c, 0.8, 0.12, 0.85));
+  base.position.y = -0.06; base.receiveShadow = true; root.add(base);
+  var refl = null, reflOK = false;
+  try { ctx.need(['Reflector']).then(function () { if (disposed || !T.Reflector) return;
+    refl = new T.Reflector(geo(new T.CircleGeometry(4.25, 64)), { textureWidth: 512, textureHeight: 512, color: 0x5d7488, clipBias: 0.003 });
+    refl.rotation.x = -Math.PI / 2; refl.position.y = -0.045; refl.visible = false; root.add(refl); reflOK = true; }).catch(function (e) { console.warn('UNMADE reflector: ' + e.message); }); } catch (e0) {}
+  var keyL = new T.SpotLight(0xeaf6ff, 0.35, 18, 0.65, 0.85, 2); keyL.position.set(-2.6, 7, 5.5); keyL.target.position.set(0, 0, -1.2);
+  keyL.castShadow = true; keyL.shadow.mapSize.set(1024, 1024); keyL.shadow.bias = -0.0004; keyL.shadow.radius = 4; root.add(keyL); root.add(keyL.target);
+  var rimL = new T.PointLight(0x5ee1ff, 0.25, 9, 2); rimL.position.set(0, 2.4, -4.6); root.add(rimL);
+  var gridH = new T.GridHelper(6.4, 16, ICE, COBALT); gridH.material.transparent = true; gridH.material.opacity = 0; gridH.position.y = -0.035; gridH.visible = false; root.add(gridH);
+  // constellation filaments: one pre-sized segment buffer, drawRange picks how many are live this frame
+  var EDGES = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [3, 5], [2, 4]], NPAIR = 21;
+  var filPos = new Float32Array(NPAIR * 6), filCol = new Float32Array(NPAIR * 6), filGeo = new T.BufferGeometry();
+  filGeo.setAttribute('position', new T.BufferAttribute(filPos, 3)); filGeo.setAttribute('color', new T.BufferAttribute(filCol, 3)); filGeo.setDrawRange(0, 0);
+  var filMat = new T.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false });
+  var fil = new T.LineSegments(filGeo, filMat); fil.frustumCulled = false; fil.visible = false; root.add(fil);
+  function att(z, o) { if (!z.objs) z.objs = []; z.objs.push({ o: o, b: o.position.clone() }); }
+  function bezel(c, w, h) {   // physical glass thickness and a cyan outline behind every station card (the card still faces the camera, the bezel rides on it)
+    var slab = new T.Mesh(new T.BoxGeometry(w + 0.08, h + 0.08, 0.05), new T.MeshPhysicalMaterial({ color: 0x142632, roughness: 0.08, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.5, depthWrite: false, envMapIntensity: 1.6 }));
+    slab.position.z = -0.055; c.add(slab);
+    var em = lineMat(CYAN, 0.3), ed = new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(w + 0.07, h + 0.07)), em); ed.position.z = -0.03; c.add(ed); c.userData.edgeMat = em; c.userData.slab = slab; }
+
+  var zones = [
+    { s: [0], t: 'Arrival', d: 'Profile', a: 180 },
+    { s: [1, 2], t: 'Foundation', d: '17 inputs + U19', a: 150 },
+    { s: [3], t: 'Concept', d: 'U20', a: 120 },
+    { s: [4, 5, 6], t: 'Production', d: 'U21 U22 U23', a: 90 },
+    { s: [7], t: 'Client PPM', d: 'U24, 10 sections', a: 60 },
+    { s: [8], t: 'Media review', d: 'U25', a: 30 },
+    { s: [9], t: 'Handoff', d: 'U26 prepared', a: 0 }
+  ];
+
+  var pts = [];
+  zones.forEach(function (z) {
+    var p = pos(z.a); pts.push(p.clone().setY(0.05));
+    var plinth = new T.Mesh(geo(new T.BoxGeometry(0.9, 0.12, 0.9)), pmat(COBALT, 0.5, 0.25, 0.7)); plinth.castShadow = true;
+    plinth.position.copy(p); plinth.rotation.y = -z.a * Math.PI / 180 + Math.PI / 2; root.add(plinth);
+    z.plinth = plinth; z.p = p; z.p0 = p.clone(); z.objs = []; z.i = zones.indexOf(z); z.rot = plinth.rotation.y;
+    var outline = wire(new T.BoxGeometry(0.9, 0.12, 0.9), ICE, 0.7); outline.position.copy(p); outline.rotation.copy(plinth.rotation); root.add(outline); z.outline = outline;
+    var c = ctx.card(z.t, z.d, { kicker: 'UNMADE', w: 1.3, h: 0.62 });
+    c.position.set(p.x * 1.0, 1.55, p.z * 1.0); root.add(c); cards.push(c); bezel(c, 1.3, 0.62); z.card = c;
+    att(z, plinth); att(z, outline); att(z, c);
+    if (z.s.length === 1 && z.t !== 'Foundation') stations.push({ z: z, items: [plinth] });
+    if (ctx.phase) { var meta = { title: z.t, detail: z.d }; ctx.phase(plinth, z.s.map(function (i) { return i + 1; }), meta); ctx.phase(c, z.s.map(function (i) { return i + 1; }), meta); }
+  });
+
+  var fz = zones[1], fp = fz.p, pods = [];
+  for (var i = 0; i < 17; i++) {
+    var a = i / 17 * Math.PI * 2;
+    var pod = new T.Mesh(geo(new T.BoxGeometry(0.1, 0.1, 0.1)), mat(ICE, 0.35));
+    pod.position.set(fp.x + Math.cos(a) * 0.62, 0.12, fp.z + Math.sin(a) * 0.62); root.add(pod); pods.push(pod); att(fz, pod);
+  }
+  var seal = new T.Mesh(geo(new T.CylinderGeometry(0.2, 0.2, 0.08, 6)), mat(ICE, 0.3));
+  seal.position.set(fp.x, 0.16, fp.z); root.add(seal); att(fz, seal);
+
+  var pz = zones[3], pp = pz.p, prod = [];
+  [-0.55, 0, 0.55].forEach(function (dx) {
+    var b = new T.Mesh(geo(new T.BoxGeometry(0.4, 0.3, 0.4)), mat(ICE, 0.3));
+    b.position.set(pp.x + dx, 0.2, pp.z + 0.1); root.add(b); prod.push(b); att(pz, b);
+  });
+
+  var mz = zones[4], mp = mz.p;
+  for (var k = 0; k < 10; k++) {
+    var col = k % 5, row = Math.floor(k / 5);
+    var slot = wire(new T.BoxGeometry(0.14, 0.02, 0.14), ICE, 0.6);
+    slot.position.set(mp.x - 0.32 + col * 0.16, 0.14, mp.z - 0.1 + row * 0.18); root.add(slot); att(mz, slot);
+  }
+
+  // Logo above the Arrival gate: the real UNMADE wordmark (Drive: 03 UNMADE/Unmade-HQ-26/Branding/Unmade wordmark logo.png, 2048x1152,
+  // white wordmark on black with a thin orange line). Additive blending makes the black ground vanish on the dark stage.
+  // Needs the PNG copied to vendor/env/unmade-logo.png (Driver COPY). Until it loads, a plain "UNMADE" text card shows; no logo is drawn or invented.
+  var ap = zones[0].p;
+  var logoPos = new T.Vector3(ap.x - 0.1, 2.55, ap.z);
+  var fallback = ctx.card('UNMADE', 'Logo file not loaded', { kicker: 'LOGO PENDING', w: 1.2, h: 0.55 });
+  fallback.position.copy(logoPos); root.add(fallback); cards.push(fallback); att(zones[0], fallback);
+  var logo = null, logoTex = null, disposed = false;
+  try {
+    new T.TextureLoader().load('vendor/env/unmade-logo.png', function (tex) {
+      if (disposed) { tex.dispose(); return; }
+      logoTex = tex; tex.minFilter = T.LinearFilter; tex.generateMipmaps = false;
+      var lm = new T.MeshBasicMaterial({ map: tex, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+      logo = new T.Mesh(geo(new T.PlaneGeometry(2.6, 2.6 * 1152 / 2048)), lm); mats.push(lm);
+      logo.position.copy(logoPos); root.add(logo); att(zones[0], logo);
+      root.remove(fallback); cards.splice(cards.indexOf(fallback), 1); zones[0].objs = zones[0].objs.filter(function (q) { return q.o !== fallback; });
+    }, undefined, function () { /* keep the text card; failure is visible as LOGO PENDING */ });
+  } catch (e) { /* keep the text card */ }
+  var still = false;
+  try { still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e2) {}
+
+  var curve = new T.CatmullRomCurve3(pts);
+  var line = new T.Line(geo(new T.BufferGeometry().setFromPoints(curve.getPoints(80))), lineMat(CYAN, 0.55)); root.add(line);
+  var packet = new T.Mesh(geo(new T.BoxGeometry(0.1, 0.1, 0.1)), mat(CYAN, 0.9)); root.add(packet);
+
+  function stateOf(z) {
+    var order = { stopped: 5, asking: 4, working: 3, next: 2, done: 1 }, best = 'done', allDone = true;
+    z.s.forEach(function (n) {
+      var s = ctx.stepState(n);
+      if (s !== 'done') allDone = false;
+      if ((order[s] || 0) > (order[best] || 0) || (best === 'done' && s !== 'done')) best = s;
+    });
+    return allDone ? 'done' : best;
+  }
+  var COL = { done: CYAN, working: CYAN, asking: AMBER, stopped: RED, next: ICE };
+
+  // ---------- the real work, in plain frames (no effects): the brief at Arrival, each agent's first page along the line, the client deck at Handoff ----------
+  var FW = 0.5, FH = 0.889, walls = zones.map(function (z) { var g = new T.Group(); g.position.set(z.p.x, 0.12, z.p.z); root.add(g); att(z, g); return { z: z, g: g, items: [], key: '' }; });
+  var texLoader = new T.TextureLoader(), texCache = {};
+  function paper(lines, o) { o = o || {}; var cv = document.createElement('canvas'); cv.width = 540; cv.height = 960; var x = cv.getContext('2d');
+    x.fillStyle = o.bg || '#F2F2F1'; x.fillRect(0, 0, 540, 960); x.fillStyle = o.fg || '#1D1D1B'; var y = 70;
+    lines.forEach(function (ln) { x.font = (ln.b ? '600 ' : '') + (ln.s || 26) + 'px Inter, Cairo, sans-serif'; x.fillStyle = ln.c || o.fg || '#1D1D1B';
+      var words = String(ln.t || '').split(/\s+/), line = ''; words.forEach(function (w) { if (y > 900) return; if (x.measureText(line + w).width > 460 && line) { x.fillText(line, 40, y); y += (ln.s || 26) * 1.35; line = ''; } line += w + ' '; });
+      if (y <= 900) { x.fillText(line, 40, y); y += (ln.s || 26) * 1.35 + (ln.gap || 10); } });
+    var tx = new T.CanvasTexture(cv); return tx; }
+  function frameMesh(tex, cap) { if (ctx.glass) return ctx.glass(tex, cap, { w: FW, h: FH });   // v1.27 translucent glass slab with depth
+    var g = new T.Group();
+    var m = new T.Mesh(geo(new T.PlaneGeometry(FW, FH)), new T.MeshBasicMaterial({ map: tex, toneMapped: false, color: 0xebebeb, side: T.DoubleSide })); m.position.y = FH / 2 + 0.16; g.add(m);
+    var edge = new T.LineSegments(geo(new T.EdgesGeometry(new T.PlaneGeometry(FW + 0.02, FH + 0.02))), lineMat(ICE, 0.7)); edge.position.copy(m.position); g.add(edge);
+    var cc = document.createElement('canvas'); cc.width = 512; cc.height = 72; var x = cc.getContext('2d'); x.fillStyle = '#142632'; x.fillRect(0, 0, 512, 72); x.fillStyle = '#eef4f7'; x.font = '600 30px Inter, Cairo, sans-serif'; x.fillText(String(cap || '').slice(0, 30), 14, 46);
+    var ct = new T.CanvasTexture(cc), cm = new T.Mesh(geo(new T.PlaneGeometry(FW, FW * 72 / 512)), new T.MeshBasicMaterial({ map: ct, toneMapped: false, side: T.DoubleSide })); cm.position.y = 0.07; g.add(cm);
+    g.userData.dispose = function () { m.material.dispose(); if (tex && !tex._hzCached) tex.dispose(); cm.material.dispose(); ct.dispose(); };
+    return g; }
+  function imgTex(url) { if (texCache[url]) return texCache[url]; var t = texLoader.load(url); t._hzCached = true; t.minFilter = T.LinearFilter; texCache[url] = t; return t; }
+  var WORD = { done: 'Done', working: 'Working', asking: 'Needs Tarek', stopped: 'Stopped', next: 'Next' }, wallT = 9;
+  function fillWalls() {
+    var cp = ctx.checkpoint && ctx.checkpoint(), wf = ctx.env.workflow || [], Z = zones.length, plan = walls.map(function () { return []; });
+    if (cp && cp.steps) {
+      plan[0].push({ kind: 'brief', cp: cp });
+      var S = cp.steps.length; cp.steps.forEach(function (st, i) { var zi = -1; if (S === wf.length) zones.forEach(function (z, k) { if (z.s.indexOf(i) >= 0) zi = k; }); /* v1.27 the 10-step run: each step's page hangs at its own station */ if (zi < 0) zi = Math.min(Z - 2, 1 + Math.floor(i * (Z - 2) / Math.max(1, S))); plan[zi].push({ kind: 'step', st: st }); });
+      plan[Z - 1].push(cp.deck && cp.deck.thumb ? { kind: 'deck', cp: cp } : { kind: 'wait', title: zones[Z - 1].t, note: 'The client deck lands here' });
+    }
+    walls.forEach(function (w, zi) { if (!plan[zi].length) plan[zi].push({ kind: 'wait', title: w.z.t, note: (wf[w.z.s[0]] && wf[w.z.s[0]].agent ? wf[w.z.s[0]].agent + ': ' : '') + 'waiting for output' }); });
+    walls.forEach(function (w, zi) {
+      var items = plan[zi].slice(-3), key = JSON.stringify(items.map(function (it) { return it.kind === 'step' ? [it.st.n, it.st.state, it.st.thumb] : it.kind === 'deck' ? it.cp.deck.thumb : it.kind === 'brief' ? it.cp.chainId : it.title; }));
+      if (key === w.key) return; w.key = key;
+      w.items.forEach(function (g) { w.g.remove(g); g.userData.dispose(); }); w.items = [];
+      items.forEach(function (it, k) { var tex, cap;
+        if (it.kind === 'step') { tex = it.st.thumb ? imgTex(ctx.media(it.st.thumb)) : paper([{ t: it.st.name, s: 40, b: 1, c: '#eef4f7' }, { t: WORD[it.st.state] || '', s: 26, c: '#9fb3c2' }, { t: it.st.headline || 'Working on it', s: 24, c: '#eef4f7' }], { bg: '#142632' });
+          cap = String(it.st.n).padStart(2, '0') + ' ' + it.st.name + ' · ' + (WORD[it.st.state] || ''); }
+        else if (it.kind === 'deck') { tex = imgTex(ctx.media(it.cp.deck.thumb)); cap = 'Client deck' + (it.cp.deck.pages ? ' · ' + it.cp.deck.pages + ' p' : ''); }
+        else if (it.kind === 'brief') { tex = paper([{ t: 'BRIEF', s: 22, b: 1, c: '#D12128' }, { t: it.cp.project || 'UNMADE', s: 36, b: 1, gap: 18 }, { t: String(it.cp.task || '').replace(/^Client brief \(via Unmade intake\):\s*/i, '').slice(0, 900), s: 24 }]); cap = 'Input · the brief'; }
+        else { tex = paper([{ t: it.title, s: 36, b: 1, c: '#eef4f7' }, { t: it.note, s: 24, c: '#9fb3c2' }], { bg: '#1D1D1B' }); cap = it.title + ' · waiting'; }
+        var g = frameMesh(tex, cap); g.position.x = (k - (items.length - 1) / 2) * (FW + 0.08); w.g.add(g); w.items.push(g);
+        if (ctx.phase) g.traverse(function (o) { if (o.isMesh) ctx.phase(o, w.z.s.map(function (i) { return i + 1; }), { title: w.z.t, detail: w.z.d }); }); });
+    }); }
+
+  // El Generator orchestrates UNMADE: his hologram walks to the working station, builds there, and carries the real output (17 Nov 2026)
+  var holo = null, holoGone = false;
+  function activeZone() { for (var i = 0; i < zones.length; i++) { var s = stateOf(zones[i]); if (s === 'working' || s === 'asking') return zones[i]; } return null; }
+  ctx.template('hologram', { name: 'El Generator', code: 'EG', role: 'Orchestrating UNMADE. Owns every output.', video: 'vendor/env/media/eg-hologram.mp4', height: 1.8, aspect: 0.6083, center: new T.Vector3(0, 0, 0.3), stations: zones.map(function (z) { return z.p; }),
+    target: function () { var z = activeZone(); return z ? z.p : null; }, asking: function () { var z = activeZone(); return !!z && stateOf(z) === 'asking'; } })
+    .then(function (h) { if (holoGone) h.dispose(); else holo = h; }, function (e) { console.warn('UNMADE hologram: ' + e.message); });
+
+  // ---------- v1.49 layouts: orbital helix, grid depth matrix, constellation force graph, studio gallery arc ----------
+  var curMode = '', sim = null, mk = { std: 1, cons: 0, grid: 0 }, tgt = new T.Vector3(), dv = new T.Vector3(), tp = new T.Vector3(), W = zones.length;
+  function snap(v) { return Math.round(v / 0.4) * 0.4; }   // 0.4 world unit = the 8px module of the grid scene
+  function modeNow() { var m = 'studio'; try { if (window.HamzaScene && window.HamzaScene.getFor) m = window.HamzaScene.getFor('unmade') || 'studio'; else if (window.HamzaScene && window.HamzaScene.get) m = window.HamzaScene.get() || 'studio'; } catch (e) {} return m; }
+  function simStep(dt, t) {
+    var i, j, k, d, l, f, s = Math.min(dt, 0.033);
+    var F = sim.map(function (n, ix) { return new T.Vector3(Math.sin(t * 0.7 + ix * 1.3), Math.sin(t * 0.5 + ix * 2.1) * 0.5, Math.cos(t * 0.6 + ix * 0.9)).multiplyScalar(0.35).addScaledVector(n.p, -0.35).add(new T.Vector3(0, -n.p.y * 0.9 + 0.9, 0)); });
+    for (i = 0; i < W; i++) for (j = i + 1; j < W; j++) { d = dv.subVectors(sim[i].p, sim[j].p); l = Math.max(0.4, d.length()); f = 2.2 / (l * l); d.multiplyScalar(f / l); F[i].add(d); F[j].sub(d); }   // repulsion
+    EDGES.forEach(function (e) { d = dv.subVectors(sim[e[1]].p, sim[e[0]].p); l = Math.max(0.01, d.length()); f = (l - 1.9) * 1.4; d.multiplyScalar(f / l); F[e[0]].add(d); F[e[1]].sub(d); });   // attraction along related stations
+    for (k = 0; k < W; k++) { var n = sim[k]; n.v.addScaledVector(F[k], s).multiplyScalar(Math.exp(-s * 1.8)); n.p.addScaledVector(n.v, s); n.p.clampLength(0, 3.8); }
+  }
+  function layoutTarget(m, i, t) {
+    var z = zones[i];
+    if (m === 'orbital') { var dir = i % 2 ? -1 : 1, a = i / W * Math.PI * 2 + dir * t * 0.1, r = 3.0 + (i % 2) * 0.55; return tgt.set(Math.cos(a) * r, -0.2 + (i / (W - 1) - 0.5) * 2.2, Math.sin(a) * r); }   // helix ring, counter-rotating drift
+    if (m === 'grid') { var col = i % 3, lay = Math.floor(i / 3); return tgt.set(snap((col - 1) * 1.6), snap(lay * 0.4), snap(1.6 - lay * 1.6)); }   // three Z layers, 0.4-unit module
+    if (m === 'constellation') return tgt.copy(sim[i].p);
+    return tgt.copy(z.p0);   // studio: the curved gallery arc on the plinth
+  }
+  function bnLayout(dt, t) {
+    var m = modeNow(), i;
+    if (m !== curMode) { if (m === 'constellation') sim = zones.map(function (z, ix) { return { p: z.p.clone(), v: new T.Vector3(Math.sin(ix * 12.9) * 0.4, Math.sin(ix * 7.1) * 0.2, Math.cos(ix * 5.3) * 0.4) }; }); curMode = m; }
+    if (m === 'constellation' && sim && !still) simStep(dt, t);
+    var e = still ? 1 : 1 - Math.exp(-dt * (m === 'constellation' ? 4.4 : 3.2)), ke = still ? 1 : Math.min(1, dt * 3);
+    mk.std += ((m === 'studio' ? 1 : 0) - mk.std) * ke; mk.cons += ((m === 'constellation' ? 1 : 0) - mk.cons) * ke; mk.grid += ((m === 'grid' ? 1 : 0) - mk.grid) * ke;
+    for (i = 0; i < W; i++) {
+      var z = zones[i], tg = layoutTarget(m, i, t); z.p.lerp(tg, e);
+      z.objs.forEach(function (q) { q.o.position.set(q.b.x + z.p.x - z.p0.x, q.b.y + z.p.y - z.p0.y, q.b.z + z.p.z - z.p0.z); });
+      var dest = m === 'grid' ? 0 : Math.atan2(z.p.x, z.p.z), dd = dest - z.rot; dd -= Math.PI * 2 * Math.round(dd / (Math.PI * 2)); z.rot += dd * e;
+      z.plinth.rotation.y = z.rot; z.outline.rotation.y = z.rot; pts[i].set(z.p.x, z.p.y + 0.05, z.p.z);
+    }
+    var ho = ctx.group.userData.hzHubOff || (ctx.group.userData.hzHubOff = new T.Vector3()); ho.set(0, 0, 0);   // v1.49 (Wasla): cluster centre minus its studio centre; the core tether's far end follows it (16-world.js bnRouteElastic)
+    for (i = 0; i < W; i++) ho.add(zones[i].p).sub(zones[i].p0);
+    ho.multiplyScalar(1 / W);
+    var arr = line.geometry.attributes.position.array; for (i = 0; i <= 80; i++) { curve.getPoint(i / 80, tp); arr[i * 3] = tp.x; arr[i * 3 + 1] = tp.y; arr[i * 3 + 2] = tp.z; }
+    line.geometry.attributes.position.needsUpdate = true; line.frustumCulled = false; line.material.opacity = 0.55 * (1 - 0.8 * mk.cons);
+    // constellation filaments: chain edges always, plus any pair closer than 2.4; brighter when closer; drawRange = the live count
+    var n = 0, c = new T.Color(CYAN), seen = {};
+    function seg(a, b, w) { var A = zones[a].p, B = zones[b].p, o = n * 6; filPos[o] = A.x; filPos[o + 1] = A.y + 0.35; filPos[o + 2] = A.z; filPos[o + 3] = B.x; filPos[o + 4] = B.y + 0.35; filPos[o + 5] = B.z;
+      filCol[o] = filCol[o + 3] = c.r * w; filCol[o + 1] = filCol[o + 4] = c.g * w; filCol[o + 2] = filCol[o + 5] = c.b * w; n++; }
+    if (mk.cons > 0.02) {
+      EDGES.forEach(function (ed) { seen[ed[0] * 10 + ed[1]] = 1; seg(ed[0], ed[1], 1); });
+      for (i = 0; i < W; i++) for (var j = i + 1; j < W; j++) if (!seen[i * 10 + j]) { var dist = zones[i].p.distanceTo(zones[j].p); if (dist < 2.4) seg(i, j, 0.25 + 0.5 * (1 - dist / 2.4)); }
+    }
+    filGeo.setDrawRange(0, n * 2); filGeo.attributes.position.needsUpdate = true; filGeo.attributes.color.needsUpdate = true; filMat.opacity = 0.75 * mk.cons; fil.visible = mk.cons > 0.02;
+    gridH.visible = mk.grid > 0.02; gridH.material.opacity = 0.32 * mk.grid;
+    if (refl) refl.visible = mk.std > 0.5;
+    keyL.intensity = 0.35 + 2.4 * mk.std; rimL.intensity = 0.25 + 1.6 * mk.std;
+    base.material.opacity = 0.8; base.material.envMapIntensity = 0.9 + 0.5 * mk.std;
+  }
+
+  var cam = new T.Vector3(), wp = new T.Vector3();
+  return {
+    grade: { warm: -0.35, contrast: 1.08, sat: 0.92, bloom: 0.5 },
+    update: function (dt, t) {
+      bnLayout(dt, t);
+      zones.forEach(function (z) {
+        var s = stateOf(z), c = COL[s] || ICE;
+        z.plinth.material.color.setHex(s === 'next' || !COL[s] ? COBALT : c);
+        z.plinth.material.emissive.setHex(s === 'next' || !COL[s] ? COBALT : c).multiplyScalar(s === 'working' ? 0.7 : s === 'done' ? 0.4 : s === 'asking' ? 0.5 : 0.08);   // emissive so the bloom lifts the active stations only
+        if (z.card && z.card.userData.edgeMat) z.card.userData.edgeMat.opacity = (s === 'working' || s === 'asking') ? 1 : 0.3;
+        z.plinth.material.opacity = s === 'done' ? 0.8 : s === 'working' ? (still ? 0.7 : 0.55 + 0.3 * Math.sin(t * 3)) : 0.45;
+      });
+      pods.forEach(function (p) { p.material.color.setHex(COL[stateOf(zones[1])] || ICE); });
+      var u = still ? 0.5 : (t * 0.08) % 1; packet.position.copy(curve.getPoint(u));
+      ctx.camera.getWorldPosition(cam);
+      cards.forEach(function (c) { c.getWorldPosition(wp); c.lookAt(cam); });
+      if (logo) logo.lookAt(cam);
+      if (holo) holo.update(dt, t);
+      wallT += dt; if (wallT > 1.5) { wallT = 0; try { fillWalls(); } catch (e) { console.warn('UNMADE frames: ' + e.message); } }
+      walls.forEach(function (w) { w.g.getWorldPosition(wp); w.g.rotation.y = Math.atan2(cam.x - wp.x, cam.z - wp.z); });
+    },
+    dispose: function () {
+      holoGone = true; if (holo) { holo.dispose(); holo = null; }
+      walls.forEach(function (w) { w.items.forEach(function (g) { g.userData.dispose(); }); }); Object.keys(texCache).forEach(function (k) { texCache[k].dispose(); });
+      disposed = true; if (logoTex) logoTex.dispose();
+      try { if (refl && refl.getRenderTarget) refl.getRenderTarget().dispose(); if (keyL.shadow && keyL.shadow.map) keyL.shadow.map.dispose(); keyL.dispose && keyL.dispose(); gridH.geometry.dispose(); gridH.material.dispose(); filGeo.dispose(); filMat.dispose(); } catch (e3) {}
+      ctx.group.remove(root);
+      root.traverse(function (o) { if (o.material && o.material.map && o.material.map !== logoTex) o.material.map.dispose(); if (o.material && o.material.dispose && mats.indexOf(o.material) < 0) o.material.dispose(); if (o.geometry && geos.indexOf(o.geometry) < 0) o.geometry.dispose(); });
+      geos.forEach(function (g) { g.dispose(); }); mats.forEach(function (m) { m.dispose(); });
+    }
+  };
+});

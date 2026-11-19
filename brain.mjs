@@ -1,0 +1,1282 @@
+import { readFileSync, mkdirSync, writeFileSync, appendFileSync, existsSync, realpathSync, statSync, createReadStream, readdirSync, copyFileSync, rmSync } from "node:fs";
+import { resolve as pathResolve, extname as pathExt } from "node:path";
+import { WebSocketServer } from "ws";
+import http from "node:http";
+import os from "node:os";
+import { randomInt, randomBytes, timingSafeEqual } from "node:crypto";
+import { spawn as spawnProc, spawnSync } from "node:child_process";
+import { driverRun, makeStubDrive, makeRealDrive } from "./drive.mjs";
+import { makeLocalDrive, findDriveRoot } from "./drive-local.mjs";
+import { checkTool, WORK_ROOT, setReadRoots } from "./tools.mjs";
+import { paletteCheck as uiPaletteCheck, fontCheck as uiFontCheck } from "./scripts/ui-guard.mjs";
+// 18 Nov 2026, Founder Velocity Rule: QA is collected and attached to the Decision Card, never used to block a build.
+const qaFlagsOnce = (() => { let cache = null, at = 0; return () => { const now = Date.now(); if (cache && now - at < 15000) return cache;
+  let out = []; try { out = [...uiPaletteCheck().map((x) => "palette: " + x), ...uiFontCheck().map((x) => "font: " + x)]; } catch (e) { out = [`QA check could not run: ${e.message}`]; }
+  cache = out; at = now; return out; }; })();
+import { resolveLibrary, libraryPrompt, driveIdFrom, copyIntoWorkspace, insideAny, LIBRARY_FILE } from "./drive-library.mjs";
+import { projectFolder, saveStep, writeIndex } from "./deliverables.mjs";
+import { computeStats, contractSummary } from "./stats.mjs";
+import { portfolioRoot, listMedia, mediaResponse, listProjects, insights, listChannels, channelsSignature } from "./media.mjs";
+import { makeMediaCache } from "./mediacache.mjs";
+import { DELIVERABLES_ROOT } from "./deliverables.mjs";
+import { buildDeck, buildStepPdf, COMPOSER_PROMPT } from "./deck.mjs";
+import { resolveOutputs, publishFiles, makeLiveDocs, KNOWLEDGE_DIR } from "./outputs.mjs";
+import { recipientsFromBrief, cleanRecipients, sendDeckMail } from "./mail.mjs";
+import { makeHamza, loadWorld } from "./hamza.mjs";
+import { makeScout } from "./scout.mjs";
+import { makeRegister } from "./register.mjs";
+import { makeChannels, OWNER_FILE } from "./channels.mjs";
+import { makeGcal } from "./gcal.mjs";
+import { makeCodeBook, matchCode, trustDevice, deviceTrusted, OWNER_ROUTE, DEVICE_MS, DEVICES_FILE } from "./access.mjs";
+
+// Claude sign-in for the agents: a long-life token saved by `npm run claude-token` (lasts about a year).
+// Used only when no token is already set in the environment.
+const CLAUDE_TOKEN_FILE = process.env.CEREBRO_CLAUDE_TOKEN_FILE || ".cerebro-claude-token";
+if (!process.env.CLAUDE_CODE_OAUTH_TOKEN && existsSync(CLAUDE_TOKEN_FILE)) {
+  const t = readFileSync(CLAUDE_TOKEN_FILE, "utf8").trim();
+  if (t) { process.env.CLAUDE_CODE_OAUTH_TOKEN = t; console.log("Claude sign-in: using the saved Hamza token (.cerebro-claude-token)."); }
+}
+
+const STUB = process.env.CEREBRO_STUB === "1";
+const PORT = Number(process.env.PORT || 8787);
+let HAMZA = null;   // Hamza HQ door, set up once the brain is ready
+let SCOUT = null;
+const roster = JSON.parse(readFileSync("roster.json", "utf8"));
+mkdirSync("receipts", { recursive: true });
+
+const CONTRACT_DIR = process.env.CEREBRO_CONTRACTS || "contracts";
+const loadContract = (agent) => {
+  if (!agent.file) return null;
+  const p = `${CONTRACT_DIR}/${agent.file}`;
+  try { return existsSync(p) ? readFileSync(p, "utf8") : null; } catch { return null; }
+};
+const PLAN_MARK = "Return ONLY lines in the format CODE: task";
+const NO_PLAN = new Set(["KR", "DR", "GD"]);
+
+let query = null;
+if (!STUB) ({ query } = await import("@anthropic-ai/claude-agent-sdk"));
+
+let driveClient = null;
+async function getDrive() {
+  if (driveClient) return driveClient;
+  if (process.env.CEREBRO_DRIVE_STUB_DIR) driveClient = makeStubDrive(process.env.CEREBRO_DRIVE_STUB_DIR);
+  else if (findDriveRoot()) driveClient = makeLocalDrive(findDriveRoot());
+  else if (process.env.GOOGLE_ACCESS_TOKEN) driveClient = await makeRealDrive(process.env.GOOGLE_ACCESS_TOKEN);
+  else throw new Error("Drive is not connected: install Google Drive for desktop on this Mac, sign in, then restart the brain");
+  return driveClient;
+}
+// v1.25 the shared Drive library (drive-library.json): every agent reads it, nobody writes it. Re-checked every minute
+// because Google Drive for desktop can take a while to bring a new shortcut down.
+let LIB = [], OUT = null, OUT_READY = false;
+function refreshLibrary(log = false) {
+  const before = LIB.filter((f) => f.abs).length;
+  try { LIB = resolveLibrary(process.env.CEREBRO_DRIVE_STUB_DIR ? null : findDriveRoot()); } catch { LIB = []; }
+  setReadRoots([...LIB.map((f) => f.abs), KNOWLEDGE_DIR]);   // v1.26 the knowledge folder (live doc copies) is read only for agents too
+  OUT = resolveOutputs(process.env.CEREBRO_DRIVE_STUB_DIR ? null : findDriveRoot());
+  const ok = LIB.filter((f) => f.abs);
+  if (log || (OUT && !!OUT.abs !== OUT_READY)) { OUT_READY = !!(OUT && OUT.abs); if (OUT) console.log(`Drive outputs: ${OUT.name} ${OUT.abs ? "ready: every agent PDF and deck is filed there by project" : "not on this Mac yet, so PDFs stay in the deliverables folder"}`); }
+  if (log || ok.length !== before) for (const f of LIB) console.log(`Drive library: ${f.name} ${f.abs ? "ready (read only, all agents)" : "not on this Mac yet: add a shortcut to it in My Drive and let Google Drive for desktop sync"}`);
+}
+refreshLibrary(true); setInterval(() => refreshLibrary(false), 60e3).unref();
+
+function parseDriverTask(task) {
+  const t = String(task).trim();
+  const m = t.match(/^(FIND|READ|LIST|COPY)\s*:\s*(.+)$/is);
+  if (m) { const v = m[1].toUpperCase(), arg = m[2].trim().split("\n")[0].trim();
+    return v === "FIND" ? { verb: "find", name: arg } : v === "COPY" ? { verb: "copy", id: arg } : { verb: "read", id: arg }; }
+  // inside a chain Driver gets a whole brief: a Drive link in it is read, a library folder named in it is listed
+  const link = t.match(/https:\/\/(drive|docs)\.google\.com\/[^\s)>"']+/);
+  if (link) return { verb: "read", id: link[0] };
+  const named = LIB.find((f) => t.toLowerCase().includes(f.name.toLowerCase()));
+  if (named) return { verb: "read", id: `lib:${named.name}/` };
+  return null;
+}
+// lib:NAME/rel, a Drive link or id of a library folder, or an absolute path inside the library -> {f, rel}
+function libTarget(id) {
+  const s = String(id || "").trim();
+  let m = s.match(/^lib:([^/]+)\/?(.*)$/);
+  if (m) { const f = LIB.find((x) => x.name === m[1]); return f ? { f, rel: m[2] } : { missing: m[1] }; }
+  const did = driveIdFrom(s);
+  if (did) { const f = LIB.find((x) => x.id === did); return f ? { f, rel: "" } : { unknownId: did }; }
+  if (path_isAbs(s)) { const f = LIB.find((x) => x.abs && (s === x.abs || s.startsWith(x.abs + "/"))); if (f) return { f, rel: s.slice(f.abs.length + 1) }; }
+  return null;
+}
+const path_isAbs = (s) => s.startsWith("/");
+async function driverLibrary(req) {
+  if (req.verb === "find") {
+    const out = [];
+    for (const f of LIB.filter((x) => x.abs)) { try { (await makeLocalDrive(f.abs).search(req.name)).forEach((r) => out.push({ ...r, id: r.id.replace(/^local:/, `lib:${f.name}/`), library: f.name })); } catch {} }
+    return out;
+  }
+  const t = libTarget(req.id);
+  if (!t) return null;
+  if (t.unknownId) return { verb: req.verb, error: `That Drive link (${t.unknownId}) is not in the shared library. Add it to ${LIBRARY_FILE} with its path, and add a shortcut to it in My Drive so Google Drive for desktop brings it to this Mac.`,
+    library: LIB.map((f) => ({ name: f.name, ready: !!f.abs })) };
+  if (t.missing || !t.f.abs) return { verb: req.verb, error: `${t.missing || t.f.name} is in the library list but not on this Mac yet. Check Google Drive for desktop is signed in as the account that has the shortcut, and wait for it to sync.` };
+  if (req.verb === "copy") {
+    const src = t.rel ? pathResolve(t.f.abs, t.rel) : t.f.abs;
+    if (!insideAny(src, [t.f.abs])) throw new Error("Bad path");
+    const r = copyIntoWorkspace(src, WORK_ROOT);
+    return { verb: "copy", from: `lib:${t.f.name}/${t.rel}`, to: `workspace/${r.copied}`, files: r.files, bytes: r.bytes, note: "Copied. The original in Drive is unchanged; work on the copy." };
+  }
+  const r = await makeLocalDrive(t.f.abs).read("local:" + (t.rel || "."));
+  return { verb: "read", id: `lib:${t.f.name}/${t.rel}`, title: t.rel ? r.title : t.f.name, mimeType: r.mimeType, library: t.f.name,
+    text: typeof r.text === "string" ? r.text.replace(/id: local:/g, `id: lib:${t.f.name}/`).slice(0, 20000) : null, note: r.note };
+}
+
+const BRAIN_VERSION = "1.25";
+const PORTFOLIO = portfolioRoot();
+// v1.22 poster frames + web-safe copies for the Portfolio and Tarek widgets (written to .cache/media only)
+const MCACHE = PORTFOLIO ? makeMediaCache({ root: PORTFOLIO, onReady: () => pushStats() }) : null;
+// Hamza HQ, the ElevenLabs voice agent the stage talks to. Its key lives in .cerebro-voice-key (npm run voice-key), readable only by you.
+const HAMZA_AGENT_ID = process.env.HAMZA_AGENT_ID || "agent_7201m53ed3kred6ba17rvzmyv9q4";
+const VOICE_KEY_FILE = process.env.CEREBRO_VOICE_KEY_FILE || ".cerebro-voice-key";
+// The stage is served from this folder at http://localhost:PORT so the browser allows the camera.
+// Only these files and the vendor folder are served, read-only.
+const STATIC_FILES = new Set(["/stage.html", "/dist/stage.css", "/dist/stage.js", "/dist/boot.js", "/hamza-live.html", "/glove-lab.html", "/glove3d.js", "/avatars.js", "/assets/bg-reel.mp4", "/assets/fonts/JaapokkiSubtract-Regular.otf", "/assets/fonts/ArabicModern-Bold.otf", "/assets/fonts/JetBrainsMono-Regular.ttf", "/assets/fonts/Inter-Variable-latin.woff2", "/assets/fonts/Inter-Variable-latin-ext.woff2", "/assets/fonts/Cairo-Arabic-400.woff2", "/assets/fonts/Cairo-Arabic-600.woff2", "/assets/fonts/Cairo-Arabic-700.woff2", "/stage-2d.html", "/hands.js", "/assets/nojara-logo-white.png", "/assets/nojara-logo-deck.png",
+  ...["right-open", "right-point", "right-pinch", "left-pinch", "right-release"].map((n) => `/assets/gloves/${n}.webp`)]);
+
+// ---- who may connect ----
+// npm start          this Mac only (127.0.0.1:8787), no key needed on the Mac itself.
+// npm run share      also devices on the same Wi-Fi, behind a 6-digit code.
+// npm run online     also a second door, 127.0.0.1:8788, for an HTTPS tunnel (Tailscale Funnel).
+//                    Everything through that door needs the Hamza key. Nothing there is ever treated as local.
+const SHARE = process.env.CEREBRO_SHARE === "1";
+const ONLINE = process.env.CEREBRO_ONLINE === "1";
+const ONLINE_PORT = Number(process.env.CEREBRO_ONLINE_PORT || 8788);
+const HOST = SHARE ? "0.0.0.0" : "127.0.0.1";
+const CODE = SHARE ? String(process.env.CEREBRO_CODE || randomInt(100000, 1000000)) : null;
+const SESSION_MS = Number(process.env.CEREBRO_SESSION_MS || 12 * 3600 * 1000);
+// Frames allowed to embed the online stage: nojara.com and the Wix wrappers that host its embeds.
+const FRAME_ANCESTORS = process.env.CEREBRO_FRAME_ANCESTORS ||
+  "'self' https://nojara.com https://*.nojara.com https://*.wixsite.com https://*.wix.com https://*.filesusr.com https://*.parastorage.com";
+const KEY_FILE = process.env.CEREBRO_KEY_FILE || ".cerebro-key"; // tests point this elsewhere
+const KEY_ALPHABET = "ABCDEFGHJKMNPQRSTVWXYZ23456789"; // no 0/O, 1/I/L, U
+function makeKey() { const b = randomBytes(20); return Array.from(b, (x) => KEY_ALPHABET[x % KEY_ALPHABET.length]).join("").match(/.{5}/g).join("-"); }
+let KEY = null;
+if (ONLINE) {
+  KEY = process.env.CEREBRO_KEY || (existsSync(KEY_FILE) ? readFileSync(KEY_FILE, "utf8").trim() : "");
+  if (!KEY) { KEY = makeKey(); writeFileSync(KEY_FILE, KEY + "\n", { mode: 0o600 }); }
+  if (KEY.replace(/-/g, "").length < 16) { console.error("The Hamza key is too short. Delete .cerebro-key and start again."); process.exit(1); }
+}
+const normKey = (k) => String(k || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const SESSIONS = new Map(); // token -> { exp, door }
+const FAILS = new Map(), GLOBAL = { fails: [], until: 0 };
+const LOOPBACK = ["127.0.0.1", "::1", "::ffff:127.0.0.1"];
+// Only a direct request on the Mac's own door counts as local. The online door never does, whatever its headers say.
+const isLocal = (req) => !req.cerebroOnline && LOOPBACK.includes(req.socket.remoteAddress);
+const tokenOf = (req) => {
+  const c = (String(req.headers.cookie || "").match(/(?:^|;\s*)cerebro=([a-f0-9]{48})/) || [])[1];
+  const a = (String(req.headers.authorization || "").match(/^Bearer ([a-f0-9]{48})$/) || [])[1];
+  let q = null; try { q = new URL(req.url, "http://x").searchParams.get("t"); } catch {}
+  return c || a || (/^[a-f0-9]{48}$/.test(q || "") ? q : null);
+};
+function sessionOk(req) {
+  const t = tokenOf(req); if (!t) return false;
+  const s = SESSIONS.get(t); if (!s) return false;
+  if (Date.now() > s.exp) { SESSIONS.delete(t); return false; }
+  return s.door === (req.cerebroOnline ? "online" : "share") && (s.scope || "owner") === "owner";   // a partner session never counts as signed in
+}
+// v1.30 NO GATE (Tarek, 17 Nov: "remove the access gates, intro and direct to the hq"). While the file .hamza-no-gate exists, the online door asks for
+// nothing: no code, no key, no loader, no intro. Every visitor on the online door is treated as the owner and lands on the HQ stage.
+// This is his explicit choice and it is one file: delete it (npm run access-codes -- gate-on) and the key is asked for again.
+const NOGATE_FILE = process.env.HAMZA_NOGATE_FILE || ".hamza-no-gate";
+const noGate = () => { try { return existsSync(NOGATE_FILE); } catch { return false; } };
+const authed = (req) => isLocal(req) || ((req.cerebroOnline ? ONLINE : SHARE) && (sessionOk(req) || (!!req.cerebroOnline && noGate())));
+// A web page from another site must not be able to drive the brain through the browser.
+const originOk = (req) => { const o = req.headers.origin; if (!o || o === "null" || o.startsWith("file:")) return !req.cerebroOnline || !o || o === "null"; try { return new URL(o).host === req.headers.host; } catch { return false; } };
+const clientId = (req) => req.cerebroOnline ? "online:" + String(req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim() : req.socket.remoteAddress;
+function tryCode(req, code) {
+  const now = Date.now(), online = !!req.cerebroOnline, id = clientId(req), f = FAILS.get(id) || { n: 0, until: 0 };
+  if (online && now < GLOBAL.until) return { status: 429, body: "Too many wrong keys from the internet. Online login is paused for 15 minutes." };
+  if (now < f.until) return { status: 429, body: online ? "Too many wrong keys. Wait a minute." : "Too many wrong codes. Wait a minute." };
+  const want = online ? normKey(KEY) : String(CODE), got = online ? normKey(code) : String(code || "");
+  const a = Buffer.from(got.padEnd(32).slice(0, 32)), b = Buffer.from(want.padEnd(32).slice(0, 32));
+  if (!(timingSafeEqual(a, b) && got.length === want.length)) {
+    f.n++; if (f.n >= 5) { f.until = now + 60000; f.n = 0; } FAILS.set(id, f);
+    if (online) {
+      GLOBAL.fails = GLOBAL.fails.filter((t) => now - t < 600000); GLOBAL.fails.push(now);
+      if (GLOBAL.fails.length >= 20) { GLOBAL.until = now + 900000; GLOBAL.fails = []; console.log("ONLINE LOGIN PAUSED for 15 minutes: 20 wrong keys in 10 minutes."); }
+      console.log(`Wrong Hamza key from ${id}`);
+    }
+    return { status: 401, body: online ? "Wrong key" : "Wrong code" };
+  }
+  FAILS.delete(id);
+  if (online) console.log(`Online login accepted from ${id}`);
+  return ownerSession(req, online);
+}
+// A full owner session. Online, the long Hamza key also marks this device as trusted for 30 days, which is what lets the short owner code work on it later.
+function ownerSession(req, online, viaKey = true) {
+  const now = Date.now(), token = randomBytes(24).toString("hex"); SESSIONS.set(token, { exp: now + SESSION_MS, door: online ? "online" : "share", scope: "owner" });
+  const cookies = [online ? `cerebro=${token}; HttpOnly; Secure; SameSite=None; Partitioned; Path=/; Max-Age=${Math.floor(SESSION_MS / 1000)}`
+                          : `cerebro=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${Math.floor(SESSION_MS / 1000)}`];
+  if (online) {
+    cookies.push(PARTNER_CLEAR);   // an owner login ends any partner session on this device
+    if (viaKey && !deviceTrusted(deviceOf(req), DEVICES_FILE)) { try { cookies.push(`hamza_dev=${trustDevice(DEVICES_FILE)}; HttpOnly; Secure; SameSite=None; Partitioned; Path=/; Max-Age=${Math.floor(DEVICE_MS / 1000)}`); } catch (e) { console.log("Could not save the trusted device: " + e.message); } }
+  }
+  return { status: 200, headers: { "Set-Cookie": cookies, "Content-Type": "application/json", "Cache-Control": "no-store" }, body: JSON.stringify({ token, expires: SESSION_MS, scope: "owner" }) };
+}
+
+// ---- access codes (online door only): npm run access-codes ----
+// A partner code opens the public journey and nothing else. The owner code opens everything, but only on a device the long key has already verified.
+const CODEBOOK = makeCodeBook();
+const PARTNER_MS = 12 * 3600 * 1000;
+const PARTNER_CLEAR = "hamza_partner=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0";
+const deviceOf = (req) => (String(req.headers.cookie || "").match(/(?:^|;\s*)hamza_dev=([a-f0-9]{64})/) || [])[1] || null;
+// The partner route of this request, or null. Cookie only (never a header or a link), online door only, and only while the code it came from still stands.
+// v1.29 THE OPEN DOOR (Tarek, 17 Nov: "cancel the password"). While the file .hamza-open-door exists, a visitor on the online door needs no code:
+// they get the public journey as the route "guest", held to the same allowlist as a partner. The owner's stage is NOT opened by this: it still
+// needs the long Hamza key (or the owner code on a verified device). Delete the file (npm run access-codes -- close) to ask for codes again.
+const OPEN_FILE = process.env.HAMZA_OPEN_FILE || ".hamza-open-door";
+const doorOpen = () => { try { return existsSync(OPEN_FILE); } catch { return false; } };
+function partnerOf(req) {
+  if (!req.cerebroOnline) return null;
+  const guest = () => (doorOpen() && !authed(req) ? "guest" : null);
+  const t = (String(req.headers.cookie || "").match(/(?:^|;\s*)hamza_partner=([a-f0-9]{48})/) || [])[1]; if (!t) return guest();
+  const s = SESSIONS.get(t); if (!s || !String(s.scope || "").startsWith("partner:")) return guest();
+  if (Date.now() > s.exp) { SESSIONS.delete(t); return guest(); }
+  const route = s.scope.slice(8);
+  if (!CODEBOOK().some((e) => e.route === route && e.hash === s.hash)) { SESSIONS.delete(t); return guest(); }   // revoked or rotated
+  return route;
+}
+// THE partner allowlist: everything a partner session may ask for. Anything not listed here is refused with 403, in one place (top of handle, and the WebSocket doors).
+const PARTNER_MAY = new Set(["GET /api/public/roster", "GET /api/public/examples", "POST /api/public/plan", "GET /api/public/route",
+  "GET /api/whoami", "POST /api/access", "POST /api/access/leave", "GET /auth"]);   // the last four: knowing who you are, changing code, leaving, and the owner's own key
+function partnerMay(method, url) {
+  const m = method === "HEAD" ? "GET" : method;
+  if (PARTNER_MAY.has(m + " " + url)) return true;
+  if (m !== "GET") return false;
+  if (url.startsWith("/api/public/examples/")) return true;                    // the example files themselves, read only
+  let rel; try { rel = decodeURIComponent(url); } catch { return false; }
+  return rel === "/" || STATIC_FILES.has(rel) || (rel.startsWith("/vendor/") && !rel.startsWith("/vendor/env/"));   // the page itself: the same files anyone can load before signing in
+}
+const ACC_FAILS = new Map(), ACC_GLOBAL = { fails: [], until: 0 };
+const LEDGER_DIR = () => pathResolve(DELIVERABLES_ROOT, "_ledger");
+function accessLog(req, result) {   // time, address and result. Never the code.
+  const line = `${new Date().toISOString()}\t${clientId(req)}\t${result}`;
+  console.log("Access: " + line.replace(/\t/g, "  "));
+  try { mkdirSync(LEDGER_DIR(), { recursive: true }); appendFileSync(pathResolve(LEDGER_DIR(), "access.log"), line + "\n"); } catch {}
+}
+function readBody(req, max = 4096) {
+  return new Promise((resolve) => { let n = 0; const parts = [];
+    req.on("data", (d) => { n += d.length; if (n > 65536) { resolve(null); req.destroy(); } else if (n <= max) parts.push(d); });   // too long: still answered, never parsed
+    req.on("end", () => { if (n > max) return resolve(null); try { resolve(JSON.parse(Buffer.concat(parts).toString("utf8") || "{}")); } catch { resolve(null); } });
+    req.on("error", () => resolve(null)); });
+}
+const jsonOut = (res, code, obj, headers = {}) => { res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers }); res.end(JSON.stringify(obj)); };
+const MSG_WRONG = "That code didn't work. Ask Tarek for your code.", MSG_LOCKED = "Too many tries. Try again in 15 minutes.", MSG_DEVICE = "Owner access needs this device verified first";
+async function accessApi(req, res) {
+  const now = Date.now(), id = clientId(req), f = ACC_FAILS.get(id) || { fails: [], until: 0 };
+  if (now < f.until || now < ACC_GLOBAL.until) { accessLog(req, "locked"); return jsonOut(res, 429, { error: "locked", message: MSG_LOCKED }); }
+  const body = await readBody(req);
+  const code = body && typeof body.code === "string" ? body.code : "";
+  const hit = code ? await matchCode(code, CODEBOOK()) : null;
+  if (!hit) {   // 5 wrong tries from one address in 10 minutes, then 15 minutes locked. A right code does not wipe earlier wrong ones.
+    f.fails = f.fails.filter((t) => now - t < 600000); f.fails.push(now);
+    if (f.fails.length >= 5) { f.until = now + 900000; f.fails = []; }
+    ACC_FAILS.set(id, f);
+    ACC_GLOBAL.fails = ACC_GLOBAL.fails.filter((t) => now - t < 600000); ACC_GLOBAL.fails.push(now);
+    if (ACC_GLOBAL.fails.length >= 40) { ACC_GLOBAL.until = now + 900000; ACC_GLOBAL.fails = []; console.log("ACCESS CODES PAUSED for 15 minutes: 40 wrong codes in 10 minutes."); }
+    accessLog(req, "wrong");
+    return jsonOut(res, 401, { error: "wrong", message: MSG_WRONG });
+  }
+  if (hit.route === OWNER_ROUTE) {
+    if (!deviceTrusted(deviceOf(req), DEVICES_FILE)) { accessLog(req, "owner code refused: device not verified"); return jsonOut(res, 403, { error: "device", message: MSG_DEVICE }); }
+    accessLog(req, "ok owner");
+    const r = ownerSession(req, true, false); res.writeHead(r.status, r.headers); return res.end(r.body);
+  }
+  const token = randomBytes(24).toString("hex"); SESSIONS.set(token, { exp: now + PARTNER_MS, door: "online", scope: "partner:" + hit.route, hash: hit.hash });
+  accessLog(req, "ok partner:" + hit.route);
+  return jsonOut(res, 200, { scope: "partner", route: hit.route }, { "Set-Cookie": `hamza_partner=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${PARTNER_MS / 1000}` });
+}
+
+// ---- the public journey: the only data a partner session can read ----
+const EXAMPLES_DIR = pathResolve(process.env.HAMZA_EXAMPLES_DIR || "portfolio/UNMADE Examples");
+const EXAMPLE_STEPS = [[1, "Concepts"], [2, "PPM"], [3, "Shots"], [4, "Film"]];
+const EXAMPLE_TYPES = { ".mp4": "video", ".mov": "video", ".jpg": "image", ".jpeg": "image", ".png": "image", ".webp": "image", ".pdf": "pdf" };
+const EXAMPLE_LABEL = "Example work. Not a real client.";
+const MODELS_FILE = pathResolve(process.env.HAMZA_MODELS_FILE || "knowledge/hamza/HAMZA_20_Project_Models_QA_v0.1.txt");
+const GUIDE_FILE = process.env.HAMZA_GUIDE_FILE || ".hamza-guide-agent";
+const ROUTES_FILE = process.env.HAMZA_ROUTES_FILE || "access-routes.json";
+// the guide voice agent for partners. Never the owner agent: with no guide file, or the owner's id in it, partners get text only.
+function guideAgent() {
+  try { const id = existsSync(GUIDE_FILE) ? readFileSync(GUIDE_FILE, "utf8").trim() : ""; return /^agent_[a-z0-9]{10,60}$/.test(id) && id !== HAMZA_AGENT_ID ? id : null; } catch { return null; }
+}
+let MODELS = null, MODELS_STAMP = "";
+function loadModels() {   // the 20 project models, read from the text copy of the workbook (re-read only when the file changes)
+  let stamp = ""; try { const st = statSync(MODELS_FILE); stamp = st.mtimeMs + ":" + st.size; } catch { return []; }
+  if (MODELS && stamp === MODELS_STAMP) return MODELS;
+  const out = [], txt = readFileSync(MODELS_FILE, "utf8"), index = {};
+  for (const l of (txt.split(/^=+\nSHEET: Index\n=+\n/m)[1] || "").split(/^=+$/m)[0].split("\n")) { const c = l.split(" | "), m = c[0].match(/^(\d\d) /); if (m && c.length >= 3) index[m[1]] = { industry: c[1].trim(), buyer: c[2].trim() }; }
+  for (const block of txt.split(/^=+\nSHEET: /m).slice(1)) {
+    const lines = block.split("\n"), head = lines[0].trim(), m = head.match(/^(\d\d) (.+)$/); if (!m) continue;
+    const rows = lines.slice(2).map((l) => l.split(" | ")).filter((c) => c.length >= 3), get = (sec, q) => ((rows.find((c) => c[0] === sec && (!q || c[1].includes(q))) || [])[2] || "").trim();
+    const stages = rows.filter((c) => /^Workflow \d+$/.test(c[0])).map((c) => { const t = (c[1].match(/work: (.+?)\?\s*$/) || [])[1] || c[1], g = (c[2].match(/Gate: (.+?)(?:\.|$)/) || [])[1] || "";
+      return { n: Number(c[0].slice(9)), title: t.trim(), gate: g.trim() }; });
+    out.push({ id: m[1], name: m[2].trim(), industry: (index[m[1]] || {}).industry || "", who: (index[m[1]] || {}).buyer || "", title: (lines.find((l, i) => i > 1 && l.trim() && !l.includes(" | ")) || "").trim(), asks: get("Purpose", "ask for"), buyer: get("Purpose", "who pays"), problem: get("Problem"),
+      inputs: get("Inputs"), stages, people: get("RACI"), specialists: get("Agents"), outputs: get("Outputs"), controls: get("Controls"), pilot: get("Pilot") });
+  }
+  MODELS = out; MODELS_STAMP = stamp; return out;
+}
+const STOP = new Set("a an and the of for to in on with my our your we i want need build make create would like new that this is it be can how help me us from by or as at into app system platform tool business company".split(" "));
+// everyday words for a model's industry, so "a film" or "an ad" finds advertising and "a shop" finds retail
+const ALSO = { film: "advertising", video: "advertising", commercial: "advertising", advert: "advertising", ads: "advertising", tvc: "advertising", shop: "retail", store: "retail", school: "education", course: "education",
+  hotel: "hospitality", restaurant: "food", clinic: "healthcare", hospital: "healthcare", factory: "manufacturing", concert: "events", festival: "events", song: "music", album: "music", newspaper: "news", magazine: "news", bank: "banking" };
+const words = (t) => String(t || "").toLowerCase().replace(/\b([a-z]+)\b/g, (w) => ALSO[w] ? w + " " + ALSO[w] : w).replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w)).map((w) => w.replace(/(ing|ers|er|es|s)$/, ""));
+// A draft workflow for what the visitor typed: the closest of the 20 project models, read straight from the workbook. No agent runs, no tool is called, nothing is written.
+// Everyday words people use for each model (the workbook names a newsroom; people say "newspaper"). Still word matching, not reasoning.
+const MODEL_WORDS = { "01": "film ad advert advertisement commercial campaign video tvc brand launch promo content shoot", "02": "newspaper news journalist journalism editor magazine publication press reporter", "03": "bank banking outage resilience",
+  "04": "course school university lesson teach teacher curriculum class education", "05": "event concert festival conference wedding exhibition show ceremony", "06": "song album single music artist label release track ep",
+  "07": "furniture sofa chair kitchen cabinet", "08": "cable tender bid", "09": "export shipment abroad", "10": "construction building contractor site", "11": "compound community residents estate developer", "12": "apprentice apprenticeship vocational trainee",
+  "13": "hotel guest hospitality resort", "14": "shop store retail ecommerce catalogue", "15": "clinic referral hospital patient", "16": "logistics freight delivery warehouse", "17": "government citizen ministry municipality",
+  "18": "rail train metro railway", "19": "food catering restaurant bakery", "20": "supplier factory manufacturer sme" };
+const MODEL_ALIAS = Object.fromEntries(Object.entries(MODEL_WORDS).map(([id, t]) => [id, new Set(words(t))]));
+function draftPlan(want, modelId) {
+  const models = loadModels(); if (!models.length) return { error: "The project models are not on this Mac." };
+  const index = models.map((m) => ({ id: m.id, name: m.name, title: m.title }));
+  let pick = modelId ? models.find((m) => m.id === modelId) : null, matched = !!pick;
+  if (!pick) { const w = new Set(words(want)); let best = 0;
+    for (const m of models) { const name = new Set(words(m.name + " " + m.title + " " + m.industry + " " + m.who)), rest = new Set(words(m.asks + " " + m.buyer + " " + m.problem + " " + m.outputs + " " + m.inputs + " " + m.stages.map((s) => s.title).join(" ")));
+      const alias = MODEL_ALIAS[m.id] || new Set(); let sc = 0; for (const x of w) sc += alias.has(x) ? 4 : name.has(x) ? 3 : rest.has(x) ? 1 : 0;
+      if (sc > best) { best = sc; pick = m; } }
+    matched = best > 0; }
+  if (!pick) return { status: "no_match", note: "None of the 20 proposed models is close to that yet. Pick the nearest one to see how a draft looks.", models: index };
+  return { status: "draft", label: "Draft plan. Proposed, not built, not tested.", matched, model: { id: pick.id, name: pick.name, title: pick.title }, asks: pick.asks, starts_with: pick.inputs,
+    stages: pick.stages, people: pick.people, specialists: pick.specialists, outputs: pick.outputs, controls: pick.controls, first_proof: pick.pilot,
+    note: "This is a proposed workflow from HAMZA's project models. Nothing has run and nothing was saved.", models: index };
+}
+function exampleFiles() {
+  return EXAMPLE_STEPS.map(([n, name]) => { const dir = pathResolve(EXAMPLES_DIR, `${n} ${name}`); let files = [];
+    try { files = readdirSync(dir, { withFileTypes: true }).filter((e) => e.isFile() && !e.name.startsWith(".") && EXAMPLE_TYPES[pathExt(e.name).toLowerCase()]).map((e) => e.name).sort((a, b) => a.localeCompare(b, "en", { numeric: true }))
+      .map((f) => ({ name: f.replace(/\.[^.]+$/, ""), kind: EXAMPLE_TYPES[pathExt(f).toLowerCase()], url: `/api/public/examples/${n}/${encodeURIComponent(f)}` })); } catch {}
+    return { n, name, files }; });
+}
+function sendFile(req, res, file, type, extra = {}) {
+  const size = statSync(file).size, rg = req.headers.range && String(req.headers.range).match(/bytes=(\d*)-(\d*)/), head = { "Content-Type": type, "Cache-Control": "no-store", "Accept-Ranges": "bytes", "X-Content-Type-Options": "nosniff", ...extra };
+  if (rg && (rg[1] || rg[2])) { let a = rg[1] ? +rg[1] : size - +rg[2], b = rg[1] && rg[2] ? +rg[2] : size - 1; a = Math.max(0, a); b = Math.min(size - 1, b);
+    if (a > b) { res.writeHead(416, { "Content-Range": `bytes */${size}` }); return res.end(); }
+    res.writeHead(206, { ...head, "Content-Range": `bytes ${a}-${b}/${size}`, "Content-Length": b - a + 1 }); return req.method === "GET" ? createReadStream(file, { start: a, end: b }).pipe(res) : res.end(); }
+  res.writeHead(200, { ...head, "Content-Length": size }); return req.method === "GET" ? createReadStream(file).pipe(res) : res.end();
+}
+async function publicApi(req, res, url, route) {
+  const what = url.slice(12);
+  if (what === "route") { let info = {}; try { info = (JSON.parse(readFileSync(ROUTES_FILE, "utf8")) || {})[route] || {}; } catch {}
+    return jsonOut(res, 200, { route: route || OWNER_ROUTE, name: String(info.name || route || OWNER_ROUTE).slice(0, 60), welcome: String(info.welcome || "Welcome to HAMZA.").slice(0, 200), label: EXAMPLE_LABEL, voice: guideAgent(), open: route === "guest" }); }
+  if (what === "roster") return jsonOut(res, 200, { label: EXAMPLE_LABEL, agents: roster.agents.map((a) => ({ code: a.code, name: a.name, role: a.role, delivers: String(a.contract || "").split(/(?<=\.)\s/)[0] })) });
+  if (what === "examples") return jsonOut(res, 200, { label: EXAMPLE_LABEL, steps: exampleFiles() });
+  if (what.startsWith("examples/")) {
+    let parts; try { parts = what.slice(9).split("/").map(decodeURIComponent); } catch { parts = []; }
+    const step = EXAMPLE_STEPS.find(([n]) => String(n) === parts[0]), name = parts[1] || "", type = EXAMPLE_TYPES[pathExt(name).toLowerCase()];
+    if (parts.length !== 2 || !step || !type || name.startsWith(".") || /[\/\\\0]/.test(name)) { res.writeHead(404); return res.end("Not found"); }
+    const abs = pathResolve(EXAMPLES_DIR, `${step[0]} ${step[1]}`, name);
+    let real; try { real = realpathSync(abs); } catch { res.writeHead(404); return res.end("Not found"); }
+    if (!real.startsWith(realpathSync(EXAMPLES_DIR) + "/") || !statSync(real).isFile()) { res.writeHead(403); return res.end("Not allowed"); }
+    return sendFile(req, res, real, STATIC_TYPES[pathExt(name).toLowerCase()] || (pathExt(name).toLowerCase() === ".mov" ? "video/quicktime" : "application/octet-stream"), { "Content-Disposition": "inline" });
+  }
+  if (what === "plan") { const b = await readBody(req); if (!b) return jsonOut(res, 400, { error: "Send {want} as JSON." });
+    return jsonOut(res, 200, draftPlan(String(b.want || "").slice(0, 600), /^\d\d$/.test(String(b.model || "")) ? String(b.model) : null)); }
+  return jsonOut(res, 404, { error: "Unknown" });
+}
+const STATIC_TYPES = { ".otf": "font/otf", ".woff2": "font/woff2", ".ttf": "font/ttf", ".pdf": "application/pdf", ".png": "image/png", ".webp": "image/webp", ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css; charset=utf-8", ".mjs": "text/javascript", ".wasm": "application/wasm",
+                       ".task": "application/octet-stream", ".txt": "text/plain; charset=utf-8", ".map": "application/json", ".mp4": "video/mp4",
+                       ".json": "application/json", ".glb": "model/gltf-binary", ".gltf": "model/gltf+json", ".bin": "application/octet-stream", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+                       ".svg": "image/svg+xml", ".stl": "model/stl", ".obj": "text/plain; charset=utf-8", ".mtl": "text/plain; charset=utf-8", ".hdr": "application/octet-stream", ".ktx2": "image/ktx2" };
+const HERE = realpathSync(".");
+function staticResponse(url) {
+  if (url === "/" ) url = "/stage.html";
+  let rel; try { rel = decodeURIComponent(url); } catch { return null; }
+  if (!STATIC_FILES.has(rel) && !rel.startsWith("/vendor/")) return null;
+  const abs = pathResolve(HERE, "." + rel);
+  if (!abs.startsWith(HERE + "/") || !existsSync(abs)) return { status: 404, headers: {}, body: "Not found" };
+  const real = realpathSync(abs);
+  if (!real.startsWith(HERE + "/vendor/") && !STATIC_FILES.has("/" + real.slice(HERE.length + 1))) return { status: 403, headers: {}, body: "Not allowed" };
+  const type = STATIC_TYPES[pathExt(real)];
+  if (!type || !statSync(real).isFile()) return { status: 403, headers: {}, body: "Not allowed" };
+  return { status: 200, headers: { "Content-Type": type, "Cache-Control": "no-cache", "Accept-Ranges": "bytes" }, file: real };
+}
+function handle(req, res) {
+  const PARTNER = partnerOf(req);
+  // ONE check for everything a partner session touches: if it is not on the allowlist it is refused here, before any route runs.
+  if (PARTNER && !partnerMay(req.method, (req.url || "/").split("?")[0])) { res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }); return res.end("Not available on a partner session"); }
+  { const u = (req.url || "").split("?")[0];
+    // Hamza HQ (ElevenLabs) calls these with its own key; they are not part of the stage.
+    if (u.startsWith("/hamza/")) return HAMZA ? HAMZA.handler(req, res, u.slice(7).replace(/[^a-z_]/g, "")) : (res.writeHead(503), res.end()); }
+  const url = (req.url || "/").split("?")[0];
+  if (req.cerebroOnline) {
+    res.setHeader("Content-Security-Policy", `frame-ancestors ${FRAME_ANCESTORS}`);
+    res.setHeader("Referrer-Policy", "no-referrer"); res.setHeader("X-Content-Type-Options", "nosniff");
+  } else res.setHeader("Content-Security-Policy", "frame-ancestors 'self'");
+  const POSTS = req.method === "POST" && (url === "/api/access" || url === "/api/access/leave" || url === "/api/public/plan");
+  if (req.method !== "GET" && req.method !== "HEAD" && !POSTS) { res.writeHead(405); return res.end(); }
+  if (!originOk(req)) { res.writeHead(403); return res.end("Not allowed from another site"); }
+  if (url === "/api/access" || url === "/api/access/leave") {
+    if (!req.cerebroOnline || !ONLINE) { res.writeHead(404); return res.end("Access codes work on the online door only"); }
+    if (req.method !== "POST") { res.writeHead(405); return res.end(); }
+    if (url === "/api/access/leave") { const t = (String(req.headers.cookie || "").match(/(?:^|;\s*)hamza_partner=([a-f0-9]{48})/) || [])[1]; if (t) SESSIONS.delete(t); return jsonOut(res, 200, { ok: true }, { "Set-Cookie": PARTNER_CLEAR }); }
+    return void accessApi(req, res).catch(() => { try { res.writeHead(500); res.end(); } catch {} });
+  }
+  if (url.startsWith("/api/public/")) {
+    if (!PARTNER && !authed(req)) { res.writeHead(401); return res.end("Access code needed"); }
+    if ((url === "/api/public/plan") !== (req.method === "POST")) { res.writeHead(405); return res.end(); }
+    return void publicApi(req, res, url, PARTNER).catch(() => { try { res.writeHead(500); res.end(); } catch {} });
+  }
+  if (PARTNER && url === "/api/whoami") return jsonOut(res, 200, { local: false, share: SHARE, online: true, authed: false, journey: true, scope: "partner", route: PARTNER });
+  if (url === "/api/whoami") { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify({ local: isLocal(req), share: SHARE, online: !!req.cerebroOnline, authed: authed(req), journey: !!req.cerebroOnline && !noGate(), scope: authed(req) ? "owner" : null, version: BRAIN_VERSION, web: WEB_AGENTS.size, gcal: GCAL ? GCAL.state().linked : false })); }
+  if (url === "/auth") {
+    if (!(req.cerebroOnline ? ONLINE : SHARE)) { res.writeHead(404); return res.end("Sharing is off"); }
+    const r = tryCode(req, new URL(req.url, "http://x").searchParams.get("code"));
+    res.writeHead(r.status, r.headers || {}); return res.end(r.body || "");
+  }
+  if ((url.startsWith("/media/") || url.startsWith("/api/") || url.startsWith("/deck/")) && !authed(req)) { res.writeHead(401); return res.end("Access code needed"); }
+  if (url.startsWith("/deck/")) {
+    // /deck/<project folder>/HAMZA-<name>.pdf|.html  (decks only, inside the deliverables folder)
+    let parts; try { parts = decodeURIComponent(url).split("/").filter(Boolean); } catch { parts = []; }
+    const ok = parts.length === 3 && /^[A-Za-z0-9._-]+$/.test(parts[1]) && /^(CEREBRO|HAMZA)-[A-Za-z0-9._-]+\.(pdf|html)$/.test(parts[2]);
+    const abs = ok ? pathResolve(DELIVERABLES_ROOT, parts[1], parts[2]) : null;
+    if (!abs || !abs.startsWith(DELIVERABLES_ROOT + "/") || !existsSync(abs)) { res.writeHead(404); return res.end("Not found"); }
+    res.writeHead(200, { "Content-Type": STATIC_TYPES[pathExt(abs)], "Cache-Control": "no-store", "Content-Disposition": `inline; filename="${parts[2]}"` });
+    return req.method === "GET" ? createReadStream(abs).pipe(res) : res.end();
+  }
+  if (url.startsWith("/media/")) {
+    const r = mediaResponse(PORTFOLIO, url, req.headers.range);
+    res.writeHead(r.status, r.headers);
+    if (r.stream && req.method === "GET") return r.stream.pipe(res);
+    return res.end(r.body || "");
+  }
+  if (url.startsWith("/api/mcache/")) return MCACHE ? MCACHE.serve(req, res, url) : (res.writeHead(404), res.end());
+  if (url === "/api/scoutimg") return SCOUT ? SCOUT.image(req, res) : (res.writeHead(503), res.end());
+  const st = staticResponse(url);
+  if (st) {   // v1.27 byte ranges: Safari will not play a video (the El Generator hologram) from a server that cannot send part of a file
+    if (st.file) { const size = statSync(st.file).size, rg = req.headers.range && String(req.headers.range).match(/bytes=(\d*)-(\d*)/);
+      if (rg && (rg[1] || rg[2])) { let a = rg[1] ? +rg[1] : size - +rg[2], b = rg[1] && rg[2] ? +rg[2] : size - 1; a = Math.max(0, a); b = Math.min(size - 1, b);
+        if (a > b) { res.writeHead(416, { "Content-Range": `bytes */${size}` }); return res.end(); }
+        res.writeHead(206, { ...st.headers, "Content-Range": `bytes ${a}-${b}/${size}`, "Content-Length": b - a + 1 }); return req.method === "GET" ? createReadStream(st.file, { start: a, end: b }).pipe(res) : res.end(); }
+      res.writeHead(200, { ...st.headers, "Content-Length": size }); return req.method === "GET" ? createReadStream(st.file).pipe(res) : res.end(); }
+    res.writeHead(st.status, st.headers); return res.end(st.body || ""); }
+  if (url === "/api/world") { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(loadWorld())); }
+  if (url === "/api/voice") {
+    // Hamza's voice button on the stage. The ElevenLabs key stays on this Mac; the page only gets a one-time link that expires in minutes.
+    const key = existsSync(VOICE_KEY_FILE) ? readFileSync(VOICE_KEY_FILE, "utf8").trim() : (process.env.ELEVENLABS_API_KEY || "");
+    const send = (code, obj) => { res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(obj)); };
+    if (!key) return send(503, { error: "Hamza's voice key is not set on the Mac. Run npm run voice-key, then restart the brain." });
+    fetch(`https://api.elevenlabs.io/v1/convai/conversation/get-signed-url?agent_id=${HAMZA_AGENT_ID}`, { headers: { "xi-api-key": key }, signal: AbortSignal.timeout(10000) })
+      .then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok || !j.signed_url) throw new Error(r.status === 401 ? "ElevenLabs refused the voice key. Run npm run voice-key again." : "ElevenLabs did not answer (" + r.status + ")."); send(200, { signedUrl: j.signed_url }); })
+      .catch((e) => { console.log("Hamza voice: " + e.message); send(502, { error: e.message }); });
+    return;
+  }
+  if (url.startsWith("/api/reg/")) return regApi(req, res, url.slice(9));
+  if (url.startsWith("/dfile/") || url.startsWith("/wfile/")) return fileResponse(req, res, url);
+  if (url === "/api/overview") { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(overviewEvent())); }
+  res.writeHead(404); res.end("Not found");
+}
+// v1.23 read-only data for the stage panels (projects, board, calendar, morning brief, crew)
+function regApi(req, res, what) {
+  const q = new URL(req.url, "http://x").searchParams, out = (code, obj) => { res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(obj)); };
+  try {
+    if (what === "snapshot") return out(200, REG.snapshot());
+    if (what === "project") { const d = REG.detail(q.get("id")); return d ? out(200, d) : out(404, { error: "No such project" }); }
+    if (what === "board") return out(200, { columns: REG.taskBoard(q.get("project") || null) });
+    if (what === "calendar") { const base = REG.dateOp({ action: "list", from: q.get("from") || undefined, days: q.get("days") || 42 });
+      return GCAL.events(base.from, base.days).then((g) => { base.items = [...base.items, ...g].sort((a, b) => (a.date + (a.time || "99")).localeCompare(b.date + (b.time || "99"))); base.google = GCAL.state(); out(200, base); }, () => out(200, base)); }
+    if (what === "brief") { const mb = REG.morningBrief({}); return GCAL.events(mb.date, 1).then((g) => { mb.google_today = g; out(200, mb); }, () => out(200, mb)); }
+    if (what === "insights") return out(200, { ...REG.insights(), team: insights(computeStats("receipts", roster, { includeStub: STUB }), "receipts", { waiting: held.size }) });
+    if (what === "crew") { const c = HAMZA && HAMZA.crew ? HAMZA.crew(q.get("code")) : null; return c ? out(200, c) : out(404, { error: "No such agent" }); }
+    if (what === "waiting") return out(200, { held: [...held.keys()] });
+    if (what === "review") {   // v1.26 the review stack: every approval waiting, then every question, oldest first, each with its checkpoint
+      const items = [];
+      for (const [id, h] of held) { const c = readCheckpoint(id) || { chainId: id, task: h.task, project: h.project, total: (h.agents || []).length, done: (h.agents || []).length, gate: { kind: "approval" }, steps: (h.agents || []).map((c2, k) => ({ n: k + 1, code: c2, name: (roster.agents.find((a) => a.code === c2) || {}).name || c2, state: "done" })) };
+        items.push({ ...c, gate: { ...(c.gate || {}), kind: "approval" }, waiting_since: h.at || null }); }
+      const oq = openQuestions();
+      for (const t of trail.values()) if (t.cp && t.cp.gate && t.cp.gate.kind === "question" && !items.some((x) => x.chainId === t.cp.chainId)) items.push({ ...t.cp, q: oq.find((x) => x.chainId === t.cp.chainId) || null });
+      for (const x of oq) if (!items.some((it) => it.q && it.q.id === x.id)) items.push({ chainId: x.id, q: x, task: x.task, project: x.project || (REG && x.chainId && (REG.projectOfChain(x.chainId) || {}).name) || "", total: 1, done: 1,
+        steps: [{ n: 1, code: x.code, name: x.name, state: "asking" }], gate: { kind: "question", agent: x.name, question: x.question, at: x.at }, waiting_since: x.at });
+      items.sort((x, y) => String(x.waiting_since || x.at || "").localeCompare(String(y.waiting_since || y.at || "")));
+      return out(200, { items });
+    }
+    if (what === "checkpoint") { const c = readCheckpoint(String(q.get("chain") || "")); return c ? out(200, c) : out(404, { error: "No checkpoint for that chain" }); }
+    if (what === "envcp") {   // v1.26 the newest checkpoint of an environment's project, live or finished, so its world always shows real work
+      const env = String(q.get("env") || "").toLowerCase().trim(); if (!env) return out(400, { error: "env is required" });
+      let best = null;
+      for (const id of new Set([...trail.keys(), ...Object.keys(CPI)])) { const c = readCheckpoint(id); if (!c || !c.project) continue;
+        const pj = String(c.project).toLowerCase(); if (!pj.includes(env) && !env.includes(pj)) continue;
+        if (!best || String(c.at || "") > String(best.at || "")) best = c; }
+      return best ? out(200, best) : out(404, { error: "No work in this environment yet" });
+    }
+  } catch (e) { return out(500, { error: String(e.message || e) }); }
+  return out(404, { error: "Unknown" });
+}
+// v1.23 the file viewer: any file inside a deliverables project folder, or a file an agent wrote in the workspace. Read only.
+const VIEW_TYPES = { ".md": "text/plain; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".json": "application/json", ".csv": "text/plain; charset=utf-8", ".pdf": "application/pdf", ".html": "text/html; charset=utf-8", ".svg": "image/svg+xml",
+  ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".mp4": "video/mp4", ".mov": "video/quicktime", ".webm": "video/webm", ".mp3": "audio/mpeg", ".wav": "audio/wav" };
+function fileResponse(req, res, url) {
+  let rel; try { rel = decodeURIComponent(url.slice(7)); } catch { res.writeHead(400); return res.end(); }
+  const base = url.startsWith("/dfile/") ? DELIVERABLES_ROOT : WORK_ROOT;
+  if (/(^|\/)\.|\0/.test(rel) || rel.includes("..")) { res.writeHead(403); return res.end("Not allowed"); }
+  const abs = pathResolve(base, rel), type = VIEW_TYPES[pathExt(abs).toLowerCase()];
+  if (!abs.startsWith(base + "/") || !type || !existsSync(abs)) { res.writeHead(404); return res.end("Not found"); }
+  let real; try { real = realpathSync(abs); } catch { res.writeHead(404); return res.end(); }
+  if (!real.startsWith(realpathSync(base) + "/") || !statSync(real).isFile()) { res.writeHead(403); return res.end("Not allowed"); }
+  const size = statSync(real).size, rg = req.headers.range && String(req.headers.range).match(/bytes=(\d*)-(\d*)/);
+  const head = { "Content-Type": type, "Cache-Control": "no-store", "Accept-Ranges": "bytes", "X-Content-Type-Options": "nosniff", ...(type.startsWith("text/html") ? { "Content-Security-Policy": "sandbox allow-same-origin" } : {}) };
+  if (rg && (rg[1] || rg[2])) { let a = rg[1] ? +rg[1] : size - +rg[2], b = rg[1] && rg[2] ? +rg[2] : size - 1; a = Math.max(0, a); b = Math.min(size - 1, b);
+    if (a > b) { res.writeHead(416, { "Content-Range": `bytes */${size}` }); return res.end(); }
+    res.writeHead(206, { ...head, "Content-Range": `bytes ${a}-${b}/${size}`, "Content-Length": b - a + 1 }); return req.method === "GET" ? createReadStream(real, { start: a, end: b }).pipe(res) : res.end(); }
+  res.writeHead(200, { ...head, "Content-Length": size }); return req.method === "GET" ? createReadStream(real).pipe(res) : res.end();
+}
+const server = http.createServer(handle);
+// The WebSocket is the whole stage: owner sessions only. A partner session is refused with 403, anyone else with 401.
+function wsDoor(online) { return ({ req }, done) => { if (online) req.cerebroOnline = true;
+  if (partnerOf(req)) return done(false, 403, "Not available on a partner session");
+  done(authed(req) && originOk(req), 401, "Access code needed"); }; }
+const wss = new WebSocketServer({ server, maxPayload: 24 * 1024 * 1024, verifyClient: wsDoor(false) });
+// The online door: same stage, same brain, but every request is marked as coming from outside.
+const onlineServer = ONLINE ? http.createServer((req, res) => { req.cerebroOnline = true; handle(req, res); }) : null;
+const wssOnline = ONLINE ? new WebSocketServer({ server: onlineServer, maxPayload: 24 * 1024 * 1024, verifyClient: wsDoor(true) }) : null;
+const send = (event) => {
+  // v1.23 events about a chain carry its project, so the stage can open it from a preview card
+  if (REG && event.chainId && !event.projectId && /^(hold|chain_stopped|deck_ready|approved|sent_back)$/.test(event.type)) { const pr = REG.projectOfChain(event.chainId); if (pr) { event.projectId = pr.id; event.projectName = pr.name; } }
+  const msg = JSON.stringify({ at: new Date().toISOString(), ...event });
+  for (const w of [wss, wssOnline]) if (w) w.clients.forEach((c) => c.readyState === 1 && c.send(msg));
+  console.log(msg);
+  if (HAMZA) try { HAMZA.onEvent(event); } catch {}
+  if (REG) try { REG.onEvent(event); } catch {}
+  if (event.type === "register" && GCAL) try { GCAL.soon(); } catch {}
+};
+// v1.23 the project register: projects, tasks, dates, files, approvals (deliverables/_register/register.json)
+let REG = null, GCAL = null, CH = null; REG = makeRegister({ root: DELIVERABLES_ROOT, roster, send: (e) => send(e) });
+// v1.24 Google Calendar link (npm run gcal-setup) and Hamza's channels: stage calls, WhatsApp owner check, last-call recall
+GCAL = makeGcal({ root: DELIVERABLES_ROOT, dates: () => REG.syncDates(), log: (m) => console.log(m) });
+CH = makeChannels({ keyFile: VOICE_KEY_FILE, agentId: HAMZA_AGENT_ID, root: DELIVERABLES_ROOT, send: (e) => send(e) });
+if (!STUB) { GCAL.soon(8000); setInterval(() => GCAL.sync(), 10 * 60e3).unref(); }
+// v1.26 live Google Docs (drive-library.json "live_docs") through the same Google bridge, kept as read-only copies in knowledge/
+const LIVE = makeLiveDocs({ fetchDoc: (id) => GCAL.readDoc(id), appendDoc: (id, text) => GCAL.appendDoc(id, text), log: (m) => console.log(m) });
+LIVE.refresh().then((st) => { for (const d of LIVE.docs()) { const x = st[d.name] || {}; console.log(`Live doc ${d.name}: ${x.source === "live" ? "read from Google" : x.source === "saved copy" ? "using the saved copy (link Google with npm run gcal-setup)" : "not available yet (npm run gcal-setup)"}, for ${(d.agents || []).join(", ")}`); } }).catch(() => {});
+setInterval(() => LIVE.refresh().catch(() => {}), 10 * 60e3).unref();
+// v1.26 every agent's output becomes a PDF (NJR_SYS_26 Vertical) and is filed in Projects 26 on Drive; the brain writes, agents never do
+function fileToDrive(chainId, t, files, task, project, what) {
+  const ok = files.filter(Boolean); if (!ok.length) return null;
+  // the register knows which project a chain belongs to even when the brief did not name it
+  if (!project) { try { project = REG.projectOfChain(chainId)?.name || null; } catch {} }
+  try { const r = publishFiles(OUT && OUT.abs, { project, task, chainId }, ok);
+    if (r.ok) { t.driveDir = r.dir; send({ type: "drive_filed", chainId, folder: r.dir, files: r.copied.map((f) => f.split("/").pop()), what }); }
+    else if (!t.driveWarned) { t.driveWarned = true; send({ type: "drive_filed", chainId, ok: false, message: r.reason }); }
+    return r; } catch (e) { send({ type: "drive_filed", chainId, ok: false, message: "Could not file in Projects 26: " + String(e.message || e).slice(0, 160) }); return null; }
+}
+function stepPdf(chainId, t, step, task, project) {
+  t.pdfs = t.pdfs || [];
+  if (!project) { try { project = REG.projectOfChain(chainId)?.name || null; } catch {} }
+  const p = buildStepPdf({ dir: t.dir, step, task, chainId, project })
+    .then((r) => { send({ type: "step_pdf", chainId, agent: step.agent, pdf: r.pdfFile ? r.pdfFile.split("/").pop() : null, note: r.note });
+      t.assets = t.assets || {}; t.assets[step.step] = { pdf: r.pdfFile || r.htmlFile, thumb: r.thumbFile }; checkpoint(chainId);
+      fileToDrive(chainId, t, [r.pdfFile || r.htmlFile], task, project, `${step.agent}'s PDF`); return r; })
+    .catch((e) => { send({ type: "step_pdf", chainId, agent: step.agent, pdf: null, note: String(e).slice(0, 160) }); return null; });
+  t.pdfs.push(p); return p;
+}
+let STAGE_STATE = { at: null, panels: [], selected: {} };   // what Tarek has open on the stage, so Hamza knows
+
+// v1.21 each agent also follows its NOJARA_HQ_26 operating guide (role-specific sections, contracts/guides/<CODE>.txt)
+const guideFor = (agent) => { try { const f = pathResolve(CONTRACT_DIR, "guides", `${agent.code}.txt`); return existsSync(f) ? readFileSync(f, "utf8") : ""; } catch { return ""; } };
+// research, design and motion agents get the web; design and motion agents also write real files
+const WEB_AGENTS = new Set(["BL", "DW", "AM", "SM", "HS", "BI", "FK", "KT", "MN", "EG", "MU", "RS", "HR", "WS", "BN", "KR", "GD", "ZB"]);
+const MAKER_AGENTS = new Set(["RS", "HR", "MU", "EG"]);
+// research agents and the checks that stop an empty research chain from reaching Tarek as a polished PDF
+const RESEARCH_CODES = new Set(["BL", "DW", "AM", "BI", "MN", "SM", "HS"]);
+const looksLikeResearch = (t) => /research|find out|look ?up|profile|case stud|competit|benchmark|who is|what is|analy[sz]|investigat|بحث|ابحث|دور|مين|اعرف/i.test(String(t || ""));
+const urlsOf = (t) => [...new Set((String(t || "").match(/https?:\/\/[^\s<>"'`)\]|,]+/g) || []).map((u) => u.replace(/[.;:!?]+$/, "")))];
+const freshUrls = (out, task) => { const known = new Set(urlsOf(task)); return urlsOf(out).filter((u) => !known.has(u)); };
+const DELIVERY_RULES = `\n\nHOW YOU DELIVER (applies to every task):
+- Do the work, do not describe it. Research means you search and open real pages now; design means you produce the actual file now.
+- Deliver in the exact format your operating guide names (for Bilal: a claim ledger with claim, source URL, retrieval date, status and confidence, plus the five-part signature). Tables are plain text tables.
+- Every fact carries its source URL and the date you retrieved it. No source, no claim. Label anything estimated or generated.
+- Never return an empty answer. If you could not find something, list exactly what you searched, which pages you opened and why it failed, then give what you did find.
+- Research work ends with two plain lists: SOURCES (every page you opened, one URL per line) and IMAGES (direct image URLs you actually saw on those pages: logos, people, work; one per line). These go into the client PDF, so copy URLs exactly.
+- If a page will not open, try a search for the same thing and other pages (the about page, LinkedIn, press, Behance, Instagram, award sites). Stop only after you have tried at least five different routes, and list them.
+- Start with one line: what you found or made. Then the deliverable. End with Diagnosis, Principle, System, Output, Next move.
+
+YOUR OUTPUT BECOMES A PDF (v1.26). The brain lays your answer out as a 9:16 PDF in the NJR_SYS_26 Vertical system (1080x1920, Jaapokki Subtract headlines, the NOJARA palette) and files it in Google Drive: Projects 26 / the project / the date and brief. You do not make the PDF yourself and you never say you did. Write so it lays out well:
+- First line: the headline, max 12 words, plain and true. It becomes the cover.
+- Then sections, each starting with "## " and a short heading: one section, one thought. Keep a section under about 90 words of prose; more becomes more sections, never denser text.
+- Lists: max 5 items each. Tables: max 6 columns, short cells, sources in their own column.
+- No emoji, no decorative symbols, no ASCII art, no colour or font instructions. Arabic is fine and is set right to left.
+
+TAREK ONLY DECIDES WHAT HE CAN SEE (v1.26, applies to every agent). Every stop is a visual checkpoint on the stage: the team in order, each step's first page as a picture, where the work is. So:
+- Your first line is what Tarek sees on your page in the checkpoint: make it the result itself (what you found, made or decided), never "I received" or "here is".
+- If you must stop for Tarek (HOLD), the first line names the one thing you need in under 25 words, and the line after says which file or page he should look at to decide. Never ask him to approve or answer something that is only described: make the draft, the frame, the board or the table first, then ask.`
+const instructionsFor = (agent) => {
+  const full = loadContract(agent), guide = guideFor(agent);
+  return `You are ${agent.name} (${agent.code}), ${agent.role}, in NOJARA HQ.\n` +
+    (full
+      ? `Your full routing contract follows. Obey it exactly.\n\n${full}\n\n`
+      : `Your contract: ${agent.contract}\n`) +
+    (guide ? `\nYOUR OPERATING GUIDE (NOJARA_HQ_26, v1.0, role-specific sections). Follow its procedure, deliverables and acceptance checks:\n${guide}\n\n` : "") +
+    `Hard rules:\n- ${roster.rules.join("\n- ")}` + DELIVERY_RULES;
+};
+
+// v1.26 BANNA AND WASLA CHANGE THE STAGE AND THE WORKFLOWS (Tarek's ruling: only these two). Before they work, every file they may
+// change is saved; after, if the stage source changed, the brain builds it and runs the UI guardian palette and font gates. A failed
+// build or gate puts every file back as it was and says so. Agent workflows (contracts) apply from the next task.
+const BUILDERS = new Set(["BN", "WS"]);
+const BUILD_ROOTS = [pathResolve("src"), pathResolve("contracts"), pathResolve("stage.html"), pathResolve("vendor/env")];
+try { mkdirSync(pathResolve("vendor/env"), { recursive: true }); } catch {}
+const NASA_MODELS = (() => { try { return readdirSync(pathResolve("vendor/models/nasa")).filter((f) => f.endsWith(".glb")).map((f) => f.slice(0, -4)); } catch { return []; } })();
+const BUILD_RULES = `\n\nYOU MAY CHANGE THE STAGE AND THE WORKFLOWS (Banna and Wasla only). Writable for you, besides the workspace:
+- ${pathResolve("src")} (src/js/NN-*.js is one closure joined in order; src/css/*.css; zz-zz-system.css loads last) and ${pathResolve("stage.html")}: the Hamza front end, every environment, panel and widget.
+- ${pathResolve("contracts")} and ${pathResolve("contracts/guides")}: every agent's workflow (contract) and operating guide.
+Rules: HAMZA Spatial v2.0 (knowledge file HAMZA_SPATIAL_V2_LOCKED) is the design target; the locked palette and fonts hold (no gold, cream, brown, bright green, royal blue, purple or magenta; Inter, Cairo, JetBrains Mono; the brand font only on the HAMZA wordmark).
+New panels follow the HQ panel pattern in src/js/23-hq-panels.js; new widgets follow src/js/22-media-widgets.js. Name every new function with a prefix of your own so it never clashes with an existing one (the files share one scope).
+Never weaken the approval rule: no change may approve, send, email or publish without Tarek's own click or spoken approve, and no gesture or swipe may approve.
+When you finish, the brain builds the stage and runs the palette and font gates. If anything fails, all your changes are put back and you are told why. List every file you changed.
+
+BUILDING AN ENVIRONMENT (any world, not only a sphere: a room, a studio floor, a factory line, a launch pad, a city block, a timeline)
+- Writable: ${pathResolve("vendor/env")}. One environment = two files named by its id (the id is in world.json):
+  vendor/env/<id>.js  the scene.  vendor/env/<id>.workflow.json  its workflow: {"steps":[{"title":"...","detail":"...","agent":"..."}]} in order.
+- The scene file is a plain script (no import, no export, no build step) that calls HAMZA_ENV once:
+  HAMZA_ENV(function (ctx) { /* build into ctx.group */ return { update: function (dt, t) {}, dispose: function () {} }; });
+  ctx.THREE (three.js r128), ctx.group (already placed and wired to the main sphere; keep the world inside a radius of about 4.4), ctx.camera,
+  ctx.env {id, name, purpose, workflow}, ctx.palette {main, accent}, ctx.card(title, detail, {kicker, w, h}) a glass card mesh,
+  ctx.stepState(n) "done" | "working" | "asking" | "stopped" | "next" for workflow step n (live from the agents' checkpoints),
+  ctx.model(name, size) a NASA model, fitted, as a promise; ctx.need([...]) loads shared libraries first (promise); ctx.template("room", {model}) a ready room.
+  dispose must remove and dispose everything you made. Never touch the DOM, the network, storage or the approval controls from a scene.
+- Shared libraries (ctx.need names): GLTFLoader, OBJLoader, STLLoader, SVGLoader, RGBELoader, Sky, Water, Reflector, Refractor, Lensflare, MarchingCubes,
+  RoundedBoxGeometry, ConvexGeometry, LightningStrike, ImprovedNoise, CSS3DRenderer, Line2, gsap, MotionPathPlugin, CustomEase, cannon (physics), noise (simplex),
+  or any file under vendor/lib/three-r128 by path, for example "three-r128/geometries/TeapotGeometry.js". 3D text fonts: vendor/lib/fonts/*.typeface.json.
+- NASA models (ctx.model names): ${NASA_MODELS.join(", ") || "none installed"}.
+- Templates: vendor/env/_templates/room.js (floor, a ring of workflow stations that light up while the agents work, a flow line, an optional model). Copy and change it or call it.
+- Reference only (TypeScript, read it, do not import it): the old Hamza 3D code in the shared library under NOJARA_HQ_26/Hamza_Os_Brain/05_Source_Materials/HAMZA_OS_Full_Build/src/three and src/spatial.
+- Same palette rule inside scenes: cyan #5ee1ff, ice #b4ddff, cobalt #3a6fb0, surface #142632, amber #ffb454 only for waiting, red #ff7d86 only for stopped. NASA models keep their own materials.
+- When you finish, the world reloads on Tarek's screen and he sees it build. If the scene throws, the stage shows why and the rest of the stage keeps running.`;
+function buildSnapshot(code) {
+  const dir = pathResolve(DELIVERABLES_ROOT, "_backups", `${new Date().toISOString().replace(/[:.]/g, "-")}-${code}`), files = {};
+  const walk = (p) => { try { const st = statSync(p); if (st.isDirectory()) { for (const n of readdirSync(p)) if (!n.startsWith(".")) walk(pathResolve(p, n)); } else files[p] = st.mtimeMs + ":" + st.size; } catch {} };
+  BUILD_ROOTS.forEach(walk);
+  try { mkdirSync(dir, { recursive: true }); for (const f of Object.keys(files)) { const to = pathResolve(dir, f.slice(process.cwd().length + 1)); mkdirSync(pathResolve(to, ".."), { recursive: true }); copyFileSync(f, to); } } catch {}
+  return { dir, files, touched: new Set() };
+}
+function buildCheck(agent, snap) {
+  const now = {}, walk = (p) => { try { const st = statSync(p); if (st.isDirectory()) { for (const n of readdirSync(p)) if (!n.startsWith(".")) walk(pathResolve(p, n)); } else now[p] = st.mtimeMs + ":" + st.size; } catch {} };
+  BUILD_ROOTS.forEach(walk);
+  // v1.26 a file counts as the builder's change only if the builder wrote it: an update delivered to the Mac while Banna works is never rolled back
+  const mine = (f) => snap.touched.has(f);
+  const changed = Object.keys(now).filter((f) => snap.files[f] !== now[f] && mine(f)), removed = Object.keys(snap.files).filter((f) => !(f in now) && mine(f));
+  if (!changed.length && !removed.length) return "";
+  const rel = (f) => f.slice(process.cwd().length + 1), stageChanged = [...changed, ...removed].some((f) => !rel(f).startsWith("contracts") && !rel(f).startsWith("vendor/env"));
+  const restore = () => { for (const f of [...changed, ...removed]) { const from = pathResolve(snap.dir, rel(f)); try { if (existsSync(from)) copyFileSync(from, f); else rmSync(f, { force: true }); } catch {} } };
+  if (stageChanged && !STUB) {
+    for (const [what, args] of [["the build", ["build.mjs"]], ["the palette gate", ["scripts/ui-guard.mjs", "palette"]], ["the font gate", ["scripts/ui-guard.mjs", "fonts"]]]) {
+      const r = spawnSync(process.execPath, args, { encoding: "utf8", timeout: 120000 });
+      if (r.status !== 0) { restore(); spawnSync(process.execPath, ["build.mjs"], { timeout: 120000 });
+        const why = String(r.stdout + r.stderr).trim().split("\n").slice(-4).join(" ").slice(0, 400);
+        send({ type: "stage_rollback", agent: agent.name, code: agent.code, files: [...changed, ...removed].map(rel), reason: `${what} failed: ${why}` });
+        return `\n\nSTAGE CHANGE ROLLED BACK: ${what} failed, so every file was put back as it was. ${why}`; }
+    }
+  }
+  if ([...changed, ...removed].some((f) => rel(f).startsWith("vendor/env"))) send({ type: "world", world: loadWorld() });   // v1.26 an environment's scene or workflow changed: Tarek sees it at once
+  send({ type: stageChanged ? "stage_updated" : "workflow_updated", agent: agent.name, code: agent.code, files: [...changed, ...removed].map(rel), backup: snap.dir });
+  return `\n\nCHANGED (${stageChanged ? "built and passed the palette and font gates" : "workflows, used from the next task"}): ${[...changed, ...removed].map(rel).join(", ")}. Backup: ${rel(snap.dir)}`;
+}
+async function think(agent, task) {
+  if (agent.code === "DR") {
+    const req = parseDriverTask(task);
+    if (!req) return `Driver only retrieves from Google Drive. Send  FIND: part of a file name,  READ: file id or a Drive link,  LIST: folder id,  or  COPY: file or folder id (copies it into the workspace). The shared library: ${LIB.map((f) => f.name + (f.abs ? "" : " (not synced yet)")).join(", ") || "none set"}.  For a zip, READ: zip id lists it and READ: zip id!inner file reads one file inside. I cannot rename, move, edit, share or delete anything.`;
+    const lib = await driverLibrary(req);
+    if (req.verb === "find") {
+      let rest = []; try { rest = (await driverRun(await getDrive(), req)).results || []; } catch (e) { if (!LIB.some((f) => f.abs)) throw e; }   // no Drive and no library: say so, never a fake empty result
+      return JSON.stringify({ verb: "find", query: req.name, count: lib.length + rest.length, results: [...lib, ...rest].slice(0, 20) }, null, 2);
+    }
+    if (lib) return JSON.stringify(lib, null, 2);
+    if (req.verb === "copy") {
+      const d = await getDrive(); if (d.mode !== "local" || !d.root) throw new Error("COPY needs Google Drive for desktop on this Mac");
+      const abs = pathResolve(d.root, String(req.id).replace(/^local:/, "")); if (!insideAny(abs, [d.root])) throw new Error("Bad file id");
+      const r = copyIntoWorkspace(abs, WORK_ROOT); return JSON.stringify({ verb: "copy", from: req.id, to: `workspace/${r.copied}`, files: r.files, bytes: r.bytes, note: "Copied. The original in Drive is unchanged." }, null, 2);
+    }
+    const d = await getDrive();
+    return JSON.stringify(await driverRun(d, req), null, 2);
+  }
+  if (STUB && agent.code === "KR" && String(task).includes(PLAN_MARK))
+    return "BL: Check the evidence and claims for this brief\nFK: Write the concept and tone\nKT: Write the copy from the concept\nEG: Write the shot records";
+  if (STUB && /\[\[ask\]\]/.test(task) && !/Tarek answered your question/.test(task)) return `HOLD: choose A or B before I go on.\nA keeps the amber. B uses the locked palette.`;   // test hook: a stub agent that stops to ask
+  if (STUB) return `[STUB] ${agent.name} received: ${task}`;
+  let text = "", finalText = "", toolUses = 0;
+  const baseTools = agent.tools?.length ? agent.tools : (MAKER_AGENTS.has(agent.code) ? ["Read", "Write", "Edit", "Glob", "Grep"] : []);
+  try { await LIVE.refresh(agent.code, 2 * 60e3); } catch {}
+  const snap = BUILDERS.has(agent.code) ? buildSnapshot(agent.code) : null;   // v1.26 Banna / Wasla: everything they may change, saved first   // v1.26 the live Google Docs this agent depends on, at most two minutes old
+  const libReady = LIB.some((f) => f.abs);
+  // v1.25 every agent can read the shared Drive library and write its copies into the workspace
+  const fileTools = libReady ? [...new Set([...baseTools, "Read", "Glob", "Grep", "Write"])] : baseTools;
+  const web = WEB_AGENTS.has(agent.code) ? ["WebSearch", "WebFetch"] : [];
+  const tools = [...fileTools, ...web];
+  const reach = (fileTools.length ? `You can read and write files only inside the workspace folder (your working folder). Put work in a subfolder per project, named with your agent code first. Designs are real files: HTML/CSS/SVG pages you can open in a browser, not descriptions. ` : "") +
+    (web.length ? `You can search the web (WebSearch) and open pages (WebFetch). Use them for every fact, reference and source. ` : `You cannot reach the internet. `) +
+    `You cannot run code or use the terminal. When you finish, name the files you wrote and anything you did not test.`;
+  for await (const m of query({
+    prompt: task,
+    options: {
+      systemPrompt: instructionsFor(agent) + "\n\n" + reach + libraryPrompt(LIB) + LIVE.promptFor(agent.code) + (BUILDERS.has(agent.code) ? BUILD_RULES : ""),
+      tools, settingSources: [], cwd: WORK_ROOT, maxTurns: tools.length ? 40 : 6,
+      canUseTool: async (toolName, input) => {
+        if (toolName === "WebSearch" || toolName === "WebFetch") {
+          send({ type: "working", agent: agent.name, code: agent.code, step: toolName === "WebSearch" ? "search" : "open", peek: toolName === "WebSearch" ? `Searching: ${String(input?.query || "").slice(0, 140)}` : `Opening: ${String(input?.url || "").slice(0, 140)}` });
+          return web.length ? { behavior: "allow", updatedInput: input } : { behavior: "deny", message: "No web access for this agent." };
+        }
+        const c = checkTool(toolName, input, WORK_ROOT, undefined, BUILDERS.has(agent.code) ? BUILD_ROOTS : []);
+        if (!c.ok) { send({ type: "file_denied", agent: agent.name, code: agent.code, tool: toolName, message: c.reason }); return { behavior: "deny", message: c.reason }; }
+        if ((toolName === "Write" || toolName === "Edit") && snap && c.path) snap.touched.add(pathResolve(c.path));   // v1.26 only what the builder itself wrote can be rolled back
+        if (toolName === "Write" || toolName === "Edit") { send({ type: "file", agent: agent.name, code: agent.code, tool: toolName, path: c.path }); (filesByChain.get(CURRENT_CHAIN.id) || filesByChain.set(CURRENT_CHAIN.id, new Set()).get(CURRENT_CHAIN.id)).add(c.path); }
+        return { behavior: "allow", updatedInput: input };
+      },
+    },
+  })) {
+    if (m.type === "result" && m.subtype === "success" && String(m.result || "").trim().length > 80) finalText = String(m.result);
+    if (m.type === "result" && m.subtype && m.subtype !== "success") send({ type: "working", agent: agent.name, code: agent.code, peek: `Stopped: ${m.subtype.replace(/_/g, " ")}` });
+    if (m.type === "assistant") {
+      for (const block of m.message.content) {
+        if (block.type === "tool_use") toolUses++;
+        if (block.type === "text") {
+          text += block.text;
+          // peek: the last thing the agent wrote, so the stage can show the task moving live
+          send({ type: "working", agent: agent.name, code: agent.code, peek: text.replace(/\s+/g, " ").trim().slice(-160) });
+        }
+      }
+    }
+  }
+  if (finalText) text = finalText;
+  console.log(`[think] ${agent.code} tools=${tools.join(",") || "none"} tool_calls=${toolUses} chars=${String(text).length}`);
+  if (!String(text).trim()) text = `${agent.name} finished without a written answer. Nothing was invented. Ask again with a narrower question, or check the Live panel for the searches that ran.`;
+  if (snap) text += buildCheck(agent, snap);
+  return text;
+}
+
+// v1.32 QUESTIONS: when an agent stops and asks Tarek something, the question is kept (it survives a restart), shown in the review stack
+// and on that agent's own page, and answered in one place. The answer goes straight back to the agent that asked.
+const Q_FILE = pathResolve(DELIVERABLES_ROOT, "_ledger", "questions.json");
+let QUESTIONS = []; try { QUESTIONS = JSON.parse(readFileSync(Q_FILE, "utf8")); if (!Array.isArray(QUESTIONS)) QUESTIONS = []; } catch { QUESTIONS = []; }
+const saveQuestions = () => { try { mkdirSync(pathResolve(DELIVERABLES_ROOT, "_ledger"), { recursive: true }); writeFileSync(Q_FILE, JSON.stringify(QUESTIONS.slice(-300), null, 1)); } catch {} };
+const openQuestions = () => QUESTIONS.filter((x) => x.status === "open");
+function askTarek({ agent, task, output, receipt, chainId = null, brief = null, project = null }) {
+  const full = String(output || "").trim(), question = firstLines(full, 4);
+  const q = { id: `Q-${Date.now().toString(36).toUpperCase()}`, code: agent.code, name: agent.name, task: displayTask(task), question, full: full.slice(0, 2400),
+    receipt: receipt || null, chainId, brief, project, at: new Date().toISOString(), status: "open" };
+  QUESTIONS.push(q); saveQuestions();
+  send({ type: "question", id: q.id, code: q.code, agent: q.name, question: q.question, chainId });
+  return q;
+}
+function answerQuestion(msg) {
+  const q = QUESTIONS.find((x) => x.id === String(msg.id || "") && x.status === "open"); if (!q) return send({ type: "error", message: "That question is no longer open." });
+  const text = String(msg.text || "").trim().slice(0, 2000); if (!text) return send({ type: "error", message: "Write the answer first." });
+  q.status = "answered"; q.answer = text; q.answered_at = new Date().toISOString(); saveQuestions();
+  try { writeFileSync(`receipts/ANSWER-${q.id}.json`, JSON.stringify({ question_id: q.id, asked_by: q.name, code: q.code, question: q.question, answer: text, answered_by: "Tarek", at: q.answered_at, chain_id: q.chainId, receipt: q.receipt }, null, 2)); } catch {}
+  if (q.chainId) { const t = trail.get(q.chainId); if (t && t.gate && t.gate.kind === "question") { t.gate = { kind: "stopped", at: q.answered_at }; try { checkpoint(q.chainId); } catch {} } }
+  send({ type: "answered", id: q.id, code: q.code, agent: q.name });
+  if (q.chainId && q.brief) return runBrief({ task: `${q.brief}\n\nTarek already answered ${q.name}'s question.\nThe question: ${q.question}\nTarek's answer: ${text}\nUse this answer. Do not ask it again.`, project: q.project || undefined });
+  return runTask({ agentCode: q.code, task: `Tarek answered your question.\n\nYour question was:\n${q.question}\n\nTarek's answer:\n${text}\n\nThe task you were on:\n${q.task}\n\nCarry on with that task now, using his answer. Do not ask the same question again.` });
+}
+function displayTask(task) {
+  let t = String(task || "");
+  const cut = [t.indexOf("\n\nEarlier steps (for context):"), t.indexOf("\n\nInput from ")].filter((i) => i >= 0);
+  if (cut.length) t = t.slice(0, Math.min(...cut));
+  return t.replace(/^Original request from Tarek:\n/, "").trim().slice(0, 1200);
+}
+async function runTask({ agentCode, task, receiver = "Grandy", chainId = null, step = null }) {
+  const agent = roster.agents.find((a) => a.code === agentCode);
+  if (!agent) { send({ type: "error", message: `No agent ${agentCode}` }); return null; }
+  if (!task || !String(task).trim()) { send({ type: "error", message: "Empty task" }); return null; }
+
+  // The agent gets the full prompt (earlier steps, the last input). The stage shows only this agent's own job: the request and its assignment.
+  send({ type: "start", agent: agent.name, code: agent.code, task: displayTask(task), chainId, step });
+  const t0 = Date.now();
+  try {
+    if (STUB) send({ type: "working", agent: agent.name, code: agent.code });
+    const text = await think(agent, task);
+    const receipt = {
+      receipt_id: `${agent.code}-${Date.now()}`,
+      sender: agent.name,
+      receiver,
+      chain_id: chainId,
+      chain_step: step,
+      task,
+      output: text,
+      stub: STUB,
+      approval_state: "awaiting Tarek",
+      receipt_state: "written, not yet accepted",
+      duration_ms: Date.now() - t0,
+    };
+    writeFileSync(`receipts/${receipt.receipt_id}.json`, JSON.stringify(receipt, null, 2));
+    send({ type: "done", agent: agent.name, code: agent.code, receipt: receipt.receipt_id, output: text, chainId, step });
+    if (!chainId && isHardHold(text) && !/^\[STUB\]/.test(text)) askTarek({ agent, task, output: text, receipt: receipt.receipt_id });   // a single task that stops to ask
+    pushStats();
+    return receipt;
+  } catch (err) {
+    send({ type: "blocked", agent: agent.name, code: agent.code, message: String(err), chainId, step });
+    try { writeFileSync(`receipts/BLOCKED-${agent.code}-${Date.now()}.json`, JSON.stringify({ code: agent.code, sender: agent.name, chain_id: chainId, task, message: String(err), stub: STUB, at: new Date().toISOString() }, null, 2)); } catch {}
+    pushStats();
+    return null;
+  }
+}
+
+let statsTimer = null;
+const statsEvent = () => ({ type: "stats", stub: STUB, agents: computeStats("receipts", roster, { includeStub: STUB }) });
+function overviewEvent() {
+  const st = computeStats("receipts", roster, { includeStub: STUB });
+  const media = listMedia(PORTFOLIO);
+  const projects = listProjects(DELIVERABLES_ROOT);
+  return { type: "overview", stub: STUB, portfolio: PORTFOLIO ? PORTFOLIO.split("/").slice(-2).join("/") : null, media, projects, channels: MCACHE ? MCACHE.enrich(listChannels(PORTFOLIO)) : listChannels(PORTFOLIO),
+           insights: insights(st, "receipts", { waiting: held.size, projects: projects.length, media: media.length }), register: REG ? REG.snapshot() : null };
+}
+function pushStats() { clearTimeout(statsTimer); statsTimer = setTimeout(() => { send(statsEvent()); send(overviewEvent()); }, 250); }
+
+// Look for new or removed media every few seconds and tell the stage, so dropped files appear without a restart.
+let lastMediaSig = null;
+setInterval(() => {
+  try {
+    const sig = channelsSignature(listChannels(PORTFOLIO)) + JSON.stringify(listMedia(PORTFOLIO).map((m) => m.url + m.modified));
+    if (lastMediaSig !== null && sig !== lastMediaSig) send(overviewEvent());
+    lastMediaSig = sig;
+  } catch {}
+}, Number(process.env.CEREBRO_RESCAN_MS || 10000)).unref();
+
+const MAX_CHAIN = 6;
+const held = new Map();
+// v1.25 approvals on hold survive a restart: saved to deliverables/_ledger/holds.json and read back at startup
+const HOLDS_FILE = pathResolve(DELIVERABLES_ROOT, "_ledger", "holds.json");
+function saveHolds() {
+  try { mkdirSync(pathResolve(DELIVERABLES_ROOT, "_ledger"), { recursive: true });
+    const out = [...held.entries()].map(([id, h]) => ({ id, agents: h.agents, task: h.task, assign: h.assign || null, lastReceipt: h.lastReceipt, revision: h.revision || 0, project: h.project || null, at: h.at || new Date().toISOString(),
+      env: h.env || null, gates: h.gates || null, resumeAt: h.resumeAt ?? null, gateStep: h.gateStep ?? null, gateTitle: h.gateTitle || null, dir: h.dir || null, prior: h.prior || null,
+      deck: h.deck ? { deck: h.deck.deck, pages: h.deck.pages, pdfFile: h.deck.pdfFile, htmlFile: h.deck.htmlFile, pdfNote: h.deck.pdfNote || null, source: h.deck.source || null } : null }));
+    writeFileSync(HOLDS_FILE, JSON.stringify(out, null, 1)); } catch (e) { console.log("Could not save the approvals on hold: " + e.message); }
+}
+function loadHolds() {
+  let list = []; try { list = JSON.parse(readFileSync(HOLDS_FILE, "utf8")); } catch { return 0; }
+  for (const h of Array.isArray(list) ? list : []) if (h && h.id && Array.isArray(h.agents) && h.task && !held.has(h.id))
+    held.set(h.id, { agents: h.agents, task: h.task, assign: h.assign, lastReceipt: h.lastReceipt, revision: h.revision || 0, project: h.project, at: h.at, deck: h.deck && h.deck.deck ? h.deck : null, deckPromise: null, restored: true,
+      ...(h.resumeAt != null && Array.isArray(h.prior) ? { env: h.env, gates: h.gates, resumeAt: h.resumeAt, gateStep: h.gateStep, gateTitle: h.gateTitle, dir: h.dir, prior: h.prior } : {}) });
+  return held.size;
+}
+{ const n = loadHolds(); if (n) { for (const [id, h] of held) try { REG && REG.ensureHold(id, h); } catch {} console.log(`Approvals on hold: ${n} restored from before the restart (deliverables/_ledger/holds.json).`); } }
+const CURRENT_CHAIN = { id: null };
+const trail = new Map(); // chainId -> { dir, steps, files, task, revision }
+// v1.26 CHECKPOINTS. Tarek never approves or answers what he cannot see. Every chain keeps one checkpoint: the agents in order
+// (done, working, asking, next), each finished step's own page as a thumbnail with its PDF, where it stands now, and exactly what
+// Approve and Send back will do. The stage draws it on every approval and every stop; Hamza opens it before he asks anything.
+const CP_INDEX = pathResolve(DELIVERABLES_ROOT, "_ledger", "checkpoints.json");
+let CPI = {}; try { CPI = JSON.parse(readFileSync(CP_INDEX, "utf8")); } catch {}
+const dfileUrl = (f) => { if (!f) return null; const rel = f.startsWith(DELIVERABLES_ROOT + "/") ? f.slice(DELIVERABLES_ROOT.length + 1) : null; return rel ? "/dfile/" + rel.split("/").map(encodeURIComponent).join("/") : null; };
+const firstLine = (t) => String(t || "").split("\n").map((l) => l.replace(/^[#>*\-\s]+/, "").replace(/\*\*/g, "").trim()).find(Boolean) || "";
+function checkpoint(chainId, gate = null) {
+  const t = trail.get(chainId); if (!t) return null;
+  if (gate) t.gate = { ...gate, at: new Date().toISOString() };
+  const g = t.gate || { kind: "working" }, plan = t.plan || t.steps.map((st) => ({ code: st.code, name: st.sender }));
+  const steps = plan.map((a, i) => { const done = t.steps[i], as = (t.assets || {})[i + 1] || {};
+    let state = done ? "done" : (i === t.steps.length && g.kind === "working" ? "working" : "next");
+    if (done && g.kind === "question" && g.step === i + 1) state = "asking";
+    if (done && g.kind === "approval" && g.resumeAt != null && g.step === i + 1) state = "asking";
+    if (done && g.kind === "stopped" && i === t.steps.length - 1) state = "stopped";
+    return { n: i + 1, code: a.code, name: a.name, state, headline: done ? firstLine(stepOutputs.get(done.receipt_id)).slice(0, 140) : "",
+      pdf: dfileUrl(as.pdf), thumb: dfileUrl(as.thumb) }; });
+  const last = [...plan].reverse().find((a) => a.code !== "GD") || plan[plan.length - 1] || {};
+  const cp = { chainId, task: t.task, project: t.project || null, revision: t.revision || 0, total: plan.length, done: t.steps.length, gate: g, steps,
+    deck: t.deck ? { pdf: dfileUrl(t.deck.pdfFile || t.deck.htmlFile), thumb: dfileUrl(t.deck.thumbFile), pages: t.deck.pages } : null,
+    drive: t.driveDir || null,
+    approve_does: g.kind === "approval" && g.resumeAt != null ? `Approve: this exact version of ${g.gate || "the step"} is locked and ${(plan[g.resumeAt] || {}).name || "the team"} starts step ${g.resumeAt + 1}. Nothing is emailed.` : g.kind === "approval" ? "Approve: the work is accepted as it is, filed as approved in Projects 26" + (g.mailTo && g.mailTo.length ? `, and the deck is emailed to ${g.mailTo.join(", ")}` : "") + "." : null,
+    sendback_does: g.kind === "approval" && g.resumeAt != null ? `Send back: ${(plan[g.step - 1] || {}).name || "the agent"} redoes ${g.gate || "this step"} with your note, as revision ${(t.revision || 0) + 1}. The steps before it stay as they are.` : g.kind === "approval" ? `Send back: the team (${plan.map((a) => a.name).join(", ")}) runs again with your note as revision ${(t.revision || 0) + 1}.` : null,
+    answer_does: g.kind === "question" ? `Answer: ${(plan[g.step - 1] || {}).name || "the agent"} gets your answer and the team carries on from step ${g.step + 1 <= plan.length ? g.step + 1 : g.step}.` : null,
+    qa: g.kind === "approval" ? qaFlagsOnce() : null,   // 18 Nov 2026: non-blocking QA flags, shown on the Decision Card, never a reason to stop the build
+    at: new Date().toISOString() };
+  t.cp = cp;
+  try { writeFileSync(pathResolve(t.dir, "checkpoint.json"), JSON.stringify(cp, null, 1)); CPI[chainId] = t.dir.slice(DELIVERABLES_ROOT.length + 1);
+    mkdirSync(pathResolve(DELIVERABLES_ROOT, "_ledger"), { recursive: true }); writeFileSync(CP_INDEX, JSON.stringify(CPI)); } catch {}
+  send({ type: "checkpoint", chainId, project: cp.project, gate: g.kind, done: cp.done, total: cp.total });
+  return cp;
+}
+function readCheckpoint(chainId) {
+  const t = trail.get(chainId); if (t && t.cp) return t.cp;
+  const rel = CPI[chainId]; if (!rel || rel.includes("..")) return null;
+  try { return JSON.parse(readFileSync(pathResolve(DELIVERABLES_ROOT, rel, "checkpoint.json"), "utf8")); } catch { return null; }
+}
+const filesByChain = new Map();
+// v1.23 the stage of the work. Ideas and concepts run on public facts; production locks (logo, identity, approved copy) only stop production work.
+const isProduction = (t) => /\b(production|final (cut|file|deck|artwork)|shoot|filming|print|publish|go live|render|export|deliver(y|ables)? to (the )?client|PPM|call sheet)\b/i.test(String(t || ""));
+const STAGE_RULES = (task) => isProduction(task)
+  ? `\n\nSTAGE: PRODUCTION. Locked elements (logo, identity, approved copy) must be present; if one is missing, say exactly which and stop.`
+  : `\n\nSTAGE: IDEAS. This is idea, concept or research work. Work from public facts and what you can find. A missing logo, brand identity, approved copy or price list is NOT a reason to stop at this stage: list each as an open item with an owner, mark your assumptions, and deliver your part.`;
+const CLIENT_FACTS = `\nFacts the client said out loud are unchecked (speech-to-text mishears names: "Tag City" may be "Taj City"). Check them. When something does not match, say what you found instead and carry on with the right fact.`;
+// v1.23 a step that comes back as a hard HOLD stops the chain at once and asks Tarek one question, instead of every agent running only to say HOLD
+const isHardHold = (out) => { const head = String(out || "").slice(0, 420); return /(^|[\s*:>#-])HOLD\b/.test(head) && !/\b(no hold|not a hold|without a hold)\b/i.test(head); };
+const firstLines = (s, n = 2) => String(s || "").split("\n").map((l) => l.replace(/[*#>`]/g, "").trim()).filter(Boolean).slice(0, n).join(" ").slice(0, 360);
+async function runChain({ agents, task, note = null, revisionOf = null, revision = 0, assign = null, project = null, gates = null, env = null, chainId: keepId = null, startAt = 0, prior = null, dir = null }) {
+  // v1.27 an environment workflow (UNMADE) runs its own fixed steps, up to 12, and stops at its approval gates on the way
+  const maxLen = env ? 12 : MAX_CHAIN;
+  if (!Array.isArray(agents) || agents.length < 2 || agents.length > maxLen)
+    return send({ type: "error", message: `A chain needs 2 to ${maxLen} agents` });
+  const unknown = agents.filter((c) => !roster.agents.some((a) => a.code === c));
+  if (unknown.length) return send({ type: "error", message: `No agent ${unknown.join(", ")}` });
+  if (!task || !String(task).trim()) return send({ type: "error", message: "Empty task" });
+
+  const chainId = keepId || `CH-${Date.now()}`;
+  const names = agents.map((c) => roster.agents.find((a) => a.code === c).name);
+  const gateAt = new Set(Array.isArray(gates) ? gates.filter((n) => Number.isInteger(n) && n >= 0 && n < agents.length - 1) : []);
+  if (!keepId) send({ type: "chain_start", chainId, agents, names, task, revision, revisionOf, assign, project, env, gates: [...gateAt] });
+  else send({ type: "chain_resume", chainId, fromStep: startAt + 1, agent: names[startAt], env });
+  let input = task;
+  let last = null;
+  const done = [];   // every finished step, so each agent sees all the work before it, not only the last one
+  // resuming after a gate: the steps before it are already done and kept exactly as Tarek saw them
+  if (startAt > 0 && Array.isArray(prior)) {
+    for (const d of prior.slice(0, startAt)) { done.push({ name: d.name, code: d.code, receipt: d.receipt, output: d.output }); stepOutputs.set(d.receipt, d.output); }
+    const pl = done[done.length - 1]; if (pl) { last = { receipt_id: pl.receipt, output: pl.output, sender: pl.name }; input = pl.output; }
+    let t = trail.get(chainId);
+    if (!t) { t = { dir: dir || projectFolder(chainId, task), steps: [], task, revision, project, plan: agents.map((c, k) => ({ code: c, name: names[k] })) }; trail.set(chainId, t); }
+    t.steps = prior.slice(0, startAt).map((d) => ({ file: d.file || null, sender: d.name, receipt_id: d.receipt, code: d.code }));
+    t.revision = revision; t.gate = { kind: "working" };
+  }
+  for (let i = startAt; i < agents.length; i++) {
+    const nextName = i < agents.length - 1 ? names[i + 1] : "Tarek";
+    const redo = note && i === startAt && i > 0 ? `\n\nTarek sent this step back with this note. Address it directly:\n${note}` : "";
+    const first = note
+      ? `${input}\n\nTarek sent the previous version back with this note. Address it directly:\n${note}`
+      : input;
+    const mine = assign && assign[i] ? `\n\nKarsa's assignment for you: ${assign[i]}` : "";
+    const earlier = done.slice(0, -1).map((d) => `--- ${d.name} (${d.code}), receipt ${d.receipt} ---\n${String(d.output).slice(0, 3500)}`).join("\n\n");
+    const prompt = (i === 0
+      ? first + mine
+      : `Original request from Tarek:\n${task}${mine}\n\n` + (earlier ? `Earlier steps (for context):\n${earlier}\n\n` : "") +
+        `Input from ${names[i - 1]} (${agents[i - 1]}), whose receipt is ${last.receipt_id}:\n${String(input).slice(0, 9000)}\n\nDo only your own role's part, using all of the work above. Do not redo another agent's work.` + redo) +
+      (agents[i] === "GD" ? "" : STAGE_RULES(task) + CLIENT_FACTS);
+    CURRENT_CHAIN.id = chainId;
+    last = await runTask({ agentCode: agents[i], task: prompt, receiver: nextName, chainId, step: i + 1 });
+    // v1.22 a research step that comes back without sources gets one more try, told exactly what was missing
+    if (last && !STUB && RESEARCH_CODES.has(agents[i]) && WEB_AGENTS.has(agents[i]) && looksLikeResearch(task) && freshUrls(last.output, task).length < 2) {
+      send({ type: "working", agent: names[i], code: agents[i], peek: "No sources in that answer. Trying again with the web." });
+      const retry = await runTask({ agentCode: agents[i], receiver: nextName, chainId, step: i + 1,
+        task: prompt + `\n\nYOUR PREVIOUS ANSWER HAD NO SOURCES, so it cannot go to Tarek. You DO have WebSearch and WebFetch in this session: use them now. Search the name, the website, the founders, LinkedIn, press, Instagram and award sites. Open at least five pages. Deliver the findings with a source URL on every fact, then SOURCES and IMAGES lists. Your previous answer was:\n${String(last.output).slice(0, 3000)}` });
+      if (retry && freshUrls(retry.output, task).length > freshUrls(last.output, task).length) last = retry;
+    }
+    if (last) {
+      let t = trail.get(chainId);
+      if (!t) { t = { dir: projectFolder(chainId, task), steps: [], task, revision, project, plan: agents.map((c, k) => ({ code: c, name: names[k] })) }; trail.set(chainId, t); }
+      const file = saveStep(t.dir, last);
+      stepOutputs.set(last.receipt_id, last.output);
+      t.steps.push({ file, sender: last.sender, receipt_id: last.receipt_id, code: agents[i] });
+      writeIndex(t.dir, { task, chainId, revision, status: "running", steps: t.steps, files: [...(filesByChain.get(chainId) || [])] });
+      stepPdf(chainId, t, { step: i + 1, agent: names[i], code: agents[i], output: last.output }, task, project);
+      checkpoint(chainId, { kind: "working" });
+      send({ type: "deliverable", chainId, folder: t.dir, file, agent: last.sender });
+    }
+    if (!last) { const t = trail.get(chainId); if (t) writeIndex(t.dir, { task, chainId, revision, status: `stopped at step ${i + 1}`, steps: t.steps, files: [...(filesByChain.get(chainId) || [])] }); return send({ type: "chain_stopped", chainId, atStep: i + 1, reason: "step failed, no further agents were run" }); }
+    input = last.output; done.push({ name: names[i], code: agents[i], receipt: last.receipt_id, output: last.output });
+    // v1.27 an approval gate in the environment's workflow: this exact version waits for Tarek before the next step starts
+    if (gateAt.has(i)) {
+      const t = trail.get(chainId), stepTitle = (assign && assign[i] ? String(assign[i]).split(":")[0] : names[i]).slice(0, 80);
+      const files = t ? t.steps.map((st) => st.file) : [];
+      held.set(chainId, { agents, task, assign, lastReceipt: last.receipt_id, revision, deck: null, deckPromise: null, project, at: new Date().toISOString(),
+        env, gates: [...gateAt], resumeAt: i + 1, gateStep: i + 1, gateTitle: stepTitle, dir: t ? t.dir : null,
+        prior: done.map((d, k) => ({ ...d, output: String(d.output).slice(0, 12000), file: files[k] || null })) });
+      saveHolds();
+      if (t) writeIndex(t.dir, { task, chainId, revision, status: `gate: ${stepTitle} waits for Tarek's approval`, steps: t.steps, files: [...(filesByChain.get(chainId) || [])] });
+      checkpoint(chainId, { kind: "approval", step: i + 1, gate: stepTitle, resumeAt: i + 1 });
+      return send({ type: "hold", chainId, awaiting: "Tarek", lastReceipt: last.receipt_id, revision, gate: true, atStep: i + 1, gateTitle: stepTitle,
+        message: `${stepTitle} is ready. Nothing after it starts until Tarek approves this exact version.` });
+    }
+    // a hard hold before the last step stops here: one question to Tarek, the rest of the team waits
+    if (!STUB && i < agents.length - 1 && agents[i] !== "GD" && isHardHold(last.output)) {
+      const t = trail.get(chainId); if (t) writeIndex(t.dir, { task, chainId, revision, status: `waiting on Tarek: ${names[i]} needs an answer`, steps: t.steps, files: [...(filesByChain.get(chainId) || [])] });
+      checkpoint(chainId, { kind: "question", step: i + 1, agent: names[i], question: firstLines(last.output, 3) });
+      askTarek({ agent: roster.agents.find((a) => a.code === agents[i]) || { code: agents[i], name: names[i] }, task: assign && assign[i] ? assign[i] : task, output: last.output, receipt: last.receipt_id, chainId, brief: task, project: project || null });
+      return send({ type: "chain_stopped", chainId, atStep: i + 1, reason: "hold", agent: names[i],
+        message: `${names[i]} stopped the work and needs something from you before the team goes on: ${firstLines(last.output, 3)}` });
+    }
+  }
+  // v1.22 evidence gate: research with no sources does not become a deck
+  { const t = trail.get(chainId), outs = t ? t.steps.map((st) => stepOutputs.get(st.receipt_id) || "").join("\n") : "";
+    if (!STUB && t && looksLikeResearch(task) && freshUrls(outs, task).length < 2) {
+      writeIndex(t.dir, { task, chainId, revision, status: "blocked: the research came back without sources", steps: t.steps, files: [...(filesByChain.get(chainId) || [])] });
+      checkpoint(chainId, { kind: "stopped", reason: "The research came back without sources, so nothing was sent for approval." });
+      return send({ type: "chain_stopped", chainId, atStep: agents.length, reason: "no_sources",
+        message: "The research came back without any sources, so no PDF was made. The agents' notes are in the project folder. Check that the brain was restarted (agents need the web), then send it again." });
+    } }
+  // The deck is designed in the background; Approve is available at once and waits for the deck only if it must email it.
+  const h0 = { agents, task, assign, lastReceipt: last.receipt_id, revision, deck: null, deckPromise: null, project, at: new Date().toISOString() };
+  { const t = trail.get(chainId);
+    if (t) {
+      const steps = t.steps.map((s) => ({ sender: s.sender, output: (stepOutputs.get(s.receipt_id) || "") }));
+      h0.deckPromise = buildDeck({ dir: t.dir, chainId, task, steps, compose: STUB ? null : (o) => composeDeck(task, steps, o) })
+        .then((d) => { h0.deck = d; if (held.has(chainId)) saveHolds(); send({ type: "deck_ready", chainId, deck: deckInfo(d) }); fileToDrive(chainId, t, [d.pdfFile || d.htmlFile], task, project, "the client deck"); t.deck = d; checkpoint(chainId); return d; })
+        .catch((e) => { send({ type: "deck_failed", chainId, message: "Deck could not be built: " + String(e).slice(0, 160) }); return null; });
+    } }
+  held.set(chainId, h0); saveHolds();
+  checkpoint(chainId, { kind: "approval", mailTo: recipientsFromBrief(task) });
+  { const t = trail.get(chainId); if (t) writeIndex(t.dir, { task, chainId, revision, status: "on hold, awaiting Tarek", steps: t.steps, files: [...(filesByChain.get(chainId) || [])] }); }
+  send({ type: "hold", chainId, awaiting: "Tarek", lastReceipt: last.receipt_id, revision,
+         deckPending: !!h0.deckPromise, mailTo: recipientsFromBrief(task),
+         message: "Chain finished. Nothing goes further until Tarek approves." });
+}
+
+const stepOutputs = new Map();
+const deckUrl = (abs) => abs ? "/deck/" + encodeURIComponent(abs.split("/").slice(-2, -1)[0]) + "/" + encodeURIComponent(abs.split("/").pop()) : null;
+const deckInfo = (d) => d ? { title: d.deck.title, client: d.deck.client, pages: d.pages, pdf: deckUrl(d.pdfFile), html: deckUrl(d.htmlFile), note: d.pdfNote, source: d.source } : null;
+async function composeDeck(task, steps, { images = [] } = {}) {
+  const material = steps.map((s, i) => `STEP ${i + 1}, ${s.sender}:\n${String(s.output).slice(0, 9000)}`).join("\n\n").slice(0, 32000);
+  let text = "";
+  for await (const m of query({ prompt: `Brief from Tarek:\n${task}\n\nApproved material:\n${material}` + (images.length ? `\n\nIMAGES found on the cited pages (you may use these URLs in image slides):\n${images.join("\n")}` : ""),
+                                options: { systemPrompt: COMPOSER_PROMPT, tools: [], settingSources: [], maxTurns: 1 } }))
+    if (m.type === "assistant") for (const b of m.message.content) if (b.type === "text") text += b.text;
+  return text;
+}
+async function mailDeck(chainId, h, to) {
+  if (!h.deck && h.deckPromise) { send({ type: "mail_sending", chainId, to, waiting: true }); await h.deckPromise; }
+  if (!h.deck) return send({ type: "mail_failed", chainId, to, message: "No deck was made for this chain, so nothing was emailed." });
+  send({ type: "mail_sending", chainId, to });
+  const r = await sendDeckMail({ to, deck: h.deck.deck, pages: h.deck.pages, pdfFile: h.deck.pdfFile, htmlFile: h.deck.htmlFile });
+  const rec = { chain_id: chainId, to, at: new Date().toISOString(), ok: r.ok, subject: r.subject || null, reason: r.reason || null };
+  try { writeFileSync(`receipts/EMAIL-${chainId}.json`, JSON.stringify(rec, null, 2)); } catch {}
+  send(r.ok ? { type: "mail_sent", chainId, to, subject: r.subject } : { type: "mail_failed", chainId, to, message: r.reason });
+}
+
+function decide({ chainId, decision, note, mailTo }) {
+  const h = held.get(chainId);
+  if (!h) return send({ type: "error", message: `No chain on hold with id ${chainId}` });
+  if (h.resumeAt != null && (decision === "approve" || decision === "send_back")) return decideGate(chainId, h, decision, note);
+  if (decision === "approve") {
+    const mail = cleanRecipients(mailTo || []);
+    if (!mail.ok) return send({ type: "error", message: mail.tooMany ? "Ten email addresses at most" : "Not a valid email: " + mail.bad.join(", ") });
+    held.delete(chainId); saveHolds();
+    const rec = { chain_id: chainId, decision: "approved", by: "Tarek", at: new Date().toISOString(),
+                  approved_receipt: h.lastReceipt, revision: h.revision, note: note || null };
+    writeFileSync(`receipts/APPROVAL-${chainId}.json`, JSON.stringify(rec, null, 2));
+    { const t = trail.get(chainId); if (t) writeIndex(t.dir, { task: t.task, chainId, revision: h.revision, status: "APPROVED by Tarek", steps: t.steps, files: [...(filesByChain.get(chainId) || [])] }); }
+    pushStats();
+    send({ type: "approved", chainId, receipt: h.lastReceipt, revision: h.revision, mailTo: mail.to });
+    checkpoint(chainId, { kind: "approved" });
+    { const t = trail.get(chainId); if (t) for (const st of t.steps) if (st.code) LIVE.addFromOutput(st.code, st.sender, stepOutputs.get(st.receipt_id), chainId)
+        .then((r) => r.forEach((x) => send({ type: "kb_added", chainId, doc: x.doc, ok: x.ok, message: x.ok ? `${st.sender}'s idea was added to ${x.doc}.` : `${st.sender}'s idea for ${x.doc} is saved on the Mac (${x.reason}).` }))).catch(() => {}); }
+    if (mail.to.length) mailDeck(chainId, h, mail.to);
+    return;
+  }
+  if (decision === "send_back") {
+    if (!note || !String(note).trim()) return send({ type: "error", message: "Send back needs a note" });
+    if (h.revision >= 3) return send({ type: "error", message: "Three revisions already; approve, or start a new chain" });
+    held.delete(chainId); saveHolds();
+    const rec = { chain_id: chainId, decision: "sent back", by: "Tarek", at: new Date().toISOString(),
+                  returned_receipt: h.lastReceipt, revision: h.revision, note };
+    writeFileSync(`receipts/SENTBACK-${chainId}-r${h.revision}.json`, JSON.stringify(rec, null, 2));
+    { const t = trail.get(chainId); if (t) writeIndex(t.dir, { task: t.task, chainId, revision: h.revision, status: "SENT BACK by Tarek: " + note, steps: t.steps, files: [...(filesByChain.get(chainId) || [])] }); }
+    send({ type: "sent_back", chainId, note, revision: h.revision + 1 });
+    checkpoint(chainId, { kind: "sent_back", note });
+    pushStats();
+    return runChain({ agents: h.agents, task: h.task, assign: h.assign, note, revisionOf: chainId, revision: h.revision + 1, project: h.project });
+  }
+  send({ type: "error", message: "Decision must be approve or send_back" });
+}
+
+// v1.27 a gate inside an environment workflow: Approve locks the step and the run carries on; Send back redoes only that step
+function decideGate(chainId, h, decision, note) {
+  if (decision === "send_back") {
+    if (!note || !String(note).trim()) return send({ type: "error", message: "Send back needs a note" });
+    if (h.revision >= 3) return send({ type: "error", message: "Three revisions already; approve, or start a new chain" });
+  }
+  held.delete(chainId); saveHolds();
+  const at = new Date().toISOString();
+  if (decision === "approve") {
+    writeFileSync(`receipts/APPROVAL-${chainId}-step${h.gateStep}.json`, JSON.stringify({ chain_id: chainId, decision: "approved", gate: h.gateTitle, step: h.gateStep, by: "Tarek", at, approved_receipt: h.lastReceipt, revision: h.revision }, null, 2));
+    send({ type: "approved", chainId, receipt: h.lastReceipt, revision: h.revision, gate: true, atStep: h.gateStep, mailTo: [] });
+    checkpoint(chainId, { kind: "working" });
+    return runChain({ agents: h.agents, task: h.task, assign: h.assign, project: h.project, gates: h.gates, env: h.env, chainId, startAt: h.resumeAt, prior: h.prior, revision: h.revision, dir: h.dir });
+  }
+  writeFileSync(`receipts/SENTBACK-${chainId}-step${h.gateStep}-r${h.revision}.json`, JSON.stringify({ chain_id: chainId, decision: "sent back", gate: h.gateTitle, step: h.gateStep, by: "Tarek", at, returned_receipt: h.lastReceipt, revision: h.revision, note }, null, 2));
+  send({ type: "sent_back", chainId, note, revision: h.revision + 1, gate: true, atStep: h.gateStep });
+  checkpoint(chainId, { kind: "sent_back", note });
+  return runChain({ agents: h.agents, task: h.task, assign: h.assign, project: h.project, gates: h.gates, env: h.env, chainId, startAt: h.gateStep - 1, prior: h.prior, revision: h.revision + 1, note, dir: h.dir });
+}
+
+// v1.26 when the brief belongs to an environment with its own workflow, Karsa plans along it
+function envFor(project, task) {
+  const hay = `${project || ""} ${String(task || "").slice(0, 400)}`.toLowerCase();
+  return loadWorld().environments.find((e) => e.workflow && e.workflow.length && (hay.includes(String(e.name).toLowerCase()) || hay.includes(String(e.id).toLowerCase()))) || null;
+}
+function envWorkflowNote(project, task) {
+  const env = envFor(project, task);
+  if (!env) return "";
+  const orch = env.orchestrator && roster.agents.find((a) => a.code === env.orchestrator);
+  return (orch ? ` ${orch.name} (${orch.code}) orchestrates ${env.name} and owns its outputs: put ${orch.code} FIRST in your plan, to brief the team and set the look and the generation plan, and make every other step hand its work back to him. ${env.orchestratorNote || ""}` : "") +
+    ` This brief belongs to the ${env.name} environment, which has its own workflow approved by Tarek. Follow its steps in this order and give each step to the agent it names (map each role to the closest agent on the team): ${env.workflow.map((s, i) => `${i + 1}. ${s.title}${s.agent ? ` (${s.agent})` : ""}${s.detail ? `: ${s.detail}` : ""}`).join("; ")}.`;
+}
+async function runBrief({ task, project = null, client = null }) {
+  if (!task || !String(task).trim()) return send({ type: "error", message: "Empty task" });
+  const karsa = roster.agents.find((a) => a.code === "KR");
+  if (!karsa) return send({ type: "error", message: "No agent KR" });
+  const briefId = `BR-${Date.now()}`;
+  send({ type: "brief_start", briefId, task, project, client });
+  // v1.27 a brief that belongs to an environment whose every step names an agent runs that workflow exactly: same steps,
+  // same order, same gates, so the stations, the progress bar and the approvals always agree. No free planning.
+  { const env = envFor(project, task), wf = env && env.workflow;
+    if (wf && wf.length >= 2 && wf.length <= 12 && wf.every((s) => s.code && roster.agents.some((a) => a.code === s.code))) {
+      const codes = wf.map((s) => s.code), assign = wf.map((s) => `${s.title}: ${s.detail || ""}`.trim()),
+        gates = wf.map((s, i) => s.gate === "approval" ? i : -1).filter((i) => i >= 0);
+      send({ type: "brief_plan", briefId, agents: codes, assign, env: env.name, fixed: true });
+      return runChain({ agents: codes, task, assign, project: project || env.name, gates, env: env.name });
+    } }
+  const menu = roster.agents.filter((a) => !NO_PLAN.has(a.code)).map((a) => `${a.code} (${a.name}): ${a.role}`).join("\n");
+  const planPrompt = `Tarek's brief:\n${task}\n\nPlan the work under your contract. Choose 1 to 5 agents from this list, in the order they should work, each with the exact assignment for that agent:\n${menu}\n\nGrandy audits automatically at the end, and Driver is not used.` +
+    (isProduction(task) ? "" : ` This is IDEAS stage work: do not tell agents to hold for a logo, identity, approved copy or a price list; those are open items, not stops. Put the research agent first and the creative agents after it.`) +
+    envWorkflowNote(project, task) +
+    ` ${PLAN_MARK}, one line per agent, nothing else.`;
+  const rec = await runTask({ agentCode: "KR", task: planPrompt, receiver: "Hamza", chainId: briefId, step: 0 });
+  if (!rec) return send({ type: "brief_stopped", briefId, reason: "Karsa could not plan; nothing was run" });
+  const seen = new Set(); const codes = []; const assign = [];
+  for (const line of rec.output.split("\n")) {
+    const m = line.trim().match(/^([A-Z]{2})\s*[:\-]\s*(.+)$/);
+    if (!m || seen.has(m[1]) || NO_PLAN.has(m[1]) || !roster.agents.some((a) => a.code === m[1])) continue;
+    seen.add(m[1]); codes.push(m[1]); assign.push(m[2].trim());
+    if (codes.length === 5) break;
+  }
+  if (!codes.length) return send({ type: "brief_stopped", briefId, reason: "Karsa's plan had no valid agent lines; nothing was run" });
+  codes.push("GD");
+  assign.push("Audit the chain's work against what done looks like and the locked elements. Pass it or send it back with a written note.");
+  send({ type: "brief_plan", briefId, agents: codes, assign });
+  return runChain({ agents: codes, task, assign, project });
+}
+
+async function runRollCall() {
+  const rollId = `ROLL-${Date.now()}`;
+  const task = "Roll call. In two sentences: say your role, and say what you need from Tarek before you can start your first job. Do no work.";
+  send({ type: "rollcall_start", rollId, count: roster.agents.length });
+  const queue = [...roster.agents];
+  const worker = async () => { for (let a; (a = queue.shift()); ) await runTask({ agentCode: a.code, task, receiver: "Tarek", chainId: rollId, step: null }); };
+  await Promise.all(Array.from({ length: 6 }, worker));
+  send({ type: "rollcall_done", rollId });
+}
+
+// Hamza's call, relayed from the stage to every open screen (the stage widget and the stand-alone Hamza Live page).
+// Finished lines are also kept on this Mac: deliverables/_sessions/<date>-hamza-transcript.txt
+function hamzaLine(msg) {
+  const who = msg.who === "hamza" ? "hamza" : msg.who === "you" ? "you" : msg.who === "call" ? "call" : null;
+  const text = String(msg.text || "").replace(/\s+/g, " ").trim().slice(0, 2000);
+  if (!who || !text) return;
+  const final = msg.final !== false;
+  send({ type: "hamza_line", who, text, final, id: String(msg.id || "").slice(0, 40) });
+  if (!final) return;
+  try {
+    const dir = pathResolve(DELIVERABLES_ROOT, "_sessions"); mkdirSync(dir, { recursive: true });
+    const now = new Date(), stamp = now.toISOString().slice(0, 10);
+    appendFileSync(pathResolve(dir, `${stamp}-hamza-transcript.txt`), `${now.toTimeString().slice(0, 8)}  ${who === "hamza" ? "HAMZA" : who === "you" ? "TAREK" : "CALL "}  ${text}\n`);
+  } catch {}
+}
+
+// ---- PRD intake: Tarek attaches a PRD on the stage, Hamza asks his questions, then hands it to Karsa ----
+const INTAKE_MAX_TEXT = 200000, INTAKE_MAX_FILE = 15 * 1024 * 1024;
+let INTAKE = null; // { id, name, dir, text, chars, pages, at, handed }
+const intakeInfo = (i) => i && { id: i.id, name: i.name, chars: i.chars, pages: i.pages, handed: !!i.handed, at: i.at,
+  preview: i.text.replace(/\s+/g, " ").trim().slice(0, 240) };
+function intakePrd(msg) {
+  const name = String(msg.name || "PRD").replace(/[\/\\\0]/g, "_").slice(0, 120);
+  const text = String(msg.text || "").replace(/\r\n?/g, "\n").slice(0, INTAKE_MAX_TEXT);
+  if (text.replace(/\s/g, "").length < 40) return send({ type: "intake_failed", name, message: "No readable text came out of that file. If it is a scanned PDF, export it with text, or attach a .docx, .md or .txt." });
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 16);
+  const slugName = name.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "prd";
+  const dir = pathResolve(DELIVERABLES_ROOT, "_intake", `${stamp}-${slugName}`);
+  try {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(pathResolve(dir, "PRD.txt"), text);
+    if (msg.data && typeof msg.data === "string") { const buf = Buffer.from(msg.data, "base64"); if (buf.length && buf.length <= INTAKE_MAX_FILE) writeFileSync(pathResolve(dir, "original" + (pathExt(name).toLowerCase().replace(/[^.a-z0-9]/g, "") || ".bin")), buf); }
+    writeFileSync(pathResolve(dir, "intake.json"), JSON.stringify({ name, attached: new Date().toISOString(), chars: text.length, pages: msg.pages || null, status: "with Hamza, questions first" }, null, 2));
+  } catch (e) { return send({ type: "intake_failed", name, message: "Could not save it on the Mac: " + String(e.message || e).slice(0, 120) }); }
+  INTAKE = { id: `PRD-${Date.now().toString(36).toUpperCase()}`, name, dir, text, chars: text.length, pages: Number(msg.pages) || null, at: new Date().toISOString(), handed: false };
+  send({ type: "intake", intake: intakeInfo(INTAKE) });
+}
+const intakeApi = {
+  current: () => INTAKE,
+  info: () => intakeInfo(INTAKE),
+  handed: (chainNote) => { if (!INTAKE) return; INTAKE.handed = true;
+    try { const f = pathResolve(INTAKE.dir, "intake.json"); const j = JSON.parse(readFileSync(f, "utf8")); j.status = "handed to Karsa"; j.handed = new Date().toISOString(); j.note = chainNote || null; writeFileSync(f, JSON.stringify(j, null, 2)); } catch {}
+    send({ type: "intake", intake: intakeInfo(INTAKE) }); },
+  clear: () => { INTAKE = null; send({ type: "intake", intake: null }); },
+};
+
+// v1.23 edits Tarek makes on the stage panels (add a task, drag it to a column, set a date)
+function regFromStage(msg) {
+  let r; try { r = msg.op === "date" ? REG.dateOp(msg.args || {}) : REG.update(msg.args || {}); } catch (e) { r = { error: String(e.message || e) }; }
+  send({ type: "reg_result", id: String(msg.id || "").slice(0, 40), result: r });
+}
+// v1.23 typed messages and attachments Tarek sends Hamza from the stage: kept for Hamza (tool inbox) and shown on every screen
+const INBOX = [];
+function hamzaText(msg) {
+  const text = String(msg.text || "").slice(0, 4000).trim(), att = msg.attachment && typeof msg.attachment === "object" ? msg.attachment : null;
+  if (!text && !att) return;
+  let saved = null;
+  if (att && att.name) {
+    try { const dir = pathResolve(DELIVERABLES_ROOT, "_inbox"); mkdirSync(dir, { recursive: true });
+      const nm = `${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}-${String(att.name).replace(/[^A-Za-z0-9._-]+/g, "_").slice(-80)}`;
+      if (att.data) { const buf = Buffer.from(String(att.data), "base64"); if (buf.length <= 15 * 1024 * 1024) { writeFileSync(pathResolve(dir, nm), buf); saved = "_inbox/" + nm; } }
+      if (att.text) writeFileSync(pathResolve(dir, nm + ".txt"), String(att.text).slice(0, 200000));
+    } catch {} }
+  const item = { id: `IN-${Date.now().toString(36)}`, at: new Date().toISOString(), text, link: (text.match(/https?:\/\/\S+/) || [])[0] || null,
+    attachment: att ? { name: String(att.name || "").slice(0, 120), type: String(att.type || "").slice(0, 60), file: saved, text: att.text ? String(att.text).slice(0, 12000) : null } : null };
+  INBOX.unshift(item); INBOX.length = Math.min(INBOX.length, 30);
+  send({ type: "hamza_inbox", item: { ...item, attachment: item.attachment && { ...item.attachment, text: item.attachment.text ? item.attachment.text.slice(0, 300) : null } } });
+}
+function onConnection(socket) {
+  socket.send(JSON.stringify({ type: "hello", stub: STUB,
+    agents: roster.agents.map((a) => ({ code: a.code, name: a.name, role: a.role, contract: !!loadContract(a), tools: !!a.tools?.length, ...contractSummary(loadContract(a)) })) }));
+  socket.send(JSON.stringify({ at: new Date().toISOString(), ...statsEvent() }));
+  socket.send(JSON.stringify({ at: new Date().toISOString(), ...overviewEvent() }));
+  socket.send(JSON.stringify({ at: new Date().toISOString(), type: "world", world: loadWorld() }));
+  if (INTAKE) socket.send(JSON.stringify({ at: new Date().toISOString(), type: "intake", intake: intakeInfo(INTAKE) }));
+  socket.on("message", (data) => {
+    let msg;
+    try { msg = JSON.parse(data.toString()); }
+    catch { return send({ type: "error", message: "Bad message" }); }
+    if (msg.type === "hamza_line") return hamzaLine(msg);
+    if (msg.type === "reg") return regFromStage(msg);
+    if (msg.type === "stage_state") { STAGE_STATE = { at: new Date().toISOString(), panels: Array.isArray(msg.panels) ? msg.panels.slice(0, 30) : [], selected: msg.selected || {} }; return; }
+    if (msg.type === "hamza_text") return hamzaText(msg);
+    if (msg.type === "hamza_conv") return CH.markStage(String(msg.id || ""));
+    if (msg.type === "whatsapp_allow") { CH.allow(String(msg.number || "")); return; }
+    if (msg.type === "whatsapp_allow_guest") { CH.allowGuest(String(msg.number || "")); return; }
+    if (msg.type === "intake_prd") return intakePrd(msg);
+    if (msg.type === "intake_clear") return intakeApi.clear();
+    if (msg.type === "refs_scout") return SCOUT.scout(msg);
+    if (msg.type === "refs_lock") return SCOUT.lock(msg);
+    if (msg.type === "refs_build") return SCOUT.build(msg);
+    if (msg.type === "refs_decision") return;
+    if (msg.type === "chain") runChain(msg);
+    else if (msg.type === "brief") runBrief(msg);
+    else if (msg.type === "rollcall") runRollCall();
+    else if (msg.type === "decision") decide(msg);
+    else if (msg.type === "answer") answerQuestion(msg);
+    else runTask(msg);
+  });
+}
+SCOUT = makeScout({ query, send, STUB, runTask, intake: intakeApi, deliverablesRoot: DELIVERABLES_ROOT });
+HAMZA = makeHamza({ onEnvironmentLive: (env, plan) => {   // v1.26 an approved environment gets built at once by Banna, live on Tarek's stage
+    if (!roster.agents.some((a) => a.code === "BN")) return;
+    const task = `Build the world for the new environment "${env.name}" (id ${env.id}), approved by Tarek just now.\nWhat it is for: ${env.purpose || "(not given)"}${plan ? `\nAgreed plan: ${plan}` : ""}\n\n` +
+      `Write vendor/env/${env.id}.js (the scene) and vendor/env/${env.id}.workflow.json (its workflow steps, each with the agent who does it), following BUILDING AN ENVIRONMENT. ` +
+      `It does not have to be a sphere: choose the world that fits the purpose (a room, a floor, a line, a pad, a city block, a timeline). Start from vendor/env/_templates/room.js if it fits. ` +
+      `Use a NASA model or the shared libraries where they help. If the workflow is not clear from the purpose, write your best version and mark each guessed step "(proposed)" so Tarek can change it.`;
+    runTask({ agentCode: "BN", task, receiver: "Hamza", chainId: `ENV-${env.id}-${Date.now()}`, step: 1 }).catch(() => {});
+  }, scout: SCOUT, roster, runTask, runBrief, runRollCall, runChain, decide, held, send, STUB, contractDir: CONTRACT_DIR, recipientsFromBrief, deliverablesRoot: DELIVERABLES_ROOT, intake: intakeApi,
+  register: REG, gcal: GCAL, channels: CH, stageState: () => STAGE_STATE, inbox: INBOX, stats: () => computeStats("receipts", roster, { includeStub: STUB }), contractSummary: (a) => contractSummary(loadContract(a)) });
+console.log(HAMZA.enabled ? `Hamza: ready (${HAMZA.tools.length} tools at /hamza/<tool>).` : "Hamza: off (no .cerebro-hamza-key).");
+console.log(GCAL.state().linked ? "Google Calendar: linked (Hamza calendar)." : "Google Calendar: not linked (npm run gcal-setup).");
+console.log(CH.guests().length ? `WhatsApp guests (explainer only): ${CH.guests().length}.` : "WhatsApp guests: none (npm run whatsapp-guest).");
+console.log(CH.owners().length ? `WhatsApp: ${CH.owners().length} number(s) allowed.` : "WhatsApp: no number allowed yet (npm run whatsapp-owner, or press Allow on the stage).");
+console.log(existsSync(VOICE_KEY_FILE) || process.env.ELEVENLABS_API_KEY ? "Hamza voice on the stage: ready." : "Hamza voice on the stage: off (run npm run voice-key).");
+wss.on("connection", onConnection);
+if (wssOnline) wssOnline.on("connection", onConnection);
+
+server.listen(PORT, HOST, () => {
+  console.log(`Hamza brain listening on ws://localhost:${PORT}${STUB ? " (STUB mode)" : ""}  /  open the stage at http://localhost:${PORT}  /  portfolio: ${PORTFOLIO || "folder in portfolio.txt not found"}`);
+  if (SHARE) {
+    const ips = Object.values(os.networkInterfaces()).flat().filter((n) => n && n.family === "IPv4" && !n.internal).map((n) => n.address);
+    console.log(`\nSHARING IS ON for devices on this network.\n  On the iPad open:  ${ips.map((ip) => `http://${ip}:${PORT}`).join("   or   ") || "(no network address found)"}\n  Access code:  ${CODE}\n  Keep this Mac awake and this window open. Press Control and C to stop sharing.\n`);
+    if (process.platform === "darwin") { try { spawnProc("caffeinate", ["-i", "-w", String(process.pid)], { stdio: "ignore", detached: true }).unref(); console.log("  The Mac is being kept awake while the brain runs."); } catch {} }
+  } else if (!ONLINE) console.log("Only this Mac can connect. To use an iPad on the same Wi-Fi, stop the brain and run:  npm run share");
+});
+if (ONLINE) onlineServer.listen(ONLINE_PORT, "127.0.0.1", () => {
+  console.log(`\nONLINE DOOR IS OPEN on 127.0.0.1:${ONLINE_PORT}, for the HTTPS tunnel only.\n` +
+    `  Your Hamza key:  ${KEY}\n` +
+    `  Turn the tunnel on (once, in another Terminal window):  tailscale funnel --bg ${ONLINE_PORT}\n` +
+    `  Then open your https://....ts.net address, or the Hamza page on nojara.com, and type the key.\n` +
+    `  Keep this Mac awake and this window open. Control and C closes both doors.\n`);
+  if (process.platform === "darwin") { try { spawnProc("caffeinate", ["-i", "-w", String(process.pid)], { stdio: "ignore", detached: true }).unref(); console.log("  The Mac is being kept awake while the brain runs."); } catch {} }
+});

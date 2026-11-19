@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hamza Stage</title>
+<style>
+  :root{--bg:#05070c;--line:rgba(120,170,255,.16);--text:#eaf0ff;--dim:#8d9ab5;
+        --idle:#46526b;--work:#ffb454;--done:#4f9dff;--bad:#ff5a64;--cyan:#5ee1ff}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+    font:14px/1.4 -apple-system,"IBM Plex Sans",system-ui,sans-serif}
+  body::before{content:"";position:fixed;inset:0;background:
+    radial-gradient(900px 500px at 50% 45%,rgba(40,90,170,.22),transparent 70%),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0 1px,transparent 1px 3px);pointer-events:none}
+  #map{position:fixed;inset:0;width:100%;height:100%}
+  .wire{stroke:var(--line);stroke-width:1.2;fill:none}
+  .wire.hot{stroke:var(--work);stroke-width:2.4;stroke-dasharray:6 8;animation:flow .8s linear infinite;filter:drop-shadow(0 0 4px var(--work))}
+  .wire.passed{stroke:var(--done);stroke-width:2;filter:drop-shadow(0 0 3px var(--done))}
+  @keyframes flow{to{stroke-dashoffset:-14}}
+  .node rect{fill:rgba(14,22,40,.82);stroke:rgba(120,170,255,.28);stroke-width:1.2;rx:12}
+  .node .nm{fill:var(--text);font-weight:600;font-size:13px}
+  .node .cd{fill:var(--dim);font-size:10.5px;letter-spacing:.1em}
+  .node .rl{fill:var(--dim);font-size:9.5px}
+  .node .led{fill:var(--idle)}
+  .node.working rect{stroke:var(--work);filter:drop-shadow(0 0 10px rgba(255,180,84,.55))}
+  .node.working .led{fill:var(--work);animation:pulse 1s infinite}
+  .node.done rect{stroke:var(--done);filter:drop-shadow(0 0 8px rgba(79,157,255,.45))}
+  .node.done .led{fill:var(--done)}
+  .node.blocked rect{stroke:var(--bad);filter:drop-shadow(0 0 8px rgba(255,90,100,.5))}
+  .node.blocked .led{fill:var(--bad)}
+  .node{cursor:pointer}
+  @keyframes pulse{50%{opacity:.3}}
+  @media (prefers-reduced-motion:reduce){.wire.hot,.node.working .led{animation:none}}
+  .panel{position:fixed;background:rgba(10,16,30,.78);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  #top{top:12px;left:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  #top h1{font-size:14px;letter-spacing:.18em;margin:0 8px 0 0;color:var(--cyan)}
+  #status{color:var(--dim);font-size:12px;flex-basis:100%}
+  select,input,button{font:inherit;color:var(--text);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+  input{flex:1;min-width:160px}
+  button{background:var(--done);border-color:var(--done);cursor:pointer;color:#04101f;font-weight:600}
+  button.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+  form{display:flex;gap:8px;flex:1 1 100%}
+  #hold{top:auto;bottom:12px;left:12px;width:min(520px,calc(100vw - 24px));display:none}
+  #holdtxt{font-size:13px}
+  #actions{display:none;gap:8px;margin-top:8px;flex-wrap:wrap}
+  #detail{top:130px;right:12px;width:min(360px,calc(100vw - 24px));max-height:46vh;overflow:auto;display:none;font-size:12.5px;white-space:pre-wrap}
+  #detail b{color:var(--cyan)}
+  #logwrap{bottom:12px;right:12px;width:min(340px,calc(100vw - 24px));max-height:26vh;overflow:auto;font:11px/1.5 ui-monospace,Menlo,monospace;color:var(--dim)}
+  #folder{position:fixed;left:12px;bottom:12px;font-size:11px;color:var(--dim);display:none}
+</style>
+</head>
+<body>
+<svg id="map" xmlns="http://www.w3.org/2000/svg"><g id="wires"></g><g id="nodes"></g></svg>
+
+<div id="top" class="panel">
+  <h1>HAMZA v0.9</h1>
+  <button id="snd" type="button" class="ghost">Sound: off</button>
+  <button id="full" type="button" class="ghost">Full screen</button>
+  <button id="roll" type="button" class="ghost">Roll call</button>
+  <div id="status">Connecting to the brain...</div>
+  <form id="bf"><input id="btask" placeholder="Brief for Karsa: he plans, the agents run, Grandy audits, you approve" autocomplete="off"><button>Give brief to Karsa</button></form>
+  <form id="f"><select id="who"></select><input id="task" placeholder="Task for one agent" autocomplete="off"><button>Send</button></form>
+  <form id="cf"><select id="c1"></select><select id="c2"></select><input id="ctask" placeholder="Chain: first output goes to the second" autocomplete="off"><button>Run chain</button></form>
+</div>
+
+<div id="hold" class="panel"><div id="holdtxt"></div>
+  <div id="actions"><input id="note" placeholder="Note (required to send back)" autocomplete="off"><button id="approve" type="button">Approve</button><button id="sendback" type="button" class="ghost">Send back</button></div>
+</div>
+<div id="detail" class="panel"></div>
+<div id="logwrap" class="panel"><div id="log"></div></div>
+<div id="folder"></div>
+
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg";
+  var URL=(new URLSearchParams(location.search)).get("brain")||"ws://localhost:8787";
+  var $=function(i){return document.getElementById(i)};
+  var svg=$("map"), wiresG=$("wires"), nodesG=$("nodes"), who=$("who"), c1=$("c1"), c2=$("c2"),
+      statusEl=$("status"), holdBox=$("hold"), holdTxt=$("holdtxt"), actions=$("actions"), noteEl=$("note"),
+      detail=$("detail"), log=$("log"), ws, nodes={}, wires={}, heldChain=null, chainPath=[], soundOn=false;
+  function say(t){var d=document.createElement("div");d.textContent=t;log.prepend(d);while(log.children.length>60)log.lastChild.remove();}
+  function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+
+  /* ---------- SPACE SOUND (Web Audio, no files) ---------- */
+  var AC=null, master=null, hums={};
+  function audioInit(){
+    if(AC) return; var A=window.AudioContext||window.webkitAudioContext; if(!A) return;
+    AC=new A(); master=AC.createGain(); master.gain.value=0.5; master.connect(AC.destination);
+  }
+  var SCALE=[0,2,3,7,9,12,14,15,19,21,24];
+  function freqFor(code){ var h=0; for(var i=0;i<code.length;i++) h=(h*31+code.charCodeAt(i))>>>0;
+    return 110*Math.pow(2,SCALE[h%SCALE.length]/12); }
+  function tone(f,t0,dur,type,vol,dest){
+    var o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.setValueAtTime(f,t0);
+    g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(vol,t0+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.connect(g); g.connect(dest||master); o.start(t0); o.stop(t0+dur+0.05); return o;
+  }
+  function humStart(code){
+    if(!soundOn||!AC||hums[code]) return;
+    var f=freqFor(code), o=AC.createOscillator(), o2=AC.createOscillator(), g=AC.createGain(), lfo=AC.createOscillator(), lg=AC.createGain();
+    o.type="sine"; o.frequency.value=f; o2.type="triangle"; o2.frequency.value=f*1.005;
+    lfo.frequency.value=0.7+((f%7)/10); lg.gain.value=0.012; lfo.connect(lg); lg.connect(g.gain);
+    g.gain.value=0.03; o.connect(g); o2.connect(g); g.connect(master);
+    o.start(); o2.start(); lfo.start();
+    var t=AC.currentTime; tone(f*2,t,0.25,"sine",0.05);
+    hums[code]={stop:function(){var n=AC.currentTime; g.gain.cancelScheduledValues(n); g.gain.setTargetAtTime(0.0001,n,0.08); [o,o2,lfo].forEach(function(x){x.stop(n+0.4)});}};
+  }
+  function humStop(code){ if(hums[code]){hums[code].stop(); delete hums[code];} }
+  function chimeDone(code){ if(!soundOn||!AC) return; var f=freqFor(code), t=AC.currentTime;
+    tone(f*2,t,0.5,"sine",0.12); tone(f*3,t+0.09,0.5,"sine",0.1); tone(f*4,t+0.18,0.9,"sine",0.08); }
+  function toneBlocked(){ if(!soundOn||!AC) return; var t=AC.currentTime; tone(150,t,0.5,"sawtooth",0.07); tone(110,t+0.18,0.7,"sawtooth",0.07); }
+  function sweepHold(){ if(!soundOn||!AC) return; var t=AC.currentTime, o=AC.createOscillator(), g=AC.createGain();
+    o.type="sine"; o.frequency.setValueAtTime(300,t); o.frequency.exponentialRampToValueAtTime(900,t+0.7);
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.1,t+0.1); g.gain.exponentialRampToValueAtTime(0.0001,t+0.9);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t+1); }
+  $("snd").addEventListener("click",function(){
+    soundOn=!soundOn; if(soundOn){audioInit(); if(AC&&AC.state==="suspended") AC.resume(); if(AC) tone(440,AC.currentTime,0.3,"sine",0.1);}
+    else{Object.keys(hums).forEach(humStop);} $("snd").textContent="Sound: "+(soundOn?"on":"off");
+  });
+
+  /* ---------- LAYOUT: Karsa at the centre, rings around him ---------- */
+  var agentsList=[];
+  function layout(){
+    var W=innerWidth, H=innerHeight, cx=W/2, cy=H/2+40, others=agentsList.filter(function(a){return a.code!=="KR"}),
+        inner=others.slice(0,8), outer=others.slice(8), r1=Math.min(W,H)*0.24, r2=Math.min(W,H)*0.40;
+    var pos={}; pos.KR={x:cx,y:cy};
+    inner.forEach(function(a,i){var t=-Math.PI/2+i*2*Math.PI/inner.length; pos[a.code]={x:cx+r1*1.35*Math.cos(t),y:cy+r1*Math.sin(t)}});
+    outer.forEach(function(a,i){var t=-Math.PI/2+Math.PI/outer.length+i*2*Math.PI/outer.length; pos[a.code]={x:cx+r2*1.55*Math.cos(t),y:cy+r2*Math.sin(t)}});
+    return pos;
+  }
+  function build(agents){
+    agentsList=agents; nodesG.innerHTML=""; wiresG.innerHTML=""; nodes={}; wires={}; who.innerHTML=""; c1.innerHTML=""; c2.innerHTML="";
+    agents.forEach(function(a){var o=document.createElement("option");o.value=a.code;o.textContent=a.name+" ("+a.code+")";who.append(o);c1.append(o.cloneNode(true));c2.append(o.cloneNode(true));});
+    draw();
+  }
+  function draw(){
+    var pos=layout(); wiresG.innerHTML=""; nodesG.innerHTML=""; var prev=nodes; nodes={}; wires={};
+    agentsList.forEach(function(a){ if(a.code==="KR") return; var p=pos[a.code], k=pos.KR;
+      var mx=(p.x+k.x)/2, my=(p.y+k.y)/2, dx=p.y-k.y, dy=k.x-p.x, n=Math.hypot(dx,dy)||1;
+      var path=el("path",{"class":"wire",d:"M"+k.x+","+k.y+" Q"+(mx+dx/n*26)+","+(my+dy/n*26)+" "+p.x+","+p.y},wiresG); wires["KR-"+a.code]=path; });
+    agentsList.forEach(function(a){
+      var p=pos[a.code], g=el("g",{"class":"node",transform:"translate("+(p.x-66)+","+(p.y-27)+")"},nodesG);
+      el("rect",{width:132,height:54},g); el("circle",{"class":"led",cx:14,cy:15,r:4},g);
+      var nm=el("text",{"class":"nm",x:26,y:19},g); nm.textContent=a.name;
+      var cd=el("text",{"class":"cd",x:118,y:18,"text-anchor":"end"},g); cd.textContent=a.code;
+      var rl=el("text",{"class":"rl",x:12,y:38},g); rl.textContent=(a.role||"").length>26?a.role.slice(0,25)+"...":a.role;
+      var fl=el("text",{"class":"rl",x:12,y:49},g); fl.textContent=(a.contract?"contract":"no contract")+(a.tools?"  |  writes files":"");
+      g.addEventListener("click",function(){showDetail(a.code)});
+      nodes[a.code]={g:g,out:(prev[a.code]&&prev[a.code].out)||"",state:(prev[a.code]&&prev[a.code].state)||"idle",agent:a};
+      if(nodes[a.code].state!=="idle") g.setAttribute("class","node "+nodes[a.code].state);
+    });
+  }
+  addEventListener("resize",function(){ if(agentsList.length) draw(); });
+  function wireKey(a,b){ if(a==="KR") return "KR-"+b; if(b==="KR") return "KR-"+a; return null; }
+  function setWire(a,b,cls){ [wireKey(a,b), wireKey(b,a)].forEach(function(k){ if(k&&wires[k]) wires[k].setAttribute("class","wire "+cls); }); }
+  function setState(code,state,text){
+    var n=nodes[code]; if(!n) return; n.state=state; n.g.setAttribute("class","node "+state); if(text!==undefined) n.out=text;
+    if(detail.dataset.code===code) showDetail(code);
+  }
+  function showDetail(code){
+    var n=nodes[code]; if(!n) return; detail.dataset.code=code; detail.style.display="block";
+    detail.innerHTML="<b>"+n.agent.name+" ("+code+")</b>  "+n.state+"\n"+(n.agent.role||"")+"\n\n"+(n.out||"No output yet.");
+  }
+  detail.addEventListener("dblclick",function(){detail.style.display="none";});
+
+  /* ---------- FULL SCREEN ---------- */
+  $("full").addEventListener("click",function(){
+    if(document.fullscreenElement) document.exitFullscreen(); else (document.documentElement.requestFullscreen||function(){}).call(document.documentElement);
+  });
+
+  /* ---------- BRAIN ---------- */
+  function wiresReset(){ Object.keys(wires).forEach(function(k){wires[k].setAttribute("class","wire");}); chainPath=[]; }
+  function connect(){
+    ws=new WebSocket(URL);
+    ws.onopen=function(){statusEl.textContent="Connected to "+URL;};
+    ws.onclose=function(){statusEl.textContent="Disconnected. Retrying in 3 seconds. Is the brain running on this computer?";setTimeout(connect,3000);};
+    ws.onerror=function(){say("connection error");};
+    ws.onmessage=function(m){
+      var e; try{e=JSON.parse(m.data);}catch(x){return;}
+      say((e.at?e.at.slice(11,19):"")+"  "+e.type+(e.agent?"  "+e.agent:"")+(e.message?"  "+e.message:""));
+      if(e.type==="hello"){build(e.agents); if(e.stub) statusEl.textContent+=" (stub mode: no real agent calls)";}
+      if(e.type==="start"){ setState(e.code,"working","Task: "+e.task); humStart(e.code);
+        if(chainPath.length){ setWire(chainPath[chainPath.length-1],e.code,"hot"); }
+        chainPath.push(e.code); if(chainPath.length===1) setWire("KR",e.code,"hot"); }
+      if(e.type==="working") setState(e.code,"working");
+      if(e.type==="done"){ setState(e.code,"done",e.output+"\n\nReceipt: "+e.receipt+"\nAwaiting Tarek approval"); humStop(e.code); chimeDone(e.code);
+        for(var k in wires){ if(wires[k].getAttribute("class")==="wire hot") wires[k].setAttribute("class","wire passed"); } }
+      if(e.type==="blocked"){ setState(e.code,"blocked","Blocked: "+e.message); humStop(e.code); toneBlocked(); }
+      if(e.type==="file"&&nodes[e.code]){ nodes[e.code].out=(nodes[e.code].out+"\nWrote: "+e.path).trim(); }
+      if(e.type==="file_denied"&&nodes[e.code]){ nodes[e.code].out=(nodes[e.code].out+"\nDenied: "+e.message).trim(); }
+      if(e.type==="deliverable"){ var f=$("folder"); f.style.display="block"; f.textContent="Saved to: "+e.folder; }
+      if(e.type==="brief_start"){ heldChain=null; actions.style.display="none"; holdBox.style.display="block"; holdTxt.textContent="Karsa is planning the work for your brief..."; wiresReset(); }
+      if(e.type==="brief_plan"){ holdTxt.textContent="Karsa's plan: "+e.agents.join(" then "); }
+      if(e.type==="brief_stopped"){ holdBox.style.display="block"; holdTxt.textContent="Brief stopped: "+e.reason; }
+      if(e.type==="rollcall_start"){ holdBox.style.display="block"; actions.style.display="none"; holdTxt.textContent="Roll call: asking all "+e.count+" agents, six at a time."; wiresReset(); }
+      if(e.type==="rollcall_done"){ holdTxt.textContent="Roll call finished. Click any node to read what that agent needs from you."; }
+      if(e.type==="chain_start"){ heldChain=null; actions.style.display="none"; holdBox.style.display="block"; wiresReset();
+        holdTxt.textContent="Chain running: "+e.names.join(" then ")+(e.revision?" (revision "+e.revision+")":""); }
+      if(e.type==="hold"){ heldChain=e.chainId; holdBox.style.display="block"; actions.style.display="flex"; sweepHold();
+        holdTxt.textContent="Chain finished"+(e.revision?" (revision "+e.revision+")":"")+". On hold: nothing goes further until Tarek approves. Last receipt: "+e.lastReceipt; }
+      if(e.type==="approved"){ heldChain=null; actions.style.display="none"; holdTxt.textContent="Approved by Tarek. Receipt "+e.receipt+" is cleared to go to the next stage."; }
+      if(e.type==="sent_back"){ heldChain=null; actions.style.display="none"; holdTxt.textContent="Sent back with your note. Rerunning (revision "+e.revision+")."; }
+      if(e.type==="chain_stopped"){ heldChain=null; actions.style.display="none"; holdBox.style.display="block"; holdTxt.textContent="Chain stopped at step "+e.atStep+": "+e.reason; }
+    };
+  }
+  function send(o){ if(ws&&ws.readyState===1) ws.send(JSON.stringify(o)); }
+  $("f").addEventListener("submit",function(ev){ev.preventDefault();var t=$("task"); if(!t.value.trim()) return; send({agentCode:who.value,task:t.value}); t.value="";});
+  $("cf").addEventListener("submit",function(ev){ev.preventDefault();var t=$("ctask"); if(!t.value.trim()) return; send({type:"chain",agents:[c1.value,c2.value],task:t.value}); t.value="";});
+  $("bf").addEventListener("submit",function(ev){ev.preventDefault();var t=$("btask"); if(!t.value.trim()) return; send({type:"brief",task:t.value}); t.value="";});
+  $("roll").addEventListener("click",function(){send({type:"rollcall"});});
+  $("approve").addEventListener("click",function(){ if(!heldChain) return; send({type:"decision",chainId:heldChain,decision:"approve"}); });
+  $("sendback").addEventListener("click",function(){ if(!heldChain) return;
+    if(!noteEl.value.trim()){noteEl.focus();noteEl.placeholder="Write a note first, then press Send back";return;}
+    send({type:"decision",chainId:heldChain,decision:"send_back",note:noteEl.value}); noteEl.value=""; });
+  connect();
+})();
+</script>
+</body>
+</html>

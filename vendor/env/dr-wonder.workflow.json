@@ -1,0 +1,56 @@
+{
+  "status": "PROPOSED by Banna (BN) on 17 Nov 2026. Draft for Tarek's review, not approved, not locked.",
+  "orchestrator_note": "This is the build workflow for Dr. Wonder (how the team gets it built), not the child's journey. Order and owners come from Karsa's contract section 10 (Karsa routes the build to Banna with Wasla on front end, Mansy for assets, Grandy audits, only Tarek approves) and from the open gates in dr-wonder-screen-journey.pdf page 15 and Dr_Wonder_Technical_Review_v2.pdf page 6.",
+  "agent_map_note": "Role to agent map ASSUMED by Banna on 17 Nov 2026, Tarek to confirm. Codes are given only where Banna has seen them (KR, FK, BN, GD); the codes for Driver, Wasla and Mansy are not known to Banna and are left out rather than invented.",
+  "sources": [
+    "NOJARA_HQ_26/Hamza_Os_Brain/Systems Factory/07 Dr Wonder/dr-wonder-screen-journey.pdf (Journey review draft, 11 Nov 2026)",
+    "NOJARA_HQ_26/Hamza_Os_Brain/Systems Factory/07 Dr Wonder/Dr_Wonder_Technical_Review_v2.pdf (11 Nov 2026)",
+    "NOJARA_HQ_26/Hamza_Os_Brain/Systems Factory/07 Dr Wonder/design_branding_tokens_DRAFT.json",
+    "contracts/01-Karsa.txt section 10, contracts/09-Banna.txt"
+  ],
+  "steps": [
+    {
+      "title": "Source audit",
+      "detail": "Open every input: Technical Review v2, the screen journey, the Build Pack. State what is missing: storyboard images, tokens, fonts, licences, the code revision. Nothing is built on a guess.",
+      "agent": "Driver"
+    },
+    {
+      "title": "Guardian and privacy model",
+      "detail": "Age bands, adult consent, retention, school or home boundary. Parent Space behind a real guardian gate; a shape puzzle is not authentication. Approval of this exact version enables design.",
+      "agent": "Karsa",
+      "code": "KR",
+      "gate": "approval"
+    },
+    {
+      "title": "Learning path",
+      "detail": "Reconcile the D01 to D09 journey with the 12 original screens DW01 to DW12. Staged hints, never the assigned answer, no shaming, no invented mastery. Approval enables screen design.",
+      "agent": "Fakir",
+      "code": "FK",
+      "gate": "approval"
+    },
+    {
+      "title": "Screens and assets",
+      "detail": "Twelve tactile screens, each a touch interaction (drag, tap, trace or build) with a visible reward. Tokens, fonts and licences confirmed. Orb motifs resolved against the no-sphere rule.",
+      "agent": "Wasla"
+    },
+    {
+      "title": "Build on the shared engine",
+      "detail": "The Dr. Wonder platform with sound, music and haptics on by default, a guardian switch, voice opt-in, no public chat, a no-WebGL version and a reduced-motion version.",
+      "agent": "Banna",
+      "code": "BN"
+    },
+    {
+      "title": "Real tablet test",
+      "detail": "Run on a real tablet: touch, Arabic and RTL, speech denied, autosave and reopen, orientation, low power, exit from every screen. Each check recorded PASS, FAIL, BLOCKED or NOT TESTED.",
+      "agent": "Banna",
+      "code": "BN"
+    },
+    {
+      "title": "Audit and Tarek's approval",
+      "detail": "Grandy audits the build against the screen contracts. Recorded as Prepared. Nothing is deployed, published or shared until Tarek approves.",
+      "agent": "Grandy",
+      "code": "GD",
+      "gate": "approval"
+    }
+  ]
+}

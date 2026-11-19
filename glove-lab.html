@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glove Lab</title>
+<style>
+  :root{--bg:#04060b;--line:rgba(120,170,255,.18);--text:#eaf0ff;--dim:#8d9ab5;--cyan:#5ee1ff;--done:#4f9dff}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+  body{background:radial-gradient(90% 60% at 60% 40%,rgba(94,225,255,.07),transparent 60%),radial-gradient(60% 50% at 20% 90%,rgba(255,180,84,.05),transparent 60%),var(--bg)}
+  #gl{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+  header{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+  header img{height:20px}header span{font-size:9.5px;letter-spacing:.5em;padding-left:.5em;color:var(--cyan);font-weight:600}
+  #ref{position:fixed;left:16px;top:70px;bottom:96px;width:200px;z-index:4;background:rgba(8,14,28,.82);border:1px solid var(--line);border-radius:16px;padding:12px;overflow:auto}
+  #ref h2,#note h2{margin:0 0 8px;font-size:10.5px;letter-spacing:.18em;color:var(--cyan)}
+  #ref .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #ref figure{margin:0;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:4px;cursor:pointer}
+  #ref figure.on{border-color:var(--cyan)}
+  #ref img{width:100%;display:block}#ref figcaption{font-size:10px;color:var(--dim);text-align:center}
+  #note{position:fixed;right:16px;top:70px;width:250px;z-index:4;background:rgba(8,14,28,.82);border:1px solid var(--line);border-radius:16px;padding:12px;font-size:12px;color:#b8c3dc}
+  #note p{margin:0 0 6px}
+  #bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:rgba(8,14,28,.88);border:1px solid var(--line);border-radius:18px;padding:10px;width:min(820px,calc(100vw - 32px))}
+  #bar button{padding:8px 13px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);font-weight:600;font-size:12.5px;cursor:pointer}
+  #bar button.on{background:var(--done);border-color:var(--done);color:#04101f}
+  #bar .sep{width:1px;background:var(--line);margin:2px 4px}
+  #st{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:5;font-size:11.5px;color:var(--dim);white-space:nowrap}
+  @media (max-width:760px){
+    #ref{left:8px;right:8px;top:56px;bottom:auto;width:auto;height:auto;padding:8px}#ref .g{grid-template-columns:repeat(5,1fr)}#ref h2{display:none}
+    #note{display:none}#bar{bottom:8px;width:calc(100vw - 16px);padding:8px;gap:6px}#bar button{padding:7px 10px;font-size:12px}#st{bottom:120px}
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas><canvas id="crb" style="position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none"></canvas>
+<header><img src="assets/nojara-logo-white.png" alt="NOJARA"><span>GLOVE LAB</span></header>
+<aside id="ref"><h2>YOUR RENDERS</h2><div class="g" id="refs"></div></aside>
+<aside id="note"><h2>WHAT TO CHECK</h2>
+  <p>Left: your approved renders. Centre: the new 3D glove, one fixed size, a green light on all 21 points per hand.</p>
+  <p>Press <b>Use my camera</b> and move your fingers one at a time: every joint should follow, both hands.</p>
+  <p>Palm side: dark grip pads. Back: chrome ridges and the green lights. Each glove should read as your right or your left hand. If they come out swapped, press <b>Swap left and right</b> and tell me.</p>
+  <p>The camera picture is never shown.</p>
+  <p>Nothing on the stage changes until you approve this glove.</p></aside>
+<div id="st">Demo motion</div>
+<div id="bar">
+  <button type="button" data-p="demo" class="on">Demo motion</button>
+  <button type="button" data-p="open">Open</button><button type="button" data-p="point">Point</button><button type="button" data-p="pinch">Pinch</button>
+  <button type="button" data-p="fist">Fist</button><button type="button" data-p="thumbs_up">Thumbs up</button>
+  <span class="sep"></span><button type="button" id="repob" class="on">Repo glove</button><button type="button" id="two">Two hands</button><button type="button" id="flipb">Turn around</button><button type="button" id="swapb">Swap left and right</button><button type="button" id="camb">Use my camera</button>
+</div>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/three-extras.js"></script>
+<script src="hands.js"></script>
+<script src="glove3d.js"></script>
+<script src="vendor/crb-gloves.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $=function(i){return document.getElementById(i);};
+  var REFS=[["right-open","Open"],["right-point","Point"],["right-pinch","Pinch"],["left-pinch","Pinch L"],["right-release","Release"]];
+  var POSEOF={"right-open":"open","right-point":"point","right-pinch":"pinch","left-pinch":"pinch","right-release":"open"};
+  REFS.forEach(function(r){var f=document.createElement("figure");f.innerHTML='<img alt=""><figcaption></figcaption>';f.querySelector("img").src="assets/gloves/"+r[0]+".webp";
+    f.querySelector("figcaption").textContent=r[1];f.onclick=function(){setMode(POSEOF[r[0]]);};$("refs").append(f);});
+  var G=CerebroGlove3D.make($("gl"),THREE,{size:function(){return Math.round(Math.max(200,Math.min(420,innerHeight*(innerWidth<760?.34:.46))));}});
+  var CR=window.CRBGloves?CRBGloves.make(document.getElementById("crb")):null,useRepo=!!CR,FAKEV={videoWidth:640,videoHeight:480};
+  addEventListener("resize",function(){G.resize();CR&&CR.resize();});
+  $("repob").onclick=function(){useRepo=!useRepo&&!!CR;this.classList.toggle("on",useRepo);if(!useRepo&&CR){CR.clear();CR.draw(null,null,0);}};
+  var mode="demo",two=false,cam=null,camHands=[],cur=CerebroGlove3D.POSES.open,last=performance.now(),T=0,order=["open","point","pinch","fist","thumbs_up","open"];
+  function setMode(m){mode=m;document.querySelectorAll("#bar button[data-p]").forEach(function(b){b.classList.toggle("on",b.dataset.p===m);});
+    if(cam&&m!=="cam"){cam.stop();cam=null;$("camb").classList.remove("on");}$("st").textContent=m==="demo"?"Demo motion":m==="cam"?"Camera":"Pose: "+m.replace("_"," ");}
+  document.querySelectorAll("#bar button[data-p]").forEach(function(b){b.onclick=function(){setMode(b.dataset.p);};});
+  $("two").onclick=function(){two=!two;this.classList.toggle("on",two);};
+  var flip=false;$("flipb").onclick=function(){flip=!flip;this.classList.toggle("on",flip);};
+  $("swapb").onclick=function(){G.swapHands=!G.swapHands;this.classList.toggle("on",G.swapHands);};
+  $("camb").onclick=function(){if(cam){setMode("demo");return;}setMode("cam");this.classList.add("on");
+    cam=CerebroHands.startTracker({onStatus:function(s){$("st").textContent=s;},onHands:function(h){camHands=h.map(function(x,i){return {landmarks:x.landmarks,world:x.world,g:x.g,handed:x.handed};});}});};
+  function frame(now){requestAnimationFrame(frame);var dt=Math.min(.1,(now-last)/1000);last=now;T+=dt;
+    var hands=[];
+    if(mode==="cam"){hands=camHands;if(useRepo){G.draw([],null,T,dt);CR.draw(hands,cam&&cam.video,dt);}else G.draw(hands,cam&&cam.video,T,dt);return;}
+    var target;
+    if(mode==="demo"){var seg=T/1.6,i=Math.floor(seg)%(order.length-1),k=seg-Math.floor(seg);k=k<.35?0:Math.min(1,(k-.35)/.5);k=k*k*(3-2*k);
+      target=CerebroGlove3D.mixPose(CerebroGlove3D.POSES[order[i]],CerebroGlove3D.POSES[order[i+1]],k);}
+    else target=CerebroGlove3D.POSES[mode]||CerebroGlove3D.POSES.open;
+    cur=CerebroGlove3D.mixPose(cur,target,Math.min(1,dt*8));
+    var cx=innerWidth/2,cy=innerHeight*(innerWidth<760?.56:.5),yaw=Math.sin(T*.7)*.45+(flip?Math.PI:0),roll=Math.sin(T*.5)*.12,pitch=Math.sin(T*.4)*.15;
+    var a=CerebroGlove3D.demoHand(cur,T,"right",yaw,roll,pitch);a.handed="Left";a.screen={x:two?cx-Math.min(220,innerWidth*.2):cx,y:cy};hands.push(a);
+    if(two){var b=CerebroGlove3D.demoHand(cur,T,"left",-yaw,-roll,pitch);b.handed="Right";b.screen={x:cx+Math.min(220,innerWidth*.2),y:cy};hands.push(b);}
+    if(useRepo){G.draw([],null,T,dt);var off=two?.17:0;CR.draw(hands.map(function(h,i){return {landmarks:h.landmarks.map(function(p){return {x:p.x+(i?-off:off),y:p.y,z:p.z};}),world:h.world,handed:h.handed};}),FAKEV,dt);}
+    else G.draw(hands,null,T,dt);}
+  requestAnimationFrame(frame);
+  window.__lab={setMode:setMode,two:function(v){two=v;},flip:function(v){flip=v;}};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+{
+ "note": "The shared Drive library. Every agent can READ these folders; nobody writes to them. Agents copy what they need into the workspace. A folder shared with you must have a shortcut in My Drive (me@nojara.com) so Google Drive for desktop brings it to this Mac.",
+ "folders": [
+  {
+   "name": "NOJARA_HQ_26",
+   "id": "151TXi5udU_tAWo-dyfOuzeufB1f4MBa0",
+   "path": "My Drive/NOJARA_HQ_26",
+   "note": "agent instructions, design systems, outputs, Hamza_Os_Brain"
+  },
+  {
+   "name": "UNMADE_DATA_1611",
+   "id": "1gL5dKJth31JShpqzLTSGoG_MIw41-l05",
+   "path": "My Drive/NOJARA_HQ_26/Hamza_Os_Brain/Systems Factory/03 UNMADE/Knowledge Source Archive — 2026-11-11/UNMADE_DATA_1611- الخزنة",
+   "note": "locked source of truth for UNMADE research and data"
+  }
+ ],
+ "outputs": {
+  "name": "Projects 26",
+  "id": "10fFwRNWH180PebOzJKwUdS4sIrttVNXm",
+  "path": "My Drive/NOJARA_HQ_26/NASA_ON_AIR/Projects 26",
+  "note": "every agent PDF and client deck lands here: Projects 26 / project / date and brief. Written by the brain only."
+ },
+ "live_docs": [
+  {
+   "name": "HAMZA_CAN_BUILD",
+   "id": "1bR7vEaC8nJLcGCu5y9GZO1vFXt2ltwLOmefcnQy4CfE",
+   "agents": [
+    "BN",
+    "WS",
+    "RS",
+    "HR"
+   ],
+   "agents_can_add": true,
+   "note": "living library of ideas for Hamza front-end skins; main knowledge file for build and design"
+  }
+ ],
+ "knowledge_files": [
+  {
+   "name": "HAMZA_SPATIAL_V2_LOCKED",
+   "file": "HAMZA_SPATIAL_V2_LOCKED.json",
+   "agents": [
+    "BN",
+    "WS",
+    "RS",
+    "HR",
+    "KR",
+    "GD"
+   ],
+   "status": "PENDING TAREK'S APPROVAL",
+   "note": "HAMZA Spatial Design System v2.0 build contract: tokens, glass, 21x2 hand rig and glove, 22-screen atlas, build steps, QA gates, hard prohibitions. Frozen for review; only step 0 (source audit) is authorized. Do not apply it to the stage until Tarek approves it."
+  },
+  {
+   "name": "PRODUCTION_BIBLE_13_GUIDES",
+   "file": "production-bible-13-guides.md",
+   "agents": [
+    "FK",
+    "EG",
+    "MU",
+    "HR",
+    "RS",
+    "KT",
+    "KR"
+   ],
+   "status": "reference",
+   "note": "FRAME, 34 lighting styles, camera moves, DOP prompting, Higgsfield and Seedance production guides"
+  },
+  {
+   "name": "UNMADE_HIGGSFIELD_RULEBOOK",
+   "file": "library/lovart-prompts/_google/00_UNMADE_x_Higgsfield_Production_Rulebook_v1.md",
+   "agents": [
+    "EG",
+    "MU",
+    "RS",
+    "FK",
+    "GD"
+   ],
+   "status": "LOCKED RULEBOOK",
+   "note": "Your production rulebook. Follow its pipeline and gates for every Higgsfield or Lovart generation; nothing that spends credits runs before Tarek approves."
+  },
+  {
+   "name": "FRAME_VISUAL_DIRECTORS_DESK",
+   "file": "library/lovart-prompts/_google/07_FRAME_Visual_Directors_Desk_PARTIAL.html",
+   "agents": [
+    "EG"
+   ],
+   "status": "REFERENCE (partial copy)",
+   "note": "39's FRAME tool: idea, cinematography, cast and world, frame board, edit and export, reference library. Frame-first prompts for Lovart or another generator. This copy holds the layout and styles only; the full file is pending from Tarek."
+  },
+  {
+   "name": "HIGGSFIELD_KATANA_GUIDE",
+   "file": "library/lovart-prompts/_google/07_Higgsfield_Katana_Guide.pdf",
+   "agents": [
+    "EG"
+   ],
+   "status": "REFERENCE",
+   "note": "Higgsfield Katana: remake an edit Tarek loves with his own clips and look, run through the Higgsfield connection."
+  },
+  {
+   "name": "HAMZA_MASTER_INSTRUCTIONS",
+   "file": "hamza/HAMZA_Master_Instructions_v0.1.md",
+   "agents": [
+    "GD",
+    "BL",
+    "EG",
+    "MN",
+    "DR",
+    "FK",
+    "KT",
+    "BN",
+    "ZB",
+    "KR",
+    "MU",
+    "RS",
+    "SM",
+    "DW",
+    "HR",
+    "WS",
+    "AM",
+    "HS",
+    "BI"
+   ],
+   "status": "PROPOSED v0.1, Tarek's direction 17 Nov 2026",
+   "note": "How every HAMZA agent works: begin from intent, not a form; evidence with sources or labelled assumptions; operating model and SOP before any environment; RACI with one accountable owner per step; build visibly and label proposed, simulated, building, blocked, tested and ready honestly; separate draft approval, deployment and readiness. UNMADE is one HAMZA capability, not the platform. Section B is an engineering spec: never claim those services exist until built and tested."
+  },
+  {
+   "name": "HAMZA_EXPLAINER_SUMMARY",
+   "file": "hamza/HAMZA_Explainer_Conversation_Summary.md",
+   "agents": [
+    "GD",
+    "BL",
+    "EG",
+    "MN",
+    "DR",
+    "FK",
+    "KT",
+    "BN",
+    "ZB",
+    "KR",
+    "MU",
+    "RS",
+    "SM",
+    "DW",
+    "HR",
+    "WS",
+    "AM",
+    "HS",
+    "BI"
+   ],
+   "status": "PROPOSED, working narrative",
+   "note": "The agreed HAMZA story: the workflow drives the environment and the building process explains the workflow. Eight-step sequence from intent to learning, the newspaper example, the 8-scene explainer outline and its claim boundaries. Not a locked script, duration or visual identity; keep it separate from the 60-second TVC and the 25-beat website journey."
+  },
+  {
+   "name": "HAMZA_20_PROJECT_MODELS",
+   "file": "hamza/HAMZA_20_Project_Models_QA_v0.1.txt",
+   "agents": [
+    "GD",
+    "BL",
+    "EG",
+    "MN",
+    "DR",
+    "FK",
+    "KT",
+    "BN",
+    "ZB",
+    "KR",
+    "MU",
+    "RS",
+    "SM",
+    "DW",
+    "HR",
+    "WS",
+    "AM",
+    "HS",
+    "BI"
+   ],
+   "status": "PROPOSED v0.1, hypotheses",
+   "note": "Twenty proposed sector workflows (UNMADE, newsroom, banking, education, events, music, furniture, cable, export, construction, real estate, vocational, hospitality, retail, healthcare admin, logistics, public services, rail, food, SME suppliers): buyer, problem, workflow, outputs, RACI, agent roles, commercial structure, pilot, sources. Testable hypotheses, not solved markets; no invented market size, savings or revenue. Original workbook: hamza/HAMZA_20_Project_Models_QA_v0.1.xlsx."
+  }
+ ]
+}

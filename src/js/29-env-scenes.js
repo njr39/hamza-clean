@@ -1,0 +1,135 @@
+  /* ================= v1.26 ENVIRONMENT SCENES: any world, not only a sphere ================= */
+  // An environment can carry its own scene file, vendor/env/<id>.js, written by Banna or Wasla while Tarek watches. It stays wired
+  // to the main sphere, but its world can be a room, a factory, a city, a timeline or a launch pad. The file is a plain script:
+  //   HAMZA_ENV(function (ctx) { ...build into ctx.group...; return { update: function (dt, t) {}, dispose: function () {} }; });
+  // ctx gives: THREE (r128, the stage's own), group (placed on the wire), env (id, name, purpose, workflow steps), palette (main, accent),
+  // radius (world size, about 4.4), need(["GLTFLoader", "gsap", "cannon", "noise", "objects/Sky.js", ...]) to load the shared libraries
+  // in vendor/lib, model("jsc-mission-control-room") for the NASA models in vendor/models/nasa (fitted to the world), card(title, detail)
+  // for a glass station card, template("room", opts) for the ready templates in vendor/env/_templates, and stepState(n) for the
+  // live state of a workflow step (done, working, asking, next) so stations light up while the agents work.
+  var ENVBOOT=Date.now();   // templates are fetched fresh once per page load, so Safari never runs an old copy
+  var ENVFN={},ENVLIVE={},ENVLOAD={},SCRIPTS={},TEMPLATES=window.HAMZA_TEMPLATES=window.HAMZA_TEMPLATES||{},ENVSTEPS={},ENVCP={};
+  window.HAMZA_ENV=function(fn){var s=document.currentScript,id=s&&s.getAttribute("data-env");if(id&&typeof fn==="function")ENVFN[id]=fn;};
+  var LIBS={GLTFLoader:"three-r128/loaders/GLTFLoader.js",DRACOLoader:"three-r128/loaders/DRACOLoader.js",OBJLoader:"three-r128/loaders/OBJLoader.js",STLLoader:"three-r128/loaders/STLLoader.js",FBXLoader:"three-r128/loaders/FBXLoader.js",
+    SVGLoader:"three-r128/loaders/SVGLoader.js",RGBELoader:"three-r128/loaders/RGBELoader.js",Sky:"three-r128/objects/Sky.js",Water:"three-r128/objects/Water.js",Reflector:"three-r128/objects/Reflector.js",
+    Refractor:"three-r128/objects/Refractor.js",Lensflare:"three-r128/objects/Lensflare.js",MarchingCubes:"three-r128/objects/MarchingCubes.js",RoundedBoxGeometry:"three-r128/geometries/RoundedBoxGeometry.js",
+    ConvexGeometry:"three-r128/geometries/ConvexGeometry.js",LightningStrike:"three-r128/geometries/LightningStrike.js",ImprovedNoise:"three-r128/math/ImprovedNoise.js",CSS3DRenderer:"three-r128/renderers/CSS3DRenderer.js",
+    Line2:["three-r128/lines/LineSegmentsGeometry.js","three-r128/lines/LineGeometry.js","three-r128/lines/LineMaterial.js","three-r128/lines/LineSegments2.js","three-r128/lines/Line2.js"],
+    gsap:"gsap.min.js",MotionPathPlugin:"MotionPathPlugin.min.js",CustomEase:"CustomEase.min.js",cannon:"cannon.min.js",noise:"simplex-noise.js"};
+  function envScript(src,attrs){if(SCRIPTS[src]&&!attrs)return SCRIPTS[src];var p=new Promise(function(ok,no){var s=document.createElement("script");s.src=src;s.async=false;
+      if(attrs)Object.keys(attrs).forEach(function(k){s.setAttribute(k,attrs[k]);});s.onload=function(){ok(src);};s.onerror=function(){no(new Error("Could not load "+src));};document.head.append(s);});
+    if(!attrs)SCRIPTS[src]=p;return p;}
+  function envNeed(list){var files=[];(list||[]).forEach(function(n){var f=LIBS[n]||n;(Array.isArray(f)?f:[f]).forEach(function(x){if(/^[\w./-]+\.js$/.test(x)&&x.indexOf("..")<0)files.push("vendor/lib/"+x);});});
+    return files.reduce(function(p,f){return p.then(function(){return envScript(f);});},Promise.resolve());}
+  function envFit(obj,size){var b=new THREE.Box3().setFromObject(obj),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),m=Math.max(s.x,s.y,s.z)||1,k=size/m;
+    obj.scale.multiplyScalar(k);obj.position.sub(c.multiplyScalar(k));return obj;}
+  var ENVDRACO=null;
+  function envModel(name,size){var n=String(name||"").toLowerCase().replace(/[^a-z0-9-]/g,"");return envNeed(["GLTFLoader","DRACOLoader"]).then(function(){return new Promise(function(ok,no){
+      if(!ENVDRACO){ENVDRACO=new THREE.DRACOLoader();ENVDRACO.setDecoderPath("vendor/lib/three-r128/libs/draco/gltf/");}   // most NASA models are Draco-compressed
+      var gl=new THREE.GLTFLoader();gl.setDRACOLoader(ENVDRACO);gl.load("vendor/models/nasa/"+n+".glb",function(g){var o=g.scene;o.traverse(function(m){if(m.isMesh){m.castShadow=false;m.receiveShadow=false;}});ok(envFit(o,size||6));},undefined,function(e){no(new Error("Model "+n+" did not load: "+((e&&e.message)||e)));});});});}
+  function envCard(title,detail,o){o=o||{};var w=o.w||2.2,h=o.h||1.28,c=document.createElement("canvas");c.width=768;c.height=448;var x=c.getContext("2d");
+    x.fillStyle="rgba(20,38,50,0.62)";x.fillRect(0,0,768,448);x.strokeStyle=o.edge||"rgba(180,221,255,0.55)";x.lineWidth=3;x.strokeRect(2,2,764,444);
+    x.fillStyle=o.kickColor||"#5ee1ff";x.font="600 28px Inter, sans-serif";x.fillText(String(o.kicker||"").toUpperCase(),36,52);
+    x.fillStyle="#eef4f7";x.font="600 40px Inter, Cairo, sans-serif";var y=118,line="";String(title||"").split(" ").forEach(function(wd){if(x.measureText(line+wd).width>690&&line){x.fillText(line,36,y);y+=50;line="";}line+=wd+" ";});x.fillText(line,36,y);
+    x.fillStyle="#9fb3c2";x.font="24px Inter, Cairo, sans-serif";y+=56;line="";String(detail||"").split(" ").forEach(function(wd){if(y>400)return;if(x.measureText(line+wd).width>690&&line){x.fillText(line,36,y);y+=33;line="";}line+=wd+" ";});if(y<=400)x.fillText(line,36,y);
+    var t=new THREE.CanvasTexture(c),m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.96,side:THREE.DoubleSide,depthWrite:false}));
+    envGlassBack(m,w,h);m.userData.repaint=function(nt,nd,no){var r=envCard(nt,nd,no);m.material.map.dispose();m.material.map=r.material.map;m.material.needsUpdate=true;r.geometry.dispose();r.material.dispose();};return m;}
+  /* v1.27 glass: every screen in a world is a translucent slab with depth, a lit edge and a ghost layer behind it */
+  var ENVGLASSMAT=null;
+  function envGlassMat(){if(ENVGLASSMAT)return ENVGLASSMAT;ENVGLASSMAT=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+      uniforms:{uC:{value:new THREE.Color(0xb4ddff)}},
+      vertexShader:"varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}",
+      fragmentShader:"uniform vec3 uC;varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.2);gl_FragColor=vec4(uC*(.05+.55*f),1.);}"});return ENVGLASSMAT;}
+  function envGlassBack(m,w,h){var g=new THREE.Group(),d=.035;
+    var slab=new THREE.Mesh(new THREE.BoxGeometry(w+.05,h+.05,d),envGlassMat());slab.position.z=-d/2-.004;g.add(slab);
+    var edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w+.05,h+.05,d)),new THREE.LineBasicMaterial({color:0xb4ddff,transparent:true,opacity:.5}));edge.position.z=slab.position.z;g.add(edge);
+    m.add(g);var od=m.userData.dispose;m.userData.glassDispose=function(){slab.geometry.dispose();edge.geometry.dispose();edge.material.dispose();};return g;}
+  function envGlass(tex,cap,o){o=o||{};var W=o.w||.5,H=o.h||.889,g=new THREE.Group(),base=.16;
+    var page=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:tex,toneMapped:false,color:0xebebeb,transparent:true,opacity:.93,side:THREE.DoubleSide}));page.position.y=H/2+base;g.add(page);
+    var back=envGlassBack(page,W,H);
+    var ghost=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:.14,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));ghost.position.set(.035,H/2+base+.03,-.09);g.add(ghost);
+    var cc=document.createElement("canvas");cc.width=512;cc.height=72;var x=cc.getContext("2d");x.fillStyle="rgba(20,38,50,0.66)";x.fillRect(0,0,512,72);x.fillStyle="#eef4f7";x.font="600 30px Inter, Cairo, sans-serif";x.fillText(String(cap||"").slice(0,30),18,47);
+    var ct=new THREE.CanvasTexture(cc),cm=new THREE.Mesh(new THREE.PlaneGeometry(W,W*72/512),new THREE.MeshBasicMaterial({map:ct,toneMapped:false,transparent:true,side:THREE.DoubleSide}));cm.position.y=.07;g.add(cm);
+    g.userData.dispose=function(){page.geometry.dispose();page.material.dispose();ghost.geometry.dispose();ghost.material.dispose();if(tex&&!tex._hzCached)tex.dispose();cm.geometry.dispose();cm.material.dispose();ct.dispose();if(page.userData.glassDispose)page.userData.glassDispose();};
+    return g;}
+  /* v1.27 each world can carry its own grade (warm for El Batron, cool for UNMADE), eased in while the camera is inside it */
+  // v1.40, 18 Nov 2026, Banna (Tarek's live prompt): ONE VOID IN EVERY WORLD. A world's grade is capped here, at the source, before the render
+  // loop sees it: warm within -.1 to .1, contrast 1 to 1.06, saturation .94 to 1.06, no lift, no extra vignette, grain at most .035, and
+  // bloom left to the render loop's own cap. With these limits the void (BN_VOID, 02-scene.js) moves by about one step in 255 between the
+  // core view and any world (by arithmetic, not measured). The scene files (vendor/env/*.js) are not edited; their grade rows are read and capped.
+  function bnGradeCap(g){if(!g)return null;var c=function(v,d,lo,hi){v=(typeof v==="number"&&isFinite(v))?v:d;return Math.max(lo,Math.min(hi,v));};
+    return {warm:c(g.warm,0,-.1,.1),contrast:c(g.contrast,1,1,1.06),sat:c(g.sat,1,.94,1.06),lift:0,vig:1,grain:g.grain!=null?c(g.grain,.025,0,.035):null,bloom:g.bloom!=null?c(g.bloom,0,0,1):null,capped:true};}
+  function envGrade(){if(!HZORB)return null;var a=ENVLIVE[HZORB.id],g=bnGradeCap(a&&a.grade||null);if(g&&BN_SKY_VOID){g.warm=0;g.contrast=1;g.sat=1;}return g;}   // v1.48: in the obsidian void a world keeps only its grain and bloom; colour grade is neutral, so the backdrop never shifts on entering one (wsVoidLock, 35-scene-controller.js, holds clear colour, fog, sky and reel tint)
+  function envTemplate(name,ctx,opts){var n=String(name||"").replace(/[^a-z0-9-]/gi,"");return (TEMPLATES[n]?Promise.resolve():envScript("vendor/env/_templates/"+n+".js?v="+ENVBOOT)).then(function(){
+      if(!TEMPLATES[n])throw new Error("No template called "+n);return TEMPLATES[n](ctx,opts||{});});}
+  // workflow step states for an environment, from the live checkpoints of its project
+  function envStepState(id,n){var s=ENVSTEPS[id];return s&&s[n-1]?s[n-1]:"next";}
+  // the live checkpoint of the brief running in an environment (project name contains the environment's name, or the reverse)
+  function envOnCheckpoint(e){if(!e||!e.project)return;var pj=String(e.project).toLowerCase();hzEnvList().forEach(function(en){var nm=String(en.name).toLowerCase();if(pj.indexOf(nm)<0&&nm.indexOf(pj)<0)return;
+      hqApi("checkpoint","chain="+encodeURIComponent(e.chainId)).then(function(cp){if(cp&&cp.steps){var k=en.id||en.name;ENVSTEPS[k]=cp.steps.map(function(s){return s.state;});ENVCP[k]=cp;}});});}
+  function envMedia(u){return u?withT(BASE+u):"";}
+  // the newest real work of an environment (live or finished), fetched when its world loads and every 20 seconds while it is on screen
+  function envSeed(en){var k=en.id||en.name;try{hqApi("envcp","env="+encodeURIComponent(en.name)).then(function(cp){if(cp&&cp.steps){var cur=ENVCP[k];if(!cur||String(cp.at||"")>=String(cur.at||"")){ENVCP[k]=cp;ENVSTEPS[k]=cp.steps.map(function(s){return s.state;});}}},function(){});}catch(_){}}
+  setInterval(function(){try{Object.keys(ENVLIVE).forEach(function(k){var en=hzEnvList().find(function(x){return (x.id||x.name)===k;});if(en)envSeed(en);});}catch(_){}},20000);
+  // called by the world for an environment that has a scene file
+  function envScene(e,g,pal){var id=e.id||e.name;g.userData.envId=id;envDrop(id);if(!e.scene||!GL_OK)return;var tag=ENVLOAD[id]=Date.now();
+    var ctx={THREE:THREE,group:g,camera:camera,env:{id:id,name:e.name,purpose:e.purpose||"",workflow:e.workflow||[]},palette:{main:pal[0],accent:pal[1]},radius:4.4,
+      need:envNeed,model:envModel,phase:function(obj,nums,meta){obj.userData.hzPhase={env:id,nums:[].concat(nums||[]),meta:meta||{}};},checkpoint:function(){return ENVCP[id]||null;},media:envMedia,card:envCard,glass:envGlass,fit:envFit,stepState:function(n){return envStepState(id,n);},template:function(n,o){return envTemplate(n,ctx,o);}};
+    envScript(e.scene,{"data-env":id}).then(function(){if(ENVLOAD[id]!==tag)return;var fn=ENVFN[id];if(!fn)throw new Error("The scene file did not call HAMZA_ENV");
+      return Promise.resolve(fn(ctx)).then(function(api){if(ENVLOAD[id]!==tag){try{api&&api.dispose&&api.dispose();}catch(_){}return;}ENVLIVE[id]=api||{};envSeed(e);});})
+      .catch(function(err){console.warn("Environment "+e.name+": "+err.message);try{toast(L("Environment ","البيئة ")+e.name+L(" could not load its scene: "," مااتحمّلتش: ")+err.message);}catch(_){}});}
+  function envLiveIds(){return Object.keys(ENVLIVE).concat(Object.keys(ENVLOAD)).filter(function(k,i,a){return a.indexOf(k)===i;});}
+  /* v1.27 an environment can carry a camera film (El Batron Talent): it plays once on arrival, any touch hands the camera back */
+  var ENVFILM=null;
+  function envFilmStart(id){var a=ENVLIVE[id];if(!a||!a.film||REDUCED)return false;ENVFILM={id:id,t:0};return true;}
+  function envFilmStop(){if(!ENVFILM)return;var f=ENVFILM;ENVFILM=null;envFilmLand(f.id);}
+  function envFilmLand(id){var a=ENVLIVE[id];if(!HZORB||!a)return;var d=camPos.clone().sub(HZORB.P),r=Math.max(3,Math.min(40,d.length()));d.normalize();
+    HZORB.r=r;HZORB.th=Math.atan2(d.z,d.x);HZORB.ph=Math.min(1.5,Math.max(.12,Math.acos(Math.max(-1,Math.min(1,d.y)))));HZORB.ly=a.focusY||.3;}
+  function envFilmApply(dt){if(!ENVFILM)return null;var a=ENVLIVE[ENVFILM.id];if(!HZORB||HZORB.id!==ENVFILM.id||!a||!a.film){ENVFILM=null;return null;}
+    ENVFILM.t+=dt;var f=a.film.at(Math.min(ENVFILM.t,a.film.duration));if(ENVFILM.t>=a.film.duration){var id=ENVFILM.id;ENVFILM=null;camPos.copy(f.pos);camLook.copy(f.look);envFilmLand(id);return f;}return f;}
+  function envDrop(id){var a=ENVLIVE[id];delete ENVLIVE[id];delete ENVLOAD[id];if(a&&a.dispose)try{a.dispose();}catch(_){}}
+  function envTick(dt,t){Object.keys(ENVLIVE).forEach(function(k){var a=ENVLIVE[k];if(a&&a.update)try{a.update(dt,t);}catch(err){console.warn("Environment "+k+": "+err.message);delete ENVLIVE[k];}});}
+  try{window.__hamza=window.__hamza||{};Object.assign(window.__hamza,{envLive:function(){return Object.keys(ENVLIVE);},envSteps:function(id,states){if(Array.isArray(states))ENVSTEPS[id]=states.map(String);return ENVSTEPS[id]||[];},envCheckpoint:function(id,cp){if(cp)ENVCP[id]=cp;return ENVCP[id]||null;},envNeed:envNeed,envModel:envModel});}catch(_){}
+
+  /* ---------- v1.26 inside an environment: click a phase, see its output; the progress bar; the way back ---------- */
+  function envPickAt(rc){if(!envGroup)return null;var hits=rc.intersectObject(envGroup,true).filter(function(h){var o=h.object;while(o){if(o.visible===false||(o.userData&&o.userData.noPick))return false;o=o.parent;}return true;});   // v1.27 hidden parts (a world's sky, its city) never catch a click
+    for(var i=0;i<hits.length;i++){var o=hits[i].object,ph=null,eid=null;while(o){if(!ph&&o.userData&&o.userData.hzPhase)ph=o.userData.hzPhase;if(o.userData&&o.userData.envId){eid=o.userData.envId;break;}o=o.parent;}
+      if(ph)return {kind:"phase",env:ph.env,phase:ph,distance:hits[i].distance};
+      if(eid)return {kind:"env",env:eid,distance:hits[i].distance};}
+    // the environment's own wrapper group (no scene yet): find which env the hit belongs to
+    for(var j=0;j<hits.length;j++){var en=hzEnvList().find(function(x){var p=hits[j].object;while(p){if(p===x.g)return true;p=p.parent;}return false;});if(en)return {kind:"env",env:en.id||en.name,distance:hits[j].distance};}
+    return null;}
+  function envPicked(h){var en=hzEnvList().find(function(x){return (x.id||x.name)===h.env;});if(!en)return;
+    if(!HZORB||HZORB.id!==(en.id||en.name)){if(en.scene)hzOrbEnter(en);else hzFly(en.name);}
+    if(h.kind==="phase")envPhaseOpen(en,h.phase);}
+  function envEl(id,cls){var el=$(id);if(!el){el=document.createElement("div");el.id=id;el.className=cls||"";document.body.append(el);}return el;}
+  function envHudShow(o){var el=envEl("envhud");if(!o){el.classList.remove("show");return;}
+    el.innerHTML='<div class="eh"><b></b><span class="st"></span><button type="button" class="bk">'+L("Back","ارجع للمسرح")+'</button></div>';
+    el.querySelector("b").textContent=o.name;el.querySelector(".bk").onclick=function(){hzOrbLeave();};el.classList.add("show");envHudTick();}
+  function envHudTick(){var el=$("envhud");if(!el||!el.classList.contains("show")||!HZORB)return;var cp=ENVCP[HZORB.id],st=el.querySelector(".st"),bar=el.querySelector(".bar"),fill=bar.querySelector("i");
+    var pct=cp&&cp.total?Math.round(100*cp.done/cp.total):0,cur=cp&&cp.steps?cp.steps.find(function(s){return s.state==="working"||s.state==="asking";}):null;
+    st.textContent=cp?(cp.done+" / "+cp.total+L(" done"," خلص")+(cur?" · "+cur.name+(cur.state==="asking"?L(" needs you"," محتاجك"):L(" working"," شغال")):"")):L("No brief running here yet","مفيش brief شغال هنا لسه");
+    fill.style.width=pct+"%";bar.setAttribute("aria-valuenow",pct);bar.classList.toggle("ask",!!cur&&cur.state==="asking");}
+  setInterval(function(){try{envHudTick();}catch(_){}},1000);
+  function envPhaseClose(){var el=$("envph");if(el)el.classList.remove("show");}
+  function envPhaseOpen(en,ph){var el=envEl("envph","mw hq"),cp=ENVCP[en.id||en.name],wf=en.workflow||[],m=ph.meta||{};
+    var word={done:L("Done","خلص"),working:L("Working","شغال"),asking:L("Needs you","محتاجك"),stopped:L("Stopped","وقف"),next:L("Next","الجاي")};
+    var rows=ph.nums.map(function(n){var w=wf[n-1]||{},s=cp&&cp.steps?cp.steps[n-1]:null,state=s?s.state:"next";
+      return '<div class="pr k-'+state+'"><div class="th">'+(s&&s.thumb?'<img alt="" src="'+hqE(withT(BASE+s.thumb))+'">':'<i>'+n+'</i>')+'</div><div class="tx"><b>'+hqE(w.title||("Step "+n))+'</b><small>'+hqE((w.agent?w.agent+" · ":"")+word[state])+'</small>'+
+        (s&&s.headline?'<p>'+hqE(s.headline)+'</p>':w.detail?'<p>'+hqE(w.detail)+'</p>':'')+(s&&s.pdf?'<button type="button" class="hqbtn op" data-pdf="'+hqE(s.pdf)+'">'+L("Open the output","افتح الشغل")+'</button>':'')+'</div></div>';}).join("");
+    var pct=cp&&cp.total?Math.round(100*cp.done/cp.total):0;
+    el.innerHTML='<header class="mwh"><div class="tt"><b></b><span class="sub"></span></div><button type="button" class="mwb x" aria-label="'+L("Close","اقفل")+'">×</button></header>'+
+      '<div class="mwbody"><div class="envbar"><i style="width:'+pct+'%"></i></div><div class="envrows">'+rows+'</div></div>';
+    el.querySelector(".tt b").textContent=m.title||en.name;el.querySelector(".sub").textContent=en.name+" · "+pct+"%";
+    el.querySelector(".x").onclick=envPhaseClose;
+    el.querySelectorAll(".op").forEach(function(b){b.onclick=function(){hqOpen("viewer",{file:{name:(m.title||"output")+".pdf",url:b.getAttribute("data-pdf")},project:(cp&&cp.project)||en.name},"tarek");};});
+    el.classList.add("show");}
+  try{Object.assign(window.__hamza,{envPickAt:envPickAt,envPicked:envPicked,envPhaseOpen:function(id,n){var en=hzEnvList().find(function(x){return (x.id||x.name)===id;});if(en)envPhaseOpen(en,{nums:[].concat(n),meta:{}});},orbLeave:function(){hzOrbLeave();},playFilm:function(){return HZORB?envFilmStart(HZORB.id):false;},filmOn:function(){return !!ENVFILM;},envScreen:function(){return hzEnvList().map(function(e){var v=e.g.getWorldPosition(new THREE.Vector3());v.y+=.5;v.project(camera);return {name:e.name,x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight,z:v.z};});},filmSeek:function(t){if(ENVFILM)ENVFILM.t=+t||0;return !!ENVFILM;}});}catch(_){}
+  // Hamza opens a phase by its step number or its name: envPhaseCmd("UNMADE", "storyboard") or ("UNMADE", 5)
+  function envPhaseCmd(envName,which){var en=hzFindEnv(envName)||(HZORB?hzEnvList().find(function(x){return (x.id||x.name)===HZORB.id;}):null);if(!en)return "Say which environment.";
+    var wf=en.workflow||[],q=String(which==null?"":which).toLowerCase().trim(),n=parseInt(q,10);
+    if(!(n>=1&&n<=wf.length)){n=0;wf.some(function(w,i){var t=String(w.title||"").toLowerCase();if(q&&(t.indexOf(q)>=0||q.indexOf(t)>=0||(w.agent&&String(w.agent).toLowerCase()===q))){n=i+1;return true;}return false;});}
+    if(!n)return "No phase called "+which+" in "+en.name+". Phases: "+wf.map(function(w,i){return (i+1)+". "+w.title;}).join(", ");
+    if(en.scene&&(!HZORB||HZORB.id!==(en.id||en.name)))hzOrbEnter(en);
+    envPhaseOpen(en,{nums:[n],meta:{title:wf[n-1].title}});var cp=ENVCP[en.id||en.name],s=cp&&cp.steps?cp.steps[n-1]:null;
+    return "Phase "+n+" of "+en.name+": "+wf[n-1].title+(s?" ("+s.state+(s.headline?": "+s.headline:"")+")":" (not started)")+". Its card is open on screen.";}

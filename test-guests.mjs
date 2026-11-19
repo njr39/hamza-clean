@@ -1,0 +1,17 @@
+import { makeChannels, addOwner, addGuest, readGuests, removeGuest } from "./channels.mjs";
+import { mkdtempSync } from "node:fs"; import os from "node:os"; import path from "node:path";
+const T = mkdtempSync(path.join(os.tmpdir(), "g-")), of = path.join(T, "o"), gf = path.join(T, "g");
+addOwner("201000000001", of);
+let pass = 0, fail = 0; const ok = (n, c) => { console.log((c ? "PASS " : "FAIL ") + n); c ? pass++ : fail++; };
+ok("owner number cannot be added as guest", addGuest("201000000001", gf, of) === false);
+ok("guest added", addGuest("+20 100 000 0002", gf, of) && readGuests(gf).includes("201000000002"));
+const conv = (num) => ({ ok: true, json: async () => ({ metadata: { whatsapp: { whatsapp_user_id: num } } }) });
+let who = "";
+const sent = []; const CH = makeChannels({ keyFile: "/nonexistent", agentId: "a", root: T, ownerFile: of, guestFile: gf, send: (m) => sent.push(m), fetchImpl: async () => conv(who) });
+process.env.ELEVENLABS_API_KEY = "x";
+who = "201000000001"; let r = await CH.check("conv_owner_1"); ok("owner gets full access", r.ok === true);
+who = "201000000002"; r = await CH.check("conv_guest_1"); ok("guest gets explainer, no tools", r.ok === false && r.guest === true && /Explainer mode only/.test(r.say));
+ok("guest does not trigger an allow request", !sent.some((m) => m.type === "whatsapp_request"));
+who = "201000000003"; r = await CH.check("conv_x_1"); ok("unknown number refused and Tarek asked", r.ok === false && !r.guest && sent.some((m) => m.type === "whatsapp_request"));
+ok("guest removed", removeGuest("201000000002", gf) && !readGuests(gf).length);
+console.log(`${pass}/${pass + fail} passed`); process.exit(fail ? 1 : 0);
