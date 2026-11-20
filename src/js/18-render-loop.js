@@ -11,10 +11,10 @@
     if(!REDUCED&&!tourStarted&&innerWidth<=768&&Object.keys(nodes).some(function(k){return k!=="KR"&&nodes[k]&&nodes[k].group;}))startTour();
     if(mode==="tour"){
       tourT+=real;
-      if(tourPhase==="overview"&&tourT>=1.5){focusCode=tourOrder[tourIdx];tourPhase="focus";tourT=0;}
+      if(tourPhase==="overview"&&tourT>=1.5){focusCode=tourOrder[tourIdx];tourPhase="focus";tourT=0;warpToAgent(focusCode,true);}
       else if(tourPhase==="focus"&&tourT>=1.25){openCard(tourOrder[tourIdx],"tour");tourPhase="showcase";tourT=0;}
       else if(tourPhase==="showcase"&&tourT>=2.8){closeCard();tourPhase="between";tourT=0;}
-      else if(tourPhase==="between"&&tourT>=.65){tourIdx=(tourIdx+1)%tourOrder.length;focusCode=tourOrder[tourIdx];tourPhase="focus";tourT=0;}
+      else if(tourPhase==="between"&&tourT>=.65){tourIdx=(tourIdx+1)%tourOrder.length;focusCode=tourOrder[tourIdx];tourPhase="focus";tourT=0;warpToAgent(focusCode,true);}
     }
     if(!GL_OK)return;
     if(!REDUCED){
@@ -41,15 +41,18 @@
       else if(HZORB){hzOrbWant(want,look);}   // v1.26 orbiting inside an environment
       else if(HZCAM){want.copy(HZCAM.want);look.copy(HZCAM.look);}   // v1.26 Hamza flew the camera somewhere (an environment, a team)   // frame the core and the new world together while it builds
     }
-    var sx,steps=Math.min(16,Math.max(1,Math.round(real/.016))),sdt=Math.min(real,.25)/steps;   // substeps keep the camera on time on slower machines
-    for(var st=0;st<steps;st++)["x","y","z"].forEach(function(k){sx=spring(camPos[k],camVel[k],want[k],sdt);camPos[k]=sx[0];camVel[k]=sx[1];
-      sx=spring(camLook[k],lookVel[k],look[k],sdt);camLook[k]=sx[0];lookVel[k]=sx[1];});
+    var warpActive=updateCameraWarp(dt);
+    if(warpActive){["x","y","z"].forEach(function(k){camVel[k]=0;lookVel[k]=0;});}
+    else{var sx,steps=Math.min(16,Math.max(1,Math.round(real/.016))),sdt=Math.min(real,.25)/steps;   // substeps keep the camera on time on slower machines
+      for(var st=0;st<steps;st++)["x","y","z"].forEach(function(k){sx=spring(camPos[k],camVel[k],want[k],sdt);camPos[k]=sx[0];camVel[k]=sx[1];
+        sx=spring(camLook[k],lookVel[k],look[k],sdt);camLook[k]=sx[0];lookVel[k]=sx[1];});}
     if(mode!=="free"&&!REDUCED){camLook.x+=Math.sin(T*.61)*.012;camLook.y+=Math.sin(T*.83+1.3)*.01;}   // handheld drift
     var FM=null;try{FM=envFilmApply(Math.min(real,.1));}catch(_){FM=null;}
     if(FM){camPos.copy(FM.pos);camLook.copy(FM.look);["x","y","z"].forEach(function(k){camVel[k]=0;lookVel[k]=0;});}   // v1.27 an environment's camera film
     camera.position.copy(camPos);camera.lookAt(camLook);if(HZROLL)camera.rotateZ(HZROLL);if(FM&&FM.roll)camera.rotateZ(FM.roll);   // v1.26 Hamza's dutch angle
     // lens: wide when free, normal on focus, long lens on the tour
-    var tf=(FM&&FM.fov)||HZLENS||(mode==="tour"&&tourPhase!=="overview"?19:mode==="focus"?30:46);/* v1.26 a lens Hamza chose holds */if(Math.abs(camera.fov-tf)>.01){camera.fov+=(tf-camera.fov)*Math.min(1,real*1.6);camera.updateProjectionMatrix();}
+    var tf=(FM&&FM.fov)||HZLENS||(mode==="tour"&&tourPhase!=="overview"?19:mode==="focus"?30:46);/* v1.26 a lens Hamza chose holds */tf+=cameraWarpFovEnvelope*CAMERA_WARP_FOV_BOOST;if(Math.abs(camera.fov-tf)>.01){camera.fov+=(tf-camera.fov)*Math.min(1,real*1.6);camera.updateProjectionMatrix();}
+    updateCameraWarpTelemetry(real);
     var fpt=fn&&fn.group?fn.group.getWorldPosition(new THREE.Vector3()):camLook,fdist=camera.position.distanceTo(fpt);
     if(bokeh){bokeh.uniforms.focus.value=fdist;var ap=mode==="tour"?.0034:mode==="focus"?.0024:.0007;bokeh.uniforms.aperture.value+=(ap-bokeh.uniforms.aperture.value)*Math.min(1,dt*2);bokeh.uniforms.maxblur.value=.012;}
     if(window.__bgMat){var bu=window.__bgMat.uniforms.uDim;bu.value+=(((HZORB||!BN_REEL)?0:(PHONE_W?.3:.58))-bu.value)*Math.min(1,dt*1.5);}   // v1.27 the reel stays behind the sphere: quieter on phones, gone inside a world. v1.40: off by default so the void is the same in every view; ?reel=1 brings it back (02-scene.js)

@@ -9,6 +9,11 @@
   // v1.41, 19 Nov 2026, Banna (Tarek's live prompt): the main background is a sunset sky and cloud dome, painted in the calm, soft-streaked, photographic
   // style of Tarek's reference (clean gradient, long thin stratus, hazy horizon, one low sun). stage.html?sky=void brings the old dark void dome back.
   var BN_SKY_VOID=!/[?&]sky=sunset/.test(location.search);   // v1.47 (19 Nov 2026, Tarek's live prompt): the default is the deep obsidian void again; ?sky=sunset brings the v1.41 dome back
+  var SPHERE_PRESETS={
+    hamzaSphereCore:{id:"hamza-sphere-core",atmosphereStrength:.72,surfaceDriftSpeed:.22,ringOpacity:.42,haloScale:1.32},
+    futureEnvironmentSphere:{id:"future-environment-sphere",atmosphereStrength:.55,surfaceDriftSpeed:.14,ringOpacity:.28,haloScale:1.24}
+  };
+  var ACTIVE_SPHERE_PRESET=SPHERE_PRESETS.hamzaSphereCore;
   var R=9; function baseRadius(){var a=innerWidth/innerHeight,tv=Math.tan(23*Math.PI/180);return Math.max((typeof WORLD_EXT==="number"?WORLD_EXT:12.2)/(tv*a),11.6/tv)*1.04;}   // fit the whole sphere, any screen shape
   function initialRadius(){return innerWidth<=768?Math.max(20,R*2.85):baseRadius();}
   var LV=GL_OK?new THREE.Vector3():null,PHONE_W=innerWidth<640, MAXR=Math.max(70,baseRadius()*1.7), cam={theta:0.6,phi:1.15,radius:initialRadius(),tTheta:0.6,tPhi:1.15,tRadius:initialRadius(),vT:0,vP:0,vR:0};
@@ -123,21 +128,23 @@
     coreGroup=new THREE.Group(); scene.add(coreGroup); coreGroup.userData={};
     gallery=new THREE.Group(); scene.add(gallery);
     // v1.21 core: one liquid-light orb inside one glass lens. The cage, the two rings and the second streak are gone.
-    var coreMat=new THREE.ShaderMaterial({uniforms:{uTime:{value:0},uColor:{value:new THREE.Color(COL.core)},uHot:{value:0}},
+    var coreMat=new THREE.ShaderMaterial({uniforms:{uTime:{value:0},uColor:{value:new THREE.Color(COL.core)},uHot:{value:0},
+        uAtmosphereStrength:{value:ACTIVE_SPHERE_PRESET.atmosphereStrength},uSurfaceDriftSpeed:{value:ACTIVE_SPHERE_PRESET.surfaceDriftSpeed},
+        uRingOpacity:{value:ACTIVE_SPHERE_PRESET.ringOpacity},uHaloScale:{value:ACTIVE_SPHERE_PRESET.haloScale}},
       vertexShader:"varying vec3 vN;varying vec3 vV;varying vec3 vP;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);vP=position;gl_Position=projectionMatrix*mv;}",
-      fragmentShader:"uniform float uTime;uniform vec3 uColor;uniform float uHot;varying vec3 vN;varying vec3 vV;varying vec3 vP;"+
+      fragmentShader:"uniform float uTime,uHot,uAtmosphereStrength,uSurfaceDriftSpeed,uRingOpacity,uHaloScale;uniform vec3 uColor;varying vec3 vN;varying vec3 vV;varying vec3 vP;"+
         "float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}"+
         "float n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}"+
-        "void main(){float nv=clamp(dot(vN,vV),0.,1.);float fr=pow(1.-nv,2.6);vec3 q=vP*1.7;"+
-        "float w=n(q+vec3(0.,uTime*.18,0.)+n(q*1.9-uTime*.12)*1.6);float caust=pow(smoothstep(.45,.95,w),2.);"+
+        "void main(){float nv=clamp(dot(vN,vV),0.,1.);float fr=pow(1.-nv,2.6/max(.1,uHaloScale));vec3 q=vP*1.7;"+
+        "float w=n(q+vec3(0.,uTime*uSurfaceDriftSpeed,0.)+n(q*1.9-uTime*uSurfaceDriftSpeed*.67)*1.6);float caust=pow(smoothstep(.45,.95,w),2.);"+
         "vec3 deep=uColor*.18;vec3 lit=mix(uColor,vec3(1.,.82,.55),uHot);"+
-        "vec3 c=deep+lit*(.25+caust*1.1)*(.55+nv*.6)+vec3(.85,.95,1.)*fr*1.15;gl_FragColor=vec4(c,1.);}"});
+        "vec3 c=deep+lit*(.25+caust*1.1)*(.55+nv*.6)+vec3(.85,.95,1.)*fr*uAtmosphereStrength*1.6+uColor*fr*uRingOpacity*.22;gl_FragColor=vec4(c,1.);}"});
     var core=new THREE.Mesh(new THREE.SphereGeometry(1.0,96,96),coreMat); coreGroup.add(core);
     var glass=new THREE.Mesh(new THREE.SphereGeometry(1.42,96,96),new THREE.MeshPhysicalMaterial({color:0xeaf4ff,metalness:0,roughness:.04,transmission:.96,thickness:.6,ior:1.35,transparent:true,opacity:.34,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.8,specularIntensity:1}));
     coreGroup.add(glass);
     if(GLASS)coreMat.uniforms.uColor.value.set(0x4c8dff);
     var cage=new THREE.Object3D();coreGroup.add(cage);   // kept as an empty handle: other sections scale it with Hamza's voice
-    coreGroup.userData.core=core;coreGroup.userData.cage=cage;coreGroup.userData.mat=coreMat;coreGroup.userData.rings=[];
+    coreGroup.userData.core=core;coreGroup.userData.cage=cage;coreGroup.userData.mat=coreMat;coreGroup.userData.rings=[];coreGroup.userData.spherePreset=ACTIVE_SPHERE_PRESET.id;
     coreGroup.add(glowSprite(acol("KR"),5.2,.26));
     flare=glowSprite(0x8fe6ff,1,GLASS?.12:.3);flare.scale.set(22,.28,1);coreGroup.add(flare);   // one soft anamorphic streak
   }

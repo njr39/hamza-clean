@@ -7,15 +7,15 @@
   function hzRelease(){if(HZCAM){HZCAM=null;goFree();}}
   // v1.26 inside a built environment: the camera orbits that world (drag, pinch, wheel, Hamza's camera moves) until Tarek leaves it
   var HZORB=null;
-  function hzOrbEnter(env,fromP){var P=env.g.getWorldPosition(new THREE.Vector3()),d=(fromP||camPos||P.clone().add(new THREE.Vector3(9,6,9))).clone().sub(P);if(d.lengthSq()<1)d.set(9,6,9);
+  function hzOrbEnter(env,fromP){cancelCameraWarp("environment-enter");var P=env.g.getWorldPosition(new THREE.Vector3()),d=(fromP||camPos||P.clone().add(new THREE.Vector3(9,6,9))).clone().sub(P);if(d.lengthSq()<1)d.set(9,6,9);
     var r=Math.max(7,Math.min(16,d.length()));d.normalize();HZORB={id:env.id||env.name,name:env.name,P:P,th:Math.atan2(d.z,d.x),ph:Math.min(1.45,Math.max(.35,Math.acos(d.y))),r:r};
-    HZCAM=null;if(mode!=="free"){closeCard();mode="free";focusCode=null;}hzNow();try{envHudShow(HZORB);}catch(_){}try{envFilmStart(HZORB.id);}catch(_){}}   /* v1.27 a world with a film plays it on arrival */
+    HZCAM=null;if(mode!=="free"){closeCard();mode="free";focusCode=null;}hzNow();try{envHudShow(HZORB);}catch(_){}var filming=false;try{filming=envFilmStart(HZORB.id);}catch(_){}if(!filming){var w=new THREE.Vector3(),l=new THREE.Vector3();hzOrbWant(w,l);warpCameraToPose(w,l,{standoff:r,label:HZORB.name});}}   /* v1.27 a world with a film plays it on arrival */
   function hzOrbLeave(){if(!HZORB)return;try{ENVFILM=null;}catch(_){}HZORB=null;try{envHudShow(null);envPhaseClose();}catch(_){}goFree();}
   function hzOrbWant(want,look){var o=HZORB;want.set(o.P.x+o.r*Math.sin(o.ph)*Math.cos(o.th),o.P.y+o.r*Math.cos(o.ph),o.P.z+o.r*Math.sin(o.ph)*Math.sin(o.th));look.copy(o.P).add(new THREE.Vector3(0,o.ly||.3,0));}
   function hzNow(){interactT=0;}
   function worldOf(code){var v=new THREE.Vector3();if(code==="KR"||!nodes[code]||!nodes[code].group){if(coreGroup)coreGroup.getWorldPosition(v);return v;}nodes[code].group.getWorldPosition(v);return v;}
-  function hzCamFrame(P,dist,lift){var d=P.clone();if(d.lengthSq()<.01)d.set(0,.15,1);d.normalize();var up=new THREE.Vector3(0,1,0);
-    HZCAM={want:P.clone().addScaledVector(d,dist||18).addScaledVector(up,lift==null?3:lift),look:P.clone()};if(mode!=="free"){closeCard();mode="free";focusCode=null;}hzNow();}
+  function hzCamFrame(P,dist,lift){cancelCameraWarp("camera-frame");var d=P.clone();if(d.lengthSq()<.01)d.set(0,.15,1);d.normalize();var up=new THREE.Vector3(0,1,0);
+    HZCAM={want:P.clone().addScaledVector(d,dist||18).addScaledVector(up,lift==null?3:lift),look:P.clone()};if(mode!=="free"){closeCard();mode="free";focusCode=null;}hzNow();warpCameraToPose(HZCAM.want,HZCAM.look,{label:"Camera frame"});}
   function hzEnvList(){return window.__envList||[];}
   function hzFindEnv(q){q=String(q||"").toLowerCase().trim();if(!q)return null;return hzEnvList().find(function(e){var n=String(e.name).toLowerCase();return n===q||n.indexOf(q)===0||q.indexOf(n)>=0;})||null;}
 
@@ -27,7 +27,7 @@
   function hzFovOf(mm){mm=Math.max(5,Math.min(300,mm));return 2*Math.atan(24/(2*mm))*180/Math.PI;}
   function hzSetLens(mm){HZLENSMM=Math.round(mm);HZLENS=hzFovOf(mm);}
   function hzBasis(){var P=camPos.clone(),L=camLook.clone(),f=L.clone().sub(P),d=f.length()||1;f.normalize();var up=new THREE.Vector3(0,1,0),r=new THREE.Vector3().crossVectors(f,up);if(r.lengthSq()<1e-6)r.set(1,0,0);r.normalize();var u=new THREE.Vector3().crossVectors(r,f).normalize();return {P:P,L:L,f:f,r:r,u:u,d:d};}
-  function hzPlace(P,L){if(HZORB){var o=HZORB,d=P.clone().sub(o.P),r=d.length();if(L.distanceTo(o.P)<1.5&&r>2){o.r=Math.max(3,Math.min(40,r));d.normalize();o.th=Math.atan2(d.z,d.x);o.ph=Math.min(2.8,Math.max(.1,Math.acos(d.y)));hzNow();return;}hzOrbLeave();}HZCAM={want:P,look:L};if(mode!=="free"){closeCard();mode="free";focusCode=null;}hzNow();}
+  function hzPlace(P,L){cancelCameraWarp("camera-place");if(HZORB){var o=HZORB,d=P.clone().sub(o.P),r=d.length();if(L.distanceTo(o.P)<1.5&&r>2){o.r=Math.max(3,Math.min(40,r));d.normalize();o.th=Math.atan2(d.z,d.x);o.ph=Math.min(2.8,Math.max(.1,Math.acos(d.y)));hzNow();return;}hzOrbLeave();}HZCAM={want:P,look:L};if(mode!=="free"){closeCard();mode="free";focusCode=null;}hzNow();warpCameraToPose(P,L,{label:"Camera move"});}
   function hzShot(op,amount){
     var a=Number(amount),has=isFinite(a)&&a>0;
     if(op==="lens"){var mm=has?a:HZLENSES[String(amount||"").toLowerCase()];if(!mm)return "Say a focal length in mm (14 to 200) or wide, standard, normal, portrait, tele.";hzSetLens(mm);hzNow();return "Lens: "+Math.round(mm)+"mm.";}
@@ -56,6 +56,7 @@
   // ---------- camera ----------
   function hzCamera(op,amount){
     if(!GL_OK)return "The 3D stage is not running on this screen.";
+    cancelCameraWarp("camera-command");
     op=String(op||"").toLowerCase().replace(/[\s-]+/g,"_");
     if(HZORB&&/^(orbit_|zoom_)/.test(op)){var o=HZORB,aa=Number(amount),hh=isFinite(aa)&&aa>0,rr=(hh?Math.min(aa,180):30)*Math.PI/180,ff=hh?Math.min(.85,aa/100):.3;
       if(op==="orbit_left")o.th-=rr;else if(op==="orbit_right")o.th+=rr;else if(op==="orbit_up")o.ph=Math.max(.15,o.ph-rr);else if(op==="orbit_down")o.ph=Math.min(1.5,o.ph+rr);
@@ -209,3 +210,4 @@
     var open=[];try{open=Object.keys(HQ.st).filter(function(k){return HQ.st[k]&&HQ.st[k].open;});}catch(_){}
     return "On screen: "+(open.length?"panels "+open.join(", ")+"; ":"")+"controls "+uniq.slice(0,40).join(", ")+(hzEnvList().length?"; environments "+hzEnvList().map(function(e){return e.name;}).join(", "):"")+".";}
   window.__hamza=window.__hamza||{};try{Object.assign(window.__hamza,{stageShow:stageShow,hzControl:hzControl,hzCamera:hzCamera,hzFly:hzFly,hzTour:hzTour,hzPress:hzPress,hzScrollPanel:hzScrollPanel,hzFindControl:hzFindControl,HZ_NEVER:HZ_NEVER,hzState:function(){return {orb:HZORB?{id:HZORB.id,r:Math.round(HZORB.r*10)/10,th:Math.round(HZORB.th*100)/100,ph:Math.round(HZORB.ph*100)/100}:null,lens:HZLENSMM||null,roll:Math.round(HZROLL*180/Math.PI),fov:camera?Math.round(camera.fov*10)/10:null,cam:{r:cam.tRadius,t:cam.tTheta,p:cam.tPhi},spin:HZSPIN,hzcam:!!HZCAM,tour:HZTOUR.i,glove:HG.g?"crb":"render",on:HG.on,tip:(function(){try{return HG.g&&HG.g.tip(0);}catch(_){return null;}})(),aim:[Math.round(HG.ax),Math.round(HG.ay)],off:[HG.ox,HG.oy],cv:HG.cv&&HG.cv.style.opacity};}});}catch(_){}
+  try{window.__hamza.cameraWarp={warpTo:warpCameraToObject,warpToPose:warpCameraToPose,cancel:cancelCameraWarp,setDriftEnabled:setCameraDriftEnabled,getTelemetry:function(){return Object.assign({},cameraWarpTelemetry);}};window.__hamza.spherePresets=SPHERE_PRESETS;window.__hamza.activeSpherePreset=ACTIVE_SPHERE_PRESET;}catch(_){}

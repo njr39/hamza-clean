@@ -3,7 +3,7 @@
   if(GL_OK){
     var cv=$("gl");
     cv.addEventListener("pointerdown",function(e){
-      try{envFilmStop();}catch(_){}
+      cancelCameraWarp("pointer-down");try{envFilmStop();}catch(_){}
       lastAudioMoveT=performance.now();
       if(e.pointerType==="touch"){
         if(!Object.keys(touchPoints).length)touchPinched=false;
@@ -66,4 +66,103 @@
   }
   var hovered=null;
   function spring(cur,vel,target,dt){var k=3.8*6,d=.88;var a=(target-cur)*k;vel=(vel+a*dt)*Math.pow(d,dt*60);return[cur+vel*dt,vel];}
+  var cameraWarp=null,cameraWarpLastPosition=GL_OK?camera.position.clone():null,cameraWarpFovEnvelope=0,cameraWarpTelemetry={scopeId:"hamza-sphere-core",mode:"ORBIT",destination:"Sphere Core",speedKmS:0,speedAuS:0,headingDeg:0,progress:0,driftEnabled:false},cameraWarpEventAt=0;
+  var CAMERA_WARP_DURATION=1.35,CAMERA_WARP_FOV_BOOST=7,CAMERA_WARP_UNITS_TO_KM=15000000;
+  function cameraWarpCenter(target,out){if(target&&target.getWorldPosition)return target.getWorldPosition(out);return out.copy(target);}
+  function cameraWarpRadius(target){
+    if(target&&target.userData&&Number.isFinite(target.userData.boundingRadius)&&target.userData.boundingRadius>0)return target.userData.boundingRadius;
+    var box=new THREE.Box3().setFromObject(target);if(!box.isEmpty()){var sphere=box.getBoundingSphere(new THREE.Sphere());return Math.max(.25,sphere.radius);}
+    return .6;
+  }
+  function beginCameraWarp({target=null,position=null,lookAt=null,options={}}){
+    if(!GL_OK||!camera)return false;
+    var center=new THREE.Vector3();
+    if(target)cameraWarpCenter(target,center);else if(lookAt)center.copy(lookAt);else return false;
+    var radius=target?cameraWarpRadius(target):.6;
+    var minimum=Number.isFinite(options.minStandoff)&&options.minStandoff>0?options.minStandoff:1.6;
+    var multiplier=Number.isFinite(options.standoffMultiplier)&&options.standoffMultiplier>0?options.standoffMultiplier:3.2;
+    var standoff=Number.isFinite(options.standoff)&&options.standoff>0?options.standoff:Math.max(minimum,radius*multiplier);
+    var from=camPos?camPos.clone():camera.position.clone(),direction=new THREE.Vector3(),endPosition=new THREE.Vector3(),endLook=new THREE.Vector3();
+    if(position){
+      endPosition.copy(position);
+      direction.subVectors(endPosition,center);
+      standoff=direction.length();
+      if(standoff<1e-4){direction.set(0,.25,1);standoff=minimum;}else direction.normalize();
+      if(Number.isFinite(options.standoff)&&options.standoff>0)standoff=options.standoff;
+    }else{
+      direction.subVectors(from,center);
+      if(direction.lengthSq()<1e-6)direction.set(0,.25,1);
+      direction.normalize();
+      endPosition.copy(center).addScaledVector(direction,standoff);
+    }
+    if(target&&target.userData)target.userData.warpScopeId="hamza-sphere-core";
+    endLook.copy(lookAt||center);
+    var duration=Number.isFinite(options.duration)&&options.duration>0?options.duration:CAMERA_WARP_DURATION;
+    cameraWarp={
+      target:target,
+      position:position?position.clone():null,
+      lookOffset:lookAt?lookAt.clone().sub(center):new THREE.Vector3(),
+      startPosition:from,
+      startLook:camLook?camLook.clone():camera.position.clone().add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(5)),
+      endPosition:endPosition,
+      endLook:endLook,
+      direction:direction,
+      center:center,
+      standoff:standoff,
+      duration:duration,
+      elapsed:0,
+      progress:0
+    };
+    cameraWarpTelemetry.mode="WARP_TRANSIT";
+    cameraWarpTelemetry.destination=options.label||(target&&(target.userData&&target.userData.label||target.name))||"Core Node";
+    cameraWarpTelemetry.progress=0;
+    delete cameraWarpTelemetry.cancelReason;
+    return true;
+  }
+  function warpCameraToObject(target,options){if(!target||!target.getWorldPosition)return false;return beginCameraWarp({target:target,options:options||{}});}
+  function warpCameraToPose(position,lookAt,options){if(!position||!lookAt)return false;return beginCameraWarp({position:position,lookAt:lookAt,options:options||{}});}
+  function cancelCameraWarp(reason){
+    if(!cameraWarp)return false;
+    cameraWarp=null;cameraWarpFovEnvelope=0;cameraWarpTelemetry.mode=mode==="tour"?"TOUR":"ORBIT";cameraWarpTelemetry.progress=0;
+    cameraWarpTelemetry.cancelReason=reason||"user-input";return true;
+  }
+  function updateCameraWarp(dt){
+    var w=cameraWarp;if(!w){cameraWarpFovEnvelope=0;return false;}
+    w.elapsed+=Math.max(0,Math.min(dt,.1));
+    var raw=Math.min(1,w.elapsed/w.duration),t=raw*raw*raw*(raw*(raw*6-15)+10);
+    cameraWarpFovEnvelope=Math.sin(Math.PI*raw);
+    if(w.target){
+      cameraWarpCenter(w.target,w.center);
+      w.endPosition.copy(w.center).addScaledVector(w.direction,w.standoff);
+      w.endLook.copy(w.center).add(w.lookOffset);
+    }
+    camPos.lerpVectors(w.startPosition,w.endPosition,t);
+    camLook.lerpVectors(w.startLook,w.endLook,t);
+    w.progress=raw;cameraWarpTelemetry.progress=raw;cameraWarpTelemetry.mode="WARP_TRANSIT";
+    if(raw>=1){
+      camPos.copy(w.endPosition);camLook.copy(w.endLook);
+      cameraWarp=null;cameraWarpFovEnvelope=0;cameraWarpTelemetry.mode=mode==="tour"?"TOUR":"ORBIT";cameraWarpTelemetry.progress=0;
+    }
+    return true;
+  }
+  function updateCameraWarpTelemetry(dt){
+    if(!GL_OK||!camera)return;
+    var step=Math.max(.001,dt),pos=camera.position;
+    if(cameraWarpLastPosition){var kmS=pos.distanceTo(cameraWarpLastPosition)/step*CAMERA_WARP_UNITS_TO_KM;cameraWarpTelemetry.speedKmS=Number(kmS.toFixed(1));cameraWarpTelemetry.speedAuS=Number((kmS/149597870.7).toFixed(4));}
+    camera.getWorldDirection(LV);
+    cameraWarpTelemetry.headingDeg=Math.round((THREE.MathUtils.radToDeg(Math.atan2(LV.x,LV.z))+360)%360);
+    cameraWarpTelemetry.mode=cameraWarp?"WARP_TRANSIT":mode==="tour"?"TOUR":"ORBIT";
+    cameraWarpTelemetry.driftEnabled=mode==="tour";
+    if(cameraWarpLastPosition)cameraWarpLastPosition.copy(pos);
+    var now=performance.now();
+    if(now-cameraWarpEventAt>=100){
+      cameraWarpEventAt=now;
+      try{window.dispatchEvent(new CustomEvent("cerebro:camera-telemetry",{detail:Object.assign({},cameraWarpTelemetry)}));}catch(_){}
+    }
+  }
+  function setCameraDriftEnabled(enabled){
+    if(!enabled){cameraWarpTelemetry.driftEnabled=false;if(mode==="tour")stopTour();else cancelCameraWarp("drift-disabled");return false;}
+    if(mode!=="tour"){tourStarted=false;startTour();}
+    cameraWarpTelemetry.driftEnabled=mode==="tour";return cameraWarpTelemetry.driftEnabled;
+  }
 

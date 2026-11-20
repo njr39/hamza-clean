@@ -63,7 +63,12 @@
   }
   function openCard(code,m){ if(!nodes[code])return; if(document.body.classList.contains("refson")&&!document.body.classList.contains("refsfull")){document.body.classList.remove("refson");$("refs").setAttribute("aria-hidden","true");} var changed=cardCode!==code; cardCode=code; focusCode=code; mode=m||"focus"; renderCard(code); var firstOpen=!acard.classList.contains("show"); if(firstOpen)window.__cardOpener=document.activeElement; acard.classList.add("show"); document.body.classList.add("carding"); if((changed||firstOpen)&&window.CerebroSpaceAudio)window.CerebroSpaceAudio.playNodeSnap(); if(firstOpen&&!matchMedia("(pointer:coarse)").matches){try{acard.focus({preventScroll:true});}catch(e){}} if(innerWidth<1500)$("dock").classList.add("off"); }
   function closeCard(){ var wasOpen=acard.classList.contains("show"); acard.classList.remove("show"); if(wasOpen&&window.__cardOpener&&window.__cardOpener.focus&&document.contains(window.__cardOpener)){try{window.__cardOpener.focus({preventScroll:true});}catch(e){}} window.__cardOpener=null; cardCode=null; document.body.classList.remove("carding"); hideOutputHolo(); }
-  function showDetail(code){ openCard(code,"focus"); }
+  function warpToAgent(code,tour){
+    var n=nodes[code],target=n&&n.group?n.group:(code==="KR"?coreGroup:null);if(!target)return false;
+    var standoff=code==="KR"?Math.max(8,baseRadius()*.62):tour?(innerWidth<=768?17:20):(innerWidth<=768?16:13);
+    return warpCameraToObject(target,{standoff:standoff,label:n.agent&&n.agent.name||"Sphere Core"});
+  }
+  function showDetail(code){ openCard(code,"focus"); warpToAgent(code,false); }
   function packet(code,inward){
     if(!GL_OK||REDUCED)return;var n=nodes[code];if(!n||!n.curve)return;
     var color=n.col||(inward?0xb4ddff:0x5ee1ff),s=glowSprite(color,1.1,1);   // v1.38 Banna: the packet rides the fibre in the agent's own hue (the outbound one was amber, which means waiting on 39)
@@ -75,20 +80,21 @@
     var m=new THREE.Mesh(new THREE.RingGeometry(.6,.68,48),new THREE.MeshBasicMaterial({color:COL.core,transparent:true,opacity:.9,side:THREE.DoubleSide}));
     n.group.getWorldPosition(m.position);m.lookAt(camera.position);scene.add(m);ripples.push({m:m,t:0});
   }
-  function focus(code){ if(mode==="tour")stopTour(); openCard(code,"focus"); }
+  function focus(code){ if(mode==="tour")stopTour(); openCard(code,"focus"); warpToAgent(code,false); }
   function startTour(){
     if(REDUCED||tourStarted)return;
     tourOrder=Object.keys(nodes).filter(function(k){return k!=="KR"&&nodes[k]&&nodes[k].group;});
     if(!tourOrder.length)return;
-    tourStarted=true;tourIdx=0;tourT=0;tourPhase="overview";closeCard();goFree();
+    cancelCameraWarp("tour-start");tourStarted=true;tourIdx=0;tourT=0;tourPhase="overview";closeCard();goFree();
     mode="tour";focusCode=null;document.body.classList.add("touring");
   }
-  function stopTour(){ if(mode!=="tour")return; document.body.classList.remove("touring"); closeCard(); goFree(); }
+  function stopTour(){ if(mode!=="tour")return; cancelCameraWarp("tour-stop");document.body.classList.remove("touring"); closeCard(); goFree(); }
   function goFree(){
+    cancelCameraWarp("free-camera");
     if(GL_OK&&camera){ var p=camera.position,r=p.length(); if(r>.01){cam.tTheta=Math.atan2(p.z,p.x);cam.tPhi=Math.min(2.7,Math.max(.35,Math.acos(p.y/r)));cam.tRadius=Math.min(MAXR,Math.max(11,r));} }
     mode="free"; focusCode=null; document.body.classList.remove("touring");
   }
-  function userInput(){ cameraTouched=true; hzRelease(); interactT=0; quietT=0; document.body.classList.remove("quiet"); if(mode==="tour")stopTour(); }
+  function userInput(){ cancelCameraWarp("user-input");cameraTouched=true; hzRelease(); interactT=0; quietT=0; document.body.classList.remove("quiet"); if(mode==="tour")stopTour(); }
   addEventListener("mousemove",function(){ quietT=0; document.body.classList.remove("quiet"); });
   addEventListener("keydown",function(e){
     var typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName);
