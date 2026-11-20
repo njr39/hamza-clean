@@ -1,5 +1,5 @@
   /* ================= AGENT CARD: role, delivers, live charts ================= */
-  var stats={}, statsStub=false, cardCode=null, mode="free", focusCode=null, tourOrder=[], tourIdx=0, tourT=0, quietT=0, interactT=0, holdWaiting=false;
+  var stats={}, statsStub=false, cardCode=null, mode="free", focusCode=null, tourOrder=[], tourIdx=0, tourT=0, tourPhase="", tourStarted=false, quietT=0, interactT=0, holdWaiting=false, cameraTouched=false;
   function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   function fmtMs(ms){if(ms==null)return "none";if(ms<1000)return ms+"ms";var s=ms/1000;return s<60?s.toFixed(1)+"s":Math.round(s/60)+"m";}
   function ago(iso){if(!iso)return "never";var d=(Date.now()-Date.parse(iso))/1000;if(d<60)return "just now";if(d<3600)return Math.round(d/60)+" min ago";if(d<86400)return Math.round(d/3600)+" h ago";return Math.round(d/86400)+" days ago";}
@@ -61,7 +61,7 @@
       '<div class="src">'+(statsStub?"STUB TEST DATA: not real work.":"Counted from the receipts on this Mac. Nothing here is estimated.")+'</div>';
     acard.querySelector(".x").onclick=function(){closeCard();goFree();};
   }
-  function openCard(code,m){ if(!nodes[code])return; if(document.body.classList.contains("refson")&&!document.body.classList.contains("refsfull")){document.body.classList.remove("refson");$("refs").setAttribute("aria-hidden","true");} var changed=cardCode!==code; cardCode=code; focusCode=code; mode=m||"focus"; renderCard(code); var firstOpen=!acard.classList.contains("show"); if(firstOpen)window.__cardOpener=document.activeElement; acard.classList.add("show"); document.body.classList.add("carding"); if(firstOpen&&!matchMedia("(pointer:coarse)").matches){try{acard.focus({preventScroll:true});}catch(e){}} if(innerWidth<1500)$("dock").classList.add("off"); }
+  function openCard(code,m){ if(!nodes[code])return; if(document.body.classList.contains("refson")&&!document.body.classList.contains("refsfull")){document.body.classList.remove("refson");$("refs").setAttribute("aria-hidden","true");} var changed=cardCode!==code; cardCode=code; focusCode=code; mode=m||"focus"; renderCard(code); var firstOpen=!acard.classList.contains("show"); if(firstOpen)window.__cardOpener=document.activeElement; acard.classList.add("show"); document.body.classList.add("carding"); if((changed||firstOpen)&&window.CerebroSpaceAudio)window.CerebroSpaceAudio.playNodeSnap(); if(firstOpen&&!matchMedia("(pointer:coarse)").matches){try{acard.focus({preventScroll:true});}catch(e){}} if(innerWidth<1500)$("dock").classList.add("off"); }
   function closeCard(){ var wasOpen=acard.classList.contains("show"); acard.classList.remove("show"); if(wasOpen&&window.__cardOpener&&window.__cardOpener.focus&&document.contains(window.__cardOpener)){try{window.__cardOpener.focus({preventScroll:true});}catch(e){}} window.__cardOpener=null; cardCode=null; document.body.classList.remove("carding"); hideOutputHolo(); }
   function showDetail(code){ openCard(code,"focus"); }
   function packet(code,inward){
@@ -76,14 +76,19 @@
     n.group.getWorldPosition(m.position);m.lookAt(camera.position);scene.add(m);ripples.push({m:m,t:0});
   }
   function focus(code){ if(mode==="tour")stopTour(); openCard(code,"focus"); }
-  // v1.21: the tour is gone. The stage idles in a slow automatic orbit instead (render loop).
-  function startTour(){ closeCard(); goFree(); }
+  function startTour(){
+    if(REDUCED||tourStarted)return;
+    tourOrder=Object.keys(nodes).filter(function(k){return k!=="KR"&&nodes[k]&&nodes[k].group;});
+    if(!tourOrder.length)return;
+    tourStarted=true;tourIdx=0;tourT=0;tourPhase="overview";closeCard();goFree();
+    mode="tour";focusCode=null;document.body.classList.add("touring");
+  }
   function stopTour(){ if(mode!=="tour")return; document.body.classList.remove("touring"); closeCard(); goFree(); }
   function goFree(){
-    if(GL_OK&&camera){ var p=camera.position,r=p.length(); cam.tTheta=Math.atan2(p.z,p.x); cam.tPhi=Math.min(2.7,Math.max(.35,Math.acos(p.y/r))); cam.tRadius=Math.min(MAXR,Math.max(11,r)); }
+    if(GL_OK&&camera){ var p=camera.position,r=p.length(); if(r>.01){cam.tTheta=Math.atan2(p.z,p.x);cam.tPhi=Math.min(2.7,Math.max(.35,Math.acos(p.y/r)));cam.tRadius=Math.min(MAXR,Math.max(11,r));} }
     mode="free"; focusCode=null; document.body.classList.remove("touring");
   }
-  function userInput(){ hzRelease(); interactT=0; quietT=0; document.body.classList.remove("quiet"); if(mode==="tour")stopTour(); }
+  function userInput(){ cameraTouched=true; hzRelease(); interactT=0; quietT=0; document.body.classList.remove("quiet"); if(mode==="tour")stopTour(); }
   addEventListener("mousemove",function(){ quietT=0; document.body.classList.remove("quiet"); });
   addEventListener("keydown",function(e){
     var typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName);

@@ -5,11 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hamza Stage</title>
 <style>
+  @font-face{font-family:Vonca;src:url("assets/fonts/Vonca-Regular.otf") format("opentype");font-weight:400;font-display:swap}
+  @font-face{font-family:Vonca;src:url("assets/fonts/Vonca-Medium.otf") format("opentype");font-weight:500;font-display:swap}
+  @font-face{font-family:Vonca;src:url("assets/fonts/Vonca-Semibold.otf") format("opentype");font-weight:600;font-display:swap}
+  @font-face{font-family:Vonca;src:url("assets/fonts/Vonca-Bold.otf") format("opentype");font-weight:700;font-display:swap}
+  @font-face{font-family:GE;src:url("assets/fonts/GE-SS-Text-Light.otf") format("opentype");font-weight:300 400;font-display:swap}
+  @font-face{font-family:GE;src:url("assets/fonts/GE-Dinar-One-Medium.otf") format("opentype");font-weight:500;font-display:swap}
   :root{--bg:#05070c;--line:rgba(120,170,255,.16);--text:#eaf0ff;--dim:#8d9ab5;
         --idle:#46526b;--work:#ffb454;--done:#4f9dff;--bad:#ff5a64;--cyan:#5ee1ff}
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
-    font:14px/1.4 -apple-system,"IBM Plex Sans",system-ui,sans-serif}
+    font:14px/1.4 Vonca,GE,sans-serif}
+  :lang(ar),[dir=rtl]{font-family:GE,Vonca,sans-serif}
   body::before{content:"";position:fixed;inset:0;background:
     radial-gradient(900px 500px at 50% 45%,rgba(40,90,170,.22),transparent 70%),
     repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0 1px,transparent 1px 3px);pointer-events:none}

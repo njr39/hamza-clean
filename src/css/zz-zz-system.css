@@ -49,10 +49,10 @@ html body .mw.hq .hqbtn.ok,html body .mw.hq .hqadd button{border-color:var(--hz-
 .hq .hqhello{background:linear-gradient(160deg,rgba(94,225,255,.10),rgba(180,221,255,.02))!important;border-color:var(--hz-line)!important}
 .hq .hqneed{border-color:rgba(180,221,255,.45)!important;border-left-color:var(--hz-ice)!important;background:rgba(20,38,50,.18)!important}
 
-/* ---------- type: Inter / Cairo everywhere, numbers in JetBrains Mono, the brand font only on the wordmark ---------- */
-html body .mw,html body #hqlaunch,html body .mw button,html body #hqlaunch button,html body #mwfs,html body #mwfs button{font-family:"Inter","Cairo",-apple-system,"Helvetica Neue",Arial,sans-serif}
-html[dir="rtl"] body .mw,html[dir="rtl"] body #hqlaunch,html[dir="rtl"] body .mw button,html[dir="rtl"] body #hqlaunch button{font-family:"Cairo","Inter",sans-serif}
-html.look-glass body #brand span{font-family:"JaapokkiSubtract","Inter",sans-serif}
+/* ---------- type: Vonca / GE everywhere, numbers in JetBrains Mono, the brand font only on the wordmark ---------- */
+html body .mw,html body #hqlaunch,html body .mw button,html body #hqlaunch button,html body #mwfs,html body #mwfs button{font-family:"Vonca","GE",-apple-system,"Helvetica Neue",Arial,sans-serif}
+html[dir="rtl"] body .mw,html[dir="rtl"] body #hqlaunch,html[dir="rtl"] body .mw button,html[dir="rtl"] body #hqlaunch button{font-family:"GE","Vonca",sans-serif}
+html.look-glass body #brand span{font-family:"JaapokkiSubtract","Vonca",sans-serif}
 .hq .hqbig b,.hq .hqkpis b,.hq .hqpc,.hq .hqdist .l b,.hq .hqdate b,.hq .hqhb em,.hq .hqcol h5 em,.hq .hqvbar span,html body .mw.hq .hqmonth button,
 .wdg .row .tm,#mwfs .fsb span,.hq .hqchips button em,.hq .hqtabs button em{font-family:var(--hz-mono)!important;font-variant-numeric:tabular-nums;letter-spacing:0}
 .hq .hqbig b{font-size:42px;font-weight:400;letter-spacing:-.02em}
@@ -290,10 +290,10 @@ html body .mw-insp.big:not(.sheet) .scr{aspect-ratio:4/5;max-height:76vh;width:a
 html body .mw-insp.big:not(.sheet){width:auto!important;max-width:min(78vw,640px)}
 html body .mw.sheet.big .scr{max-height:62vh}
 html body .mw .mwb.ex[aria-pressed="true"]{border-color:var(--hz-cyan)!important;color:var(--hz-cyan)!important}
-html body .mw .mwh .tt b[dir="rtl"]{font-family:"Cairo","Inter",sans-serif;letter-spacing:0;font-size:13px}
+html body .mw .mwh .tt b[dir="rtl"]{font-family:"GE","Vonca",sans-serif;letter-spacing:0;font-size:13px}
 /* v1.26 inside an environment: progress bar, way back, phase card */
 #envhud{position:fixed;left:50%;top:calc(max(56px,env(safe-area-inset-top) + 44px) + 30px);transform:translate(-50%,-8px);z-index:47;width:min(520px,calc(100vw - 32px));padding:10px 14px 9px;border-radius:14px;
-  background:var(--hz-surface);border:1px solid var(--hz-line);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:var(--hz-text);font-family:"Inter","Cairo",sans-serif;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+  background:var(--hz-surface);border:1px solid var(--hz-line);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:var(--hz-text);font-family:"Vonca","GE",sans-serif;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 #envhud.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 #envhud .eh{display:flex;align-items:center;gap:10px;min-height:28px}
 #envhud .eh b{font-size:13px;letter-spacing:.08em;color:var(--hz-ice,#b4ddff)}
@@ -438,7 +438,7 @@ html[dir="rtl"] #hz-camera-debug .status{direction:ltr}
 /* v1.27 task board: one card at a time */
 #hq-board .tbtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
 #hq-board .tbpiles{display:flex;gap:6px}
-#hq-board .tbpiles button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(180,221,255,.22);background:rgba(20,38,50,.5);color:#9fb3c2;font:500 14px Inter,Cairo,sans-serif;cursor:pointer}
+#hq-board .tbpiles button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(180,221,255,.22);background:rgba(20,38,50,.5);color:#9fb3c2;font:500 14px Vonca,GE,sans-serif;cursor:pointer}
 #hq-board .tbpiles button.on{color:#eef4f7;border-color:#5ee1ff;background:rgba(94,225,255,.12)}
 #hq-board .tbpiles em{font-style:normal;font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;margin-left:4px;color:#b4ddff}
 #hq-board .pf{min-height:40px;max-width:160px}
@@ -446,10 +446,10 @@ html[dir="rtl"] #hz-camera-debug .status{direction:ltr}
 #hq-board .tbnav{flex:0 0 40px;border-radius:14px;border:1px solid rgba(180,221,255,.22);background:rgba(20,38,50,.5);color:#eef4f7;font-size:26px;cursor:pointer}
 #hq-board .tbnav:disabled{opacity:.3;cursor:default}
 #hq-board .tbcard{flex:1;min-height:220px;padding:18px;border-radius:18px;border:1px solid rgba(180,221,255,.22);background:rgba(180,221,255,.06);display:flex;flex-direction:column;gap:8px;touch-action:pan-y;transition:transform .25s cubic-bezier(.2,.8,.2,1);cursor:grab;user-select:none}
-#hq-board .tbcard b{font:600 20px/1.3 Inter,Cairo,sans-serif;color:#eef4f7}
+#hq-board .tbcard b{font:600 20px/1.3 Vonca,GE,sans-serif;color:#eef4f7}
 #hq-board .tbcard small{color:#9fb3c2;font-size:14px}
 #hq-board .tbcard p{color:#eef4f7;opacity:.85;font-size:14px;line-height:1.5;margin:4px 0 0;max-height:7.5em;overflow:hidden}
-#hq-board .tbst{align-self:flex-start;font:500 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid currentColor}
+#hq-board .tbst{align-self:flex-start;font:500 12px Vonca,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid currentColor}
 #hq-board .s-need .tbst{color:#b4ddff}#hq-board .s-work .tbst{color:#5ee1ff}#hq-board .s-done .tbst{color:#b4ddff}
 #hq-board .tbhint{margin-top:auto;font-style:normal;font-size:12px;color:#9fb3c2}
 #hq-board .tbcount{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;color:#9fb3c2}
@@ -479,7 +479,7 @@ html body.showlog #live,html body.showlog .mw:not(.hq),html body.showlog #refs{o
 
 /* v1.31 the waiting chip: work stopped for Tarek is never invisible */
 #hzwait{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 16px);right:calc(env(safe-area-inset-right,0px) + 16px);display:none;align-items:center;gap:9px;min-height:44px;max-width:min(360px,46vw);padding:0 16px 0 14px;
-  border-radius:999px;border:1px solid rgba(94,225,255,.55);background:var(--hz-surface);-webkit-backdrop-filter:var(--hz-blur);backdrop-filter:var(--hz-blur);color:var(--hz-text);font-family:"Inter","Cairo",system-ui,sans-serif;font-size:13.5px;cursor:pointer}
+  border-radius:999px;border:1px solid rgba(94,225,255,.55);background:var(--hz-surface);-webkit-backdrop-filter:var(--hz-blur);backdrop-filter:var(--hz-blur);color:var(--hz-text);font-family:"Vonca","GE",system-ui,sans-serif;font-size:13.5px;cursor:pointer}
 #hzwait.on{display:inline-flex}
 #hzwait i{flex:none;width:8px;height:8px;border-radius:50%;background:#5EE1FF;box-shadow:0 0 0 0 rgba(94,225,255,.6);animation:hzwaitp 2s ease-out infinite}
 #hzwait b{font-weight:600;white-space:nowrap}
@@ -531,8 +531,8 @@ html.look-glass body.wshud #top,html body.wshud #top{display:none!important}
 html body.wshud #hqlaunch,html body.wshud #hqlaunch.open,html body.wshud #hzwait,html body.wshud #hzwait.on,html.look-glass body.wshud .wdg#live,html body.wshud #live{display:none!important}
 
 /* ---------- shared ---------- */
-.wsz{font-family:"Inter","Cairo",-apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--hz-text);box-sizing:border-box;line-height:1.45}
-html[dir="rtl"] .wsz{font-family:"Cairo","Inter",sans-serif}
+.wsz{font-family:"Vonca","GE",-apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--hz-text);box-sizing:border-box;line-height:1.45}
+html[dir="rtl"] .wsz{font-family:"GE","Vonca",sans-serif}
 .wsz *,.wsz *::before,.wsz *::after{box-sizing:border-box}
 .wsz button{font:inherit;font-weight:500;color:inherit;background:transparent;border:0;border-radius:0;padding:0;margin:0;min-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .wsz input{font:inherit;color:var(--hz-text);background:transparent;border:0;border-radius:0;padding:0;margin:0;min-width:0;flex:initial}
@@ -567,7 +567,7 @@ body.rvon #wsB,body.rvon #wsChat{display:none!important}
 html.look-glass body.wshud #wsA #langb,html body.wshud #wsA #langb{position:static!important;transform:none!important;top:auto!important;left:auto!important;flex:0 0 auto;height:32px;padding:2px!important;border-radius:10px!important;display:flex;align-items:center;gap:0}
 html body.wshud #wsA #langb button{position:relative;min-height:26px!important;min-width:28px!important;height:26px;padding:0 7px!important;border-radius:8px!important;border:0;background:transparent;color:var(--hz-dim);font-family:var(--hz-mono);font-size:11px!important;font-weight:500;letter-spacing:.04em;line-height:1}
 html body.wshud #wsA #langb button.on{background:rgba(58,111,176,.3);color:var(--hz-text);box-shadow:inset 0 0 0 1px rgba(58,111,176,.6)}
-html body.wshud #wsA #langb button[data-l="ar"]{font-family:"Cairo",sans-serif;font-size:13px!important}
+html body.wshud #wsA #langb button[data-l="ar"]{font-family:"GE",sans-serif;font-size:13px!important}
 #wsenv{display:flex;align-items:center;gap:6px;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px 0}
 #wsenv::-webkit-scrollbar{display:none}
 #wsA .wsp{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--hz-line);background:var(--hz-surface);
@@ -772,10 +772,10 @@ html.look-glass body.wsk #toast{top:calc(var(--band,76px) + 64px)!important;z-in
 /* =====================================================================
    v1.34 WS HUD: 8px grid pass, docked widgets, overlap fixes (Wasla, 18 Nov 2026). Overrides the v1.33 block above.
    Grid: every offset, gap, padding and control size in the HUD is a multiple of 8 (1px borders and 2px focus rings excepted).
-   Controls are 32, 40 or 48 high. Text sits on 16, 20 or 24px lines; Arabic (Cairo) gets one step more so nothing clips.
+   Controls are 32, 40 or 48 high. Text sits on 16, 20 or 24px lines; Arabic (GE) gets one step more so nothing clips.
    Sources for the rules: Apple HIG, Eyes (16pt of space around an interactive item, or centres 60pt apart);
    Linear, "How we redesigned the Linear UI" (align labels, icons and buttons on both axes, less visual noise).
-   Fonts stay Inter, Cairo and JetBrains Mono: the font gate allows no others.
+   Fonts stay Vonca, GE and JetBrains Mono: the font gate allows no others.
    ===================================================================== */
 :root{--ws-e:16px;--ws-bar:16px;--ws-top:calc(var(--hz-safe-top) + 16px);--ws-b:calc(var(--hz-safe-bottom) + var(--ws-bar) + 48px + var(--ws-bar));
   --ws-kt:calc(var(--hz-safe-top) + 80px);--ws-kp:calc(var(--hz-safe-top) + 144px);--ws-half:calc(50dvh - 56px);
@@ -790,7 +790,7 @@ html[dir="rtl"] .wsz{line-height:24px}
 .wsz .tt small,#wsB .tt small{font-size:12px;line-height:16px}
 html[dir="rtl"] .wsz .tt b{line-height:24px}html[dir="rtl"] .wsz .tt small{line-height:20px}
 .wsk em,.wschips em,.wsd em,.wsme em,.wsdec em,#wsB .kk{font-size:11px;line-height:16px;letter-spacing:.12em}
-html[dir="rtl"] .wsk em,html[dir="rtl"] .wschips em,html[dir="rtl"] .wsd em,html[dir="rtl"] .wsme em,html[dir="rtl"] .wsdec em,html[dir="rtl"] #wsB .kk{font-family:"Cairo","Inter",sans-serif;font-size:12px;line-height:20px;letter-spacing:0}
+html[dir="rtl"] .wsk em,html[dir="rtl"] .wschips em,html[dir="rtl"] .wsd em,html[dir="rtl"] .wsme em,html[dir="rtl"] .wsdec em,html[dir="rtl"] #wsB .kk{font-family:"GE","Vonca",sans-serif;font-size:12px;line-height:20px;letter-spacing:0}
 .wsz .md{font-size:14px;line-height:20px}
 html[dir="rtl"] .wsz .md{line-height:24px}
 .wsz .md p{margin:0 0 8px}
@@ -802,7 +802,7 @@ html[dir="rtl"] .wsz .md{line-height:24px}
 .wsme span{font-size:14px;line-height:20px}
 html[dir="rtl"] .wsk span,html[dir="rtl"] .wsup p,html[dir="rtl"] .wsd.peek p,html[dir="rtl"] .wsempty,html[dir="rtl"] .wsme span{line-height:24px}
 html[dir="rtl"] .wsup b,html[dir="rtl"] .wsme small{line-height:20px}
-.wsz [dir="rtl"],.wsz .ar{font-family:"Cairo","Inter",sans-serif;letter-spacing:0}
+.wsz [dir="rtl"],.wsz .ar{font-family:"GE","Vonca",sans-serif;letter-spacing:0}
 
 /* ---------- avatars: 48 in the dock, 40 in headers ---------- */
 .wsav,.wsz button.wsav{width:48px;height:48px;flex:0 0 48px}
@@ -962,7 +962,7 @@ body.wshud.refson #wsB,body.wshud.refson #wsChat{right:var(--ws-r)}
      type        card titles 16 to 14, body 14 to 13, labels 12 to 11. Sentences stay at 11.5px or above; only short
                  mono labels (timers, agent codes, key hints) go to 10px.
      controls    36 to 28 high with a mouse. On touch screens they keep a 40 to 44 hit area (child-size targets hold).
-   Tokens, palette and fonts are unchanged: Inter, Cairo, JetBrains Mono; cyan, ice, cobalt, amber for waiting, red for stopped.
+   Tokens, palette and fonts are unchanged: Vonca, GE, JetBrains Mono; cyan, ice, cobalt, amber for waiting, red for stopped.
    ===================================================================== */
 :root{--side:300px;--mw-w:240px;--wskw:min(720px,calc(100vw - 208px));--ws-dh:48px;
   --ws-b:calc(var(--hz-safe-bottom) + var(--ws-bar) + var(--ws-dh) + var(--ws-bar))}
@@ -1133,7 +1133,7 @@ html body:not(.wsk) .mw.hq:not(.sheet):not(.big){width:376px}
 
 /* ---------- v1.35 the fallback notice (written by src/js/boot.js): the HUD never fails silently again ---------- */
 #wsboot{position:fixed;z-index:62;left:50%;top:calc(var(--hz-safe-top) + 12px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:max-content;max-width:min(560px,calc(100vw - 24px));
-  padding:6px 8px 6px 12px;border-radius:12px;background:var(--hz-surface2);border:1px solid rgba(94,225,255,.5);color:var(--hz-text);font-family:"Inter","Cairo",sans-serif;font-size:12px;line-height:16px;
+  padding:6px 8px 6px 12px;border-radius:12px;background:var(--hz-surface2);border:1px solid rgba(94,225,255,.5);color:var(--hz-text);font-family:"Vonca","GE",sans-serif;font-size:12px;line-height:16px;
   -webkit-backdrop-filter:var(--hz-blur);backdrop-filter:var(--hz-blur);box-shadow:var(--hz-shadow)}
 #wsboot span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 #wsboot button{flex:0 0 auto;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--hz-line);background:var(--hz-in);color:var(--hz-text);font:inherit;cursor:pointer}
@@ -1155,8 +1155,8 @@ html body.wshud #wsA #wscore{position:static;flex:0 0 auto;margin:0;min-width:ma
 html body.wshud #wsA #wsenv{flex:0 1 auto;min-width:0;gap:8px}
 html body.wshud #wsA #wsenv:empty{display:none}
 html.look-glass body.wshud #wsA #handsb,html body.wshud #wsA #handsb,html body.wshud #wsA #wsdot{flex-shrink:0!important}
-/* Arabic: the small "Sphere" kicker is set in Cairo, not in the mono face, so it does not fall back or clip */
-html[dir="rtl"] body.wshud #wsA .wsp em{font-family:"Cairo","Inter",sans-serif;font-size:11px;letter-spacing:0;text-transform:none}
+/* Arabic: the small "Sphere" kicker is set in GE, not in the mono face, so it does not fall back or clip */
+html[dir="rtl"] body.wshud #wsA .wsp em{font-family:"GE","Vonca",sans-serif;font-size:11px;letter-spacing:0;text-transform:none}
 /* touch: the padded hit area of the language keys stops inside the badge, so it never takes a tap meant for Core */
 @media (pointer:coarse){html body.wshud #wsA #langb button::after{inset:-8px -4px}}
 /* v1.36.1 flag Q4 (Wasla, 18 Nov 2026): touch screens 641 to 760px wide (iPad split view, foldables). The three fixed controls were
@@ -1241,17 +1241,17 @@ html body.wshud #wsA #wsxmute:focus-visible,html body.wshud #wsA #handsb:focus-v
 /* ---------- v1.45 Media Panels: five separate draggable portfolio channels (Wasla, 19 Nov 2026) ---------- */
 .mp{position:fixed;left:24px;top:84px;display:none;flex-direction:column;box-sizing:border-box;max-width:calc(100vw - 8px);color:#F4F7FB;background:rgba(10,14,22,.90);
   -webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%);border:1px solid rgba(180,221,255,.22);border-radius:18px;overflow:hidden;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 60px rgba(0,0,0,.58),0 4px 16px rgba(0,0,0,.35);font-family:Inter,Cairo,system-ui,sans-serif;touch-action:none;outline:none}
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 60px rgba(0,0,0,.58),0 4px 16px rgba(0,0,0,.35);font-family:Vonca,GE,system-ui,sans-serif;touch-action:none;outline:none}
 .mp.on{display:flex;animation:mpin .22s ease-out both}
 .mp.top{border-color:rgba(94,225,255,.55)}
 .mp.grab{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 34px 80px rgba(0,0,0,.66),0 6px 20px rgba(0,0,0,.4)}
 @keyframes mpin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 .mp .mph{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 14px;min-height:52px;cursor:grab;user-select:none;-webkit-user-select:none;border-bottom:1px solid rgba(180,221,255,.14)}
 .mp.grab .mph{cursor:grabbing}
-.mp .mpt{flex:1 1 auto;min-width:0;font:600 13px/1.2 Inter,Cairo,sans-serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp .mpt{flex:1 1 auto;min-width:0;font:600 13px/1.2 Vonca,GE,sans-serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mp .mpsz{display:flex;gap:2px;flex:0 0 auto}
 .mp button{appearance:none;-webkit-appearance:none;min-width:44px;min-height:44px;border:1px solid transparent;border-radius:12px;background:transparent;color:#F4F7FB;cursor:pointer;
-  display:inline-flex;align-items:center;justify-content:center;font:600 13px/1 Inter,Cairo,sans-serif;padding:0 6px;transition:background .15s,color .15s,border-color .15s}
+  display:inline-flex;align-items:center;justify-content:center;font:600 13px/1 Vonca,GE,sans-serif;padding:0 6px;transition:background .15s,color .15s,border-color .15s}
 .mp button:hover:not(:disabled){background:rgba(180,221,255,.10)}
 .mp button:focus-visible{outline:2px solid #5EE1FF;outline-offset:1px}
 .mp button:disabled{opacity:.38;cursor:default}
@@ -1261,13 +1261,13 @@ html body.wshud #wsA #wsxmute:focus-visible,html body.wshud #wsA #handsb:focus-v
 .mp .mpm video,.mp .mpm img{width:100%;height:100%;object-fit:contain;display:block}
 .mp .mpm audio{position:absolute;left:0;right:0;bottom:0;width:100%}
 .mp .mpm .ph{font:600 12px/1 "JetBrains Mono",monospace;letter-spacing:.2em;color:#9fb3c2}
-.mp .mpm .empty{padding:18px;text-align:center;font:400 13px/1.5 Inter,Cairo,sans-serif;color:#9fb3c2}
+.mp .mpm .empty{padding:18px;text-align:center;font:400 13px/1.5 Vonca,GE,sans-serif;color:#9fb3c2}
 .mp .mpc{display:flex;align-items:center;justify-content:center;gap:2px;padding:4px 6px;border-top:1px solid rgba(180,221,255,.14)}
 .mp .mpc .ct{flex:1 1 auto;text-align:center;font:500 12px/1 "JetBrains Mono",monospace;color:#9fb3c2;min-width:52px}
 .mp .mpc .pp[aria-pressed="true"],.mp .mpc .mt[aria-pressed="false"]{color:#5EE1FF}
-#mpl{position:fixed;left:12px;bottom:12px;z-index:9400;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:8px;font-family:Inter,Cairo,system-ui,sans-serif}
+#mpl{position:fixed;left:12px;bottom:12px;z-index:9400;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:8px;font-family:Vonca,GE,system-ui,sans-serif}
 #mpl button{appearance:none;-webkit-appearance:none;min-height:44px;border-radius:999px;border:1px solid rgba(180,221,255,.22);background:rgba(10,14,22,.90);color:#F4F7FB;cursor:pointer;
-  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);font:600 12.5px/1 Inter,Cairo,sans-serif;padding:0 16px;display:inline-flex;align-items:center;gap:8px;transition:border-color .15s,color .15s}
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);font:600 12.5px/1 Vonca,GE,sans-serif;padding:0 16px;display:inline-flex;align-items:center;gap:8px;transition:border-color .15s,color .15s}
 #mpl button:hover{border-color:rgba(94,225,255,.55)}
 #mpl button:focus-visible{outline:2px solid #5EE1FF;outline-offset:2px}
 #mpl .mplt em{font:600 11px/1 "JetBrains Mono",monospace;color:#5EE1FF;font-style:normal}
@@ -1348,7 +1348,7 @@ body.wsk #wsKt,body.wsk #wsKs{opacity:1!important}
 /* v1.47 scene switcher (Banna + Wasla, 19 Nov 2026): four obsidian-glass buttons, 48px targets, palette-safe (Ice Cyan, Ice, Frost on deep obsidian, 4.5:1 or better) */
 html body #bnsc{position:fixed;z-index:9100;left:16px;bottom:16px;display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(10,14,22,.90);border:1px solid rgba(180,221,255,.22);
   -webkit-backdrop-filter:blur(20px) saturate(145%);backdrop-filter:blur(20px) saturate(145%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 24px 60px rgba(0,0,0,.58),0 4px 16px rgba(0,0,0,.35);touch-action:manipulation}
-html body #bnsc button{min-width:48px;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid transparent;background:transparent;color:#e6f6ff;font:600 13px/1 Inter,Cairo,sans-serif;letter-spacing:.02em;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+html body #bnsc button{min-width:48px;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid transparent;background:transparent;color:#e6f6ff;font:600 13px/1 Vonca,GE,sans-serif;letter-spacing:.02em;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
 html body #bnsc button:hover{background:rgba(180,221,255,.10);border-color:rgba(180,221,255,.22)}
 html body #bnsc button:focus-visible{outline:2px solid #5ee1ff;outline-offset:1px}
 html body #bnsc button.on{background:rgba(94,225,255,.14);border-color:#5ee1ff;color:#5ee1ff}
@@ -1433,7 +1433,7 @@ html body #wsS .wssb:hover{background:rgba(94,225,255,.12);color:#e6f6ff}
 html body #wsS .wssb:active{transform:scale(.94)}
 html body #wsS .wssb[aria-pressed="true"]{color:#5ee1ff;border-color:rgba(94,225,255,.7);background:rgba(94,225,255,.14);box-shadow:0 0 0 1px rgba(94,225,255,.2),0 0 18px rgba(94,225,255,.25)}
 html body #wsS .wssb:focus-visible{outline:2px solid #5ee1ff;outline-offset:2px}
-html body #wsS .wssb .tip{position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);padding:6px 10px;border-radius:10px;background:rgba(10,14,22,.94);border:1px solid rgba(137,207,240,.3);color:#e6f6ff;font:500 12px/1 "Inter","Cairo",sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s ease}
+html body #wsS .wssb .tip{position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);padding:6px 10px;border-radius:10px;background:rgba(10,14,22,.94);border:1px solid rgba(137,207,240,.3);color:#e6f6ff;font:500 12px/1 "Vonca","GE",sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s ease}
 html body #wsS .wssb:hover .tip,html body #wsS .wssb:focus-visible .tip{opacity:1}
 html body #wsS .wssb{position:relative}
 body.wsk #wsS,body.carding #wsS{display:none}
@@ -1526,21 +1526,21 @@ html body.wshud #wsA #wsxfull:focus-visible{outline:2px solid var(--hz-cyan);out
   html body.wshud #wsS,html body.wshud #mpl,html body.wshud #glegend{display:none!important}
   /* the sheet */
   html body #wsmSheet{display:flex;flex-direction:column;position:fixed;z-index:9600;left:var(--wsm-e);right:var(--wsm-e);bottom:calc(var(--wsm-bot) + 56px);max-height:45dvh;box-sizing:border-box;overflow:hidden;
-    border-radius:20px;background:rgba(10,14,22,.90);border:1px solid rgba(137,207,240,.30);color:#F4F7FB;font:500 14px/1.4 Inter,Cairo,system-ui,sans-serif;
+    border-radius:20px;background:rgba(10,14,22,.90);border:1px solid rgba(137,207,240,.30);color:#F4F7FB;font:500 14px/1.4 Vonca,GE,system-ui,sans-serif;
     -webkit-backdrop-filter:blur(20px) saturate(145%);backdrop-filter:blur(20px) saturate(145%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 24px 60px rgba(0,0,0,.58),0 4px 16px rgba(0,0,0,.35);
     transform:translateY(16px);opacity:0;visibility:hidden;pointer-events:none;transition:transform 240ms ease,opacity 240ms ease,visibility 0s linear 240ms}
   html body #wsmSheet.on{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform 240ms ease,opacity 240ms ease,visibility 0s}
   html body #wsmSheet .wsmh{flex:none;display:flex;justify-content:center;padding:8px 0 2px;touch-action:none}
   html body #wsmSheet .wsmg{display:block;width:36px;height:4px;border-radius:2px;background:rgba(180,221,255,.35)}
   html body #wsmSheet .wsmt{flex:none;display:flex;gap:4px;padding:4px 8px;overflow-x:auto;scrollbar-width:none}
-  html body #wsmSheet .wsmt button{flex:1 0 auto;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid transparent;background:transparent;color:#89CFF0;font:600 13px/1 Inter,Cairo,sans-serif;white-space:nowrap;cursor:pointer}
+  html body #wsmSheet .wsmt button{flex:1 0 auto;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid transparent;background:transparent;color:#89CFF0;font:600 13px/1 Vonca,GE,sans-serif;white-space:nowrap;cursor:pointer}
   html body #wsmSheet .wsmt button.on{background:rgba(94,225,255,.14);border-color:#5EE1FF;color:#5EE1FF}
   html body #wsmSheet .wsmt button:focus-visible,html body #wsmSheet .wsmf button:focus-visible,html body #wsmSheet .wsmw .wsp:focus-visible{outline:2px solid #5EE1FF;outline-offset:1px}
   html body #wsmSheet .wsmb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 12px}
   html body #wsmSheet .wsmp{display:none}
   html body #wsmSheet .wsmp.on{display:block}
   html body #wsmSheet .wsmf{flex:none;display:flex;gap:8px;padding:6px 12px 10px;border-top:1px solid rgba(180,221,255,.14)}
-  html body #wsmSheet .wsmf button{flex:0 0 auto;min-width:48px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(180,221,255,.22);background:rgba(180,221,255,.06);color:#E6F6FF;font:600 13px/1 Inter,Cairo,sans-serif;cursor:pointer}
+  html body #wsmSheet .wsmf button{flex:0 0 auto;min-width:48px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(180,221,255,.22);background:rgba(180,221,255,.06);color:#E6F6FF;font:600 13px/1 Vonca,GE,sans-serif;cursor:pointer}
   html body #wsmSheet .wsmf button[data-f]{margin-inline-start:auto}
   /* panel: scenes (the 4-icon switcher only) */
   html body.wshud #wsmSheet #wsS{display:flex!important;position:static!important;transform:none!important;flex-direction:row!important;gap:8px;padding:0;width:100%;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;z-index:auto}
@@ -1548,7 +1548,7 @@ html body.wshud #wsA #wsxfull:focus-visible{outline:2px solid var(--hz-cyan);out
   html body.wshud #wsmSheet #wsS .wssb .tip{display:none}
   /* panel: worlds */
   html body #wsmSheet .wsmw{display:flex;flex-wrap:wrap;gap:8px}
-  html body #wsmSheet .wsmw .wsp{flex:0 0 auto;display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:999px;border:1px solid rgba(137,207,240,.30);background:rgba(180,221,255,.06);color:#F4F7FB;font:600 14px/1 Inter,Cairo,sans-serif;cursor:pointer}
+  html body #wsmSheet .wsmw .wsp{flex:0 0 auto;display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:999px;border:1px solid rgba(137,207,240,.30);background:rgba(180,221,255,.06);color:#F4F7FB;font:600 14px/1 Vonca,GE,sans-serif;cursor:pointer}
   html body #wsmSheet .wsmw .wsp.on{border-color:#5EE1FF;color:#5EE1FF;background:rgba(94,225,255,.14)}
   html body #wsmSheet .wsme{color:#89CFF0}
   /* panel: gestures */
@@ -1567,6 +1567,28 @@ html body.wshud #wsA #wsxfull:focus-visible{outline:2px solid var(--hz-cyan);out
 }
 @media (max-width:768px) and (prefers-reduced-motion:reduce){html body #wsmSheet,html body #wsmSheet.on{transition:none}}
 
+/* Mobile landing controls: keep the header scrollable between the safe areas, and expose environments, sound and auto-orbit. */
+html body.wshud #wsA #wsorbit{position:relative;flex:0 0 var(--wsa-s,40px)!important;width:var(--wsa-s,40px)!important;height:var(--wsa-s,40px)!important;min-width:var(--wsa-s,40px)!important;min-height:var(--wsa-s,40px)!important;
+  padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--hz-line);background:var(--hz-surface);color:var(--hz-ice);cursor:pointer}
+html body.wshud #wsA #wsorbit svg{width:18px;height:18px;pointer-events:none}
+html body.wshud #wsA #wsorbit.on{color:var(--hz-cyan);border-color:rgba(94,225,255,.6);background:rgba(94,225,255,.14)}
+html body.wshud #wsA #wsorbit:focus-visible{outline:2px solid var(--hz-cyan);outline-offset:2px}
+html body #stagemain{overscroll-behavior:none;touch-action:none}
+@media (max-width:768px){
+  html body.wshud #wsA{left:calc(env(safe-area-inset-left,0px) + 96px)!important;right:calc(env(safe-area-inset-right,0px) + 64px)!important;
+    width:auto!important;max-width:none!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+  html body.wshud #wsA::-webkit-scrollbar{display:none}
+  html body.wshud #wsA #langb,html body.wshud #wsA #wsdot,html body.wshud #wsA #wsxfull,html body.wshud #wsA #handsb{display:none!important}
+  html body.wshud #wsA #wsenv{display:flex!important;flex:0 0 auto;gap:6px;max-width:none;overflow:visible}
+  html body.wshud #wsA #wscore,html body.wshud #wsA .wsp{display:inline-flex!important;flex:0 0 auto;min-width:max-content;height:34px;min-height:34px;padding:0 9px;font-size:11px}
+  html body.wshud #wsA #wsorbit,html body.wshud #wsA #wsxmute{--wsa-s:32px;flex-basis:32px!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}
+  html body.wshud #wsA #wsorbit svg,html body.wshud #wsA #wsxmute svg{width:16px!important;height:16px!important}
+  @media (pointer:coarse){html body.wshud #wsA #wsorbit::after{content:"";position:absolute;inset:-4px}}
+}
+@keyframes wsguidePulse{0%,100%{box-shadow:0 0 0 0 rgba(94,225,255,.12)}50%{box-shadow:0 0 0 4px rgba(94,225,255,.32),0 0 18px rgba(94,225,255,.26)}}
+body.wsguide #wsA .wsp,body.wsguide #wsA #wsorbit,body.wsguide #wsA #wsxmute,body.wsguide #wsmMenu{animation:wsguidePulse 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){body.wsguide #wsA .wsp,body.wsguide #wsA #wsorbit,body.wsguide #wsA #wsxmute,body.wsguide #wsmMenu{animation:none;box-shadow:0 0 0 2px rgba(94,225,255,.32)}}
+
 /* ===== WS 19 Nov 2026: COMPACT AGENT CARD + UNIFIED CHAT (start; remove to /* end to roll back) ===== */
 html body #acard,html.look-glass body #acard{width:clamp(220px,20vw,280px)!important;max-height:none!important;height:auto!important;padding:12px 14px!important;border-radius:14px!important;
   display:flex!important;flex-direction:column;gap:8px!important;overflow:visible!important;
@@ -1578,11 +1600,11 @@ html body #acard::before{display:none!important}
 html body #acard .wc-top{display:flex;align-items:center;gap:8px;min-width:0}
 html body #acard .wc-dot{flex:none;width:7px;height:7px;border-radius:50%;background:#B4DDFF}
 html body #acard .wc-dot.on{background:#5EE1FF;box-shadow:0 0 8px #5EE1FF}
-html body #acard .nm{font:600 13px/1.2 Inter,Cairo,sans-serif!important;color:#F4F7FB!important;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:#F4F7FB;white-space:nowrap}
-html body #acard .wc-role{flex:1 1 auto;min-width:0;font:500 10px/1 Inter,Cairo,sans-serif;text-transform:uppercase;letter-spacing:.08em;opacity:.55;color:#E6F6FF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #acard .nm{font:600 13px/1.2 Vonca,GE,sans-serif!important;color:#F4F7FB!important;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:#F4F7FB;white-space:nowrap}
+html body #acard .wc-role{flex:1 1 auto;min-width:0;font:500 10px/1 Vonca,GE,sans-serif;text-transform:uppercase;letter-spacing:.08em;opacity:.55;color:#E6F6FF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body #acard .x{position:static!important;flex:none;min-width:24px!important;min-height:24px!important;width:24px;height:24px;border:0!important;border-radius:8px;background:none!important;color:#B4DDFF;font-size:16px!important;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
 html body #acard .x:hover,html body #acard .x:focus-visible{color:#5EE1FF}
-html body #acard .wc-body{font:400 12px/1.4 Inter,Cairo,sans-serif;color:rgba(230,246,255,.85);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+html body #acard .wc-body{font:400 12px/1.4 Vonca,GE,sans-serif;color:rgba(230,246,255,.85);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 html body #acard .wc-foot{display:flex;gap:6px}
 html body #acard .wc-ghost{min-height:28px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:#89CFF0;font:500 11px/1 "JetBrains Mono",monospace;cursor:pointer}
 html body #acard .wc-ghost:hover,html body #acard .wc-ghost:focus-visible{color:#5EE1FF;background:rgba(94,225,255,.08);outline:none}
@@ -1596,10 +1618,10 @@ html body #hztx .ln.you{background:rgba(94,225,255,.08)!important;border-color:r
 html body #hztx .ln b{font:600 10px/1 "JetBrains Mono",monospace!important;text-transform:uppercase;letter-spacing:.08em;color:#89CFF0;background:none!important;padding:0!important}
 html body #hztx .ln.you b{color:#5EE1FF}
 html body #hztx .ln time{font:400 10px/1 "JetBrains Mono",monospace;color:#B4DDFF;opacity:.5}
-html body #hztx .ln span{flex:0 0 100%;margin-top:4px;font:400 13px/1.45 Inter,Cairo,sans-serif;color:#F4F7FB;overflow-wrap:anywhere}
+html body #hztx .ln span{flex:0 0 100%;margin-top:4px;font:400 13px/1.45 Vonca,GE,sans-serif;color:#F4F7FB;overflow-wrap:anywhere}
 html body #hztx .ln.tent{opacity:.7}
 html body #hztx .act,html body #hztx .callmark{font:500 10px/1.3 "JetBrains Mono",monospace;color:#89CFF0;padding:2px 10px}
-html body #hzin{height:40px!important;min-height:40px;box-sizing:border-box;padding:0 16px!important;border-radius:999px!important;background:rgba(10,14,22,.86)!important;border:1px solid rgba(180,221,255,.14)!important;color:#F4F7FB!important;font:400 13px/1 Inter,Cairo,sans-serif!important;box-shadow:none!important;outline:none}
+html body #hzin{height:40px!important;min-height:40px;box-sizing:border-box;padding:0 16px!important;border-radius:999px!important;background:rgba(10,14,22,.86)!important;border:1px solid rgba(180,221,255,.14)!important;color:#F4F7FB!important;font:400 13px/1 Vonca,GE,sans-serif!important;box-shadow:none!important;outline:none}
 html body #hzin:focus{border-color:rgba(94,225,255,.5)!important}
 /* ===== end WS compact card + chat ===== */
 
@@ -1641,7 +1663,7 @@ html body #wsB .wsbc>.sc .bd p{margin:0 0 8px}html body #wsB .wsbc>.sc .bd code{
 html body #wsB .wsbc>.sc .pv{flex:0 0 auto}
 html body #wsB .wsbc>.rp{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid rgba(180,221,255,.10)}
 html body #wsB .wsbc>.rp input{flex:1 1 auto;min-width:0;height:40px}
-html body #wsB .wsbc>.rp .rs{flex:0 0 auto;height:40px;min-width:64px;padding:0 16px;border-radius:999px;border:1px solid rgba(94,225,255,.5);background:rgba(94,225,255,.14);color:#5EE1FF;font:600 13px/1 Inter,Cairo,sans-serif;cursor:pointer}
+html body #wsB .wsbc>.rp .rs{flex:0 0 auto;height:40px;min-width:64px;padding:0 16px;border-radius:999px;border:1px solid rgba(94,225,255,.5);background:rgba(94,225,255,.14);color:#5EE1FF;font:600 13px/1 Vonca,GE,sans-serif;cursor:pointer}
 html body #wsB .wsbc>footer{flex:0 0 auto;display:flex!important;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px 12px;border-top:1px solid rgba(180,221,255,.10);min-width:0}
 html body #wsB .wsbc>footer .pg{flex:0 0 auto;display:flex;align-items:center;gap:2px;font:500 12px/1 "JetBrains Mono",monospace;color:#B4DDFF;white-space:nowrap}
 html body #wsB .wsbc>footer .pg button{width:36px;height:40px;font-size:22px;line-height:1;background:none;border:0;color:#F4F7FB;cursor:pointer}
@@ -1740,13 +1762,18 @@ html body #brand span{text-shadow:none!important}
 @media (max-width:768px){
   :root{--vos-gutter:16px;--vos-sheet-gap:12px;--vos-glass:rgba(16,29,39,.58)}
   html body.wshud #wsA{
-    top:max(12px,env(safe-area-inset-top))!important;left:var(--vos-gutter)!important;right:var(--vos-gutter)!important;
-    width:auto!important;max-width:none!important;height:48px!important;justify-content:space-between!important;gap:8px!important;
+    top:max(12px,env(safe-area-inset-top))!important;left:var(--vos-gutter)!important;right:calc(var(--vos-gutter) + 52px + 104px + 8px)!important;
+    width:auto!important;max-width:none!important;height:48px!important;justify-content:space-between!important;gap:6px!important;overflow:visible!important;
   }
   html body #brand{display:none!important}
-  html body.wshud #wsA #langb,html body.wshud #wsA #wsenv,html body.wshud #wsA #wsdot{display:none!important}
+  html body.wshud #wsA #langb,html body.wshud #wsA #wsdot{display:none!important}
   html body.wshud #wsA #wscore{display:inline-flex!important;flex:0 0 auto!important}
-  html body.wshud #wsA .wshardware{margin-inline-start:auto!important}
+  html body.wshud #wsA .wshardware{margin-inline-start:auto!important;flex:0 0 auto!important}
+  html body.wshud #wsA #wsenv{display:flex!important;position:fixed!important;top:calc(max(12px,env(safe-area-inset-top)) + 58px)!important;
+    left:var(--vos-gutter)!important;right:var(--vos-gutter)!important;width:auto!important;max-width:none!important;height:36px!important;overflow-x:auto!important;overflow-y:hidden!important;
+    gap:6px!important;padding:2px 0!important;scrollbar-width:none;overscroll-behavior-x:contain}
+  html body.wshud #wsA #wsenv::-webkit-scrollbar{display:none}
+  html body.wshud #wsA #wsenv .wsp{height:34px!important;min-height:34px!important;padding:0 10px!important;font-size:11px!important}
   html body #wsmMenu{top:max(12px,env(safe-area-inset-top))!important;width:44px!important;height:44px!important}
 
   /* Notification becomes a compact badge only. The second status row is removed. */
@@ -1756,7 +1783,7 @@ html body #brand span{text-shadow:none!important}
   html body.wshud #hstat{display:none!important}
 
   /* Studio is one compact capsule directly below the top rail. */
-  html body #envhud{top:calc(max(12px,env(safe-area-inset-top)) + 58px)!important;left:var(--vos-gutter)!important;right:var(--vos-gutter)!important;width:auto!important;max-width:none!important;padding:4px!important;border-radius:9999px!important;
+  html body #envhud{top:calc(max(12px,env(safe-area-inset-top)) + 108px)!important;left:var(--vos-gutter)!important;right:var(--vos-gutter)!important;width:auto!important;max-width:none!important;padding:4px!important;border-radius:9999px!important;
     background:var(--vos-glass)!important;border:1px solid rgba(255,255,255,.10)!important;-webkit-backdrop-filter:blur(28px) saturate(160%)!important;backdrop-filter:blur(28px) saturate(160%)!important;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 32px rgba(0,0,0,.45)!important}
   html body #envhud .eh{min-height:40px!important}
@@ -1789,7 +1816,7 @@ html body #brand span{text-shadow:none!important}
   #wsmToast{position:fixed;z-index:9601;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 60px);transform:translate(-50%,8px);max-width:calc(100vw - 32px);min-height:44px;padding:10px 14px;
     display:flex;align-items:center;justify-content:center;text-align:center;border-radius:9999px;background:var(--vos-glass);border:1px solid rgba(255,255,255,.10);
     -webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 32px rgba(0,0,0,.45);
-    color:#e6f6ff;font:500 13px/1.35 Inter,Cairo,sans-serif;opacity:0;visibility:hidden;pointer-events:none;
+    color:#e6f6ff;font:500 13px/1.35 Vonca,GE,sans-serif;opacity:0;visibility:hidden;pointer-events:none;
     transition:opacity .22s ease,transform .32s cubic-bezier(.22,1,.36,1),visibility 0s linear .32s}
   #wsmToast.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .22s ease,transform .32s cubic-bezier(.22,1,.36,1),visibility 0s}
 
@@ -1799,4 +1826,106 @@ html body #brand span{text-shadow:none!important}
   html body video{width:100%!important;aspect-ratio:16/9!important;object-fit:cover!important}
   html body #envph .pr,html body #wsChat .wsd,html body #wsChat .wsme{padding-inline:12px!important;margin-inline:0!important}
   html body #envph .pr button,html body #wsChat button{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
+  @media (max-width:380px){
+    html body.wshud #wsA{right:var(--vos-gutter)!important;justify-content:flex-start!important}
+    html body.wshud #wsA .wshardware{position:fixed!important;top:calc(max(12px,env(safe-area-inset-top)) + 58px)!important;left:var(--vos-gutter)!important;margin:0!important}
+    html body.wshud #wsA #wsenv{top:calc(max(12px,env(safe-area-inset-top)) + 108px)!important}
+    html body #envhud{top:calc(max(12px,env(safe-area-inset-top)) + 146px)!important}
+  }
 }
+
+  html body.wshud #wsA #wsenvtoggle{position:relative;flex:0 0 var(--wsa-s,40px)!important;width:var(--wsa-s,40px)!important;height:var(--wsa-s,40px)!important;min-width:var(--wsa-s,40px)!important;min-height:var(--wsa-s,40px)!important;
+    padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--hz-line);background:var(--hz-surface);color:var(--hz-ice);cursor:pointer}
+  html body.wshud #wsA #wsenvtoggle svg{width:18px;height:18px;pointer-events:none}
+  html body.wshud #wsA #wsenvtoggle[aria-expanded="true"]{color:var(--hz-cyan);border-color:rgba(94,225,255,.6);background:rgba(94,225,255,.14)}
+  html body.wshud #wsA #wsenvtoggle:focus-visible,html body.wshud #wsA #wsorbit:focus-visible,html body.wshud #wsA #handsb:focus-visible{outline:2px solid var(--hz-cyan);outline-offset:2px}
+  html body.wshud #wsenvmenu{position:fixed;z-index:62;display:none;flex-direction:column;gap:4px;min-width:190px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 24px);overflow-y:auto;padding:6px;
+    border:1px solid var(--hz-line);border-radius:16px;background:rgba(10,14,22,.94);-webkit-backdrop-filter:blur(20px) saturate(145%);backdrop-filter:blur(20px) saturate(145%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 18px 48px rgba(0,0,0,.5)}
+  html body.wshud #wsenvmenu.open{display:flex;animation:wsup .16s ease-out}
+  html body.wshud #wsenvmenu .wsenvoption{min-height:44px;width:100%;padding:0 12px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--hz-text);text-align:start;font:500 14px/1 Vonca,GE,sans-serif;cursor:pointer}
+  html body.wshud #wsenvmenu .wsenvoption:hover,html body.wshud #wsenvmenu .wsenvoption:focus-visible{background:rgba(180,221,255,.08);outline:none}
+  html body.wshud #wsenvmenu .wsenvoption.on{border-color:rgba(94,225,255,.45);background:rgba(94,225,255,.10);color:var(--hz-cyan)}
+  @media (max-width:768px){
+    html body.wshud #wsA,html body.wshud #wsA .wshardware{direction:ltr!important}
+    html body.wshud #wsA .wshardware{position:fixed!important;top:calc(max(12px,env(safe-area-inset-top)) + 58px)!important;left:var(--vos-gutter)!important;right:auto!important;margin:0!important;z-index:51}
+    html body.wshud #wsA #wsenv{display:none!important}
+    html body.wshud #wsA #wsenvtoggle,html body.wshud #wsA #wsorbit,html body.wshud #wsA #wsxmute,html body.wshud #wsA #handsb{
+      --wsa-s:32px;display:inline-flex!important;flex:0 0 32px!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}
+    html body.wshud #wsA #wsenvtoggle svg,html body.wshud #wsA #wsorbit svg,html body.wshud #wsA #wsxmute svg{width:16px!important;height:16px!important}
+    @media (pointer:coarse){html body.wshud #wsA #wsenvtoggle::after,html body.wshud #wsA #wsorbit::after,html body.wshud #wsA #handsb::after{content:"";position:absolute;inset:-4px}}
+  }
+  body.wsguide #wsA #wsenvtoggle,body.wsguide #wsA #handsb{animation:wsguidePulse 1.8s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){body.wsguide #wsA #wsenvtoggle,body.wsguide #wsA #handsb{animation:none;box-shadow:0 0 0 2px rgba(94,225,255,.32)}}
+  @media (prefers-reduced-motion:reduce){html body.wshud #wsenvmenu.open{animation:none}}
+
+/* Full-viewport render shell and a three-column, safe-area-aware top navigation. */
+html body .app-viewport{position:relative;width:100vw;height:100dvh;min-height:100dvh;overflow:hidden;touch-action:none;overscroll-behavior:none}
+html body .app-viewport>#gl{position:absolute;z-index:0;inset:0;width:100%;height:100%;touch-action:none}
+html body .app-viewport>.hud-layer{position:absolute;z-index:1;inset:0;pointer-events:none}
+html body .app-viewport>.hud-layer>*{pointer-events:auto}
+html body .app-viewport>.hud-layer>.grain,html body .app-viewport>.hud-layer>.vig{pointer-events:none!important}
+html body.wshud #hzTopBar{position:fixed;inset-block-start:0;inset-inline:0;z-index:9651;box-sizing:border-box;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;
+  min-height:calc(max(12px,env(safe-area-inset-top,0px)) + 44px);
+  padding-block-start:max(8px,env(safe-area-inset-top,0px));padding-inline:clamp(12px,2vw,20px);
+  pointer-events:none;direction:ltr}
+html body.wshud #hzTopBar .hz-top-left{justify-self:start;display:flex;align-items:center;min-width:0;pointer-events:auto}
+html body.wshud #hzTopBar .hz-top-center-logos{justify-self:center;display:flex;align-items:center;gap:8px;min-width:0;pointer-events:auto}
+html body.wshud #hzTopBar .hz-top-right{justify-self:end;display:flex;align-items:center;gap:6px;min-width:0;pointer-events:auto}
+html body.wshud #hzTopBar #langb{position:static!important;inset:auto!important;transform:none!important;display:inline-flex!important;align-items:center;justify-content:center;
+  flex:0 0 auto;height:36px!important;box-sizing:border-box;padding:2px!important;white-space:nowrap;direction:ltr}
+html body.wshud #hzTopBar #langb button{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:0!important;min-height:0!important;
+  height:32px;padding:0 10px!important;white-space:nowrap;flex-shrink:0;font:500 12px/1 Vonca,GE,sans-serif}
+html body.wshud #hzTopBar #langb button[data-l="ar"]{font-family:GE,Vonca,sans-serif;font-size:14px!important}
+html body.wshud #hzTopBar #brand{position:static!important;inset:auto!important;transform:none!important;display:flex!important;align-items:center;gap:8px;
+  width:max-content;max-width:100%;margin:0!important;z-index:auto!important;white-space:nowrap;pointer-events:auto}
+html body.wshud #hzTopBar #brand img{display:block;width:auto!important;height:clamp(20px,3vw,28px)!important;max-width:none!important}
+html body.wshud #hzTopBar #brand span{display:inline!important;font:600 clamp(12px,1.3vw,15px)/1 Vonca,GE,sans-serif;letter-spacing:.13em}
+html body.wshud #hzTopBar #wsB{position:relative!important;inset:auto!important;display:none;flex:0 1 auto;width:auto!important;max-width:none!important;
+  margin:0!important;align-items:center;justify-content:flex-end;pointer-events:auto}
+html body.wshud #hzTopBar #wsB.has{display:flex}
+html body.wshud #hzTopBar #wsB .wsbp{min-height:36px;height:36px;padding:0 10px!important;font-size:12px;white-space:nowrap}
+html body.wshud #hzTopBar #wsmMenu{position:relative!important;inset:auto!important;display:inline-flex!important;flex:0 0 36px;width:36px!important;height:36px!important;min-width:36px;min-height:36px;
+  align-items:center;justify-content:center;padding:0!important;border:1px solid var(--hz-line);border-radius:50%;background:var(--hz-surface);color:var(--hz-ice);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);cursor:pointer;pointer-events:auto}
+html body.wshud #hzTopBar #wsmMenu svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;pointer-events:none}
+html body.wshud #hzTopBar #wsmMenu[aria-expanded="true"]{color:var(--hz-cyan);border-color:rgba(94,225,255,.6);background:rgba(94,225,255,.14)}
+html body.wshud #hzTopBar #wsmMenu:focus-visible{outline:2px solid var(--hz-cyan);outline-offset:2px}
+html body.wshud #wsA{position:fixed!important;z-index:51;top:calc(max(12px,env(safe-area-inset-top,0px)) + 50px)!important;left:50%!important;right:auto!important;
+  width:max-content!important;max-width:calc(100vw - 24px)!important;height:32px!important;transform:translateX(-50%)!important;
+  display:flex!important;align-items:center;justify-content:center;gap:8px!important;overflow:visible!important}
+html body.wshud #wsA .wshardware{position:static!important;inset:auto!important;margin:0!important;gap:2px}
+html body.wshud #wsA #wscore{order:-1!important;display:inline-flex!important;flex:0 0 auto!important;height:32px!important;min-height:32px!important;padding:0 9px!important;
+  font-size:11px!important;white-space:nowrap}
+html body.wshud #wsA #wsdot,html body.wshud #wsA #wsenv{display:none!important}
+@media (max-width:768px){
+  html body.wshud #hzTopBar{gap:6px;padding-inline:12px;min-height:calc(max(12px,env(safe-area-inset-top,0px)) + 40px)}
+  html body.wshud #hzTopBar #langb{height:32px!important;padding:1px!important}
+  html body.wshud #hzTopBar #langb button{height:30px;padding:0 8px!important;font-size:11px}
+  html body.wshud #hzTopBar #brand{gap:5px}
+  html body.wshud #hzTopBar #brand img{height:clamp(20px,3vw,24px)!important}
+  html body.wshud #hzTopBar #brand span{font-size:12px}
+  html body.wshud #hzTopBar #wsB .wsbp{min-height:32px;height:32px;padding:0 8px!important;font-size:11px}
+  html body.wshud #hzTopBar #wsmMenu{flex-basis:32px;width:32px!important;height:32px!important;min-width:32px;min-height:32px}
+  html body.wshud #wsA{top:calc(max(12px,env(safe-area-inset-top,0px)) + 46px)!important;gap:6px!important}
+  html body.wshud #wsA .wshardware{height:30px;padding:1px}
+  html body.wshud #wsA #wsenvtoggle,html body.wshud #wsA #wsorbit,html body.wshud #wsA #wsxmute,html body.wshud #wsA #handsb,html body.wshud #wsA #wsxfull{
+    --wsa-s:28px;display:inline-flex!important;flex:0 0 28px!important;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important}
+  html body.wshud #wsA #wsenvtoggle svg,html body.wshud #wsA #wsorbit svg,html body.wshud #wsA #wsxmute svg,html body.wshud #wsA #wsxfull svg{width:15px!important;height:15px!important}
+  html body.wshud #wsA #wscore{height:30px!important;min-height:30px!important}
+  html body.wshud #hzTopBar #langb button::after,html body.wshud #hzTopBar #wsmMenu::after{content:"";position:absolute;inset:-6px}
+  html body.wshud #hzTopBar #wsB{max-width:calc(100vw - 170px)!important}
+}
+@media (max-width:768px),(max-width:1100px) and (orientation:portrait){
+  html body.wshud #mwrail{left:auto!important;right:12px!important;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 60px)!important;
+    width:min(230px,calc(100vw - 24px));max-width:none!important;max-height:none!important;overflow:visible!important;flex-direction:column;align-items:stretch}
+  html body.wshud #mwrail #pfw{display:none!important}
+  html body.wshud #mwrail #mdw{width:100%!important;max-width:100%!important;max-height:none!important}
+  html body.wshud #mwrail #mdw .mwh{min-height:36px!important;padding:0 0 0 9px!important;gap:6px}
+  html body.wshud #mwrail #mdw .mwh .tt b{font-size:10px}
+  html body.wshud #mwrail #mdw .mwh .tt span{font-size:9px}
+  html body.wshud #mwrail #mdw .mwb{width:32px!important;height:32px!important;flex-basis:32px;border-radius:9px}
+  html body.wshud #mwrail #mdw .scr{aspect-ratio:16/9!important;max-height:130px!important}
+}
+@media (prefers-reduced-motion:reduce){html body.wshud #wsA,html body.wshud #hzTopBar #wsmMenu{transition:none}}

@@ -1,6 +1,6 @@
   /* ================= RENDER LOOP ================= */
-  var last=performance.now(),T=0;
-  var camPos=GL_OK?(function(){var r=baseRadius()*1.9;return new THREE.Vector3(r*Math.sin(1.05)*Math.cos(.6),r*Math.cos(1.05),r*Math.sin(1.05)*Math.sin(.6));})():null,camVel={x:0,y:0,z:0},camLook=GL_OK?new THREE.Vector3():null,lookVel={x:0,y:0,z:0};
+  var last=performance.now(),T=0,autoOrbit=true;
+  var camPos=GL_OK?(function(){var r=initialRadius();return new THREE.Vector3(r*Math.sin(1.05)*Math.cos(.6),r*Math.cos(1.05),r*Math.sin(1.05)*Math.sin(.6));})():null,camVel={x:0,y:0,z:0},camLook=GL_OK?new THREE.Vector3():null,lookVel={x:0,y:0,z:0};
   function frame(now){
     requestAnimationFrame(frame);var real=Math.min(1,Math.max(0,(now-last)/1000)),dt=Math.min(.05,real);last=now;T+=dt;interactT+=real;quietT+=real;
     if(GL_OK&&!window.__handsManual)handsFrame(real);parallax();
@@ -8,16 +8,27 @@
     document.body.classList.toggle("quiet",quietT>5&&!typing&&!document.body.classList.contains("wsk"));   // v1.46: an open Workspace is never quieted
     var working=Object.keys(nodes).some(function(k){return nodes[k].state==="working"});
     if(mode==="focus"&&!working&&interactT>20){closeCard();goFree();}
-    if(mode==="tour"){tourT+=real;if(tourT>(REDUCED?9:7)){tourT=0;tourIdx=(tourIdx+1)%tourOrder.length;openCard(tourOrder[tourIdx],"tour");}}
+    if(!REDUCED&&!tourStarted&&innerWidth<=768&&Object.keys(nodes).some(function(k){return k!=="KR"&&nodes[k]&&nodes[k].group;}))startTour();
+    if(mode==="tour"){
+      tourT+=real;
+      if(tourPhase==="overview"&&tourT>=1.5){focusCode=tourOrder[tourIdx];tourPhase="focus";tourT=0;}
+      else if(tourPhase==="focus"&&tourT>=1.25){openCard(tourOrder[tourIdx],"tour");tourPhase="showcase";tourT=0;}
+      else if(tourPhase==="showcase"&&tourT>=2.8){closeCard();tourPhase="between";tourT=0;}
+      else if(tourPhase==="between"&&tourT>=.65){tourIdx=(tourIdx+1)%tourOrder.length;focusCode=tourOrder[tourIdx];tourPhase="focus";tourT=0;}
+    }
     if(!GL_OK)return;
-    if(!REDUCED){orbit.rotation.y+=dt*(mode==="free"?.02:.008);if(!dragging&&mode==="free"){cam.tTheta+=camMom.t*dt;cam.tPhi=Math.min(2.7,Math.max(.35,cam.tPhi+camMom.p*dt));var dmp=Math.exp(-dt*2.2);camMom.t*=dmp;camMom.p*=dmp;var ao=Math.min(1,Math.max(0,(interactT-2.5)/4));cam.tTheta+=dt*.045*ao*HZSPIN;cam.tPhi+=(1.12+Math.sin(T*.07)*.07-cam.tPhi)*dt*.15*ao;}}
+    if(!REDUCED){
+      if(autoOrbit)orbit.rotation.y+=dt*(mode==="tour"?.08:mode==="free"?.02:.008);
+      if(!dragging&&mode==="free"){cam.tTheta+=camMom.t*dt;cam.tPhi=Math.min(2.7,Math.max(.35,cam.tPhi+camMom.p*dt));var dmp=Math.exp(-dt*2.2);camMom.t*=dmp;camMom.p*=dmp;
+        var ao=autoOrbit?Math.min(1,Math.max(0,(interactT-2.5)/4)):0;cam.tTheta+=dt*.045*ao*HZSPIN;cam.tPhi+=(1.12+Math.sin(T*.07)*.07-cam.tPhi)*dt*.15*ao;}
+    }
     // where the camera wants to be
-    var want=new THREE.Vector3(),look=new THREE.Vector3(),narrow=innerWidth<640;
-    var fc=(mode==="free"||REDUCED||narrow)?null:focusCode, fn=fc&&nodes[fc];
+    var want=new THREE.Vector3(),look=new THREE.Vector3(),narrow=innerWidth<=768;
+    var fc=mode==="free"?null:focusCode, fn=fc&&nodes[fc];
     if(fn&&fn.group){
       var P=new THREE.Vector3();fn.group.getWorldPosition(P);var d=P.clone().normalize(),up=new THREE.Vector3(0,1,0),
           rt=new THREE.Vector3().crossVectors(d,up);if(rt.lengthSq()<.01)rt.set(1,0,0);rt.normalize();
-      var dist=mode==="tour"?20:(narrow?21:13);want.copy(P).addScaledVector(d,dist).addScaledVector(up,mode==="tour"?3.2:(narrow?4:2.2));
+      var dist=mode==="tour"?(narrow?17:20):(narrow?16:13);want.copy(P).addScaledVector(d,dist).addScaledVector(up,mode==="tour"?3.2:(narrow?4:2.2));
       look.copy(P);if(narrow)look.addScaledVector(up,-5.2);else look.addScaledVector(rt,mode==="tour"?-3.1:-4.6);
     }else if(fc==="KR"){
       var r0=baseRadius()*.62;want.set(r0*Math.sin(1.15)*Math.cos(cam.tTheta),r0*Math.cos(1.15),r0*Math.sin(1.15)*Math.sin(cam.tTheta));
@@ -26,7 +37,7 @@
       want.set(cam.tRadius*Math.sin(cam.tPhi)*Math.cos(cam.tTheta),cam.tRadius*Math.cos(cam.tPhi),cam.tRadius*Math.sin(cam.tPhi)*Math.sin(cam.tTheta));
       if(narrow&&mode==="free"){look.x+=.35;look.y-=.3;}
       if(narrow&&document.body.classList.contains("carding"))look.y-=7.5;   // lift the sphere above the card sheet
-      if(ENVB.length){var em=ENVB[0].g.getWorldPosition(new THREE.Vector3()).multiplyScalar(.5);look.copy(em);want.add(em);}
+      if(ENVB.length&&!(mode==="tour"&&tourPhase==="overview")){var em=ENVB[0].g.getWorldPosition(new THREE.Vector3()).multiplyScalar(.5);look.copy(em);want.add(em);}
       else if(HZORB){hzOrbWant(want,look);}   // v1.26 orbiting inside an environment
       else if(HZCAM){want.copy(HZCAM.want);look.copy(HZCAM.look);}   // v1.26 Hamza flew the camera somewhere (an environment, a team)   // frame the core and the new world together while it builds
     }
@@ -38,7 +49,7 @@
     if(FM){camPos.copy(FM.pos);camLook.copy(FM.look);["x","y","z"].forEach(function(k){camVel[k]=0;lookVel[k]=0;});}   // v1.27 an environment's camera film
     camera.position.copy(camPos);camera.lookAt(camLook);if(HZROLL)camera.rotateZ(HZROLL);if(FM&&FM.roll)camera.rotateZ(FM.roll);   // v1.26 Hamza's dutch angle
     // lens: wide when free, normal on focus, long lens on the tour
-    var tf=(FM&&FM.fov)||HZLENS||(mode==="tour"?19:mode==="focus"?30:46);/* v1.26 a lens Hamza chose holds */if(Math.abs(camera.fov-tf)>.01){camera.fov+=(tf-camera.fov)*Math.min(1,real*1.6);camera.updateProjectionMatrix();}
+    var tf=(FM&&FM.fov)||HZLENS||(mode==="tour"&&tourPhase!=="overview"?19:mode==="focus"?30:46);/* v1.26 a lens Hamza chose holds */if(Math.abs(camera.fov-tf)>.01){camera.fov+=(tf-camera.fov)*Math.min(1,real*1.6);camera.updateProjectionMatrix();}
     var fpt=fn&&fn.group?fn.group.getWorldPosition(new THREE.Vector3()):camLook,fdist=camera.position.distanceTo(fpt);
     if(bokeh){bokeh.uniforms.focus.value=fdist;var ap=mode==="tour"?.0034:mode==="focus"?.0024:.0007;bokeh.uniforms.aperture.value+=(ap-bokeh.uniforms.aperture.value)*Math.min(1,dt*2);bokeh.uniforms.maxblur.value=.012;}
     if(window.__bgMat){var bu=window.__bgMat.uniforms.uDim;bu.value+=(((HZORB||!BN_REEL)?0:(PHONE_W?.3:.58))-bu.value)*Math.min(1,dt*1.5);}   // v1.27 the reel stays behind the sphere: quieter on phones, gone inside a world. v1.40: off by default so the void is the same in every view; ?reel=1 brings it back (02-scene.js)

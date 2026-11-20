@@ -70,7 +70,7 @@
       var a=i/N*Math.PI*2,g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false,side:THREE.DoubleSide,transparent:true,opacity:.92});
       var tex=null,video=null,gif=null;
       if(m.empty){var c=document.createElement("canvas");c.width=1024;c.height=640;var x=c.getContext("2d");x.fillStyle="#08101f";x.fillRect(0,0,1024,640);x.fillStyle="#5ee1ff";
-        x.font="600 44px -apple-system,Helvetica,Arial";x.fillText("YOUR WORK GOES HERE",60,280);x.fillStyle="#8d9ab5";x.font="30px -apple-system,Helvetica,Arial";
+        x.font="600 44px Vonca,GE,sans-serif";x.fillText("YOUR WORK GOES HERE",60,280);x.fillStyle="#8d9ab5";x.font="30px Vonca,GE,sans-serif";
         x.fillText("Add images or videos to the portfolio folder,",60,350);x.fillText("or put a Drive folder path in portfolio.txt.",60,395);tex=new THREE.CanvasTexture(c);}
       else if(m.kind==="video"){video=document.createElement("video");video.crossOrigin="anonymous";video.muted=true;video.loop=true;video.playsInline=true;video.src=withT(BASE+m.url);
         video.play().catch(function(){});tex=new THREE.VideoTexture(video);}

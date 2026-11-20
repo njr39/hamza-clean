@@ -26,7 +26,8 @@
       k.type="square";k.frequency.setValueAtTime(1800,t);
       kg.gain.setValueAtTime(0.0001,t);kg.gain.linearRampToValueAtTime(amp*.28,t+.0006);kg.gain.exponentialRampToValueAtTime(0.0001,t+.007);
       k.connect(kg);kg.connect(a.destination);k.start(t);k.stop(t+.012);}
-    function fire(kind,pat){var n=performance.now();if(n-last<30)return;last=n;vib(pat);synth(kind);}
+    function fire(kind,pat){var n=performance.now();if(n-last<30)return;last=n;if(!on())return;var audio=window.CerebroSpaceAudio;
+      if(audio){if(kind==="pinch")audio.playPinch(pat);else audio.playTap(kind==="error"?260:920,pat);return;}vib(pat);synth(kind);}
     H.tap=function(){fire("tap",8);};
     H.pinch=function(){fire("pinch",14);};
     H.scene=function(){fire("tap",[10,24,14]);};

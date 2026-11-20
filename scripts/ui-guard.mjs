@@ -86,8 +86,12 @@ export function fontCheck() {
     if (/@font-face/.test(sel)) continue;
     const ff = body.match(/font-family\s*:\s*([^;]+)/i); if (!ff) continue;
     if (/Jaapokki/i.test(ff[1]) && !/^(html[^,]*\s)?#brand(\s+span)?$/.test(sel.replace(/\s+/g, " ").replace(/^html\.[\w-]+ body /, "")) && !sel.split(",").every((s) => /#brand/.test(s))) out.push(`brand font outside the wordmark: ${sel.slice(0, 120)}`); }
-  if (!/(^|[{;])\s*(html|body)[^{]*\{[^}]*font-family\s*:\s*"?Inter"?\s*,/m.test(css) && !/font-family\s*:\s*"?Inter"?\s*,\s*"?Cairo/.test(css)) out.push("Inter is not the UI font");
-  if (!/font-family\s*:\s*"?Cairo"?\s*,/.test(css)) out.push("Cairo is not set for Arabic");
+  if (!/font-family\s*:\s*"?Vonca"?\s*,/.test(css)) out.push("Vonca is not the English UI font");
+  if (!/font-family\s*:\s*"?GE"?\s*,\s*"?Vonca"?/.test(css)) out.push("GE is not first for Arabic UI");
+  if (/\bInter\b|\bCairo\b/.test(css)) out.push("legacy Inter/Cairo font references remain");
+  for (const f of ["Vonca-Regular.otf","Vonca-Medium.otf","Vonca-Semibold.otf","Vonca-Bold.otf","GE-SS-Text-Light.otf","GE-Dinar-One-Medium.otf"]) {
+    if (!existsSync(path.join(ROOT, "assets/fonts", f))) out.push(`font asset missing: assets/fonts/${f}`);
+  }
   return out;
 }
 
@@ -207,7 +211,7 @@ export async function gestureCheck(url = "http://localhost:8914/") {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const what = process.argv[2] || "all", url = process.argv[3] || "http://localhost:8914/"; let bad = 0;
   if (what === "palette" || what === "all") { const p = paletteCheck(); console.log(p.length ? `PALETTE: ${p.length} banned colour${p.length === 1 ? "" : "s"}\n  ` + p.join("\n  ") : "PALETTE: clean (no gold, brown, bright green, royal blue or purple)"); bad += p.length; }
-  if (what === "fonts" || what === "all") { const p = fontCheck(); console.log(p.length ? "FONTS:\n  " + p.join("\n  ") : "FONTS: Inter / Cairo for the UI, JetBrains Mono for numbers, the brand font only on the wordmark"); bad += p.length; }
+  if (what === "fonts" || what === "all") { const p = fontCheck(); console.log(p.length ? "FONTS:\n  " + p.join("\n  ") : "FONTS: Vonca for English, GE for Arabic, JetBrains Mono for numbers, the brand font only on the wordmark"); bad += p.length; }
   if (what === "render" || what === "all") { const r = await renderCheck(url);
     if (r.skipped) console.log("RENDER: skipped. " + r.skipped);
     else { console.log(r.problems.length ? `RENDER: ${r.problems.length} problem${r.problems.length === 1 ? "" : "s"}\n  ` + r.problems.join("\n  ") : `RENDER: every sheet fits at 390x844, 820x1180 and 1440x900; no banned colour, no brand font in the UI`); console.log(`Screenshots: ${r.files.length} in ui-guard-shots/`); bad += r.problems.length; } }

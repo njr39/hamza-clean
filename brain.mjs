@@ -133,7 +133,8 @@ const HAMZA_AGENT_ID = process.env.HAMZA_AGENT_ID || "agent_7201m53ed3kred6ba17r
 const VOICE_KEY_FILE = process.env.CEREBRO_VOICE_KEY_FILE || ".cerebro-voice-key";
 // The stage is served from this folder at http://localhost:PORT so the browser allows the camera.
 // Only these files and the vendor folder are served, read-only.
-const STATIC_FILES = new Set(["/stage.html", "/dist/stage.css", "/dist/stage.js", "/dist/boot.js", "/hamza-live.html", "/glove-lab.html", "/glove3d.js", "/avatars.js", "/assets/bg-reel.mp4", "/assets/fonts/JaapokkiSubtract-Regular.otf", "/assets/fonts/ArabicModern-Bold.otf", "/assets/fonts/JetBrainsMono-Regular.ttf", "/assets/fonts/Inter-Variable-latin.woff2", "/assets/fonts/Inter-Variable-latin-ext.woff2", "/assets/fonts/Cairo-Arabic-400.woff2", "/assets/fonts/Cairo-Arabic-600.woff2", "/assets/fonts/Cairo-Arabic-700.woff2", "/stage-2d.html", "/hands.js", "/assets/nojara-logo-white.png", "/assets/nojara-logo-deck.png",
+const STATIC_FILES = new Set(["/stage.html", "/dist/stage.css", "/dist/stage.js", "/dist/boot.js", "/hamza-live.html", "/glove-lab.html", "/glove3d.js", "/avatars.js", "/assets/bg-reel.mp4", "/assets/fonts/JaapokkiSubtract-Regular.otf", "/assets/fonts/ArabicModern-Bold.otf", "/assets/fonts/JetBrainsMono-Regular.ttf", "/assets/fonts/Inter-Variable-latin.woff2", "/assets/fonts/Inter-Variable-latin-ext.woff2", "/assets/fonts/Cairo-Arabic-400.woff2", "/assets/fonts/Cairo-Arabic-600.woff2", "/assets/fonts/Cairo-Arabic-700.woff2",
+  ...["Vonca-Regular.otf","Vonca-Medium.otf","Vonca-Semibold.otf","Vonca-Bold.otf","GE-SS-Text-Light.otf","GE-Dinar-One-Medium.otf"].map((f) => `/assets/fonts/${f}`), "/stage-2d.html", "/hands.js", "/assets/nojara-logo-white.png", "/assets/nojara-logo-deck.png",
   ...["right-open", "right-point", "right-pinch", "left-pinch", "right-release"].map((n) => `/assets/gloves/${n}.webp`)]);
 
 // ---- who may connect ----
@@ -620,9 +621,9 @@ const BUILD_ROOTS = [pathResolve("src"), pathResolve("contracts"), pathResolve("
 try { mkdirSync(pathResolve("vendor/env"), { recursive: true }); } catch {}
 const NASA_MODELS = (() => { try { return readdirSync(pathResolve("vendor/models/nasa")).filter((f) => f.endsWith(".glb")).map((f) => f.slice(0, -4)); } catch { return []; } })();
 const BUILD_RULES = `\n\nYOU MAY CHANGE THE STAGE AND THE WORKFLOWS (Banna and Wasla only). Writable for you, besides the workspace:
-- ${pathResolve("src")} (src/js/NN-*.js is one closure joined in order; src/css/*.css; zz-zz-system.css loads last) and ${pathResolve("stage.html")}: the Hamza front end, every environment, panel and widget.
+- ${pathResolve("src")} (src/audio/*.js; src/js/NN-*.js is one closure joined in order; src/css/*.css; zz-zz-system.css loads last) and ${pathResolve("stage.html")}: the Hamza front end, every environment, panel and widget.
 - ${pathResolve("contracts")} and ${pathResolve("contracts/guides")}: every agent's workflow (contract) and operating guide.
-Rules: HAMZA Spatial v2.0 (knowledge file HAMZA_SPATIAL_V2_LOCKED) is the design target; the locked palette and fonts hold (no gold, cream, brown, bright green, royal blue, purple or magenta; Inter, Cairo, JetBrains Mono; the brand font only on the HAMZA wordmark).
+Rules: HAMZA Spatial v2.0 (knowledge file HAMZA_SPATIAL_V2_LOCKED) is the design target; the locked palette holds (no gold, cream, brown, bright green, royal blue, purple or magenta). Use Vonca for English, GE for Arabic, JetBrains Mono for numbers, and the brand font only on the HAMZA wordmark.
 New panels follow the HQ panel pattern in src/js/23-hq-panels.js; new widgets follow src/js/22-media-widgets.js. Name every new function with a prefix of your own so it never clashes with an existing one (the files share one scope).
 Never weaken the approval rule: no change may approve, send, email or publish without Tarek's own click or spoken approve, and no gesture or swipe may approve.
 When you finish, the brain builds the stage and runs the palette and font gates. If anything fails, all your changes are put back and you are told why. List every file you changed.

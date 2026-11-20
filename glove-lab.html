@@ -5,9 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glove Lab</title>
 <style>
+  @font-face{font-family:Vonca;src:url("assets/fonts/Vonca-Regular.otf") format("opentype");font-weight:400;font-display:swap}
+  @font-face{font-family:Vonca;src:url("assets/fonts/Vonca-Medium.otf") format("opentype");font-weight:500;font-display:swap}
+  @font-face{font-family:Vonca;src:url("assets/fonts/Vonca-Semibold.otf") format("opentype");font-weight:600;font-display:swap}
+  @font-face{font-family:Vonca;src:url("assets/fonts/Vonca-Bold.otf") format("opentype");font-weight:700;font-display:swap}
+  @font-face{font-family:GE;src:url("assets/fonts/GE-SS-Text-Light.otf") format("opentype");font-weight:300 400;font-display:swap}
+  @font-face{font-family:GE;src:url("assets/fonts/GE-Dinar-One-Medium.otf") format("opentype");font-weight:500;font-display:swap}
   :root{--bg:#04060b;--line:rgba(120,170,255,.18);--text:#eaf0ff;--dim:#8d9ab5;--cyan:#5ee1ff;--done:#4f9dff}
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 Vonca,GE,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+  :lang(ar),[dir=rtl]{font-family:GE,Vonca,sans-serif}
   body{background:radial-gradient(90% 60% at 60% 40%,rgba(94,225,255,.07),transparent 60%),radial-gradient(60% 50% at 20% 90%,rgba(255,180,84,.05),transparent 60%),var(--bg)}
   #gl{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
   header{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}

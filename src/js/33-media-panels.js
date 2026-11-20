@@ -1,5 +1,5 @@
-  /* ================= v1.45 MEDIA PANELS: five separate draggable portfolio channels (Wasla, 19 Nov 2026) =================
-     Tarek's order, 19 Nov 2026: five independent panels, each bound to one portfolio/ folder, mounted at the viewport root
+  /* ================= v1.45 MEDIA PANELS: four separate draggable portfolio channels (Wasla, 19 Nov 2026) =================
+     Tarek's order, 19 Nov 2026: four independent panels, each bound to one portfolio/ folder, mounted at the viewport root
      (#hud-root, else document.body), never inside the Workspace. Free drag anywhere (pointer capture, clamped to the live viewport),
      z-index 9200+ with bring-to-front, S / M / L sizes on a locked 16:9 stage, own playlist controls, layout kept in
      localStorage "hamza_media_panels_v1" as { open, x, y, size, index } per panel. A compact launcher "Media Panels" opens, hides
@@ -7,7 +7,7 @@
      The two older docked widgets (#mwrail) are untouched. Media is muted on start (browsers require it); Unmute is one tap.
      Nothing here approves, sends or publishes. */
   var MPDEF=[{id:"c2412",ch:"Channel 2412",key:"channel2412",say:"channel 2412"},{id:"ins",ch:"Insights",key:"insights",say:"insights"},
-    {id:"noj",ch:"NOJARA",key:"nojara",say:"nojara"},{id:"tar",ch:"Tarek",key:"tarek",say:"tarek"},{id:"unm",ch:"UNMADE Examples",key:"unmadeexamples",say:"unmade examples"}];
+    {id:"noj",ch:"NOJARA",key:"nojara",say:"nojara"},{id:"unm",ch:"UNMADE Examples",key:"unmadeexamples",say:"unmade examples"}];
   var MPK="hamza_media_panels_v1",MPSZ={S:"240px",M:"300px",L:"300px"},MP={},MPZ=940,MPREDUCE=false;
   try{MPREDUCE=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);}catch(e){}
   var MPIC={prev:'<path d="M15 5l-7 7 7 7"/>',next:'<path d="M9 5l7 7-7 7"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',
@@ -140,6 +140,7 @@
   document.addEventListener("visibilitychange",function(){if(!document.hidden)return;MPDEF.forEach(function(d){var p=MP[d.id];if(p&&p.media&&p.media.pause)p.media.pause();});});
   try{window.__cerebro=window.__cerebro||{};window.__cerebro.mpanel=mpVoice;window.__cerebro.mp=MP;}catch(e){}
 
-  // build all five now (hidden unless last left open), restore layout, then launcher
-  (function(){var saved=mpLoad();MPDEF.forEach(function(d,k){mpBuild(d,k,saved[d.id]||{});});mpLauncher();
+  // build all four now (hidden unless last left open), restore layout, then launcher
+  (function(){var saved=mpLoad();if(innerWidth<=768)MPDEF.forEach(function(d){saved[d.id]=Object.assign({},saved[d.id]||{},{open:false});});
+    MPDEF.forEach(function(d,k){mpBuild(d,k,saved[d.id]||{});});mpLauncher();
     MPDEF.forEach(function(d){var p=MP[d.id];p.el.classList.toggle("on",p.open);mpCount(p);if(p.open){mpFit(p);mpShow(p);}});mpChips();})();

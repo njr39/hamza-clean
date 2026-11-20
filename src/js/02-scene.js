@@ -10,7 +10,8 @@
   // style of Tarek's reference (clean gradient, long thin stratus, hazy horizon, one low sun). stage.html?sky=void brings the old dark void dome back.
   var BN_SKY_VOID=!/[?&]sky=sunset/.test(location.search);   // v1.47 (19 Nov 2026, Tarek's live prompt): the default is the deep obsidian void again; ?sky=sunset brings the v1.41 dome back
   var R=9; function baseRadius(){var a=innerWidth/innerHeight,tv=Math.tan(23*Math.PI/180);return Math.max((typeof WORLD_EXT==="number"?WORLD_EXT:12.2)/(tv*a),11.6/tv)*1.04;}   // fit the whole sphere, any screen shape
-  var LV=GL_OK?new THREE.Vector3():null,PHONE_W=innerWidth<640, MAXR=Math.max(70,baseRadius()*1.7), cam={theta:0.6,phi:1.15,radius:baseRadius(),tTheta:0.6,tPhi:1.15,tRadius:baseRadius(),vT:0,vP:0,vR:0};
+  function initialRadius(){return innerWidth<=768?Math.max(20,R*2.85):baseRadius();}
+  var LV=GL_OK?new THREE.Vector3():null,PHONE_W=innerWidth<640, MAXR=Math.max(70,baseRadius()*1.7), cam={theta:0.6,phi:1.15,radius:initialRadius(),tTheta:0.6,tPhi:1.15,tRadius:initialRadius(),vT:0,vP:0,vR:0};
   if(GL_OK){
     renderer=new THREE.WebGLRenderer({canvas:$("gl"),antialias:true,powerPreference:"high-performance"});
     renderer.setPixelRatio(Math.min(devicePixelRatio,1.75)); renderer.setSize(innerWidth,innerHeight);

@@ -200,7 +200,7 @@ check("main stage loads three.js from the local vendor folder first", /<script s
 check("CDN fallback is pinned to r128", /three\.js\/r128\/three\.min\.js/.test(s3));
 check("three.js licence included", existsSync("vendor/THREE-LICENSE.txt"));
 check("sphere stage: core, shell, fibonacci sphere, wires, packets", /SphereGeometry/.test(s3) && /shell/.test(s3) && /function fib/.test(s3) && /QuadraticBezierCurve3/.test(s3) && /function packet/.test(s3));
-check("orbit by drag, zoom by wheel and pinch, click to pick", /pointerdown/.test(s3) && /"wheel"/.test(s3) && /touchmove/.test(s3) && /Raycaster/.test(s3));
+check("orbit by drag, two-pointer pinch and raycast picking", /pointerdown/.test(s3) && /pointermove/.test(s3) && /"wheel"/.test(s3) && /Object\.keys\(touchPoints\)\.length>1/.test(s3) && /touchPoints\[e\.pointerId\]/.test(s3) && /Raycaster/.test(s3) && !/addEventListener\("touchmove"/.test(s3));
 check("camera uses the workspace spring constants", /3\.8/.test(s3) && /\.88/.test(s3));
 check("spatial sound: HRTF panner per agent and a moving listener", /HRTF/.test(s3) && /createPanner/.test(s3) && /updateListener/.test(s3));
 check("v1.21 sound on by default, wakes on first touch, remembers off", /cerebro\.sound/.test(s3) && /function soundWake/.test(s3) && /visibilitychange/.test(s3));
@@ -236,11 +236,22 @@ check("stats: 14-day chart puts tasks on the right days", ust.FK.days.length ===
 check("stats: agent with no runs shows zeros, not estimates", ust.HS.tasks === 0 && ust.HS.avgMs === null && ust.HS.approvalRate === null && ust.HS.lastAt === null);
 check("contract summary reads Driver's rules as his list", contractSummary(rf("contracts/08-Driver.txt", "utf8")).delivers[0] === "Read-only, always");
 const s12 = STAGE_SRC;
-check("stage: idle tour, agent card with charts, auto-hide panels", /function startTour/.test(s12) && /id="acard"/.test(s12) && /body\.quiet/.test(s12) && /class="bar"/.test(s12) && /class="ring"/.test(s12));
+check("stage: mobile tour overview and sequenced agent cards", /function startTour/.test(s12) && /tourPhase="overview"/.test(s12) && /tourPhase==="overview"/.test(s12) && /tourPhase==="showcase"/.test(s12) && /id="acard"/.test(s12));
+check("stage: mobile landing radius stays close to the sphere", /function initialRadius/.test(s12) && /R\*2\.85/.test(s12));
+check("stage: mobile world load preserves the landing camera until user input", /innerWidth<=768&&!cameraTouched/.test(s12) && /cameraTouched=true/.test(s12));
+check("stage: mobile top controls and environment pills avoid native touch handling", /#wsA #wsenv\{display:flex!important;position:fixed!important/.test(s12) && /#wsA #wsorbit/.test(s12) && /#stagemain\{overscroll-behavior:none;touch-action:none\}/.test(s12));
+check("stage: top navigation keeps language, centered logos and menu in a three-column grid", /grid-template-columns:1fr auto 1fr/.test(s12) && /#hzTopBar #langb\{[^}]*display:inline-flex!important/.test(s12) && /#hzTopBar #brand\{[^}]*display:flex!important/.test(s12) && /#hzTopBar #wsmMenu/.test(s12));
+check("stage: Tarek media is visible, autoplaying with sound preference, and retried on first gesture", /hidden:id==="mdw"\?false/.test(s12) && /v\.muted=tarek\?!soundOn:true;v\.defaultMuted=v\.muted;v\.autoplay=true/.test(s12) && /CerebroTarekMediaUnlock/.test(s12));
+check("stage: Tarek stays visible by default and is absent from the Media Panels launcher", /w\.hidden=k!=="mdw";w\.min=false;w\.sheetOpen=k==="mdw"/.test(s12) && !/id:"tar",ch:"Tarek"/.test(s12));
+check("stage: sphere control opens all environments and camera mode is exposed", /id="wsenvtoggle"/.test(s12) && /function wsEnvMenuRender/.test(s12) && /#wsenvmenu\.open/.test(s12) && /#wsA #handsb\{[\s\S]*display:inline-flex!important/.test(s12));
+check("stage: all supplied English and Arabic fonts are declared", ["Vonca-Regular.otf","Vonca-Medium.otf","Vonca-Semibold.otf","Vonca-Bold.otf","GE-SS-Text-Light.otf","GE-Dinar-One-Medium.otf"].every((f) => s12.includes(f)));
+check("stage: 3D agent labels load Vonca and GE instead of Inter and Cairo", /document\.fonts\.load\('500 48px Vonca'\)/.test(s12) && /document\.fonts\.load\('500 48px GE'\)/.test(s12) && !/\bInter\b|\bCairo\b/.test(s12));
+check("stage: full-screen atmosphere overlays never block canvas clicks", /\.app-viewport>\.hud-layer>\.grain\{[^}]*pointer-events:none!important/.test(s12) && /\.app-viewport>\.hud-layer>\.vig\{[^}]*pointer-events:none!important/.test(s12));
 check("stage: agents orbit the core", /orbit\.rotation\.y\+=/.test(s12));
 check("stage: card says where numbers come from, and marks stub data", /Counted from the receipts on this Mac/.test(s12) && /STUB TEST DATA/.test(s12));
 check("stage: timers use real time, not frame count", /interactT\+=real/.test(s12));
-check("v1.21 no tour: keyboard B brief, F references, Esc close; idle is a calm auto-orbit", !/e\.key==="t"/.test(s12) && /e\.key==="b"/.test(s12) && /e\.key==="f"/.test(s12) && /Escape/.test(s12) && /camMom/.test(s12) && !/id="tour"/.test(s12));
+check("stage: tap ripple radius stays non-negative on mid-frame input", /Math\.min\(1,Math\.max\(0,\(now-r\.t\)/.test(s12));
+check("keyboard controls remain separate from the mobile tour", !/e\.key==="t"/.test(s12) && /e\.key==="b"/.test(s12) && /e\.key==="f"/.test(s12) && /Escape/.test(s12) && /camMom/.test(s12) && !/id="tour"/.test(s12));
 check("stage handles the stats event", s12.includes('"stats"'));
 
 // ---- v1.3: portfolio, projects, insights, realism ----
@@ -275,6 +286,7 @@ check("lite mode switch turns bloom off", /lite=1/.test(s13));
 const get = async (u, h = {}) => { const r = await fetch(`http://localhost:${PORT}${u}`, { headers: h }); return { s: r.status, t: r.headers.get("content-type") || "" }; };
 check("stage is served at http://localhost/ for camera access", (await get("/")).s === 200 && /text\/html/.test((await get("/")).t));
 check("vendor files served with the right types (js, wasm)", /javascript/.test((await get("/vendor/mediapipe/vision_bundle.mjs")).t) && /wasm/.test((await get("/vendor/mediapipe/wasm/vision_wasm_internal.wasm")).t));
+check("Vonca and GE font files are served to the stage", (await Promise.all(["Vonca-Regular.otf","Vonca-Medium.otf","Vonca-Semibold.otf","Vonca-Bold.otf","GE-SS-Text-Light.otf","GE-Dinar-One-Medium.otf"].map((f) => get(`/assets/fonts/${f}`)))).every((r) => r.s === 200 && r.t === "font/otf"));
 check("brain code, roster, contracts and receipts are never served", (await Promise.all(["/brain.mjs", "/roster.json", "/contracts/01-Karsa.txt", "/receipts/x.json", "/vendor/%2e%2e/brain.mjs", "/package.json"].map((u) => get(u)))).every((r) => r.s === 404 || r.s === 403));
 const vm = await import("node:vm"); const hm = { exports: {} };
 vm.runInNewContext(rf("hands.js", "utf8"), { module: hm, globalThis: {}, Math, Date });

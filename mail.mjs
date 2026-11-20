@@ -41,9 +41,9 @@ export function composeEmail({ deck, pages, hasPdf }) {
   const html = `<!doctype html><html><body style="margin:0;padding:0;background:#F5F0E8">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F0E8;padding:32px 0"><tr><td align="center">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#FFFFFF;border-top:6px solid #223C73">
-<tr><td style="padding:28px 32px 8px;font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:3px;color:#676767">NOJARA · HAMZA</td></tr>
-<tr><td style="padding:4px 32px 0;font-family:'Arial Black',Helvetica,Arial,sans-serif;font-size:26px;line-height:1.1;font-weight:900;text-transform:uppercase;color:#1D1D1B">${esc(deck.title)}</td></tr>
-<tr><td style="padding:18px 32px 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#1D1D1B">Hello,<br><br>${esc(deck.subtitle || deck.title)}<br><br>${esc(what)}</td></tr>
+<tr><td style="padding:28px 32px 8px;font-family:Vonca,GE,Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:3px;color:#676767">NOJARA · HAMZA</td></tr>
+<tr><td style="padding:4px 32px 0;font-family:Vonca,GE,Helvetica,Arial,sans-serif;font-size:26px;line-height:1.1;font-weight:700;text-transform:uppercase;color:#1D1D1B">${esc(deck.title)}</td></tr>
+<tr><td style="padding:18px 32px 0;font-family:Vonca,GE,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#1D1D1B">Hello,<br><br>${esc(deck.subtitle || deck.title)}<br><br>${esc(what)}</td></tr>
 <tr><td style="padding:28px 32px 28px"><div style="width:48px;height:4px;background:#B4403F"></div>
 <div style="padding-top:14px;font-family:'Courier New',monospace;font-size:12px;letter-spacing:1px;color:#676767">SENT BY HAMZA · NOJARA<br><a href="https://nojara.com" style="color:#223C73;text-decoration:none">nojara.com</a></div></td></tr>
 </table></td></tr></table></body></html>`;

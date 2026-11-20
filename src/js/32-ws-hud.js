@@ -10,7 +10,7 @@
      v1.34 (Tarek, 18 Nov 2026): the HUD is the default (stage.html carries body.wshud; boot.js gives the old controls back if this
      file never builds the zones). The two media widgets and References no longer float: each is a Workspace tab and is framed
      under the tab strip. Opened from anywhere else (Hamza, the F key), they are adopted into the Workspace within a quarter second. */
-  var WSH={on:false,ag:{},chains:{},open:null,chatFor:null,chatSig:"",local:[],bi:0,bmin:true,bsig:"",bkeys:[],bt:0,csig:"",lang:"",route:{},busy:{},kopen:false,kat:0,kw:"",msel:0,mlist:[],upOpen:{}};
+  var WSH={on:false,ag:{},chains:{},open:null,chatFor:null,chatSig:"",local:[],bi:0,bmin:true,bsig:"",bkeys:[],bt:0,csig:"",lang:"",route:{},busy:{},kopen:false,kat:0,kw:"",msel:0,mlist:[],upOpen:{},envOpen:false};
   var WSIC={plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',min:'<path d="M6 12h12"/>',down:'<path d="M6 9l6 6 6-6"/>',
     grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
     card:'<rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M8 10h8M8 14h5"/>',send:'<path d="M3.5 11.6 20 4l-6.6 16.5-2.4-6.6z"/>'};
@@ -47,12 +47,26 @@
     if(WSH.on)return;var b=document.body,miss=["top","langb","handsb","hzopen"].filter(function(i){return !$(i);});
     if(miss.length){WSH.why="missing #"+miss.join(", #");return;}   // v1.35 the reason is kept, so a fallback can say why
     wsUnbuild();   // v1.35 a retry starts clean: no half-built zones, no duplicate ids
+    // The top navigation keeps language, brand and system controls in fixed grid slots.
+    var nav=wsEl("header","hz-top-bar");nav.id="hzTopBar";
+    var navLeft=wsEl("div","hz-top-left"),navCenter=wsEl("div","hz-top-center-logos"),navRight=wsEl("div","hz-top-right");
+    navLeft.append($("langb"));navCenter.append($("brand"));
+    var navMenu=wsEl("button");navMenu.id="wsmMenu";navMenu.type="button";navMenu.setAttribute("aria-label",L("Menu","القائمة"));navMenu.setAttribute("aria-haspopup","dialog");navMenu.setAttribute("aria-controls","wsKt");navMenu.setAttribute("aria-expanded","false");
+    navMenu.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14"/></svg>';
+    navMenu.onclick=function(ev){ev.stopPropagation();userInput();if(innerWidth<=768&&window.WsMobile){if(window.WsMobile.isOpen())window.WsMobile.close();else window.WsMobile.open("scenes");}
+      else{wsK();this.setAttribute("aria-expanded",WSH.kopen?"true":"false");}};
+    navRight.append(navMenu);nav.append(navLeft,navCenter,navRight);b.append(nav);
     // Zone A
     var A=wsEl("div","wsz");A.id="wsA";A.setAttribute("role","toolbar");
     var env=wsEl("div");env.id="wsenv";env.setAttribute("role","group");
     var dot=wsEl("i");dot.id="wsdot";dot.setAttribute("role","status");
-    // v1.42 (Wasla, standing order 18 Nov 2026): the camera and hand-tracking toggle sits straight beside the language badge and Core
-    // (wsEnvRender puts #wscore after #langb), then the sound switch, the dot, and the worlds last, so nothing fixed is ever squeezed.
+    // Keep environment selection in a popover while the camera, orbit and sound controls stay compact.
+    var envToggle=wsEl("button");envToggle.id="wsenvtoggle";envToggle.type="button";envToggle.setAttribute("aria-haspopup","true");envToggle.setAttribute("aria-controls","wsenvmenu");envToggle.setAttribute("aria-expanded","false");
+    envToggle.innerHTML=wsSvg('<circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="8" ry="3.2"/><path d="M12 4v16"/>');
+    envToggle.onclick=function(ev){ev.stopPropagation();userInput();wsEnvMenuSet(!WSH.envOpen);};
+    var orb=wsEl("button");orb.id="wsorbit";orb.type="button";orb.setAttribute("aria-pressed","true");
+    orb.innerHTML=wsSvg('<path d="M20 7.5A8.5 8.5 0 0 0 5.3 5.7L3 8"/><path d="M3 4v4h4"/><path d="M4 16.5a8.5 8.5 0 0 0 14.7 1.8L21 16"/><path d="M21 20v-4h-4"/>');
+    orb.onclick=function(ev){ev.stopPropagation();userInput();autoOrbit=!autoOrbit;wsOrbitSync();};
     var mu=wsEl("button");mu.id="wsxmute";mu.type="button";
     mu.innerHTML=wsSvg('<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path class="wv" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="sl" d="M15 9.5l5 5M20 9.5l-5 5"/>');
     mu.onclick=function(ev){ev.stopPropagation();userInput();wsxMute();};
@@ -60,11 +74,13 @@
     var fu=wsEl("button");fu.id="wsxfull";fu.type="button";
     fu.innerHTML=wsSvg('<path class="fi" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fo" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>');
     fu.onclick=function(ev){ev.stopPropagation();userInput();wsxFull();};
-    var hardware=wsEl("div","wshardware");hardware.setAttribute("aria-label","Camera and audio controls");
-    hardware.append($("handsb"),mu,fu);A.append($("langb"),hardware,dot,env);b.append(A);
+    var hardware=wsEl("div","wshardware");hardware.setAttribute("aria-label","Environment, audio and camera controls");
+    hardware.append(envToggle,mu,orb,$("handsb"),fu);A.append(hardware,dot,env);
+    var envMenu=wsEl("div");envMenu.id="wsenvmenu";envMenu.setAttribute("role","group");envMenu.setAttribute("aria-label",L("Choose environment","اختر البيئة"));
+    b.append(A,envMenu);
     if($("hstat"))b.append($("hstat"));
     // Zone B, Zone C and the micro-chat
-    var B=wsEl("section","wsz");B.id="wsB";B.setAttribute("aria-live","polite");b.append(B);
+    var B=wsEl("section","wsz");B.id="wsB";B.setAttribute("aria-live","polite");navRight.insertBefore(B,navMenu);
     var C=wsEl("div","wsz");C.id="wsC";C.setAttribute("role","list");b.append(C);
     var CH=wsEl("section","wsz");CH.id="wsChat";CH.setAttribute("role","dialog");b.append(CH);
     // Zone D
@@ -117,6 +133,9 @@
       M.classList.remove("show");$("wskmore").setAttribute("aria-expanded","false");
       if(k)wsKTab(k);else if(w){wsK(false);try{hamzaWidget(w,"toggle","",true);}catch(e){}}else if(a==="review"){wsK(false);try{rvOpen();}catch(e){}}else if(a==="tidy")wsK(false);});
     if(!WSH.wired){WSH.wired=true;   // v1.35 the page-level listeners are added once, however many times the zones are built
+    document.addEventListener("pointerdown",function(e){if(WSH.envOpen&&e.target&&e.target.closest&&!e.target.closest("#wsenvmenu,#wsenvtoggle"))wsEnvMenuSet(false);},true);
+    document.addEventListener("keydown",function(e){if(e.key==="Escape"&&WSH.envOpen){wsEnvMenuSet(false);$("wsenvtoggle").focus();}},true);
+    addEventListener("resize",function(){if(WSH.envOpen)wsEnvMenuPlace();});
     document.addEventListener("pointerdown",function(e){var t=e.target;if(!WSH.on||!t||!t.closest)return;if(!t.closest("#wsatt,#wsplus"))wsAttHide();
       if(!t.closest("#wsKm,#wskmore")){$("wsKm").classList.remove("show");$("wskmore").setAttribute("aria-expanded","false");}});
     // keys: Cmd/Ctrl K and P open the Workspace, / jumps to the command bar, Esc closes the micro-chat
@@ -131,8 +150,8 @@
     }
 
     b.classList.add("wshud");b.classList.add("wdk-on");WSH.on=true;WSH.why="";WSH.lang=LANG;
-    // WS Phase 0 (19 Nov 2026): the two media panels live in the fixed #mwrail on the viewport, open by default (their last hidden/minimised state is kept); the Workspace never closes them
-    try{["pfw","mdw"].forEach(function(k){var w=MW[k];if(w){if(w.big)mwBig(k,false);w.sheetOpen=!w.hidden;}});mwLayout();}catch(e){}
+    // Tarek's media stays visible at landing; the separate showreel remains closed.
+    try{["pfw","mdw"].forEach(function(k){var w=MW[k];if(w){if(w.big)mwBig(k,false);w.hidden=k!=="mdw";w.min=false;w.sheetOpen=k==="mdw";}});mwLayout();}catch(e){}
     // v1.35 a first paint that throws no longer costs the HUD its two timers: the next tick paints again
     try{wsText();wsRenderAll();}catch(e){try{console.warn("WS HUD first paint failed; the next tick repaints.",e);}catch(_){}}
     if(!WSH.timers){WSH.timers=true;setInterval(function(){try{wsTick();}catch(e){}},1000);setInterval(function(){try{wsAdopt();}catch(e){}},250);}
@@ -156,6 +175,15 @@
     setTimeout(wsxFullSync,120);}
   function wsxFullSync(){var f=$("wsxfull");if(!f)return;var on=wsxFullOn(),t=on?L("Exit full screen","اخرج من ملء الشاشة"):L("Full screen","ملء الشاشة");
     f.classList.toggle("on",on);f.setAttribute("aria-pressed",on?"true":"false");if(f.title!==t){f.title=t;f.setAttribute("aria-label",t);}}
+  function wsOrbitSync(){var b=$("wsorbit");if(!b)return;var on=!!autoOrbit,t=on?L("Auto-orbit on","الدوران التلقائي شغال"):L("Auto-orbit off","الدوران التلقائي مقفول");
+    b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");b.setAttribute("aria-label",t);b.title=t;}
+  function wsEnvMenuPlace(){var menu=$("wsenvmenu"),trigger=$("wsenvtoggle");if(!menu||!trigger||!WSH.envOpen)return;
+    var r=trigger.getBoundingClientRect(),w=menu.getBoundingClientRect().width,h=menu.getBoundingClientRect().height;
+    menu.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+"px";
+    menu.style.top=Math.max(8,Math.min(r.bottom+8,innerHeight-h-8))+"px";}
+  function wsEnvMenuSet(open){var menu=$("wsenvmenu"),trigger=$("wsenvtoggle");if(!menu||!trigger)return;
+    WSH.envOpen=!!open;menu.classList.toggle("open",WSH.envOpen);trigger.setAttribute("aria-expanded",WSH.envOpen?"true":"false");
+    if(WSH.envOpen){wsEnvMenuRender();requestAnimationFrame(wsEnvMenuPlace);}}
   ["fullscreenchange","webkitfullscreenchange"].forEach(function(ev){document.addEventListener(ev,function(){try{wsxFullSync();}catch(e){}});});
   function wsText(){
     $("wsA").setAttribute("aria-label",L("Language, environments and camera","اللغة والبيئات والكاميرا"));
@@ -172,7 +200,9 @@
     $("wsKm").querySelectorAll("button").forEach(function(x){var k=x.getAttribute("data-k"),w=x.getAttribute("data-w"),a=x.getAttribute("data-a");
       if(k&&HQLAB[k])x.textContent=L(HQLAB[k][0],HQLAB[k][1]);else if(w==="showreel")x.textContent="الإذاعة والتلفزيون";else if(w==="tarek")x.textContent="المحتوي الشيك";
       else if(a==="review")x.textContent=L("Review","المراجعة");else if(a==="tidy")x.textContent=L("Close the workspace","اقفل مساحة الشغل");});
-    $("handsb").title=L("Camera mode (H)","وضع الكاميرا (H)");try{wsxMuteSync();wsxFullSync();wsxLegend();}catch(e){}   // v1.42, v1.47
+    $("handsb").title=L("Camera mode (H)","وضع الكاميرا (H)");
+    var envToggle=$("wsenvtoggle");if(envToggle){envToggle.title=L("Choose environment","اختر البيئة");envToggle.setAttribute("aria-label",envToggle.title);}
+    try{wsOrbitSync();wsxMuteSync();wsxFullSync();wsxLegend();}catch(e){}   // v1.42, v1.47
     $("hzopen").title=L("Hamza: transcript and call (V to call)","همزة: المحادثة والمكالمة (V)");
   }
   function wsRenderAll(){wsEnvRender();wsDockRender();wsBRender(true);if(WSH.open)wsChatRender(true);}
@@ -185,19 +215,24 @@
     if(WSH.kopen&&Date.now()-WSH.kat>700&&!wsKSync()&&Date.now()-(WSH.kfill||0)>2000){WSH.kfill=Date.now();try{wsKTab(lsGet("hamza.wsk")||"projects");}catch(e){}}}
 
   /* ---------- Zone A: environment pills ---------- */
-  /* v1.36 SR-04b (Wasla, 18 Nov 2026): "SPHERE Core" is no longer the first pill inside the scrolling strip #wsenv. It is its own
-     flex child of Zone A (#wscore), straight after the language badge, and it never shrinks. Only the other environments scroll. */
+  /* v1.36 SR-04b (Wasla, 18 Nov 2026): "SPHERE Core" is a separate, non-shrinking Zone A pill. Only the other environments scroll. */
   function wsEnvPills(){var box=$("wsenv"),c=$("wscore"),out=c?[c]:[];if(box)Array.prototype.forEach.call(box.querySelectorAll("button"),function(p){out.push(p);});return out;}
+  function wsEnvMenuRender(){var menu=$("wsenvmenu");if(!menu)return;var src=wsEnvPills(),sig=LANG+"|"+src.map(function(p){return (p.getAttribute("data-id")||"")+":"+p.textContent.trim();}).join("|");
+    if(menu.getAttribute("data-sig")!==sig){menu.setAttribute("data-sig",sig);menu.innerHTML="";
+      src.forEach(function(p){var b=wsEl("button","wsenvoption");b.type="button";b.setAttribute("dir","auto");b.setAttribute("aria-pressed","false");
+        b.textContent=p.id==="wscore"?L("Sphere Core","الكورة - المركز"):(p.textContent||"").replace(/\s+/g," ").trim();
+        b.onclick=function(ev){ev.stopPropagation();wsEnvMenuSet(false);p.click();};menu.append(b);});}
+    src.forEach(function(p,i){var b=menu.children[i];if(!b)return;var on=p.classList.contains("on");b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");});
+    if(WSH.envOpen)wsEnvMenuPlace();}
   function wsEnvRender(){var box=$("wsenv");if(!box)return;var list=window.__envList||[],cur="";try{cur=HZORB?String(HZORB.id||HZORB.name):"";}catch(e){}
     var sig=LANG+"|"+list.map(function(e){return e.name;}).join("|");
     if(box.getAttribute("data-sig")!==sig||!$("wscore")){box.setAttribute("data-sig",sig);box.innerHTML="";var old=$("wscore");if(old)old.remove();
-      var c=wsEl("button","wsp");c.id="wscore";c.type="button";c.setAttribute("data-env","");c.setAttribute("data-id","");c.innerHTML="<em></em><span></span>";c.querySelector("em").textContent=L("Sphere","الكورة");c.querySelector("span").textContent=L("Core","المركز");
-      var lb=$("langb");if(lb&&box.parentNode&&lb.parentNode===box.parentNode)box.parentNode.insertBefore(c,lb.nextSibling);   // v1.42: Core stays straight after the language badge now that the worlds come last
-      else if(box.parentNode)box.parentNode.insertBefore(c,box);else box.append(c);
-      list.forEach(function(e){var p=wsEl("button","wsp");p.type="button";p.setAttribute("data-env",e.name);p.setAttribute("data-id",String(e.id||e.name));p.title=e.purpose||e.name;p.append(wsEl("span",null,e.name));box.append(p);});
+      var c=wsEl("button","wsp");c.id="wscore";c.type="button";c.setAttribute("dir","auto");c.setAttribute("data-env","");c.setAttribute("data-id","");c.innerHTML="<em></em><span></span>";c.querySelector("em").textContent=L("Sphere","الكورة");c.querySelector("span").textContent=L("Core","المركز");
+      if(box.parentNode)box.parentNode.insertBefore(c,box);else box.append(c);
+      list.forEach(function(e){var p=wsEl("button","wsp");p.type="button";p.setAttribute("dir","auto");p.setAttribute("data-env",e.name);p.setAttribute("data-id",String(e.id||e.name));p.title=e.purpose||e.name;p.append(wsEl("span",null,e.name));box.append(p);});
       wsEnvPills().forEach(function(p){p.onclick=function(ev){ev.stopPropagation();wsFly(p.getAttribute("data-env"));};});}
     document.body.classList.toggle("wsxenv",list.length>0);   // v1.42: up to 900px the worlds hang on a second row; the CSS makes room only when there are any
-    wsEnvPills().forEach(function(p){var id=p.getAttribute("data-id")||"",on=id?id===cur:!cur;p.classList.toggle("on",on);p.setAttribute("aria-pressed",on?"true":"false");});}
+    wsEnvPills().forEach(function(p){var id=p.getAttribute("data-id")||"",on=id?id===cur:!cur;p.classList.toggle("on",on);p.setAttribute("aria-pressed",on?"true":"false");});wsEnvMenuRender();}
   function wsFly(name){userInput();var r="";
     try{if(!name){hzOrbLeave();closeCard();r=hzCamera("reset");}else r=hzFly(name);}catch(e){r="";}
     if(r&&/not running/i.test(r))toast(L("The 3D stage is not running on this screen, so there is nowhere to fly.","الـ 3D مش شغال على الشاشة دي."));
@@ -344,7 +379,7 @@
     if(sig===WSH.bsig&&!force){wsBAge(B,items);return;}WSH.bsig=sig;
     var keep=oi&&B.getAttribute("data-key")===cur.key?oi.value:"",hadFocus=!!(oi&&document.activeElement===oi);
     B.classList.toggle("min",WSH.bmin);B.setAttribute("data-key",cur.key);B.innerHTML="";
-    var pill=wsEl("button","wsbp");pill.type="button";pill.innerHTML="<i></i><b></b><em></em>";pill.querySelector("b").textContent=n+" "+(n===1?L("needs you","محتاجك"):L("need you","محتاجينك"));
+    var pill=wsEl("button","wsbp");pill.type="button";pill.innerHTML="<i></i><b></b><em></em>";    pill.querySelector("b").textContent=String(n);pill.setAttribute("aria-label",n+" "+(n===1?L("need you","محتاجك"):L("need you","محتاجينك")));
     pill.onclick=function(){if(document.body.classList.contains("hqsheet"))try{Object.keys(HQ.st).forEach(function(k){hqClose(k);});}catch(e){}WSH.bmin=!WSH.bmin;B.classList.remove("new");if(!WSH.bmin&&WSH.open)wsChatClose();wsBRender(true);};B.append(pill);   // the pill is the one switch for the one review card
     wsBAge(B,items);
     var code=it?wsOwner(it):loc.code,g=it?(it.gate||{}):{},a=code?WSH.ag[code]:null;
@@ -476,6 +511,7 @@
   // open the Workspace straight on one tab
   function wsKGo(k){if(!WSH.kopen){WSH.kopen=true;WSH.kopenAt=Date.now();document.body.classList.add("wsk");$("wskb").setAttribute("aria-expanded","true");wsAttHide();}wsKTab(k);}
   function wsK(on){if(on===undefined)on=!WSH.kopen;on=!!on;if(on===WSH.kopen)return;WSH.kopen=on;if(on)WSH.kopenAt=Date.now();document.body.classList.toggle("wsk",on);$("wskb").setAttribute("aria-expanded",on?"true":"false");
+    var topMenu=$("wsmMenu");if(topMenu&&innerWidth>768)topMenu.setAttribute("aria-expanded",on?"true":"false");
     if(on){wsAttHide();WSH.kat=Date.now();var open="";try{HQORDER.forEach(function(k){if(HQ.st[k]&&HQ.st[k].open)open=k;});}catch(e){}
       if(open){try{hqPlace(open);}catch(e){}wsKSync();}else if(WSH.kw&&wsWLive(WSH.kw))wsKSync();else wsKTab(lsGet("hamza.wsk")||"projects");}
     else{$("wsKm").classList.remove("show");try{Object.keys(HQ.st).forEach(function(k){hqClose(k);});}catch(e){}wsWDrop();wsKSync();}}
@@ -574,7 +610,7 @@
     for(i=1;i<P.length;i++){a=P[i-1];b=P[i];if(Math.hypot(b.x-a.x,b.y-a.y)>220)continue;   // a jump between hands is not a stroke
       k=Math.max(0,1-(now-b.t)/420);g.strokeStyle=b.p?"rgba(94,225,255,"+(.75*k).toFixed(3)+")":"rgba(180,221,255,"+(.42*k).toFixed(3)+")";g.lineWidth=(b.p?5:3)*k+.6;
       g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();}
-    WSX.rip.forEach(function(r){var u=Math.min(1,(now-r.t)/(r.k==="pinch"||r.k==="tap"?280:600)),e=1-Math.pow(1-u,3),al=1-u;if(al<=0)return;
+    WSX.rip.forEach(function(r){var u=Math.min(1,Math.max(0,(now-r.t)/(r.k==="pinch"||r.k==="tap"?280:600))),e=1-Math.pow(1-u,3),al=1-u;if(al<=0)return;
       var r0=r.k==="pinch"?10:r.k==="palm"?26:14,r1=r.k==="pinch"?34:r.k==="swipe"?46:r.k==="palm"?78:58,rad=REDUCED?(r.k==="palm"?40:24):r0+(r1-r0)*e;
       g.lineWidth=r.k==="tap"?2:1.5;g.strokeStyle=(r.k==="palm"?"rgba(180,221,255,":"rgba(94,225,255,")+((r.k==="palm"?.6:.85)*al).toFixed(3)+")";g.beginPath();g.arc(r.x,r.y,rad,0,Math.PI*2);g.stroke();
       if(r.k==="tap"&&!REDUCED){g.strokeStyle="rgba(180,221,255,"+(.5*al).toFixed(3)+")";g.lineWidth=1;g.beginPath();g.arc(r.x,r.y,rad*.6,0,Math.PI*2);g.stroke();}
@@ -625,7 +661,9 @@
      3. State: a tone for a question, an answer taken, approved and sent back. Start, done, blocked and hold already have their sound
         in 19-brain.js, so here they only vibrate, never a second tone.
      4. The gesture legend said a thumbs up approves. It has not since v2.0 of the hands: it opens the review. The legend now says what happens. */
-  function wsxMuteSync(){var m=$("wsxmute");if(!m)return;var off=!soundOn,t=off?L("Sound and vibration are off. Press to turn them on.","الصوت والاهتزاز مقفولين. دوس عشان تشغّلهم."):L("Sound and vibration are on. Press to mute.","الصوت والاهتزاز شغالين. دوس عشان تكتمهم.");
+  function wsxMuteSync(){var m=$("wsxmute"),off=!soundOn,t=off?L("Sound and vibration are off. Press to turn them on.","الصوت والاهتزاز مقفولين. دوس عشان تشغّلهم."):L("Sound and vibration are on. Press to mute.","الصوت والاهتزاز شغالين. دوس عشان تكتمهم.");
+    try{if(window.CerebroSpaceAudio)window.CerebroSpaceAudio.setMuted(off);if(window.CerebroTarekMediaSetMuted)window.CerebroTarekMediaSetMuted(off);}catch(e){}
+    if(!m)return;
     m.classList.toggle("off",off);m.setAttribute("aria-pressed",off?"true":"false");if(m.title!==t){m.title=t;m.setAttribute("aria-label",t);}}
   function wsxMute(){var s=$("snd");try{if(s)s.click();else{soundOn=!soundOn;try{localStorage.setItem("cerebro.sound",soundOn?"on":"off");}catch(e){}}}catch(e){}
     wsxMuteSync();if(soundOn){wsxSnd("tap");wsxHap(10);}}

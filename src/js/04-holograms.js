@@ -62,7 +62,7 @@
     g.fillStyle=rg;g.fillRect(0,0,512,160);
     g.shadowColor="rgba(5,9,14,.95)";g.shadowBlur=16;g.shadowOffsetY=2;
     g.fillStyle=acss(code);g.beginPath();g.arc(30,80,9,0,7);g.fill();
-    g.fillStyle="#e2f1ff";g.font="500 56px Inter,-apple-system,Helvetica,Arial,sans-serif";g.textBaseline="middle";g.fillText(name,52,80);
+    g.fillStyle="#e2f1ff";g.font="500 56px Vonca,GE,sans-serif";g.textBaseline="middle";g.fillText(name,52,80);
     var nw=g.measureText(name).width;g.fillStyle=acss(code);g.font="28px 'JetBrains Mono',ui-monospace,monospace";g.fillText(code,Math.min(440,52+nw+18),84);
     var t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;
     var s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(3.2,1,1);return s;

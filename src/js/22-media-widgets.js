@@ -28,7 +28,7 @@
     mwRail().append(el);   // Phase 0: both panels live in one fixed viewport rail, never inside the Workspace
     ["wheel","touchstart","touchmove","pointerdown","pointermove","pointerup","mousedown"].forEach(function(ev){el.addEventListener(ev,function(e){e.stopPropagation();},{passive:true});});   // never reach the 3D canvas
     var st=(lsGet("cerebro.mw")||{})[id]||{};
-    var w=MW[id]={id:id,el:el,items:[],i:0,sig:"",hidden:st.p0?!!st.hidden:false,min:st.p0?!!st.min:false,moved:false,x:null,y:null,paused:false,hover:false,t:null,t0:0,ms:d.ms,sheet:false,autoMin:false};
+    var w=MW[id]={id:id,el:el,items:[],i:0,sig:"",hidden:id==="mdw"?false:(st.p0?!!st.hidden:true),min:id==="mdw"?false:(st.p0?!!st.min:false),moved:false,x:null,y:null,paused:false,hover:false,t:null,t0:0,ms:d.ms,sheet:false,autoMin:false,audioUnlocked:false};
     el.querySelector(".mn").onclick=function(){mwMin(id,!w.min);};
     el.querySelector(".ex").onclick=function(){mwBig(id,!w.big);};
     el.querySelector(".x").onclick=function(){mwShow(id,false);};
@@ -75,14 +75,15 @@
     var sg=el.querySelector(".seg");sg.innerHTML="";w.items.forEach(function(){var i=document.createElement("i");i.innerHTML="<u></u>";sg.append(i);});
     mwGo(id,w.i,false,true);}
   function mwGo(id,i,user,force){var w=MW[id],n=w.items.length;if(!n)return;i=((i%n)+n)%n;w.i=i;var el=w.el,it=w.items[i];
-    var sls=el.querySelectorAll(".sl");Array.prototype.forEach.call(sls,function(s,k){var was=s.classList.contains("on");s.classList.toggle("on",k===i);s.classList.toggle("out",was&&k!==i);
-      var v=s.querySelector("video");if(k!==i&&v){v.pause();v.remove();}});
-    // the current clip always plays: muted, inline, from the start; when it ends the next one comes in
-    var cur=sls[i];if(cur&&it.kind==="video"&&!w.hidden&&!w.min&&!cur.querySelector("video")){var v=document.createElement("video");v.muted=true;v.defaultMuted=true;v.autoplay=true;v.playsInline=true;
-      v.setAttribute("muted","");v.setAttribute("autoplay","");v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.loop=n<2;
+    var sls=el.querySelectorAll(".sl");    Array.prototype.forEach.call(sls,function(s,k){var was=s.classList.contains("on");s.classList.toggle("on",k===i);s.classList.toggle("out",was&&k!==i);
+      var v=s.querySelector("video");if((k!==i||w.hidden||w.min)&&v){v.pause();v.remove();}});
+    // Tarek's visible panel tries audible inline autoplay; browser policy failures retry on the next user gesture.
+    var cur=sls[i];if(cur&&it.kind==="video"&&!w.hidden&&!w.min&&!cur.querySelector("video")){var v=document.createElement("video"),tarek=id==="mdw";v.muted=tarek?!soundOn:true;v.defaultMuted=v.muted;v.autoplay=true;v.playsInline=true;
+      if(v.muted)v.setAttribute("muted","");v.setAttribute("autoplay","");v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.loop=n<2;
       v.preload="auto";v.src=mwUrl(it.web||it.url);if(it.poster)v.poster=mwUrl(it.poster);
+      v.onplay=function(){if(tarek)w.el.classList.remove("audio-blocked");};v.onerror=function(){if(tarek)w.el.classList.add("audio-blocked");};
       v.onended=function(){if(n>1&&!w.paused&&!w.hover&&MW[id].i===i)mwGo(id,i+1);};
-      cur.append(v);var pp=v.play();if(pp&&pp.catch)pp.catch(function(){});v.onerror=function(){v.remove();};}
+      cur.append(v);var pp=v.play();if(pp&&pp.catch)pp.catch(function(){if(tarek)w.el.classList.add("audio-blocked");});}
     Array.prototype.forEach.call(el.querySelectorAll(".seg i"),function(s,k){s.classList.toggle("done",k<i);var u=s.querySelector("u");u.style.transition="none";u.style.width=k<i?"100%":"0";});
     if(user){w.paused=true;clearTimeout(w.rt);w.rt=setTimeout(function(){w.paused=false;mwSched(id);},12000);userInput();}
     mwSched(id);}
@@ -99,6 +100,16 @@
   function mwShow(id,on){var w=MW[id];if(!w)return;
     w.hidden=!on;w.sheetOpen=on;   // Phase 0: same rule on every screen size, the rail docks both panels
     if(on&&w.min)w.min=false;mwSave();mwMenu();mwLayout();mwGo(id,w.i);}
+  function mwAudioResume(){var w=MW.mdw;if(!w)return;w.audioUnlocked=true;
+    var full=$("mwfs"),v=MWFS.id==="mdw"&&full?full.querySelector("video"):null;
+    if(!v)v=w.el.querySelector("video");if(!v)return;
+    v.muted=!soundOn;v.defaultMuted=v.muted;if(!v.muted)v.removeAttribute("muted");
+    var p=v.play();if(p&&p.catch)p.catch(function(){w.el.classList.add("audio-blocked");});}
+  function mwAudioSetMuted(muted){var w=MW.mdw,v=w&&w.el.querySelector("video"),full=$("mwfs"),fv=MWFS.id==="mdw"&&full?full.querySelector("video"):null;
+    [v,fv].forEach(function(media){if(!media)return;var wasMuted=media.muted;media.muted=!!muted;media.defaultMuted=media.muted;
+      if(!media.muted)media.removeAttribute("muted");else media.setAttribute("muted","");
+      if(wasMuted&&!media.muted&&media.paused&&!(MWFS.id==="mdw"&&media===v)){var p=media.play();if(p&&p.catch)p.catch(function(){if(w)w.el.classList.add("audio-blocked");});}});}
+  try{window.CerebroTarekMediaUnlock=mwAudioResume;window.CerebroTarekMediaSetMuted=mwAudioSetMuted;}catch(e){}
   function mwMin(id,on){var w=MW[id];w.min=on;w.autoMin=false;mwSave();mwLayout();if(!on)mwGo(id,w.i);else mwPause(id);}
   function mwMenu(){try{hqLauncherSync();}catch(e){}}   // v1.25 widgets are switched from the one Panels launcher, not the menu
 
@@ -145,13 +156,14 @@
     return f;}
   function mwDuck(on){try{if(AC&&master)master.gain.setTargetAtTime(on?0:.55,AC.currentTime,.25);}catch(e){}}
   function mwFs(id,i,user){var w=MW[id];if(!w||!w.items.length)return false;var n=w.items.length;i=((i%n)+n)%n;var it=w.items[i],f=mwFsEl(),m=f.querySelector(".fsm");
+    if(id==="mdw"){var dockVideo=w.el.querySelector("video");if(dockVideo)dockVideo.pause();}
     MWFS.id=id;MWFS.i=i;Object.keys(MW).forEach(mwPause);
     f.querySelector(".t").textContent=id==="pfw"?"الإذاعة والتلفزيون":"المحتوي الشيك";f.querySelector(".s").textContent=(i+1)+" / "+n;
     f.querySelectorAll(".nv").forEach(function(b){b.style.display=n>1?"":"none";});
     var old=m.querySelector("video");if(old){old.pause();old.removeAttribute("src");old.load();}m.innerHTML="";f.classList.remove("muted");
-    if(it.kind==="video"){var v=document.createElement("video");v.controls=true;v.playsInline=true;v.setAttribute("playsinline","");v.autoplay=true;v.src=mwUrl(it.web||it.url);if(it.poster)v.poster=mwUrl(it.poster);
+    if(it.kind==="video"){var v=document.createElement("video");v.controls=true;v.playsInline=true;v.setAttribute("playsinline","");v.autoplay=true;v.muted=id==="mdw"?!soundOn:false;if(v.muted)v.setAttribute("muted","");v.src=mwUrl(it.web||it.url);if(it.poster)v.poster=mwUrl(it.poster);
       v.onended=function(){if(n>1)mwFs(id,i+1,false);};m.append(v);
-      v.play().catch(function(){v.muted=true;f.classList.add("muted");v.play().catch(function(){});});}
+      v.play().catch(function(){if(id==="mdw"){f.classList.add("muted");}else{v.muted=true;f.classList.add("muted");v.play().catch(function(){});}});}
     else{var im=document.createElement("img");im.alt=it.name;im.src=mwUrl(it.url);m.append(im);}
     if(!f.classList.contains("show")){f.classList.add("show");mwDuck(true);
       if(user&&f.requestFullscreen&&!document.fullscreenElement){try{f.requestFullscreen().catch(function(){});}catch(e){}}
@@ -160,7 +172,7 @@
   function mwFsClose(){var f=$("mwfs");if(!f||!f.classList.contains("show"))return false;var v=f.querySelector("video");if(v){v.pause();v.removeAttribute("src");v.load();}
     f.querySelector(".fsm").innerHTML="";f.classList.remove("show","muted");mwDuck(false);
     MWFS.native=false;try{if(document.fullscreenElement===f)document.exitFullscreen();else if(document.webkitFullscreenElement===f)document.webkitExitFullscreen();}catch(e){}
-    var id=MWFS.id;MWFS.id=null;Object.keys(MW).forEach(function(k){mwGo(k,MW[k].i);});return true;}
+    var id=MWFS.id;MWFS.id=null;Object.keys(MW).forEach(function(k){mwGo(k,MW[k].i);});if(id==="mdw")mwAudioResume();return true;}
   // leaving the browser's own full screen (Esc, swipe) closes the player too
   ["fullscreenchange","webkitfullscreenchange"].forEach(function(ev){document.addEventListener(ev,function(){var f=$("mwfs"),fe=document.fullscreenElement||document.webkitFullscreenElement;
     if(fe===f)MWFS.native=true;else if(MWFS.native&&f&&f.classList.contains("show")){MWFS.native=false;mwFsClose();}});});

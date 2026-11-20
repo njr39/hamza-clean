@@ -1,9 +1,9 @@
 /* =====================================================================
    HAMZA JOURNEY (online door): loader, code screen, partner journey.
-   Stage system tokens only (--hz-*). Inter for UI, JetBrains Mono for numbers and codes. The wordmark stays #brand.
+   Stage system tokens only (--hz-*). Vonca for UI, JetBrains Mono for numbers and codes. The wordmark stays #brand.
    ===================================================================== */
 #jy{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(3,5,10,.93);
-  -webkit-backdrop-filter:var(--hz-blur);backdrop-filter:var(--hz-blur);color:var(--hz-text);font-family:"Inter","Cairo",-apple-system,"Helvetica Neue",Arial,sans-serif;
+  -webkit-backdrop-filter:var(--hz-blur);backdrop-filter:var(--hz-blur);color:var(--hz-text);font-family:"Vonca","GE",-apple-system,"Helvetica Neue",Arial,sans-serif;
   padding:calc(max(env(safe-area-inset-top),0px) + 72px) 16px calc(max(env(safe-area-inset-bottom),0px) + 16px);box-sizing:border-box;overflow:hidden}
 #jy.show{display:flex}
 #jy *{box-sizing:border-box}
@@ -174,7 +174,7 @@ body.jyfilm #jyh{border-bottom-color:transparent;padding-left:0;padding-right:0}
 #jy .jyhud .jytbar i{transform:scaleX(0)}
 #jy .jysndnote{text-align:center;font-size:12px;color:var(--hz-dim)}
 /* the pause: the hamza itself */
-#jy .jyglyph{font-family:"Cairo","Inter",sans-serif;font-weight:700;font-size:clamp(120px,28vh,260px);line-height:1;color:var(--hz-ice);opacity:0;transform:scale(.92);transition:opacity 1.6s ease,transform 2.4s ease;text-shadow:0 0 60px rgba(94,225,255,.28)}
+#jy .jyglyph{font-family:"GE","Vonca",sans-serif;font-weight:700;font-size:clamp(120px,28vh,260px);line-height:1;color:var(--hz-ice);opacity:0;transform:scale(.92);transition:opacity 1.6s ease,transform 2.4s ease;text-shadow:0 0 60px rgba(94,225,255,.28)}
 #jy .jyglyph.in{opacity:1;transform:none}
 /* the intent: one sentence, then what HAMZA reads in it */
 #jy .jydemo{width:min(520px,100%);display:flex;flex-direction:column;gap:10px;padding:16px 18px;border:1px solid var(--hz-line);border-radius:16px;background:var(--hz-surface);-webkit-backdrop-filter:var(--hz-blur);backdrop-filter:var(--hz-blur)}

@@ -13,7 +13,7 @@
     say((e.at?e.at.slice(11,19):"")+"  "+e.type+(e.agent?"  "+e.agent:"")+(e.message?"  "+e.message:""));
     if(e.type==="hello"){var ag=e.agents;
       // draw the 3D name labels in the repo font once it has loaded (never wait more than 1.2 s)
-      if(document.fonts&&document.fonts.load&&!window.__fontsOk){Promise.race([Promise.all([document.fonts.load('500 48px Inter'),document.fonts.load("30px 'JetBrains Mono'")]),new Promise(function(r){setTimeout(r,1200);})]).then(function(){window.__fontsOk=1;build(ag);});}
+      if(document.fonts&&document.fonts.load&&!window.__fontsOk){Promise.race([Promise.all([document.fonts.load('500 48px Vonca'),document.fonts.load('500 48px GE'),document.fonts.load("30px 'JetBrains Mono'")]),new Promise(function(r){setTimeout(r,1200);})]).then(function(){window.__fontsOk=1;build(ag);});}
       else build(ag);if(e.stub)statusEl.textContent=L("Connected · test mode","متوصل · وضع تجربة");}
     // v1.40, 18 Nov 2026, Banna (Wasla's flag Q3): the camera flies to a starting agent only when nobody else is already working and it has
     // not flown for another start in the last 4 seconds. Otherwise the start is a ripple on the node, as on a phone, so several starts at

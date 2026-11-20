@@ -1,6 +1,6 @@
 // Hamza deck: turns an approved chain into a client-facing 9:16 presentation (HTML + PDF).
 // Design: NJR_SYS_26 Vertical (master lock v1.0). 1080x1920 pages, margins 72/96/120, one thought per page, visuals before text,
-// locked palette and type (Jaapokki Subtract + Arial/Helvetica Neue LT Arabic), corner radius 0, no shadows, no glass, no pie or donut charts.
+// locked palette and type (Vonca for English, GE for Arabic; Jaapokki Subtract for the wordmark), corner radius 0, no shadows, no glass, no pie or donut charts.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { execFile } from "node:child_process";
 import path from "node:path";
@@ -137,7 +137,7 @@ function slideBody(s, f) {
     const n = s.steps.length, h = 1180, gap = h / n;
     const nodes = s.steps.map((t, i) => {
       const y = 40 + i * gap;
-      return `<g><rect x="50" y="${y}" width="80" height="80" fill="${f.accent}"/><text x="90" y="${y + 54}" text-anchor="middle" font-size="36" fill="${f.bg}" font-family="Arial, sans-serif" font-weight="700">${i + 1}</text>` +
+      return `<g><rect x="50" y="${y}" width="80" height="80" fill="${f.accent}"/><text x="90" y="${y + 54}" text-anchor="middle" font-size="36" fill="${f.bg}" font-family="Vonca, sans-serif" font-weight="700">${i + 1}</text>` +
         `<text x="170" y="${y + 58}" font-size="58" fill="${f.fg}" class="ft">${esc(t.toUpperCase())}</text>` +
         (i < n - 1 ? `<line x1="90" y1="${y + 90}" x2="90" y2="${y + gap - 10}" stroke="${f.fg}" stroke-width="4"/><path d="M78 ${y + gap - 24} L90 ${y + gap - 6} L102 ${y + gap - 24}" fill="none" stroke="${f.fg}" stroke-width="4"/>` : "") + `</g>`;
     }).join("");
@@ -167,14 +167,21 @@ export function heroSize(title) {
 const splitTwo = (t) => { const w = t.split(/\s+/); let best = [t, ""], diff = Infinity;
   for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(" "), b = w.slice(i).join(" "), d = Math.abs(a.length - b.length); if (d < diff) { diff = d; best = [a, b]; } } return best; };
 
-// NJR_SYS_26 type: Jaapokki Subtract (embedded, so the PDF never falls back), Helvetica Neue LT Arabic for Arabic, Arial as the locked fallback
+// Embed the UI faces so exported decks and PDFs render the same offline.
 let FONT = null;
+const embedFont = (family, file, weight) =>
+  `@font-face{font-family:"${family}";src:url(data:font/otf;base64,${readFileSync(new URL("./assets/fonts/" + file, import.meta.url)).toString("base64")}) format("opentype");font-weight:${weight};font-style:normal;font-display:swap}`;
 export const fontFace = () => {
   if (FONT !== null) return FONT;
-  try { FONT = `@font-face{font-family:"Jaapokki Subtract";src:url(data:font/otf;base64,${readFileSync(new URL("./assets/fonts/JaapokkiSubtract-Regular.otf", import.meta.url)).toString("base64")}) format("opentype");font-weight:400;font-style:normal}`; } catch { FONT = ""; }
+  try { FONT = [
+    embedFont("Jaapokki Subtract","JaapokkiSubtract-Regular.otf",400),
+    embedFont("Vonca","Vonca-Regular.otf",400),embedFont("Vonca","Vonca-Medium.otf",500),
+    embedFont("Vonca","Vonca-Semibold.otf",600),embedFont("Vonca","Vonca-Bold.otf",700),
+    embedFont("GE","GE-SS-Text-Light.otf","300 400"),embedFont("GE","GE-Dinar-One-Medium.otf",500)
+  ].join("\n"); } catch { FONT = ""; }
   return FONT;
 };
-export const NJR_TYPE = { display: `"Jaapokki Subtract",Arial,sans-serif`, text: `Arial,"Helvetica Neue LT Arabic","Geeza Pro",sans-serif` };
+export const NJR_TYPE = { display: `"Vonca",sans-serif`, text: `"Vonca","GE",sans-serif`, arabic: `"GE","Vonca",sans-serif` };
 
 export function renderDeckHTML(deck, meta) {
   const pages = [];
@@ -196,9 +203,10 @@ export function renderDeckHTML(deck, meta) {
 *{box-sizing:border-box}html,body{margin:0;padding:0;background:#111}
 body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .page{width:1080px;height:1920px;position:relative;overflow:hidden;padding:96px 72px 120px;display:flex;flex-direction:column;page-break-after:always;break-after:page}
-h1,h2,.ft,.client,.ct,.wm,.stat b,.share b,.apx h4{font-family:${NJR_TYPE.display};text-transform:uppercase;font-weight:400;font-synthesis:none;letter-spacing:-.025em}
+h1,h2,.ft,.client,.ct,.stat b,.share b,.apx h4{font-family:${NJR_TYPE.display};text-transform:uppercase;font-weight:400;font-synthesis:none;letter-spacing:-.025em}
+.wm{font-family:"Jaapokki Subtract","Vonca",sans-serif}
 body,.body,.meta,.kick,.cer,.tag,.bl,.bv,.stat span,.cp,.dl,.next,.fi b,.fi p,.fi span,.src,.pic figcaption,.apx{font-family:${NJR_TYPE.text}}
-:lang(ar),[dir=rtl]{font-family:"Helvetica Neue LT Arabic","Geeza Pro",Arial,sans-serif}
+:lang(ar),[dir=rtl]{font-family:${NJR_TYPE.arabic}}
 header{display:flex;align-items:center;justify-content:space-between;min-height:70px}
 .cer{font-size:24px;letter-spacing:.42em;font-weight:600}.cer.s{font-size:16px;margin-left:16px}
 .client{font-size:64px;line-height:1}.tag{font-size:18px;letter-spacing:.24em}
@@ -411,7 +419,7 @@ header{display:flex;align-items:center;justify-content:space-between;min-height:
 .apx pre{white-space:pre-wrap;font-family:Menlo,"Courier New",monospace;font-size:20px;line-height:1.35;margin:12px 0 20px;padding:16px 0;border-top:2px solid;border-bottom:2px solid}
 .apx table{width:100%;border-collapse:collapse;font-size:22px;line-height:1.3;margin:12px 0 22px}.apx th{text-align:left;font-size:18px;letter-spacing:.1em;text-transform:uppercase;border-bottom:2px solid;padding:8px 12px 8px 0}
 .apx td{border-bottom:1px solid rgba(29,29,27,.25);padding:10px 12px 10px 0;vertical-align:top}
-.apx a{color:inherit;word-break:break-all}:lang(ar),[dir=rtl]{font-family:"Helvetica Neue LT Arabic","Geeza Pro",Arial,sans-serif}
+.apx a{color:inherit;word-break:break-all}:lang(ar),[dir=rtl]{font-family:${NJR_TYPE.arabic}}
 footer{margin-top:24px;display:flex;align-items:center;justify-content:space-between;font-size:18px;letter-spacing:.18em;text-transform:uppercase}
 @media screen{body{display:flex;flex-direction:column;align-items:center;gap:24px;padding:24px 0}}${THUMB_CSS}
 </style>${THUMB_JS}</head><body>${coverPage}${script}</body></html>`;

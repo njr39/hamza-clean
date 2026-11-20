@@ -39,7 +39,7 @@
 
   // v1.21 sound is on by default. Browsers only allow audio after one touch or key, so it wakes on the first one,
   // and resumes by itself when the tab comes back (that was the glitch: a suspended context after sleep).
-  function soundWake(){if(!soundOn)return;audioInit();if(AC&&AC.state!=="running")AC.resume().catch(function(){});}
+  function soundWake(){if(!soundOn)return;audioInit();if(AC&&AC.state!=="running")AC.resume().catch(function(){});try{if(window.CerebroTarekMediaUnlock)window.CerebroTarekMediaUnlock();}catch(e){}}
   ["pointerdown","keydown","touchstart"].forEach(function(ev){addEventListener(ev,soundWake,{passive:true});});
   document.addEventListener("visibilitychange",function(){if(!document.hidden)soundWake();});
   $("snd").textContent=L("Sound: ","الصوت: ")+(soundOn?L("on","شغال"):L("off","مقفول"));

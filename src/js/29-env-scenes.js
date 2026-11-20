@@ -29,9 +29,9 @@
       var gl=new THREE.GLTFLoader();gl.setDRACOLoader(ENVDRACO);gl.load("vendor/models/nasa/"+n+".glb",function(g){var o=g.scene;o.traverse(function(m){if(m.isMesh){m.castShadow=false;m.receiveShadow=false;}});ok(envFit(o,size||6));},undefined,function(e){no(new Error("Model "+n+" did not load: "+((e&&e.message)||e)));});});});}
   function envCard(title,detail,o){o=o||{};var w=o.w||2.2,h=o.h||1.28,c=document.createElement("canvas");c.width=768;c.height=448;var x=c.getContext("2d");
     x.fillStyle="rgba(20,38,50,0.62)";x.fillRect(0,0,768,448);x.strokeStyle=o.edge||"rgba(180,221,255,0.55)";x.lineWidth=3;x.strokeRect(2,2,764,444);
-    x.fillStyle=o.kickColor||"#5ee1ff";x.font="600 28px Inter, sans-serif";x.fillText(String(o.kicker||"").toUpperCase(),36,52);
-    x.fillStyle="#eef4f7";x.font="600 40px Inter, Cairo, sans-serif";var y=118,line="";String(title||"").split(" ").forEach(function(wd){if(x.measureText(line+wd).width>690&&line){x.fillText(line,36,y);y+=50;line="";}line+=wd+" ";});x.fillText(line,36,y);
-    x.fillStyle="#9fb3c2";x.font="24px Inter, Cairo, sans-serif";y+=56;line="";String(detail||"").split(" ").forEach(function(wd){if(y>400)return;if(x.measureText(line+wd).width>690&&line){x.fillText(line,36,y);y+=33;line="";}line+=wd+" ";});if(y<=400)x.fillText(line,36,y);
+    x.fillStyle=o.kickColor||"#5ee1ff";x.font="600 28px Vonca,GE,sans-serif";x.fillText(String(o.kicker||"").toUpperCase(),36,52);
+    x.fillStyle="#eef4f7";x.font="600 40px Vonca,GE,sans-serif";var y=118,line="";String(title||"").split(" ").forEach(function(wd){if(x.measureText(line+wd).width>690&&line){x.fillText(line,36,y);y+=50;line="";}line+=wd+" ";});x.fillText(line,36,y);
+    x.fillStyle="#9fb3c2";x.font="24px Vonca,GE,sans-serif";y+=56;line="";String(detail||"").split(" ").forEach(function(wd){if(y>400)return;if(x.measureText(line+wd).width>690&&line){x.fillText(line,36,y);y+=33;line="";}line+=wd+" ";});if(y<=400)x.fillText(line,36,y);
     var t=new THREE.CanvasTexture(c),m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.96,side:THREE.DoubleSide,depthWrite:false}));
     envGlassBack(m,w,h);m.userData.repaint=function(nt,nd,no){var r=envCard(nt,nd,no);m.material.map.dispose();m.material.map=r.material.map;m.material.needsUpdate=true;r.geometry.dispose();r.material.dispose();};return m;}
   /* v1.27 glass: every screen in a world is a translucent slab with depth, a lit edge and a ghost layer behind it */
@@ -48,7 +48,7 @@
     var page=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:tex,toneMapped:false,color:0xebebeb,transparent:true,opacity:.93,side:THREE.DoubleSide}));page.position.y=H/2+base;g.add(page);
     var back=envGlassBack(page,W,H);
     var ghost=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:.14,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));ghost.position.set(.035,H/2+base+.03,-.09);g.add(ghost);
-    var cc=document.createElement("canvas");cc.width=512;cc.height=72;var x=cc.getContext("2d");x.fillStyle="rgba(20,38,50,0.66)";x.fillRect(0,0,512,72);x.fillStyle="#eef4f7";x.font="600 30px Inter, Cairo, sans-serif";x.fillText(String(cap||"").slice(0,30),18,47);
+    var cc=document.createElement("canvas");cc.width=512;cc.height=72;var x=cc.getContext("2d");x.fillStyle="rgba(20,38,50,0.66)";x.fillRect(0,0,512,72);x.fillStyle="#eef4f7";x.font="600 30px Vonca,GE,sans-serif";x.fillText(String(cap||"").slice(0,30),18,47);
     var ct=new THREE.CanvasTexture(cc),cm=new THREE.Mesh(new THREE.PlaneGeometry(W,W*72/512),new THREE.MeshBasicMaterial({map:ct,toneMapped:false,transparent:true,side:THREE.DoubleSide}));cm.position.y=.07;g.add(cm);
     g.userData.dispose=function(){page.geometry.dispose();page.material.dispose();ghost.geometry.dispose();ghost.material.dispose();if(tex&&!tex._hzCached)tex.dispose();cm.geometry.dispose();cm.material.dispose();ct.dispose();if(page.userData.glassDispose)page.userData.glassDispose();};
     return g;}

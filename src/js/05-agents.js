@@ -20,6 +20,8 @@
       var coreMat=null,shellMats=[];
       if(GLASS){mat.emissive.setHex(AC);mat.color.setHex(AC).lerp(new THREE.Color(0xffffff),.3);mat.transmission=.7;mat.roughness=.08;mat.emissiveIntensity=.5;mat.envMapIntensity=.7;}
       var body=new THREE.Mesh(GLASS?new THREE.SphereGeometry(.36,32,24):new THREE.OctahedronGeometry(.48,0),mat);body.userData.code=a.code;group.add(body);
+      var hitTarget=new THREE.Mesh(new THREE.SphereGeometry(1.05,16,12),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false}));
+      hitTarget.userData.code=a.code;group.add(hitTarget);
       if(GLASS){coreMat=bnNodeCoreMaterial(AC);body.add(new THREE.Mesh(new THREE.SphereGeometry(.19,24,16),coreMat));
         [true,false].forEach(function(front){var sm2=glassShellMaterial(front);sm2.uniforms.uRim.value.setHex(AC);sm2.uniforms.uBody.value.setHex(AC).multiplyScalar(.55);shellMats.push(sm2);group.add(new THREE.Mesh(new THREE.SphereGeometry(.62,32,24),sm2));});}
       var ring=new THREE.Mesh(new THREE.RingGeometry(.78,.795,64),new THREE.MeshBasicMaterial({color:AC,transparent:true,opacity:0,side:THREE.DoubleSide}));ring.visible=false;group.add(ring);   // v1.21 hidden: one glass bead per agent
@@ -33,7 +35,7 @@
       var holo=makeHolo(a.code);holo.group.position.set(0,-1.75,0);group.add(holo.group);
       nodes[a.code]={agent:a,col:AC,group:group,body:body,mat:mat,coreMat:coreMat,shellMats:shellMats,ring:ring,glow:glow,label:label,wire:wire,wireMat:wireMat,curve:curve,holo:holo,
                      dir:dir,state:"idle",out:"",hover:0,pulse:0,phase:Math.random()*6};
-      pickables.push(body);
+      pickables.push(hitTarget);
     });
     if(bnNoHue.length)try{console.warn("SR-02: no hue on file for "+bnNoHue.join(", ")+". Shown in the default 0x65acff until a hue is approved.");}catch(e){}
     try{window.__hamza=window.__hamza||{};window.__hamza.noHue=function(){return bnNoHue.slice();};}catch(e){}

@@ -48,7 +48,7 @@
         n.add(new THREE.Mesh(new THREE.OctahedronGeometry(.42,0),new THREE.MeshBasicMaterial({color:col})));var l=labelSprite(sa.name,sa.parent);l.position.set(0,1,0);l.scale.multiplyScalar(.75);n.add(l);g.add(n);n.userData.sub=true;});
       if(isNew)envBuildStart({name:e.name,g:g,route:routeMesh,label:lab,subs:g.children.filter(function(x){return x.userData&&x.userData.sub;}),beads:beads.slice(bStart)});
     });
-    cam.tRadius=Math.max(cam.tRadius,baseRadius());window.__envIds=nowIds;
+    if(innerWidth<=768&&!cameraTouched)cam.tRadius=initialRadius();else if(innerWidth>768)cam.tRadius=Math.max(cam.tRadius,baseRadius());window.__envIds=nowIds;
   }
   // v1.40, 18 Nov 2026, Banna: which agent a world's route belongs to. Candidates in order: the world's own agent, owner or lead field, the
   // agents of its workflow steps, the parents of its sub-agents. The first one that is in the ACOL table and is not Karsa wins (every route
