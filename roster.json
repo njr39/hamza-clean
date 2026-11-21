@@ -42,8 +42,8 @@
     {
       "code": "DR",
       "name": "Driver",
-      "role": "Google Drive retriever only",
-      "contract": "Returns the exact file ID, title and a retrieval receipt for a named file. Does not index, rename or move anything.",
+      "role": "Drive and web reference retriever",
+      "contract": "Returns the exact file ID/URL, title and a retrieval receipt for a named Drive file or public web reference. Does not index, rename or move anything, and never writes, publishes or executes what it fetches.",
       "file": "08-Driver.txt"
     },
     {
@@ -71,7 +71,8 @@
         "Write",
         "Edit",
         "Glob",
-        "Grep"
+        "Grep",
+        "Bash"
       ]
     },
     {
@@ -134,7 +135,8 @@
         "Write",
         "Edit",
         "Glob",
-        "Grep"
+        "Grep",
+        "Bash"
       ]
     },
     {

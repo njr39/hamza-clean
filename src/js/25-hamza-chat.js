@@ -49,7 +49,7 @@
   /* ---------- one way in for everything typed in the widget ---------- */
   function hzSubmit(t,a){
     try{var wsc=!a&&window.HamzaScene&&HamzaScene.parse(t);if(wsc){hzShow(true);hzAddLine("you",t,true);hzAct(HamzaScene.say(wsc));return;}}catch(_){}   // v1.47: "grid scene", "constellation view" and so on switch the scene on the stage at once
-    hzShow(true);hzAddLine("you",(t||"")+(a?(t?"  ":"")+"[file] "+a.name:""),true);
+    hzShow(true);var ytx=(t||"")+(a?(t?"  ":"")+"[file] "+a.name:"");hzAddLine("you",ytx,true);hzRelay("you",ytx,true);
     if(a){if(ws&&ws.readyState===1)send({type:"hamza_text",text:t,attachment:{name:a.name,type:a.type,data:a.data,text:a.text}});}   // the file is saved on the Mac for Hamza
     var fileCtx=a?"Tarek attached a file on the stage: \""+a.name+"\""+(a.text?". Its text starts:\n"+a.text.slice(0,3500)+(a.text.length>3500?"\n[more in the inbox tool]":""):" (no readable text: an image or design file). It is saved on the Mac in deliverables/_inbox.")+"\nUse it as the source for facts; do not invent beyond it.":"";
     // 1. a clear stage command runs now

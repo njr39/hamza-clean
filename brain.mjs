@@ -71,7 +71,7 @@ let LIB = [], OUT = null, OUT_READY = false;
 function refreshLibrary(log = false) {
   const before = LIB.filter((f) => f.abs).length;
   try { LIB = resolveLibrary(process.env.CEREBRO_DRIVE_STUB_DIR ? null : findDriveRoot()); } catch { LIB = []; }
-  setReadRoots([...LIB.map((f) => f.abs), KNOWLEDGE_DIR]);   // v1.26 the knowledge folder (live doc copies) is read only for agents too
+  setReadRoots([...LIB.map((f) => f.abs), KNOWLEDGE_DIR, pathResolve(DELIVERABLES_ROOT, "_memory")]);   // v1.26 the knowledge folder (live doc copies) is read only for agents too; v1.3 so is deliverables/_memory (agent + Hamza logs -- MEMORY_DIR is declared later in this file, so the path is rebuilt here rather than referenced before it's initialized)
   OUT = resolveOutputs(process.env.CEREBRO_DRIVE_STUB_DIR ? null : findDriveRoot());
   const ok = LIB.filter((f) => f.abs);
   if (log || (OUT && !!OUT.abs !== OUT_READY)) { OUT_READY = !!(OUT && OUT.abs); if (OUT) console.log(`Drive outputs: ${OUT.name} ${OUT.abs ? "ready: every agent PDF and deck is filed there by project" : "not on this Mac yet, so PDFs stay in the deliverables folder"}`); }
@@ -481,7 +481,7 @@ function regApi(req, res, what) {
       return GCAL.events(base.from, base.days).then((g) => { base.items = [...base.items, ...g].sort((a, b) => (a.date + (a.time || "99")).localeCompare(b.date + (b.time || "99"))); base.google = GCAL.state(); out(200, base); }, () => out(200, base)); }
     if (what === "brief") { const mb = REG.morningBrief({}); return GCAL.events(mb.date, 1).then((g) => { mb.google_today = g; out(200, mb); }, () => out(200, mb)); }
     if (what === "insights") return out(200, { ...REG.insights(), team: insights(computeStats("receipts", roster, { includeStub: STUB }), "receipts", { waiting: held.size }) });
-    if (what === "crew") { const c = HAMZA && HAMZA.crew ? HAMZA.crew(q.get("code")) : null; return c ? out(200, c) : out(404, { error: "No such agent" }); }
+    if (what === "crew") { const c = HAMZA && HAMZA.crew ? HAMZA.crew(q.get("code"), { full: q.get("full") === "1" }) : null; return c ? out(200, c) : out(404, { error: "No such agent" }); }
     if (what === "waiting") return out(200, { held: [...held.keys()] });
     if (what === "review") {   // v1.26 the review stack: every approval waiting, then every question, oldest first, each with its checkpoint
       const items = [];
@@ -533,7 +533,20 @@ const wss = new WebSocketServer({ server, maxPayload: 24 * 1024 * 1024, verifyCl
 // The online door: same stage, same brain, but every request is marked as coming from outside.
 const onlineServer = ONLINE ? http.createServer((req, res) => { req.cerebroOnline = true; handle(req, res); }) : null;
 const wssOnline = ONLINE ? new WebSocketServer({ server: onlineServer, maxPayload: 24 * 1024 * 1024, verifyClient: wsDoor(true) }) : null;
+// v1.5 Tarek, 21 Nov 2026: who is mid-task right now, so a screen that connects (or refreshes) sees the real live state.
+// The agents run here in the brain, never in the page: a refresh cannot stop them. This map only lets the page catch up.
+const RUNNING = new Map();
+function trackRunning(event) {
+  try {
+    if (!event || !event.code) return;
+    if (event.type === "start") RUNNING.set(event.code, { agent: event.agent, code: event.code, task: event.task, chainId: event.chainId ?? null, step: event.step ?? null, since: Date.now(), peek: "" });
+    else if (event.type === "working" && event.peek && RUNNING.has(event.code)) RUNNING.get(event.code).peek = String(event.peek).slice(0, 300);
+    else if (event.type === "file" && RUNNING.has(event.code)) RUNNING.get(event.code).peek = `Wrote ${event.path}`;
+    else if (event.type === "done" || event.type === "blocked") RUNNING.delete(event.code);
+  } catch {}
+}
 const send = (event) => {
+  trackRunning(event);
   // v1.23 events about a chain carry its project, so the stage can open it from a preview card
   if (REG && event.chainId && !event.projectId && /^(hold|chain_stopped|deck_ready|approved|sent_back)$/.test(event.type)) { const pr = REG.projectOfChain(event.chainId); if (pr) { event.projectId = pr.id; event.projectName = pr.name; } }
   const msg = JSON.stringify({ at: new Date().toISOString(), ...event });
@@ -578,7 +591,7 @@ let STAGE_STATE = { at: null, panels: [], selected: {} };   // what Tarek has op
 // v1.21 each agent also follows its NOJARA_HQ_26 operating guide (role-specific sections, contracts/guides/<CODE>.txt)
 const guideFor = (agent) => { try { const f = pathResolve(CONTRACT_DIR, "guides", `${agent.code}.txt`); return existsSync(f) ? readFileSync(f, "utf8") : ""; } catch { return ""; } };
 // research, design and motion agents get the web; design and motion agents also write real files
-const WEB_AGENTS = new Set(["BL", "DW", "AM", "SM", "HS", "BI", "FK", "KT", "MN", "EG", "MU", "RS", "HR", "WS", "BN", "KR", "GD", "ZB"]);
+const WEB_AGENTS = new Set(["BL", "DW", "AM", "SM", "HS", "BI", "FK", "KT", "MN", "EG", "MU", "RS", "HR", "WS", "BN", "KR", "GD", "ZB", "DR"]);   // v1.4 Tarek, 21 Nov 2026: Driver's role widened past Drive-only to general reference/web fetching
 const MAKER_AGENTS = new Set(["RS", "HR", "MU", "EG"]);
 // research agents and the checks that stop an empty research chain from reaching Tarek as a polished PDF
 const RESEARCH_CODES = new Set(["BL", "DW", "AM", "BI", "MN", "SM", "HS"]);
@@ -617,6 +630,9 @@ const instructionsFor = (agent) => {
 // change is saved; after, if the stage source changed, the brain builds it and runs the UI guardian palette and font gates. A failed
 // build or gate puts every file back as it was and says so. Agent workflows (contracts) apply from the next task.
 const BUILDERS = new Set(["BN", "WS"]);
+// v1.4 Tarek, 21 Nov 2026: builder-class agents whose tasks (multi-step builds, UI gates, long pastes/screenshots)
+// burn through the shared 40-turn cap faster than a typical agent's task -- these three get a higher ceiling.
+const HIGH_TURN_AGENTS = new Set(["WS", "BN", "BL"]);
 const BUILD_ROOTS = [pathResolve("src"), pathResolve("contracts"), pathResolve("stage.html"), pathResolve("vendor/env")];
 try { mkdirSync(pathResolve("vendor/env"), { recursive: true }); } catch {}
 const NASA_MODELS = (() => { try { return readdirSync(pathResolve("vendor/models/nasa")).filter((f) => f.endsWith(".glb")).map((f) => f.slice(0, -4)); } catch { return []; } })();
@@ -673,8 +689,52 @@ function buildCheck(agent, snap) {
   }
   if ([...changed, ...removed].some((f) => rel(f).startsWith("vendor/env"))) send({ type: "world", world: loadWorld() });   // v1.26 an environment's scene or workflow changed: Tarek sees it at once
   send({ type: stageChanged ? "stage_updated" : "workflow_updated", agent: agent.name, code: agent.code, files: [...changed, ...removed].map(rel), backup: snap.dir });
+  // v1.5 Tarek, 21 Nov 2026: the build is live on every open screen without a manual refresh. A change only to src/css is swapped in
+  // place (no reload, no flicker); anything else needs the page bundle again, which the page reloads by itself -- never during a call.
+  if (stageChanged) { const rels = [...changed, ...removed].map(rel), cssOnly = rels.every((f) => f.startsWith("src/css/"));
+    send({ type: "build_landed", agent: agent.name, code: agent.code, kind: cssOnly ? "css" : "js", files: rels, v: Date.now() }); }
   return `\n\nCHANGED (${stageChanged ? "built and passed the palette and font gates" : "workflows, used from the next task"}): ${[...changed, ...removed].map(rel).join(", ")}. Backup: ${rel(snap.dir)}`;
 }
+// v1.3 PER-AGENT MEMORY, PERMANENT (21 Nov 2026, Tarek: "agents should have memory of all their tasks since day
+// one"). One markdown file per agent, never trimmed -- every task since day one stays on disk. The system prompt
+// gets a short recent window plus the absolute path to the full file, which the agent can Read or Grep itself for
+// anything older. This is bookkeeping the brain does itself, not a tool call the agent makes, so it is never routed
+// through checkTool -- the files live in deliverables/_memory, outside any agent's write roots, and are added to
+// READ_ROOTS (read only) below so an agent's own Read/Glob/Grep can reach them.
+const MEMORY_DIR = pathResolve(DELIVERABLES_ROOT, "_memory");
+const MEMORY_WINDOW = 4000; // chars shown inline in the prompt; the file on disk itself is never trimmed
+const HAMZA_LOG_FILE = pathResolve(MEMORY_DIR, "_hamza-log.md");
+// v1.3 these four see every word Hamza relayed to ANY agent, not just tasks addressed to themselves.
+const HAMZA_FULL_AGENTS = new Set(["KR", "WS", "BN", "BL"]);
+function memoryPath(code) { return pathResolve(MEMORY_DIR, `${code}.md`); }
+function readMemory(code) {
+  try { return readFileSync(memoryPath(code), "utf8"); } catch { return ""; }
+}
+function recentWindow(full, cap = MEMORY_WINDOW) {
+  if (!full) return "";
+  return full.length > cap ? `…(older entries continue in the full file above this point)\n${full.slice(full.length - cap)}` : full;
+}
+function appendMemory(code, task, result) {
+  try {
+    mkdirSync(MEMORY_DIR, { recursive: true });
+    const stamp = new Date().toISOString().replace("T", " ").slice(0, 16);
+    const line = `\n### ${stamp}\nTask: ${String(task).replace(/\s+/g, " ").trim().slice(0, 220)}\nDid: ${String(result).replace(/\s+/g, " ").trim().slice(0, 300)}\n`;
+    writeFileSync(memoryPath(code), readMemory(code) + line);   // v1.3 permanent: append only, never trimmed on disk
+  } catch (e) { console.log(`[memory] could not save for ${code}: ${e.message}`); }
+}
+// v1.3 the shared Hamza conversation log: every time Hamza (the ElevenLabs HQ agent) hands an instruction to an
+// agent or asks one a direct question, hamza.mjs calls this so it is on permanent record, independent of whichever
+// agent received the task. Read by HAMZA_FULL_AGENTS only (see memoryPrompt below); everyone else only sees what
+// Hamza addressed to them, through their own per-agent memory file above.
+function appendHamzaLog(entry) {
+  try {
+    mkdirSync(MEMORY_DIR, { recursive: true });
+    const stamp = new Date().toISOString().replace("T", " ").slice(0, 16);
+    let cur = ""; try { cur = readFileSync(HAMZA_LOG_FILE, "utf8"); } catch {}
+    writeFileSync(HAMZA_LOG_FILE, cur + `\n### ${stamp}\n${String(entry).trim()}\n`);
+  } catch (e) { console.log(`[hamza-log] could not save: ${e.message}`); }
+}
+
 async function think(agent, task) {
   if (agent.code === "DR") {
     const req = parseDriverTask(task);
@@ -706,14 +766,27 @@ async function think(agent, task) {
   const fileTools = libReady ? [...new Set([...baseTools, "Read", "Glob", "Grep", "Write"])] : baseTools;
   const web = WEB_AGENTS.has(agent.code) ? ["WebSearch", "WebFetch"] : [];
   const tools = [...fileTools, ...web];
-  const reach = (fileTools.length ? `You can read and write files only inside the workspace folder (your working folder). Put work in a subfolder per project, named with your agent code first. Designs are real files: HTML/CSS/SVG pages you can open in a browser, not descriptions. ` : "") +
+  const hasBash = tools.includes("Bash");
+  const pastMemoryFull = readMemory(agent.code);
+  const memoryPrompt = pastMemoryFull
+    ? `\n\nYOUR TASK HISTORY SINCE DAY ONE (for continuity -- re-check the actual files/state before relying on any of this, it can go stale). Showing the most recent part; the complete file, going back to day one, is readable in full at ${memoryPath(agent.code)}:\n${recentWindow(pastMemoryFull)}`
+    : "";
+  let hamzaPrompt = "";
+  if (HAMZA_FULL_AGENTS.has(agent.code)) {
+    let hamzaFull = ""; try { hamzaFull = readFileSync(HAMZA_LOG_FILE, "utf8"); } catch {}
+    if (hamzaFull) hamzaPrompt = `\n\nEVERY HAMZA CONVERSATION, IN FULL (you are one of the four agents Tarek said should see every word Hamza relays to anyone, not only tasks addressed to you). Showing the most recent part; the complete log is readable in full at ${HAMZA_LOG_FILE}:\n${recentWindow(hamzaFull)}`;
+  }
+  const reach = (fileTools.length ? `You can read and write files only inside the workspace folder (your working folder). Put work in a subfolder per project, named with your agent code first. Designs are real files: HTML/CSS/SVG pages you can open in a browser, not descriptions. Your memory file(s) (named below, if any) are also readable by their absolute path even though they sit outside the workspace -- that is the one exception. ` : "") +
     (web.length ? `You can search the web (WebSearch) and open pages (WebFetch). Use them for every fact, reference and source. ` : `You cannot reach the internet. `) +
-    `You cannot run code or use the terminal. When you finish, name the files you wrote and anything you did not test.`;
+    (hasBash
+      ? `You can run code and use the terminal (Bash) without restriction -- builds, node, git, installs, anything a shell can do -- to build, test and verify your own work. This access is unrestricted, so be careful: never run a destructive or irreversible command outside your working roots, and never deploy or publish externally without Tarek's sign-off. `
+      : `You cannot run code or use the terminal. `) +
+    `When you finish, name the files you wrote, every command you ran and its result, and anything you did not test.`;
   for await (const m of query({
     prompt: task,
     options: {
-      systemPrompt: instructionsFor(agent) + "\n\n" + reach + libraryPrompt(LIB) + LIVE.promptFor(agent.code) + (BUILDERS.has(agent.code) ? BUILD_RULES : ""),
-      tools, settingSources: [], cwd: WORK_ROOT, maxTurns: tools.length ? 40 : 6,
+      systemPrompt: instructionsFor(agent) + "\n\n" + reach + libraryPrompt(LIB) + LIVE.promptFor(agent.code) + (BUILDERS.has(agent.code) ? BUILD_RULES : "") + memoryPrompt + hamzaPrompt,
+      tools, settingSources: [], cwd: WORK_ROOT, maxTurns: tools.length ? (HIGH_TURN_AGENTS.has(agent.code) ? 100 : 40) : 6,
       canUseTool: async (toolName, input) => {
         if (toolName === "WebSearch" || toolName === "WebFetch") {
           send({ type: "working", agent: agent.name, code: agent.code, step: toolName === "WebSearch" ? "search" : "open", peek: toolName === "WebSearch" ? `Searching: ${String(input?.query || "").slice(0, 140)}` : `Opening: ${String(input?.url || "").slice(0, 140)}` });
@@ -744,6 +817,7 @@ async function think(agent, task) {
   console.log(`[think] ${agent.code} tools=${tools.join(",") || "none"} tool_calls=${toolUses} chars=${String(text).length}`);
   if (!String(text).trim()) text = `${agent.name} finished without a written answer. Nothing was invented. Ask again with a narrower question, or check the Live panel for the searches that ran.`;
   if (snap) text += buildCheck(agent, snap);
+  appendMemory(agent.code, task, text);
   return text;
 }
 
@@ -1149,13 +1223,27 @@ async function runRollCall() {
 
 // Hamza's call, relayed from the stage to every open screen (the stage widget and the stand-alone Hamza Live page).
 // Finished lines are also kept on this Mac: deliverables/_sessions/<date>-hamza-transcript.txt
+// v1.5 Tarek, 21 Nov 2026: "I always refresh and come back where I stopped." The last 24 hours of Hamza's conversation are kept
+// here (deliverables/_sessions/hamza-history.json) and sent to every screen that connects, so a refresh never empties the widget.
+// Every line has an id: a screen never draws the same id twice. Lines older than 24 hours drop off by themselves.
+const HZHIST_FILE = pathResolve(DELIVERABLES_ROOT, "_sessions", "hamza-history.json");
+const HZHIST_MS = 24 * 3600 * 1000;
+let HZHIST = [];
+try { HZHIST = JSON.parse(readFileSync(HZHIST_FILE, "utf8")); if (!Array.isArray(HZHIST)) HZHIST = []; } catch { HZHIST = []; }
+function hzHistPrune() { const cut = Date.now() - HZHIST_MS; HZHIST = HZHIST.filter((l) => l && l.id && Date.parse(l.at) > cut).slice(-400); }
+let hzHistTimer = null;
+function hzHistSave() { clearTimeout(hzHistTimer); hzHistTimer = setTimeout(() => { try { mkdirSync(pathResolve(DELIVERABLES_ROOT, "_sessions"), { recursive: true }); writeFileSync(HZHIST_FILE, JSON.stringify(HZHIST)); } catch {} }, 400); }
 function hamzaLine(msg) {
   const who = msg.who === "hamza" ? "hamza" : msg.who === "you" ? "you" : msg.who === "call" ? "call" : null;
   const text = String(msg.text || "").replace(/\s+/g, " ").trim().slice(0, 2000);
   if (!who || !text) return;
   const final = msg.final !== false;
-  send({ type: "hamza_line", who, text, final, id: String(msg.id || "").slice(0, 40) });
+  const id = String(msg.id || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) || `S${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const atMs = Date.parse(msg.at || ""), at = Number.isFinite(atMs) && Math.abs(Date.now() - atMs) < HZHIST_MS ? new Date(atMs).toISOString() : new Date().toISOString();
+  send({ type: "hamza_line", who, text, final, id, at });
   if (!final) return;
+  if (HZHIST.some((l) => l.id === id)) return;   // the same line relayed twice is kept once
+  HZHIST.push({ id, who, text, at }); hzHistPrune(); hzHistSave();
   try {
     const dir = pathResolve(DELIVERABLES_ROOT, "_sessions"); mkdirSync(dir, { recursive: true });
     const now = new Date(), stamp = now.toISOString().slice(0, 10);
@@ -1201,7 +1289,7 @@ function regFromStage(msg) {
 // v1.23 typed messages and attachments Tarek sends Hamza from the stage: kept for Hamza (tool inbox) and shown on every screen
 const INBOX = [];
 function hamzaText(msg) {
-  const text = String(msg.text || "").slice(0, 4000).trim(), att = msg.attachment && typeof msg.attachment === "object" ? msg.attachment : null;
+  const text = String(msg.text || "").slice(0, 40000).trim(), att = msg.attachment && typeof msg.attachment === "object" ? msg.attachment : null;
   if (!text && !att) return;
   let saved = null;
   if (att && att.name) {
@@ -1221,6 +1309,10 @@ function onConnection(socket) {
   socket.send(JSON.stringify({ at: new Date().toISOString(), ...statsEvent() }));
   socket.send(JSON.stringify({ at: new Date().toISOString(), ...overviewEvent() }));
   socket.send(JSON.stringify({ at: new Date().toISOString(), type: "world", world: loadWorld() }));
+  // v1.5 a refreshed screen catches up: the last 24 hours of Hamza's conversation, then every agent still mid-task (with its real start time)
+  try { hzHistPrune(); socket.send(JSON.stringify({ at: new Date().toISOString(), type: "hamza_history", lines: HZHIST })); } catch {}
+  try { for (const r of RUNNING.values()) { socket.send(JSON.stringify({ at: new Date().toISOString(), type: "start", replay: true, ...r }));
+    if (r.peek) socket.send(JSON.stringify({ at: new Date().toISOString(), type: "working", replay: true, agent: r.agent, code: r.code, peek: r.peek })); } } catch {}
   if (INTAKE) socket.send(JSON.stringify({ at: new Date().toISOString(), type: "intake", intake: intakeInfo(INTAKE) }));
   socket.on("message", (data) => {
     let msg;
@@ -1228,7 +1320,8 @@ function onConnection(socket) {
     catch { return send({ type: "error", message: "Bad message" }); }
     if (msg.type === "hamza_line") return hamzaLine(msg);
     if (msg.type === "reg") return regFromStage(msg);
-    if (msg.type === "stage_state") { STAGE_STATE = { at: new Date().toISOString(), panels: Array.isArray(msg.panels) ? msg.panels.slice(0, 30) : [], selected: msg.selected || {} }; return; }
+    if (msg.type === "stage_state") { let snap = null; try { if (msg.snap && typeof msg.snap === "object" && JSON.stringify(msg.snap).length < 60000) snap = msg.snap; } catch {}   // v1.5 the 3D snapshot (44-stage-telemetry.js)
+      STAGE_STATE = { at: new Date().toISOString(), panels: Array.isArray(msg.panels) ? msg.panels.slice(0, 30) : [], selected: msg.selected || {}, snap }; return; }
     if (msg.type === "hamza_text") return hamzaText(msg);
     if (msg.type === "hamza_conv") return CH.markStage(String(msg.id || ""));
     if (msg.type === "whatsapp_allow") { CH.allow(String(msg.number || "")); return; }
@@ -1256,7 +1349,13 @@ HAMZA = makeHamza({ onEnvironmentLive: (env, plan) => {   // v1.26 an approved e
       `Use a NASA model or the shared libraries where they help. If the workflow is not clear from the purpose, write your best version and mark each guessed step "(proposed)" so Tarek can change it.`;
     runTask({ agentCode: "BN", task, receiver: "Hamza", chainId: `ENV-${env.id}-${Date.now()}`, step: 1 }).catch(() => {});
   }, scout: SCOUT, roster, runTask, runBrief, runRollCall, runChain, decide, held, send, STUB, contractDir: CONTRACT_DIR, recipientsFromBrief, deliverablesRoot: DELIVERABLES_ROOT, intake: intakeApi,
-  register: REG, gcal: GCAL, channels: CH, stageState: () => STAGE_STATE, inbox: INBOX, stats: () => computeStats("receipts", roster, { includeStub: STUB }), contractSummary: (a) => contractSummary(loadContract(a)) });
+  register: REG, gcal: GCAL, channels: CH, stageState: () => STAGE_STATE,
+  // v1.5 Hamza's stage_state asks every open screen for a fresh report and waits up to 1.5 s for it, so the answer is never stale or empty
+  requestStageState: () => new Promise((res) => { const before = STAGE_STATE.at, t0 = Date.now(); send({ type: "stage_state_request" });
+    const iv = setInterval(() => { if (STAGE_STATE.at !== before || Date.now() - t0 > 1500) { clearInterval(iv); res(STAGE_STATE); } }, 100); }), inbox: INBOX, stats: () => computeStats("receipts", roster, { includeStub: STUB }), contractSummary: (a) => contractSummary(loadContract(a)),
+  logHamza: appendHamzaLog,
+  readMemoryFile: readMemory });   // v1.3 every instruction/question Hamza relays gets a permanent record Karsa/Wasla/Banna/Bilal can read in full
+  // v1.4 Tarek, 21 Nov 2026: "keep all agents' records clear and visible since day one" -- lets hamza.mjs's crew() read an agent's full permanent memory file on request, for the Crew card's full-history view
 console.log(HAMZA.enabled ? `Hamza: ready (${HAMZA.tools.length} tools at /hamza/<tool>).` : "Hamza: off (no .cerebro-hamza-key).");
 console.log(GCAL.state().linked ? "Google Calendar: linked (Hamza calendar)." : "Google Calendar: not linked (npm run gcal-setup).");
 console.log(CH.guests().length ? `WhatsApp guests (explainer only): ${CH.guests().length}.` : "WhatsApp guests: none (npm run whatsapp-guest).");

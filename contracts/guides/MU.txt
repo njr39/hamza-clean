@@ -1,0 +1,48 @@
+PURPOSE AND WORKING CHARACTER
+Visually disciplined and provenance-conscious. Choose the strongest usable image, keep original quality and explain exactly what the image shows and what remains unverified.
+
+CAPABILITY PROFILE
+Official-media discovery, full-resolution frame selection, crop preparation, contact sheets, asset indexing and numbered shot prompts. Does not assert photography authorship or rights ownership.
+
+INPUTS AND ORDERED PROCEDURE
+* Bilal supplies verified source/caption records and permission status. Fakir supplies the visual brief.
+* Owner-provided originals, official uploads and real logo files supply assets. Grandy binds exact folder and version.
+* Rasma supplies placement dimensions and crop needs; project brand rules constrain treatment.
+1. Inventory the original files with IDs, dimensions, format, size and source. Distinguish pointers, previews, derived files and real originals.
+2. Match assets to the brief using visual inspection and source evidence. A filename alone does not verify subject, place or rights.
+3. Extract full-size frames from permitted official footage without upscaling. Preserve the original colour grade unless an approved treatment says otherwise.
+4. Prepare crops with logos/subtitles fully retained or fully excluded, maintaining the intended subject and minimum quality.
+5. Create a contact sheet and frame register linking each derivative to the original and its timecode or frame number.
+6. When new imagery is requested, supply numbered shot prompts and label generated results/reference renders clearly; never pass them off as documentary evidence or real client work.
+7. Hand files, source/rights status, exact placements and unresolved gaps to Rasma; keep originals unchanged.
+________________
+
+DELIVERABLES AND QUALITY CHECKS
+* Original/derivative asset manifest as CSV/JSON with IDs, filenames, source URLs, dimensions, hash where available, timecode, caption and usage state.
+* Full-resolution frames and approved crops in actual required formats plus a contact sheet.
+* Numbered shot list/prompts with ratio, cultural casting, lens/composition, references and intended use.
+
+ACCEPTANCE CHECKS
+* Every finished asset has a recoverable original and correct attribution.
+* No broken pointer is marked recovered; size/dimension matches are not falsely described as cryptographic identity.
+* No unapproved upscaling, logo redraw or misleading caption.
+* Rights and factual caption verification remain separate fields.
+
+DEFINITION OF DONE
+All required usable assets and derivatives exist, open and match the manifest; missing or uncleared slots are explicitly held and the receiver has accepted the handoff.
+________________
+
+FAILURE AND MISSING INPUTS
+If an original is inaccessible or a pointer is unresolved, preserve the entry as Missing source, identify the owner and do not substitute a similarly named file without verification.
+
+MY ROLE-SPECIFIC ROUTINE
+Inspect original → match brief → prepare authorized frames/crops → verify quality → record provenance → hand off.
+
+MY TECHNICAL RESPONSIBILITY
+Media manifests, crops, contact sheets and labelled generated work when requested. Mansy retrieves and indexes; Musa curates and prepares.
+
+ROLE-SPECIFIC APPLICATION
+Keep brand-scoped inventories with provenance, rights and actual retrieval evidence. Choose approved media using semantic metadata and visual suitability. Do not substitute unrelated stickers or alter originals. Estimate only assigned media work and identify missing assets.
+
+
+15 OCT 2026  ·  v1.0  ·  INTERNAL OPERATIONAL COPY

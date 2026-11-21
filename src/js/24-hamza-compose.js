@@ -5,16 +5,17 @@
      approve or send back right there. */
   (function(){var f=$("hzf");if(f)return;f=document.createElement("form");f.id="hzf";f.setAttribute("autocomplete","off");
     f.innerHTML='<button type="button" class="att" title="'+L("Attach a file or a logo","ارفع ملف أو لوجو")+'" aria-label="'+L("Attach","ارفع")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 11.5 12.2 19.3a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button>'+
-      '<input id="hzin" placeholder="'+L("Type to Hamza, paste a link…","اكتب لهمزة، أو حط لينك…")+'" aria-label="'+L("Message to Hamza","رسالة لهمزة")+'"><button class="go" aria-label="'+L("Send","ابعت")+'"><svg viewBox="0 0 24 24"><path d="M3.5 11.6 20 4l-6.6 16.5-2.4-6.6z" fill="currentColor"/></svg></button>'+
+      '<button type="button" class="mic" id="hzmic"></button><textarea id="hzin" rows="1" enterkeyhint="send" placeholder="'+L("Type to Hamza, paste a link…","اكتب لهمزة، أو حط لينك…")+'" aria-label="'+L("Message to Hamza","رسالة لهمزة")+'"></textarea><button class="go" aria-label="'+L("Send","ابعت")+'"><svg viewBox="0 0 24 24"><path d="M3.5 11.6 20 4l-6.6 16.5-2.4-6.6z" fill="currentColor"/></svg></button>'+
       '<input type="file" id="hzfile" hidden><div class="chip" id="hzatt" hidden><span></span><button type="button" aria-label="'+L("Remove","شيل")+'">×</button></div>';
     $("hzw").append(f);
+    try{wsvMic($("hzmic"),$("hzin"));wsvTextarea($("hzin"),f,function(file){hzAttach(file);});}catch(e){}
     var pend=null;
     f.querySelector(".att").onclick=function(){$("hzfile").click();};
     $("hzfile").onchange=function(){var file=this.files&&this.files[0];this.value="";if(file)hzAttach(file);};
     $("hzatt").querySelector("button").onclick=function(){pend=null;$("hzatt").hidden=true;};
     function hzAttach(file){if(file.size>15*1024*1024){toast(L("That file is over 15 MB.","الملف أكبر من ١٥ ميجا."));return;}
       var c=$("hzatt");c.hidden=false;c.querySelector("span").textContent=file.name+L(" · reading…"," · بيقرا…");pend={name:file.name,type:file.type||"",text:null,data:null,ready:false};var me=pend;
-      var textual=/\.(pdf|docx|md|markdown|txt|csv|json)$/i.test(file.name)||/^text\//.test(file.type);
+      var textual=/\.(pdf|docx|md|markdown|txt|csv|json|html|svg|xml|yml|yaml|log|js|css)$/i.test(file.name)||/^text\//.test(file.type);
       var pT=textual?prdText(file).then(function(r){me.text=String(r.text||"").slice(0,200000);},function(){}):Promise.resolve();
       var pB=readAs(file,"readAsArrayBuffer").then(function(buf){me.data=b64(buf);});
       Promise.all([pT,pB]).then(function(){if(pend!==me)return;me.ready=true;c.querySelector("span").textContent=file.name+(me.text?L(" · text read"," · النص اتقرا"):"");try{$("prdchip").classList.remove("reading");if(!PRD)$("prdchip").className="";}catch(e){}})
@@ -24,7 +25,7 @@
     hw.addEventListener("dragleave",function(){hw.classList.remove("drop");});
     hw.addEventListener("drop",function(e){hw.classList.remove("drop");var file=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(!file)return;e.preventDefault();e.stopPropagation();hzAttach(file);});
     f.onsubmit=function(e){e.preventDefault();var t=$("hzin").value.trim(),a=pend;if(!t&&!a)return;if(a&&!a.ready){toast(L("Still reading the file…","لسه بيقرا الملف…"));return;}
-      $("hzin").value="";pend=null;$("hzatt").hidden=true;hzSubmit(t,a);userInput();};
+      try{wsvMicStop();}catch(e){}$("hzin").value="";try{wsvGrow($("hzin"));}catch(_){}pend=null;$("hzatt").hidden=true;hzSubmit(t,a);userInput();};
     // typing in the box must never trigger the stage's keyboard shortcuts
     $("hzin").addEventListener("keydown",function(e){e.stopPropagation();});
   })();

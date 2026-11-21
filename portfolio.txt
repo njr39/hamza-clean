@@ -1,0 +1,5 @@
+# Hamza portfolio folder
+# Put the full path of the folder that holds images and videos of your work on the first line below,
+# for example your Google Drive for desktop folder:
+#   ~/Library/CloudStorage/GoogleDrive-YOUR-EMAIL/My Drive/Portfolio
+# Leave it empty to use the portfolio folder inside this folder. Restart the brain after changing it.

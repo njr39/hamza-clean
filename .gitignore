@@ -1,4 +1,4 @@
-# ---- added by repo-setup (whitelist: code only) ----
+# ---- added by repo-setup (whitelist: code + what the agents need) ----
 /*
 !/.gitignore
 !/package.json
@@ -8,19 +8,28 @@
 !/*.html
 !/*.json
 !/README*.txt
+!/portfolio.txt
+!/projects.txt
 !/src/
 !/scripts/
 !/skills/
 !/assets/
 !/vendor/
+!/contracts/
+!/knowledge/
+knowledge/library/
 node_modules/
 .env
 .env.*
+.cerebro*
+.hamza*
 *.bak
 *.pem
 *.key
 *.tgz
+*.zip
 *.log
+*.pdf
 .DS_Store
 *.mov
 *.MOV

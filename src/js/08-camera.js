@@ -1,10 +1,27 @@
   /* ================= CAMERA: drag orbit, zoom, spring ================= */
   var dragging=false,lx=0,ly=0,idleT=0,pinch=0,downX=0,downY=0,camMom={t:0,p:0},lastMoveT=0,lastAudioMoveT=0,touchPoints={},touchPinched=false;
+  var nodeDragCode=null,downT=0,bnDragPlane=GL_OK?new THREE.Plane():null,bnDragPt=GL_OK?new THREE.Vector3():null,bnDragN=GL_OK?new THREE.Vector3():null;   // v1.0 elastic: node grab-and-drag, layered on top of the existing camera-orbit drag below
+  function bnPickNode(e){   // same precedence as pick() below: an environment hit always wins over a node
+    mouse.x=e.clientX/innerWidth*2-1;mouse.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(mouse,camera);
+    try{if(envPickAt(raycaster))return null;}catch(_){}
+    var hit=raycaster.intersectObjects(pickables,false)[0];
+    if(!hit||hit.object.userData.media!=null||!hit.object.userData.code)return null;
+    return hit.object.userData.code;
+  }
   if(GL_OK){
     var cv=$("gl");
     cv.addEventListener("pointerdown",function(e){
       cancelCameraWarp("pointer-down");try{envFilmStop();}catch(_){}
       lastAudioMoveT=performance.now();
+      if(window.Elastic&&Elastic.enabled&&!e.ctrlKey&&!e.metaKey){
+        var bnCode=bnPickNode(e);
+        if(bnCode&&nodes[bnCode]&&(nodes[bnCode].group||bnCode==="KR")){
+          nodeDragCode=bnCode;downX=e.clientX;downY=e.clientY;downT=performance.now();
+          if(bnCode==="KR")bnDragPt.copy(coreGroup.position);else nodes[bnCode].group.getWorldPosition(bnDragPt);
+          camera.getWorldDirection(bnDragN);bnDragPlane.setFromNormalAndCoplanarPoint(bnDragN,bnDragPt);
+          try{cv.setPointerCapture(e.pointerId);}catch(_){}cv.classList.add("drag");userInput();return;
+        }
+      }
       if(e.pointerType==="touch"){
         if(!Object.keys(touchPoints).length)touchPinched=false;
         touchPoints[e.pointerId]={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY};
@@ -17,6 +34,11 @@
     });
     cv.addEventListener("pointermove",function(e){
       mouse.x=e.clientX/innerWidth*2-1;mouse.y=-(e.clientY/innerHeight)*2+1;
+      if(nodeDragCode){
+        raycaster.setFromCamera(mouse,camera);
+        if(raycaster.ray.intersectPlane(bnDragPlane,bnDragPt)){if(nodeDragCode==="KR")Elastic.grab("KR",bnDragPt);else{orbit.updateMatrixWorld();Elastic.grab(nodeDragCode,orbit.worldToLocal(bnDragPt.clone()));}}
+        return;
+      }
       if(e.pointerType==="touch"&&touchPoints[e.pointerId]){
         touchPoints[e.pointerId].x=e.clientX;touchPoints[e.pointerId].y=e.clientY;
         var ids=Object.keys(touchPoints);
@@ -49,9 +71,18 @@
       if(allowPick&&wasOnly&&!touchPinched&&Math.hypot(e.clientX-p.startX,e.clientY-p.startY)<5)pick(e);
       touchPinched=false;return true;
     }
-    cv.addEventListener("pointerup",function(e){if(endTouchPointer(e,true))return;dragging=false;cv.classList.remove("drag");try{if(window.CerebroSpaceAudio)window.CerebroSpaceAudio.endTouchDrag();}catch(_){}if(performance.now()-lastMoveT>90){camMom.t=0;camMom.p=0;}camMom.t=Math.max(-2.4,Math.min(2.4,camMom.t));camMom.p=Math.max(-1.6,Math.min(1.6,camMom.p));
+    cv.addEventListener("pointerup",function(e){
+      if(nodeDragCode){
+        var bnCode=nodeDragCode;nodeDragCode=null;cv.classList.remove("drag");try{cv.releasePointerCapture(e.pointerId);}catch(_){}
+        Elastic.release(bnCode);
+        if(Math.hypot(e.clientX-downX,e.clientY-downY)<5&&performance.now()-downT<150){showDetail(bnCode);ripple(bnCode);if(nodes[bnCode])nodes[bnCode].pulse=1;tick(bnCode);}
+        return;
+      }
+      if(endTouchPointer(e,true))return;dragging=false;cv.classList.remove("drag");try{if(window.CerebroSpaceAudio)window.CerebroSpaceAudio.endTouchDrag();}catch(_){}if(performance.now()-lastMoveT>90){camMom.t=0;camMom.p=0;}camMom.t=Math.max(-2.4,Math.min(2.4,camMom.t));camMom.p=Math.max(-1.6,Math.min(1.6,camMom.p));
       if(Math.hypot(e.clientX-downX,e.clientY-downY)<5)pick(e);});
-    cv.addEventListener("pointercancel",function(e){if(endTouchPointer(e,false)){camMom.t=0;camMom.p=0;return;}dragging=false;cv.classList.remove("drag");try{if(window.CerebroSpaceAudio)window.CerebroSpaceAudio.endTouchDrag();}catch(_){}});
+    cv.addEventListener("pointercancel",function(e){
+      if(nodeDragCode){var bnCode=nodeDragCode;nodeDragCode=null;cv.classList.remove("drag");Elastic.release(bnCode);return;}
+      if(endTouchPointer(e,false)){camMom.t=0;camMom.p=0;return;}dragging=false;cv.classList.remove("drag");try{if(window.CerebroSpaceAudio)window.CerebroSpaceAudio.endTouchDrag();}catch(_){}});
     cv.addEventListener("wheel",function(e){e.preventDefault();try{envFilmStop();}catch(_){}if(mode!=="free"){closeCard();goFree();}userInput();if(HZORB){HZORB.r=Math.min(40,Math.max(3,HZORB.r+e.deltaY*.01));return;}cam.tRadius=Math.min(MAXR,Math.max(11,cam.tRadius+e.deltaY*.02));},{passive:false});
     addEventListener("resize",function(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(window.__bgFit)try{__bgFit();}catch(e){}PHONE_W=innerWidth<640;MAXR=Math.max(70,baseRadius()*1.7);cam.tRadius=initialRadius();if(composer)composer.setSize(innerWidth,innerHeight);if(bokeh)bokeh.uniforms.aspect.value=camera.aspect;if(gloves)gloves.resize();});
   }

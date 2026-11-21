@@ -13,6 +13,19 @@ export const WORLD_FILE = process.env.CEREBRO_WORLD_FILE || "world.json";
 const PALETTES = { atrium: ["#5ee1ff", "#ffb454"], ember: ["#ff8a3d", "#ff5a64"], ice: ["#dff6ff", "#5ee1ff"], gold: ["#ffd27a", "#b8862e"], mono: ["#eaf0ff", "#8d9ab5"], jade: ["#59f0a0", "#2fa37a"], ocean: ["#4f9dff", "#223C73"], eea: ["#b79aff", "#ffc4ab"] };
 const SHAPES = ["lattice", "rings", "crystal", "particles"];
 const MAX_BODY = 64 * 1024;
+// v1.4 Tarek, 21 Nov 2026: Hamza's own technical KB (Technical Translator & Educator protocol) -- workspace/_kb
+// for the lookup table + architecture map + reference summaries, src/js + src/css for inspecting the live UI.
+const KB_DIR = path.resolve(process.env.CEREBRO_WORK || "workspace", "_kb");
+const SRC_JS_DIR = path.resolve("src/js");
+const SRC_CSS_DIR = path.resolve("src/css");
+function kbFiles() {
+  const out = [];
+  (function walk(dir) {
+    let entries; try { entries = readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) { const p2 = path.join(dir, e.name); if (e.isDirectory()) walk(p2); else if (/\.(md|json)$/i.test(e.name)) out.push(p2); }
+  })(KB_DIR);
+  return out;
+}
 
 export const ENV_DIR = process.env.CEREBRO_ENV_DIR || "vendor/env";
 // v1.26 an environment can carry its own scene (vendor/env/<id>.js) and workflow (vendor/env/<id>.workflow.json), built by Banna or Wasla
@@ -90,8 +103,10 @@ export function makeHamza(ctx) {
     if (e.type === "proposal_ready" && proposals.has(e.id)) proposals.get(e.id).plan = e.plan;
   }
 
+  // v1.5 Tarek, 21 Nov 2026: every waiting job says whose work it is (Grandy, the auditor, is never an owner)
+  const chainOwners = (h) => (h.agents || []).filter((c) => c !== "GD").map((c) => { const x = ctx.roster.agents.find((r) => r.code === c); return x ? `${x.code} ${x.name}` : c; });
   const waitingList = () => [...ctx.held.entries()].reverse().map(([chainId, h]) => ({
-    chain_id: chainId, task: clip(h.task, 160), pages: h.deck ? h.deck.pages : null, deck_ready: !!h.deck,
+    chain_id: chainId, owners: chainOwners(h), task: clip(h.task, 160), pages: h.deck ? h.deck.pages : null, deck_ready: !!h.deck,
     client: h.deck && h.deck.deck.client ? h.deck.deck.client.name : null, suggested_email: ctx.recipientsFromBrief(h.task) }));
 
   function plainStatus() {
@@ -216,15 +231,31 @@ export function makeHamza(ctx) {
     if (!fresh.length) return; fresh.forEach((f) => told.add(f.key));
     ctx.send({ type: "audit", say: fresh.map((f) => f.text).join(" "), flags: fresh.map((f) => f.text) }); } catch {} }, 60e3).unref();
 
+  // v1.4 Tarek, 21 Nov 2026: "keep all agents' records clear and visible since day one" -- parses the agent's
+  // permanent memory file (deliverables/_memory/<CODE>.md, never trimmed, built by brain.mjs's appendMemory /
+  // the one-off backfill) into the same shape the Crew card already renders, so the stage can show the WHOLE
+  // history on request instead of only the last 15 tasks kept in the in-memory ledger.
+  function parseMemoryEntries(raw) {
+    if (!raw) return [];
+    return raw.split(/\n(?=###\s)/).map((b) => b.trim()).filter(Boolean).map((b) => {
+      const when = (b.match(/^###\s*(.+)$/m) || [, ""])[1].trim();
+      const task = (b.match(/\nTask:\s*([\s\S]*?)(?:\nDid:|$)/) || [, ""])[1].trim();
+      const did = (b.match(/\nDid:\s*([\s\S]*)$/) || [, ""])[1].trim();
+      return { when, task: clip(task, 200), found: clip(did, 300) };
+    }).reverse(); // newest first, matching the "recent" ordering below
+  }
   // ---------- v1.23 one agent's page: role, now, past tasks and numbers ----------
-  function crew(code) {
+  function crew(code, opts = {}) {
     const a = ctx.roster.agents.find((x) => x.code === code || x.name.toLowerCase() === String(code || "").toLowerCase()); if (!a) return null;
     const st = ctx.stats ? (ctx.stats()[a.code] || null) : null, now = open.get(a.code);
     const mine = tasks.filter((t) => t.code === a.code && !String(t.chain || "").startsWith("ROLL-")).slice(-15).reverse();
     const cs = ctx.contractSummary ? ctx.contractSummary(a) : {};
+    let fullHistory = null;
+    if (opts.full && ctx.readMemoryFile) { try { fullHistory = parseMemoryEntries(ctx.readMemoryFile(a.code)); } catch { fullHistory = []; } }
     return { code: a.code, name: a.name, role: a.role, summary: cs.summary || null, delivers: cs.delivers || [],
       now: now ? { task: clip(now.task, 240), since: now.start, steps: now.steps.slice(-6) } : null,
       recent: mine.map((t) => ({ task: clip(t.task, 200), state: t.state, finished: t.end, found: firstLine(t.result), files: t.files.slice(0, 4), chain: t.chain })),
+      fullHistory,
       numbers: st ? { tasks: st.tasks, done: st.done, blocked: st.blocked, approved: st.approved, sent_back: st.sentBack, approval_rate: st.approvalRate, avg_minutes: st.avgMs ? Math.round(st.avgMs / 6000) / 10 : null, last: st.lastAt, days: st.days } : null,
       say: `${a.name}, ${a.role}. ${now ? `Working now on: ${clip(now.task, 120)}.` : "Not working right now."} ${mine.length ? `Last: ${clip(mine[0].task, 100)} (${mine[0].state}).` : "No tasks yet."}` };
   }
@@ -284,8 +315,18 @@ export function makeHamza(ctx) {
       if (ctx.gcal && ctx.gcal.state().linked) try { const g = await ctx.gcal.events(mb.date, 1); mb.google_today = g; if (g.length) mb.say += ` On your Google calendar today: ${g.slice(0, 4).map((e) => `${e.time || "all day"} ${e.title}`).join("; ")}.`; } catch {}
       return mb; },
     crew: ({ agent }) => { const a = agentBy(agent); if (!a) return { error: `No agent called ${agent}` }; return crew(a.code); },
-    stage_state: () => { const st = ctx.stageState ? ctx.stageState() : null; if (!st || !st.at) return { say: "No stage is open right now, or it has not reported yet." };
-      const open = st.panels.filter((p) => p.state !== "hidden"); return { ...st, say: open.length ? "Open on the stage: " + open.map((p) => `${p.title}${p.state === "min" ? " (minimised)" : ""}${p.focus ? " (in front)" : ""}`).join(", ") : "Nothing is open on the stage." }; },
+    // v1.5 Tarek, 21 Nov 2026: asks the open screens for a fresh report first, and includes the 3D stage itself (nodes, worlds, overlaps)
+    stage_state: async () => { let st = null; try { st = ctx.requestStageState ? await ctx.requestStageState() : (ctx.stageState ? ctx.stageState() : null); } catch { st = ctx.stageState ? ctx.stageState() : null; }
+      if (!st || !st.at) return { say: "No stage is open right now, or it has not reported yet." };
+      const open = st.panels.filter((p) => p.state !== "hidden"), sn = st.snap || null, parts = [];
+      parts.push(open.length ? "Open on the stage: " + open.map((p) => `${p.title}${p.state === "min" ? " (minimised)" : ""}${p.focus ? " (in front)" : ""}`).join(", ") + "." : "No panels are open.");
+      if (sn) { if (sn.view && sn.view.scene) parts.push(`Scene: ${sn.view.scene}${sn.view.focus ? `, focused on ${sn.view.focus}` : ""}.`);
+        const busy = (sn.nodes || []).filter((n) => n.state && n.state !== "idle"); if (busy.length) parts.push("Agents active: " + busy.map((n) => `${n.code} (${n.state})`).join(", ") + ".");
+        if (sn.envs && sn.envs.length) parts.push(`${sn.envs.length} worlds on the stage: ${sn.envs.map((e) => e.name).join(", ")}.`);
+        parts.push(sn.overlaps && sn.overlaps.length ? "Overlapping: " + sn.overlaps.map((o) => `${o.a} and ${o.b} (by ${o.overlap_by})`).join("; ") + "." : "No worlds overlap.");
+        if (sn.open && sn.open.agent_chat) parts.push(`Chat open with ${sn.open.agent_chat}.`); }
+      const age = Math.round((Date.now() - Date.parse(st.at)) / 1000);
+      return { ...st, reported_seconds_ago: age, say: parts.join(" ") + (age > 30 ? ` (last report ${age} s ago; the stage may be closed.)` : "") }; },
     inbox: () => { const box = (ctx.inbox || []).slice(0, 8).map((it, i) => it.attachment && it.attachment.text ? { ...it, attachment: { ...it.attachment, text: it.attachment.text.slice(0, i ? 400 : 6000) } } : it); return { items: box, say: box.length ? `${box.length} message${box.length === 1 ? "" : "s"} from Tarek on the stage; newest: ${clip(box[0].text || (box[0].attachment && box[0].attachment.name) || "", 160)}` : "Nothing typed or attached on the stage yet." }; },
     read_prd: ({ part }) => { const prd = ctx.intake && ctx.intake.current(); if (!prd) return { error: "No PRD is attached. Tarek can attach one with the Attach PRD button on the stage." };
       const n = Math.max(0, Number(part) || 0), size = 12000; const chunk = prd.text.slice(n * size, (n + 1) * size);
@@ -305,20 +346,70 @@ export function makeHamza(ctx) {
         const body = prd.text.length > 40000 ? prd.text.slice(0, 40000) + "\n[PRD continues; full text saved at " + prd.dir + "/PRD.txt]" : prd.text;
         const full = `${task}\n\nThis brief comes with a PRD Tarek attached on the stage: "${prd.name}". Hamza already asked Tarek the open questions; his answers are in the lines above. ` +
           `Karsa: pick the team for it. If the PRD needs a specialist the team does not have, name it in your plan as a sub-agent to copy from the closest agent's workflow; Tarek approves new sub-agents through Hamza before they go live.\n\n--- PRD: ${prd.name} ---\n${body}\n--- END PRD ---`;
+        ctx.logHamza?.(`Hamza gave Karsa (PRD "${prd.name}") this brief: ${task}`);
         ctx.runBrief({ task: full, project: project || null, client: client || null }); ctx.intake.handed(clip(task, 300));
         return { started: "brief", prd: prd.name, say: `The PRD and your answers went to Karsa. He is choosing the team now; watch it on the stage.` };
       }
-      if (!a) { ctx.runBrief({ task, project: project || null, client: client || null }); return { started: "brief", say: wa ? "Brief sent to Karsa. The team is working on the stage now; message me 'status' anytime and I'll tell you where it is." : "Brief sent to Karsa. He is choosing the team now; you can watch it on the stage." }; }
+      if (!a) { ctx.logHamza?.(`Hamza gave Karsa (brief, no agent named) this task: ${task}`); ctx.runBrief({ task, project: project || null, client: client || null }); return { started: "brief", say: wa ? "Brief sent to Karsa. The team is working on the stage now; message me 'status' anytime and I'll tell you where it is." : "Brief sent to Karsa. He is choosing the team now; you can watch it on the stage." }; }
       const t = sub ? `You are working as ${sub.name}, a sub-agent copied from your workflow${sub.env ? ` for the ${sub.env} environment` : ""}. Role: ${sub.role}\n\n${task}` : task;
+      ctx.logHamza?.(`Hamza gave ${sub ? sub.name : a.name} (${sub ? sub.parent : a.code}) this task: ${t}`);
       ctx.runChain({ agents: [a.code, "GD"], task: t, project: project || null, assign: [t, "Audit this work against what done looks like and the locked elements. Pass it or send it back with a written note."] });
       return { started: a.code, say: `${sub ? sub.name : a.name} is on it, then Grandy checks it. It will wait for you at the end.` };
     },
     ask_agent: async ({ agent, question }) => {
       const a = agentBy(agent); if (!a) return { error: `No agent called ${agent}` }; if (!String(question || "").trim()) return { error: "The question is empty" };
+      ctx.logHamza?.(`Hamza asked ${a.name} (${a.code}) directly: ${question}`);
       const run = ctx.runTask({ agentCode: a.code, task: `Tarek asks you directly. Answer in three sentences or fewer. Do no other work.\n\n${question}`, receiver: "Tarek", chainId: `ASK-${Date.now()}`, step: null });
       const r = await Promise.race([run, new Promise((res) => setTimeout(() => res("timeout"), ctx.STUB ? 5000 : 100000))]);
       if (r === "timeout") return { say: `${a.name} is still thinking. The answer will show on the stage.` };
+      if (r) ctx.logHamza?.(`${a.name} (${a.code}) answered Hamza: ${r.output}`);
       return r ? { say: clip(r.output, 900) } : { error: `${a.name} could not answer. Check the blocked list.` };
+    },
+    // ---------- v1.4 Tarek, 21 Nov 2026: Technical Translator & Educator protocol ----------
+    // Hamza translates Tarek's plain-language description into the exact term/file before acting on it, and never
+    // dispatches a build task to Wasla/Banna without a Contract Section 4 record (revision, locked elements, done
+    // criteria, assumptions) -- that's what these three tools are for.
+    kb_lookup: ({ topic }) => {
+      const q = String(topic || "").trim(); if (!q) return { error: "Say what you're looking up, in a few words." };
+      const qLower = q.toLowerCase(), hits = [];
+      for (const file of kbFiles()) {
+        let text; try { text = readFileSync(file, "utf8"); } catch { continue; }
+        text.split("\n").forEach((line, i) => { if (line.toLowerCase().includes(qLower)) hits.push({ file: path.relative(process.cwd(), file), line: i + 1, text: clip(line.trim(), 220) }); });
+      }
+      if (!hits.length) return { found: false, say: `Nothing in the KB matches "${q}" yet. Treat this as new ground -- ask Tarek what he means rather than guessing a file or a term.` };
+      const top = hits.slice(0, 8);
+      return { found: true, matches: top, say: top.slice(0, 3).map((h) => `${h.file}: ${h.text}`).join(" | ") };
+    },
+    inspect_ui_component: ({ component_name }) => {
+      const q = String(component_name || "").trim(); if (!q) return { error: "Say which component, function, selector or uniform to inspect." };
+      const qLower = q.toLowerCase(), hits = [];
+      for (const dir of [SRC_JS_DIR, SRC_CSS_DIR]) {
+        let names; try { names = readdirSync(dir); } catch { continue; }
+        for (const name of names) {
+          if (!/\.(js|css)$/i.test(name)) continue;
+          const fp = path.join(dir, name); let text; try { text = readFileSync(fp, "utf8"); } catch { continue; }
+          text.split("\n").forEach((line, i) => { if (line.toLowerCase().includes(qLower)) hits.push({ file: path.relative(process.cwd(), fp), line: i + 1, text: clip(line.trim(), 300) }); });
+        }
+      }
+      if (!hits.length) return { found: false, say: `I don't see "${q}" anywhere in src/js or src/css. Don't describe a fix for it to Tarek as if it already exists -- ask him what he means, or say it needs checking with Wasla/Banna first.` };
+      const top = hits.slice(0, 6);
+      return { found: true, matches: top, say: top.map((h) => `${h.file}:${h.line}`).join(", ") };
+    },
+    dispatch_with_contract: ({ agent, task_summary, done_criteria, locked_elements, assumptions, revision }) => {
+      const sub = agent ? subBy(agent) : null, a = agent ? (sub ? ctx.roster.agents.find((x) => x.code === sub.parent) : agentBy(agent)) : null;
+      if (!a) return { error: `No agent called ${agent}. Ask for the agents list.` };
+      const summary = String(task_summary || "").trim(); if (!summary) return { error: "Say what the task is, in one or two sentences." };
+      const doneList = [].concat(done_criteria || []).filter(Boolean), lockedList = [].concat(locked_elements || []).filter(Boolean), assumeList = [].concat(assumptions || []).filter(Boolean);
+      if (!doneList.length) return { error: "Done criteria are required -- Grandy sends this back without them. Say what counts as finished, as one or more exact, checkable lines." };
+      if (!lockedList.length) return { error: "Locked elements are required -- say what must NOT change (palette, fonts, the four master spheres, the approval rule, etc.)." };
+      const rev = revision ? String(revision) : "Rev 1 of 1";
+      const t = (sub ? `You are working as ${sub.name}, a sub-agent copied from your workflow${sub.env ? ` for the ${sub.env} environment` : ""}. Role: ${sub.role}\n\n` : "") +
+        `${summary}\n\nCONTRACT SECTION 4 (for Grandy's audit):\nRevision: ${rev}\nLocked elements (do not change):\n` + lockedList.map((x) => `- ${x}`).join("\n") +
+        `\nDone criteria (exact, checkable):\n` + doneList.map((x) => `- ${x}`).join("\n") +
+        (assumeList.length ? `\nLabelled assumptions:\n` + assumeList.map((x) => `- ${x}`).join("\n") : "");
+      ctx.logHamza?.(`Hamza dispatched ${sub ? sub.name : a.name} (${sub ? sub.parent : a.code}) with a Contract Section 4 job record: ${summary}`);
+      ctx.runChain({ agents: [a.code, "GD"], task: t, assign: [t, "Audit this work against the written done criteria and the locked elements above. Pass it or send it back with a written note naming exactly what's missing."] });
+      return { started: a.code, say: `${sub ? sub.name : a.name} is on it with a full contract record, then Grandy checks it against the exact done criteria.` };
     },
     roll_call: () => { ctx.runRollCall(); return { say: "Roll call started. All agents will answer, six at a time." }; },
     prepare_approval: ({ chain_id, email_to }) => {
@@ -336,11 +427,20 @@ export function makeHamza(ctx) {
       log({ tool: "confirm_approval", chain_id: p.chainId, to: p.to, owner_words });
       return { say: `Approved by Tarek.${p.to.length ? ` Emailing ${p.to.join(" and ")} now.` : ""}` };
     },
-    send_back: ({ chain_id, note }) => {
-      const list = waitingList(); const w = chain_id ? list.find((x) => x.chain_id === chain_id) : list[0];
-      if (!w) return { error: "Nothing is waiting to send back." }; if (!String(note || "").trim()) return { error: "A send-back needs a note." };
-      ctx.decide({ chainId: w.chain_id, decision: "send_back", note: String(note).trim() });
-      return { say: `Sent back with: "${clip(note, 160)}". The team is reworking it.` };
+    // v1.5 Tarek, 21 Nov 2026: send_back never guesses. It used to rerun "whatever is newest" when no chain was named, which sent
+    // Banna's 3D tether fix into Wasla's UI chain. Now it needs the agent AND the job, checks the job is that agent's work, and on any
+    // mismatch changes nothing and returns every reviewable job with its owners so the right one can be picked.
+    send_back: ({ agent_code, job_id, chain_id, note }) => {
+      const reviewable = () => [...ctx.held.entries()].reverse().map(([id, h]) => ({ job_id: id, owners: chainOwners(h), task: clip(h.task, 120) }));
+      const jid = String(job_id || chain_id || "").trim(), who = String(agent_code || "").trim();
+      if (!jid || !who) return { error: "send_back needs both agent_code and job_id. Nothing was sent back. Pick the job from the list.", reviewable: reviewable() };
+      const a = agentBy(who); if (!a) return { error: `No agent called ${who}. Nothing was sent back.`, reviewable: reviewable() };
+      const h = ctx.held.get(jid); if (!h) return { error: `Job ${jid} is not waiting for review. Nothing was sent back.`, reviewable: reviewable() };
+      if (!(h.agents || []).includes(a.code)) return { error: `Job ${jid} is not ${a.name}'s work: it belongs to ${chainOwners(h).join(", ") || "no one on the roster"}. Nothing was sent back. If ${a.name} has work to redo that is not in this list, give it as a new task with dispatch_with_contract.`, reviewable: reviewable() };
+      if (!String(note || "").trim()) return { error: "A send-back needs a note." };
+      ctx.logHamza?.(`Hamza sent ${a.name}'s job ${jid} back: ${note}`);
+      ctx.decide({ chainId: jid, decision: "send_back", note: String(note).trim() });
+      return { say: `Sent ${a.name}'s job back with: "${clip(note, 160)}". ${a.name} is reworking it.` };
     },
     propose_change: (a) => propose(a),
     prepare_change: ({ proposal_id }) => {
