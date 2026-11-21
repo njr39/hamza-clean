@@ -65,13 +65,13 @@
   function bnFibreMaterial(hue){
     var m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
       uniforms:{uTime:{value:0},uMotion:{value:REDUCED?0:1},uState:{value:0},uDim:{value:.55},uSpeed:{value:.16},uCount:{value:1},uPulse:{value:.45},uDir:{value:1},
-        uColor:{value:new THREE.Color(hue||0x5ee1ff)},uPulseColor:{value:new THREE.Color(0xe6f6ff)},uAlert:{value:new THREE.Color(0xffb454)},uSway:{value:new THREE.Vector3()},uEndOffset:{value:new THREE.Vector3()},uGain:{value:1.6},uPhase:{value:Math.random()*6.28}},
+        uColor:{value:new THREE.Color(hue||0x5ee1ff)},uPulseColor:{value:new THREE.Color(0x8ce6ff)},uAlert:{value:new THREE.Color(0xffb454)},uSway:{value:new THREE.Vector3()},uEndOffset:{value:new THREE.Vector3()},uGain:{value:1.6},uCap:{value:.9},uPhase:{value:Math.random()*6.28}},
       // v1.47 (Banna, 19 Nov 2026, Tarek's live prompt): TIP LOCK. uEndOffset is the live gap between the node's resting spot and where it is now; it is
       // weighted by pow(uv.x,1.35), so the core end never moves and the node end follows the node exactly, with the middle flexing elastically. uSway keeps only the camera trail.
       vertexShader:"uniform vec3 uSway,uEndOffset;uniform float uTime,uPhase,uMotion;varying vec2 vUv;varying vec3 vW;varying vec3 vN;void main(){vUv=uv;float b=sin(uv.x*3.14159);float t=uTime*uMotion;"+
         "vec3 p=position+uSway*b+uEndOffset*pow(uv.x,1.35)+vec3(sin(t*.7+uPhase),cos(t*.53+uPhase*1.3),sin(t*.61+uPhase*.7))*.045*b;"+
         "vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}",
-      fragmentShader:"uniform float uTime,uMotion,uState,uDim,uSpeed,uCount,uPulse,uDir,uPhase,uGain;uniform vec3 uColor,uPulseColor,uAlert;varying vec2 vUv;varying vec3 vW;varying vec3 vN;"+
+      fragmentShader:"uniform float uTime,uMotion,uState,uDim,uSpeed,uCount,uPulse,uDir,uPhase,uGain,uCap;uniform vec3 uColor,uPulseColor,uAlert;varying vec2 vUv;varying vec3 vW;varying vec3 vN;"+
         "float bnSt(float s){return step(s-.5,uState)*step(uState,s+.5);}"+
         "void main(){float x=vUv.x;float t=uTime*uMotion;float ends=smoothstep(0.,.03,x)*(1.-smoothstep(.97,1.,x));"+
         "float q=bnSt(1.);float hold=bnSt(3.);float blk=bnSt(4.);float bed=1.;"+
@@ -85,7 +85,8 @@
         "float nv=clamp(abs(dot(normalize(vN),normalize(cameraPosition-vW))),0.,1.);"+
         "float ge=abs(dx)-.06;float edge=blk*exp(-ge*ge/.0005);"+               // v1.40 blocked: the two broken ends at the gap glow in the alert colour
         "vec3 c=uColor*bed*(.35+.75*nv)+mix(uColor,uPulseColor,.65)*pulse*2.4+uAlert*(bead*1.8+edge*1.6);"+   // v1.40: the fibre is always the agent's hue; only the bead and the broken ends carry amber or red
-        "c*=uGain;float a=clamp((bed*.5+pulse+bead+edge)*ends*uDim*(.7+.3*uGain),0.,1.);gl_FragColor=vec4(c,a);}"});   // v1.47: emissive gain 1.6 and a higher alpha floor, so the fibre reads sharp against the obsidian void
+        "c*=uGain;float mx=max(max(c.r,c.g),c.b);c*=min(1.,uCap/max(mx,.0001));"+   // v1.5 Tarek, 21 Nov 2026: hue-keeping cap. The brightest channel stops at uCap, so a cyan fibre stays cyan instead of clipping to white
+        "float a=clamp((bed*.5+pulse+bead+edge)*ends*uDim*(.7+.3*uGain),0.,1.);gl_FragColor=vec4(c,a);}"});   // v1.47: emissive gain 1.6 and a higher alpha floor, so the fibre reads sharp against the obsidian void
     m.userData.bnHue=hue||0x5ee1ff;bnLiveMats.push(m);return m;
   }
   // setState calls this. hue is the agent's own colour.

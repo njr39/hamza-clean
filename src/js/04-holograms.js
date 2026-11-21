@@ -56,16 +56,23 @@
     s.scale.set(size,size,1);return s;
   }
   function labelSprite(name,code){
+    // v1.50 (21 Nov 2026, Banna, Tarek's live prompt): every name sits on a frosted obsidian pill (rgba(8,12,22,.58), 1px top specular edge) so it stays crisp over any geometry or grid line; a second child sprite carries the agent-coloured accent ring, shown only when the agent is active or hovered (18-render-loop.js)
     var c=document.createElement("canvas");c.width=512;c.height=160;var g=c.getContext("2d");
-    var cx=16,cy=80,rad=74,rg=g.createRadialGradient(cx,cy,18,cx,cy,rad);
-    rg.addColorStop(0,"rgba(5,9,14,.65)");rg.addColorStop(.65,"rgba(5,9,14,.48)");rg.addColorStop(1,"rgba(5,9,14,0)");
-    g.fillStyle=rg;g.fillRect(0,0,512,160);
-    g.shadowColor="rgba(5,9,14,.95)";g.shadowBlur=16;g.shadowOffsetY=2;
+    g.font="500 56px Vonca,GE,sans-serif";var nw=g.measureText(name).width;g.font="28px 'JetBrains Mono',ui-monospace,monospace";var cw=g.measureText(code).width;
+    var px=6,py=34,ph=92,pw=Math.min(500,52+nw+18+cw+22-px);
+    g.fillStyle="rgba(8,12,22,.58)";roundRect(g,px,py,pw,ph,ph/2);g.fill();
+    var sg=g.createLinearGradient(0,py,0,py+ph);sg.addColorStop(0,"rgba(255,255,255,.34)");sg.addColorStop(.12,"rgba(255,255,255,.06)");sg.addColorStop(1,"rgba(255,255,255,0)");
+    g.save();roundRect(g,px+.5,py+.5,pw-1,ph-1,(ph-1)/2);g.lineWidth=1;g.strokeStyle=sg;g.stroke();g.restore();
+    g.shadowColor="rgba(5,9,14,.95)";g.shadowBlur=10;g.shadowOffsetY=2;
     g.fillStyle=acss(code);g.beginPath();g.arc(30,80,9,0,7);g.fill();
     g.fillStyle="#e2f1ff";g.font="500 56px Vonca,GE,sans-serif";g.textBaseline="middle";g.fillText(name,52,80);
-    var nw=g.measureText(name).width;g.fillStyle=acss(code);g.font="28px 'JetBrains Mono',ui-monospace,monospace";g.fillText(code,Math.min(440,52+nw+18),84);
+    g.fillStyle=acss(code);g.font="28px 'JetBrains Mono',ui-monospace,monospace";g.fillText(code,Math.min(440,52+nw+18),84);
     var t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;
-    var s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(3.2,1,1);return s;
+    var s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(3.2,1,1);
+    var c2=document.createElement("canvas");c2.width=512;c2.height=160;var g2=c2.getContext("2d");
+    g2.strokeStyle=acss(code);g2.lineWidth=3;roundRect(g2,px+1.5,py+1.5,pw-3,ph-3,(ph-3)/2);g2.stroke();
+    var t2=new THREE.CanvasTexture(c2);t2.minFilter=THREE.LinearFilter;
+    var rs=new THREE.Sprite(new THREE.SpriteMaterial({map:t2,transparent:true,opacity:0,depthWrite:false}));rs.position.z=.001;s.add(rs);s.userData.ring=rs;return s;
   }
   function roundRect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 

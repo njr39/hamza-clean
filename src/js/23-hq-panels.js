@@ -66,7 +66,7 @@
     if(w.moved&&w.x!=null)return hqPut(id,w.x,w.y);
     var k=HQ.order.filter(function(x){return HQ.st[x].open&&!HQ.st[x].moved;}).indexOf(id);if(k<0)k=0;
     var x=Math.max(leftCol,Math.min(right-want,(leftCol+right-want)/2))+k*26,y=band+k*26;el.style.left=Math.round(Math.min(x,innerWidth-want-E))+"px";el.style.top=Math.round(y)+"px";}
-  function hqFocus(id){var el=HQ.el[id];if(!el)return;HQ.z++;el.style.zIndex=HQ.z>60?(HQ.z=41):HQ.z;HQ.order=HQ.order.filter(function(x){return x!==id;});HQ.order.push(id);
+  function hqFocus(id){var el=HQ.el[id];if(!el)return;HQ.z++;el.style.zIndex=HQ.z>55?(HQ.z=41):HQ.z;HQ.order=HQ.order.filter(function(x){return x!==id;});HQ.order.push(id);
     Object.keys(HQ.el).forEach(function(k){HQ.el[k].classList.toggle("front",k===id);});hqReport();}
   function hqOpen(id,opts,who){if(!HQDEF[id])return false;if(hqSheet()&&$("hzw").classList.contains("show"))try{hzShow(false);}catch(e){}var el=HQ.el[id]||hqBuild(id),w=HQ.st[id];
     if(opts&&w.open&&JSON.stringify(opts)!==JSON.stringify(w.opts)&&(id==="project"||id==="crew"||id==="viewer"))w.hist.push(w.opts);if(w.hist.length>8)w.hist.shift();
@@ -206,7 +206,7 @@
 
   /* ---------- CREW ---------- */
   function rCrew(b,o){var code=o.code||(agents[0]&&agents[0].code);if(!code){b.innerHTML='<div class="empty">'+L("The team loads when the brain connects.","الفريق بيظهر لما الـ brain يتوصل.")+'</div>';return;}o.code=code;hqWait(b);
-    hqLoad("crew","code="+code).then(function(c){hqSub("crew",c.name+"  ·  "+c.role);var col="#"+(ACOL[c.code]||0x8d9ab5).toString(16).padStart(6,"0"),n=c.numbers||{},live=LIVE[c.code];
+    hqLoad("crew","code="+code+(o.full?"&full=1":"")).then(function(c){hqSub("crew",c.name+"  ·  "+c.role);var col="#"+(ACOL[c.code]||0x8d9ab5).toString(16).padStart(6,"0"),n=c.numbers||{},live=LIVE[c.code];
       var h='<div class="hqstrip">'+agents.map(function(a){return '<button type="button" class="'+(a.code===code?"on":"")+'" data-c="'+a.code+'"><i style="background:#'+(ACOL[a.code]||0x8d9ab5).toString(16).padStart(6,"0")+'"></i>'+hqE(a.name)+'</button>';}).join("")+'</div>';
       h+='<div class="hqagent" style="--ac:'+col+'"><div class="av">'+hqE(c.code)+'</div><div><b>'+hqE(c.name)+'</b><span>'+hqE(c.role)+'</span></div><button type="button" class="hqbtn" data-a="focus">'+L("Show on the stage","وريه على الشاشة")+'</button></div>';
       if(c.summary)h+='<p class="hqsum">'+hqE(c.summary)+'</p>';
@@ -216,9 +216,15 @@
       h+='<div class="hqlb">'+L("NOW","دلوقتي")+'</div>'+(c.now||live&&live.state==="working"?'<div class="hqnow"><i></i><div><b>'+hqE((c.now&&c.now.task)||(live&&live.task)||"")+'</b><small>'+hqE((live&&live.peek)||(c.now&&c.now.steps.slice(-1)[0])||"")+'</small></div></div>':'<div class="hqline">'+L("Not working right now.","مش شغال دلوقتي.")+'</div>');
       h+='<div class="hqkpis">'+[[n.tasks!=null?n.tasks:0,L("tasks","مهام")],[n.blocked||0,L("blocked","وقف")],[n.approval_rate==null?"—":Math.round(n.approval_rate*100)+"%",L("approved","اتوافق")],[n.avg_minutes==null?"—":n.avg_minutes+"m",L("avg time","متوسط الوقت")]].map(function(k){return '<div><b>'+k[0]+'</b><span>'+k[1]+'</span></div>';}).join("")+'</div>';
       if(n.days){var mx=Math.max(1,Math.max.apply(null,n.days));h+='<div class="hqspark" aria-label="'+L("Tasks per day, last 14 days","المهام في اليوم، آخر ١٤ يوم")+'">'+n.days.map(function(v){return '<i style="height:'+Math.max(6,v/mx*100)+'%;opacity:'+(v?1:.25)+'"></i>';}).join("")+'</div>';}
-      h+='<div class="hqlb">'+L("PAST TASKS","المهام اللي فاتت")+'</div>'+(c.recent.length?c.recent.map(function(t){return '<div class="hqtask '+t.state+'"><div><b>'+hqE(t.task)+'</b><small>'+hqE(t.state+"  ·  "+hqAgo(t.finished))+'</small>'+(t.found?'<p>'+hqE(t.found)+'</p>':"")+'</div></div>';}).join(""):'<div class="hqline">'+L("No tasks yet.","لسه مفيش مهام.")+'</div>');
-      b.innerHTML=h;b.querySelectorAll("[data-ans]").forEach(function(x){x.onclick=function(){rvOpen(x.getAttribute("data-ans"));};});b.querySelectorAll("[data-c]").forEach(function(x){x.onclick=function(){o.code=x.getAttribute("data-c");rCrew(b,o);hqReport();hqTell("opened the crew page of "+hqAgent(o.code),"crew");};});
+      var fullOn=!!(o.full&&c.fullHistory),list=fullOn?c.fullHistory:c.recent;
+      // v1.4 Tarek, 21 Nov 2026: "keep all agents' records clear and visible since day one" -- the toggle below
+      // swaps the capped 15-task ledger view for the agent's complete, never-trimmed memory file on request.
+      h+='<div class="hqlb">'+(fullOn?L("ALL TASKS, SINCE DAY ONE ("+list.length+")","كل المهام، من اليوم الأول ("+list.length+")"):L("PAST TASKS","المهام اللي فاتت"))+'</div>'+(list.length?list.map(function(t){return '<div class="hqtask '+(t.state||"done")+'"><div><b>'+hqE(t.task)+'</b><small>'+hqE(t.state?(t.state+"  ·  "+hqAgo(t.finished)):t.when)+'</small>'+(t.found?'<p>'+hqE(t.found)+'</p>':"")+'</div></div>';}).join(""):'<div class="hqline">'+L("No tasks yet.","لسه مفيش مهام.")+'</div>');
+      h+='<button type="button" class="hqbtn" data-a="'+(fullOn?"recenthist":"fullhist")+'">'+(fullOn?L("Show recent only","اعرض الأخير بس"):L("Show full history, since day one","اعرض كل التاريخ، من اليوم الأول"))+'</button>';
+      b.innerHTML=h;b.querySelectorAll("[data-ans]").forEach(function(x){x.onclick=function(){rvOpen(x.getAttribute("data-ans"));};});b.querySelectorAll("[data-c]").forEach(function(x){x.onclick=function(){o.code=x.getAttribute("data-c");o.full=false;rCrew(b,o);hqReport();hqTell("opened the crew page of "+hqAgent(o.code),"crew");};});
       b.querySelector('[data-a="focus"]').onclick=function(){try{focus(c.code);}catch(e){}};
+      var fh=b.querySelector('[data-a="fullhist"]');if(fh)fh.onclick=function(){o.full=true;rCrew(b,o);};
+      var rh=b.querySelector('[data-a="recenthist"]');if(rh)rh.onclick=function(){o.full=false;rCrew(b,o);};
       var on=b.querySelector(".hqstrip .on");if(on)try{on.scrollIntoView({block:"nearest",inline:"center"});}catch(e){}
     },function(e){hqFail(b,e);});}
 
@@ -384,7 +390,7 @@
       HQORDER.forEach(function(k){var w=HQ.st[k];if(!w)return;panels.push({id:k,title:L(HQLAB[k]?HQLAB[k][0]:k,""),state:w.open?(w.min?"min":"open"):"hidden",focus:w.open&&HQ.order[HQ.order.length-1]===k,detail:k==="project"&&w.open?HQ.el.project.querySelector(".tt b").textContent:k==="crew"&&w.open&&w.opts.code?hqAgent(w.opts.code):(w.opts&&w.opts.tab)||""});});
       try{[["pfw","الإذاعة والتلفزيون (showreel)"],["mdw","المحتوي الشيك (tarek)"]].forEach(function(x){var m=MW[x[0]];if(m)panels.push({id:x[0]==="pfw"?"showreel":"tarek",title:x[1],state:m.hidden?"hidden":(m.min?"min":"open")});});}catch(e){}
       panels.push({id:"live",title:"Live",state:$("live").classList.contains("min")?"min":"open"},{id:"hamza",title:"Hamza",state:$("hzw").classList.contains("show")?"open":"hidden"});
-      var pw=HQ.st.project;send({type:"stage_state",panels:panels,selected:{project:pw&&pw.open?pw.opts.id:null,agent:HQ.st.crew&&HQ.st.crew.open?HQ.st.crew.opts.code:(cardCode||null)}});},500);}
+      var pw=HQ.st.project,snap=null;try{snap=stSnap();}catch(_){}send({type:"stage_state",panels:panels,selected:{project:pw&&pw.open?pw.opts.id:null,agent:HQ.st.crew&&HQ.st.crew.open?HQ.st.crew.opts.code:(cardCode||null)},snap:snap});},500);}
   var hqTellT=0,hqTellQ=[];
   function hqTell(what,id){if(!HZ.conv)return;var lab=HQLAB[id]?HQLAB[id][0]:id,w=HQ.st[id],extra="";
     if(id==="project"&&w&&w.open)extra=": "+HQ.el.project.querySelector(".tt b").textContent+" ("+(HQ.el.project.querySelector(".sub").textContent||"")+")";if(id==="crew"&&w&&w.open&&w.opts.code)extra=": "+hqAgent(w.opts.code);

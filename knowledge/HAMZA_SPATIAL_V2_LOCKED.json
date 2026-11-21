@@ -1,0 +1,1691 @@
+{
+  "format": "HAMZA_SPATIAL_LOCKED_JSON",
+  "format_version": "1.0",
+  "lock": {
+    "algorithm": "SHA-256",
+    "payload_hash_sha256": "e3f812e5c2d7c75e34340b374e12dd2e1180804c9073714807a3fddbabd89a10",
+    "canonicalization": "UTF-8 JSON, sorted keys, compact separators, Unicode retained, applied to payload only",
+    "meaning": "Tamper-evident version reference only; this JSON is not encrypted, signed, or protected by filesystem authorization",
+    "approval_state": "AMENDED_BY_FOUNDER_2026_11_18",
+    "immutable_spec_version": true
+  },
+  "payload": {
+    "lock_metadata": {
+      "contract_id": "HAMZA-SPATIAL-V2.0-REVIEW-LOCK",
+      "title": "HAMZA Spatial Design System v2.0 | Locked Build Contract",
+      "project": "HAMZA Stage / NOJARA Studios",
+      "contract_version": "2.0.0-review.1",
+      "contract_state": "LOCKED_FOR_REVIEW",
+      "approval_status": "PENDING_EXPLICIT_USER_APPROVAL",
+      "production_status": "NOT_DEPLOYED",
+      "source_site_download_status": "NOT_DOWNLOADED_UNAVAILABLE",
+      "generated_on": "2026-11-17",
+      "language": "en",
+      "freeze_semantics": "Locked means this version is frozen with a checksum for handoff and diffing; it DOES NOT mean the owner has approved it or that code has been shipped.",
+      "change_control": {
+        "immutable_version": true,
+        "amendments_require_new_version": true,
+        "overwriting_current_version_disallowed": true,
+        "owner_approval_required_before_application": true,
+        "deployment_requires_separate_authorization": true
+      }
+    },
+    "evidence": {
+      "source_document": {
+        "name": "Hamza-Stage-Design-System-v1.25(1).pdf",
+        "pages": 47,
+        "date": "2026-11-16",
+        "basis": "user attachment reviewed in session",
+        "status": "SOURCE_VERIFIED_DOCUMENT",
+        "sections": {
+          "brand_font_color": [
+            3,
+            4,
+            5,
+            7
+          ],
+          "glass_geometry": [
+            6
+          ],
+          "layout": [
+            8
+          ],
+          "components": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "gestures": [
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "screens": [
+            21,
+            46
+          ],
+          "qa": [
+            47
+          ]
+        }
+      },
+      "prepared_review_outputs": [
+        {
+          "name": "HAMZA_Spatial_Design_System_v2.0_PROPOSED.pdf",
+          "pages": 35,
+          "status": "PROPOSED"
+        },
+        {
+          "name": "HAMZA_Screen_Atlas_v2.0_PROPOSED.pdf",
+          "pages": 15,
+          "status": "PROPOSED"
+        },
+        {
+          "name": "HAMZA_Spatial_Preview_v2.html",
+          "type": "interactive static visual preview",
+          "status": "LOCAL_PROTOTYPE_TESTED_2D_FALLBACK"
+        },
+        {
+          "name": "HAMZA_Spatial_v2.0_Review_Package.zip",
+          "type": "review package",
+          "status": "PREPARED_IN_PREVIOUS_CHECKPOINT"
+        }
+      ],
+      "target_preview_url": "https://thirty-nine-os-build-preview.nojara.chatgpt.site",
+      "site_content_verification": "NOT_VERIFIED",
+      "site_download": "FAILED_NOT_AVAILABLE",
+      "site_source_repository": "NOT_IDENTIFIED",
+      "critical_provenance_rule": "This JSON is not an export, reverse-engineering, audit, or download of the live preview site; it is the frozen proposed design and integration contract based on attached source materials."
+    },
+    "architectural_decisions": {
+      "keep": [
+        "one HAMZA identity",
+        "one launcher",
+        "one HAMZA chat/voice widget",
+        "live 3D agent sphere",
+        "NOJARA master mark",
+        "existing projects/crew/insights/calendar/tasks/references/media workflows",
+        "status semantics",
+        "Arabic/RTL and EN parity",
+        "separate KR assistant role"
+      ],
+      "replace": [
+        "one-size 88-94% opaque navy glass",
+        "fake metric depth from CSS z-index",
+        "tiny dense 11-13px body hierarchy",
+        "nonresponsive desktop shrinking",
+        "flat skeletal hand as primary rendered hand",
+        "gesture approval without confirmation"
+      ],
+      "spatial_pillars": [
+        {
+          "name": "volumetric_world",
+          "technical_renderer": "Three.js with WebGL/WebGL2 when available",
+          "elements": [
+            "sphere",
+            "agents",
+            "connectors",
+            "particles",
+            "lighting",
+            "scene occlusion"
+          ],
+          "required_is_real_3d": true
+        },
+        {
+          "name": "contextual_materials",
+          "technical_renderer": "DOM/CSS responsive glass with optional depth transforms",
+          "elements": [
+            "panels",
+            "dock",
+            "cards",
+            "modal sheets",
+            "voice transcript"
+          ],
+          "must_remain_accessible_dom": true
+        },
+        {
+          "name": "readability",
+          "rule": "Crisp high-contrast flat text on spatial layers; NEVER transparent or extruded paragraph text."
+        }
+      ],
+      "depth_model": {
+        "semantic_layers": [
+          "WORLD_3D",
+          "CONTEXT_GLASS",
+          "READING_SURFACE",
+          "CONTROL_CHROME",
+          "CRITICAL_CONFIRMATION"
+        ],
+        "css_z_index_not_metric_depth": true,
+        "scene_depth_requires_camera_and_occlusion": true,
+        "focus": {
+          "background_recede": "subtle",
+          "near_plane": "selected content",
+          "camera_movement": "bounded/user-initiated",
+          "reduced_motion": "static and accessible"
+        }
+      },
+      "material_profiles": {
+        "AMBIENT": {
+          "token": "material.ambient",
+          "used_by": [
+            "dock",
+            "launcher",
+            "low-density shortcuts"
+          ],
+          "contrast_overrides_required": true
+        },
+        "READING": {
+          "token": "material.reading",
+          "used_by": [
+            "projects",
+            "insights",
+            "crew",
+            "task board",
+            "text chat"
+          ],
+          "contrast_overrides_required": true
+        },
+        "CRITICAL": {
+          "token": "material.critical",
+          "used_by": [
+            "approval",
+            "access gate",
+            "destructive confirmation"
+          ],
+          "maximum_readability": true
+        },
+        "IMMERSIVE": {
+          "usage": "full-screen video and selected focus world",
+          "controls_available_and_accessible": true
+        }
+      },
+      "brand_identity": {
+        "english": [
+          "Vonca",
+          "JetBrains Mono for numeric"
+        ],
+        "arabic": "GE",
+        "wordmark": "JaapokkiSubtract only in approved HAMZA mark",
+        "logo_exact_asset_required": true,
+        "fallback_raster_from_pdf_is_not_master": true,
+        "role_boundary": "HAMZA is the operating environment; KR/Karsa is a distinct assistant role. Source page 21 core naming is unresolved and MUST NOT be silently rewritten."
+      },
+      "status_semantics": {
+        "on_track": {
+          "color_token": "cyan",
+          "word": "On track"
+        },
+        "waiting_on_owner": {
+          "color_token": "amber",
+          "word": "Waiting on 39"
+        },
+        "blocked": {
+          "color_token": "red",
+          "word": "Blocked"
+        },
+        "stale": {
+          "color_token": "textDim",
+          "word": "Stale"
+        },
+        "must_not_rely_on_color_alone": true
+      },
+      "palette_guard": {
+        "allowed_chrome_colors": [
+          "#05090e",
+          "#04060b",
+          "#eef4f7",
+          "#9fb3c2",
+          "#b4ddff",
+          "#5ee1ff",
+          "#3a6fb0",
+          "#ffb454",
+          "#ff7d86"
+        ],
+        "banned_ui_hue_families": [
+          "gold",
+          "cream",
+          "brown",
+          "tan",
+          "bright-green",
+          "royal-blue",
+          "purple",
+          "violet"
+        ],
+        "exception": "Unique agent identity hues may appear on individual agent 3D scene content, not system chrome."
+      },
+      "typography_model": {
+        "units": "CSS pixels for web, native point measurements must be separately validated on visionOS",
+        "never_transparent_body_text": true,
+        "responsive_values": {
+          "desktop": {
+            "display": 36,
+            "h1": 26,
+            "panelTitle": 20,
+            "cardTitle": 18,
+            "body": 16,
+            "caption": 13,
+            "meta": 12
+          },
+          "ipad": {
+            "display": 32,
+            "h1": 24,
+            "panelTitle": 20,
+            "cardTitle": 18,
+            "body": 16,
+            "caption": 13,
+            "meta": 12
+          },
+          "phone": {
+            "display": 28,
+            "h1": 22,
+            "panelTitle": 18,
+            "cardTitle": 17,
+            "body": 16,
+            "caption": 13,
+            "meta": 12
+          }
+        },
+        "arabic_min_body_css_px": 17,
+        "web_input_min_css_px": 16,
+        "text_line_height": 1.55,
+        "arabic_line_height": 1.7,
+        "requires_dynamic_type_testing": true
+      },
+      "responsive_layout": {
+        "breakpoints_css_px": {
+          "phone_max": 640,
+          "tablet_min": 641,
+          "tablet_max": 1100,
+          "desktop_min": 1101
+        },
+        "phone": {
+          "reference_sizes": [
+            "360x780",
+            "390x844",
+            "430x932"
+          ],
+          "dock": [
+            "Hamza",
+            "Panels",
+            "Menu"
+          ],
+          "gutter_css_px": 12,
+          "single_active_sheet": true,
+          "dock_height_css_px": 48,
+          "min_tap_target_css_px": 44,
+          "max_reading_columns": 1,
+          "sheet_bound": "below safe area and above dock; scroll inside",
+          "viewport_units": "dvh and env(safe-area-inset-*)"
+        },
+        "ipad_portrait": {
+          "reference_sizes": [
+            "820x1180",
+            "1024x1366"
+          ],
+          "dock": [
+            "Hamza",
+            "Panels",
+            "References",
+            "Menu"
+          ],
+          "gutter_css_px": 16,
+          "single_active_sheet": true,
+          "max_sheet_width_css_px": 640
+        },
+        "ipad_landscape": {
+          "layout": "compact desktop-style contextual windows",
+          "camera_access": "under Menu"
+        },
+        "desktop": {
+          "reference_sizes": [
+            "1440x900",
+            "1920x1080"
+          ],
+          "dock": [
+            "Hamza",
+            "Attach PRD",
+            "Panels",
+            "References",
+            "Camera mode",
+            "Menu"
+          ],
+          "gutter_css_px": 24,
+          "multi_window": true,
+          "window_drag": true,
+          "sphere_never_unnecessarily_hidden": true
+        },
+        "responsive_qa": {
+          "no_horizontal_scroll": true,
+          "no_safe_area_collision": true,
+          "keyboard_and_touch_equivalence": true,
+          "reduced_motion_and_transparency": true
+        }
+      },
+      "voice": {
+        "primary_entry": "HAMZA widget, opened from Hamza dock control",
+        "states": [
+          "IDLE",
+          "LISTENING",
+          "THINKING",
+          "SPEAKING",
+          "ACTING",
+          "MUTED",
+          "ERROR"
+        ],
+        "states_only_if_backed_by_real_runtime": true,
+        "live_transcript": "visible and accessible",
+        "end_mute_controls": "always reachable",
+        "mic_permissions": "explicit opt-in",
+        "camera_permissions": "explicit opt-in"
+      },
+      "media": {
+        "full_bleed": true,
+        "ratios": {
+          "nojara_showreel": "16:9",
+          "personal_media": "4:5"
+        },
+        "autoplay": "muted where browser allows",
+        "reduced_motion": "still image and user-controlled play",
+        "captions": "accessible when provided"
+      }
+    },
+    "design_tokens": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "name": "HAMZA Stage Spatial Design Tokens",
+      "status": "PROPOSED_NOT_APPROVED",
+      "version": "2.1.0-founder-amend.1",
+      "baseline": "Hamza-Stage-Design-System-v1.25(1).pdf, 47 pages, 16 Nov 2026",
+      "owner": "NOJARA Studios",
+      "semanticColor": {
+        "stage": "#05090e",
+        "stageDeep": "#04060b",
+        "text": "#eef4f7",
+        "textDim": "#9fb3c2",
+        "ice": "#b4ddff",
+        "cyan": "#5ee1ff",
+        "cobalt": "#3a6fb0",
+        "amber": "#ffb454",
+        "red": "#ff7d86",
+        "line": "rgba(180,221,255,.22)",
+        "lineSoft": "rgba(180,221,255,.14)"
+      },
+      "material": {
+        "ambient": {
+          "background": "rgba(20,38,50,.30)",
+          "blurPx": 16,
+          "radiusPx": 22,
+          "usage": "navigation chrome and low-density surface"
+        },
+        "reading": {
+          "background": "rgba(20,38,50,.78)",
+          "blurPx": 22,
+          "radiusPx": 22,
+          "usage": "text-heavy windows, sheets and panels"
+        },
+        "critical": {
+          "background": "rgba(20,38,50,.94)",
+          "blurPx": 20,
+          "radiusPx": 22,
+          "usage": "approvals and confirmation dialogs"
+        },
+        "guidance": "Conditional contrast and compositing override material transparency; transparent text is forbidden. Do not simulate native visionOS glass as an identical implementation."
+      },
+      "typography": {
+        "en": "Vonca",
+        "ar": "GE",
+        "numeric": "JetBrains Mono",
+        "wordmarkOnly": "JaapokkiSubtract",
+        "fallbackArabic": "Noto Sans Arabic",
+        "cssPx": {
+          "desktop": {
+            "display": 36,
+            "h1": 26,
+            "panelTitle": 20,
+            "cardTitle": 18,
+            "body": 16,
+            "caption": 13,
+            "meta": 12
+          },
+          "ipad": {
+            "display": 32,
+            "h1": 24,
+            "panelTitle": 20,
+            "cardTitle": 18,
+            "body": 16,
+            "caption": 13,
+            "meta": 12
+          },
+          "phone": {
+            "display": 28,
+            "h1": 22,
+            "panelTitle": 18,
+            "cardTitle": 17,
+            "body": 16,
+            "caption": 13,
+            "meta": 12
+          }
+        },
+        "arabicBodyMinCssPx": 17,
+        "inputMinCssPx": 16,
+        "lineHeightBody": 1.55,
+        "lineHeightArabic": 1.7
+      },
+      "layout": {
+        "breakpointsCssPx": {
+          "phoneMax": 640,
+          "tabletMin": 641,
+          "tabletMax": 1100,
+          "desktopMin": 1101
+        },
+        "screenGutterCssPx": {
+          "phone": 12,
+          "tablet": 16,
+          "desktop": 24
+        },
+        "controlMinCssPx": {
+          "phone": 44,
+          "tablet": 44,
+          "desktop": 44
+        },
+        "buttonHeightCssPx": 48,
+        "dockHeightCssPx": 48,
+        "pageSafeArea": "CSS env(safe-area-inset-*)",
+        "phoneDockItems": [
+          "Hamza",
+          "Panels",
+          "Menu"
+        ],
+        "tabletPortraitDockItems": [
+          "Hamza",
+          "Panels",
+          "References",
+          "Menu"
+        ],
+        "singleActiveSheetBelow1101Portrait": true,
+        "dockAmendment_2026_11_18": {
+          "authorized_by": "Tarek, founder override, 18 Nov 2026",
+          "change": "Zone D unified bottom command bar is now a permitted dock layout alongside the existing phoneDockItems/tabletPortraitDockItems lists: Hamza/@mention input, +Reference Scout, Workspace (Cmd-K) drawer launcher."
+        }
+      },
+      "spatial": {
+        "renderer": "WebGL2 or WebGL via Three.js; preserve 2D accessibility DOM",
+        "layering": [
+          "World 3D",
+          "Context glass",
+          "Reading panel",
+          "Control chrome",
+          "Critical confirmation"
+        ],
+        "cssZIndexIsNotMetricDepth": true,
+        "cameraComfort": "bounded orbit; no uncommanded camera dolly; reduced motion fallback",
+        "quality": "frustum-culling, device pixel ratio cap, reduced detail for constrained mobile GPUs"
+      },
+      "interaction": {
+        "mediaPipeLandmarksPerHand": 21,
+        "maxHands": 2,
+        "combinedLandmarksMax": 42,
+        "detectorThresholdsBaseline": {
+          "detection": 0.7,
+          "presence": 0.7,
+          "tracking": 0.5
+        },
+        "gestureStabilizerMs": 170,
+        "gestureMinConsecutiveReads": 2,
+        "pinchStartRatio": 0.32,
+        "pinchReleaseRatio": 0.48,
+        "quickPinchMaxMs": 350,
+        "quickPinchMaxTravelCssPx": 28,
+        "indexAgentDwellMs": 800,
+        "fistHoldMs": 900,
+        "thumbsUpHoldMs": 1600,
+        "thumbsDownHoldMs": 1200,
+        "actionCooldownMs": 900,
+        "swipeWindowMs": 380,
+        "swipeDistanceScreenFraction": 0.2,
+        "swipeIgnoreFirstMs": 250,
+        "rotateRadPerCssPx": 0.008,
+        "baselineGestures": [
+          "POINT",
+          "QUICK_PINCH",
+          "PINCH_DRAG",
+          "TWO_HAND_PINCH",
+          "OPEN_SWIPE",
+          "FIST_HOLD",
+          "THUMBS_UP_HOLD",
+          "THUMBS_DOWN_HOLD"
+        ],
+        "creativeModeProposals": [
+          "INDEX_DRAW",
+          "TWO_FINGER_DRAW",
+          "SWARM_ATTRACT",
+          "SWARM_RELEASE",
+          "SWARM_SPLIT"
+        ],
+        "approvalPolicy": "Thumbs up only opens review/confirmation; never triggers final approval. Final approval requires explicit authenticated click or clear spoken confirmation."
+      },
+      "performanceTargets": {
+        "desktopFps": 60,
+        "mobileFps": 60,
+        "mobileAcceptableFallbackFps": 30,
+        "requiresMeasuredDeviceTesting": true
+      },
+      "requiredGates": [
+        "palette",
+        "fonts",
+        "breakpoints",
+        "rtl",
+        "safeareas",
+        "contrast",
+        "keyboard",
+        "touch",
+        "gesture",
+        "security",
+        "reducedmotion",
+        "webglfallback",
+        "performance",
+        "accessibility"
+      ],
+      "amendment_2026_11_18": {
+        "authorized_by": "Tarek, founder override, 18 Nov 2026",
+        "change": "Added an alternate liquid-glass material class alongside the base chrome tokens. The base chrome tokens (semanticColor) are unchanged; this is an additional allowed class for 3D shells and HUD capsules tagged amber-liquid-glass, not a replacement.",
+        "liquidGlass": {
+          "attenuationColor": "#F59E0B",
+          "secondary": "#D97706",
+          "coreShadow": "#78350F",
+          "voidBackground": "#080B10",
+          "usage": "3D glass shells (Hamza sphere, UNMADE, El Batron) and .amber-liquid-glass HUD capsules only -- never a replacement for the amber=waiting-on-Tarek status meaning elsewhere in the UI"
+        }
+      }
+    },
+    "hands_and_gestures": {
+      "tracking_model": "MediaPipe Tasks Vision HandLandmarker",
+      "landmarks_per_hand": 21,
+      "max_hands": 2,
+      "max_landmarks_total": 42,
+      "not_42_per_hand": true,
+      "left_right_identity_required": true,
+      "camera_input_resolution_baseline": [
+        640,
+        480
+      ],
+      "landmark_index": [
+        {
+          "index": 0,
+          "label": "Wrist",
+          "left_key": "L_00",
+          "right_key": "R_00"
+        },
+        {
+          "index": 1,
+          "label": "Thumb CMC",
+          "left_key": "L_01",
+          "right_key": "R_01"
+        },
+        {
+          "index": 2,
+          "label": "Thumb MCP",
+          "left_key": "L_02",
+          "right_key": "R_02"
+        },
+        {
+          "index": 3,
+          "label": "Thumb IP",
+          "left_key": "L_03",
+          "right_key": "R_03"
+        },
+        {
+          "index": 4,
+          "label": "Thumb Tip",
+          "left_key": "L_04",
+          "right_key": "R_04"
+        },
+        {
+          "index": 5,
+          "label": "Index MCP",
+          "left_key": "L_05",
+          "right_key": "R_05"
+        },
+        {
+          "index": 6,
+          "label": "Index PIP",
+          "left_key": "L_06",
+          "right_key": "R_06"
+        },
+        {
+          "index": 7,
+          "label": "Index DIP",
+          "left_key": "L_07",
+          "right_key": "R_07"
+        },
+        {
+          "index": 8,
+          "label": "Index Tip",
+          "left_key": "L_08",
+          "right_key": "R_08"
+        },
+        {
+          "index": 9,
+          "label": "Middle MCP",
+          "left_key": "L_09",
+          "right_key": "R_09"
+        },
+        {
+          "index": 10,
+          "label": "Middle PIP",
+          "left_key": "L_10",
+          "right_key": "R_10"
+        },
+        {
+          "index": 11,
+          "label": "Middle DIP",
+          "left_key": "L_11",
+          "right_key": "R_11"
+        },
+        {
+          "index": 12,
+          "label": "Middle Tip",
+          "left_key": "L_12",
+          "right_key": "R_12"
+        },
+        {
+          "index": 13,
+          "label": "Ring MCP",
+          "left_key": "L_13",
+          "right_key": "R_13"
+        },
+        {
+          "index": 14,
+          "label": "Ring PIP",
+          "left_key": "L_14",
+          "right_key": "R_14"
+        },
+        {
+          "index": 15,
+          "label": "Ring DIP",
+          "left_key": "L_15",
+          "right_key": "R_15"
+        },
+        {
+          "index": 16,
+          "label": "Ring Tip",
+          "left_key": "L_16",
+          "right_key": "R_16"
+        },
+        {
+          "index": 17,
+          "label": "Pinky MCP",
+          "left_key": "L_17",
+          "right_key": "R_17"
+        },
+        {
+          "index": 18,
+          "label": "Pinky PIP",
+          "left_key": "L_18",
+          "right_key": "R_18"
+        },
+        {
+          "index": 19,
+          "label": "Pinky DIP",
+          "left_key": "L_19",
+          "right_key": "R_19"
+        },
+        {
+          "index": 20,
+          "label": "Pinky Tip",
+          "left_key": "L_20",
+          "right_key": "R_20"
+        }
+      ],
+      "left_42_mapping_rule": "L_00..L_20 are left-hand indices and R_00..R_20 right-hand indices. Each side may be absent in a frame.",
+      "landmark_spaces": [
+        "normalized image x,y,z",
+        "estimated world coordinates where available"
+      ],
+      "no_absolute_metre_claim_without_calibration": true,
+      "baseline_detectors": {
+        "min_hand_detection_confidence": 0.7,
+        "min_hand_presence_confidence": 0.7,
+        "min_tracking_confidence": 0.5,
+        "max_hands": 2,
+        "delegate_preferred": "GPU",
+        "delegate_fallback": "CPU"
+      },
+      "geometry_normalization": {
+        "scale": "distance(landmark[0],landmark[9])",
+        "finger_extended": "distance(tip,wrist) > 1.12 * distance(PIP,wrist)",
+        "thumb_extended": "distance(4,5)/scale > .55 AND distance(4,17)/scale > .90",
+        "index_out": "distance(8,0) > 1.05 * distance(5,0)"
+      },
+      "thresholds": {
+        "gesture_settle_ms": 170,
+        "min_readings": 2,
+        "pinch_enter_ratio": 0.32,
+        "pinch_exit_ratio": 0.48,
+        "quick_pinch_max_ms": 350,
+        "quick_pinch_max_travel_css_px": 28,
+        "agent_point_dwell_ms": 800,
+        "rotate_rad_per_css_px": 0.008,
+        "swipe_horizontal_screen_fraction": 0.2,
+        "swipe_max_ms": 380,
+        "swipe_ignored_open_ms": 250,
+        "hold_fist_ms": 900,
+        "hold_thumb_up_ms": 1600,
+        "hold_thumb_down_ms": 1200,
+        "cooldown_ms": 900,
+        "smoothing_slow_weight": 0.18,
+        "smoothing_fast_weight": 0.85
+      },
+      "baseline_gestures": [
+        {
+          "id": "POINT",
+          "source_pdf_pages": [
+            15,
+            18
+          ],
+          "event": "CURSOR_MOVE / AGENT_DWELL",
+          "pose": "index out, middle/ring/pinky folded",
+          "effect": "cursor tracks finger; 800ms agent dwell opens card",
+          "mode": "STAGE"
+        },
+        {
+          "id": "QUICK_PINCH",
+          "source_pdf_pages": [
+            18,
+            20
+          ],
+          "event": "QUICK_PINCH",
+          "pose": "pinch enters below .32 and releases within 350ms under 28px whole-path travel",
+          "effect": "selects the current target",
+          "mode": "STAGE"
+        },
+        {
+          "id": "PINCH_DRAG",
+          "source_pdf_pages": [
+            18,
+            20
+          ],
+          "event": "PINCH_DRAG_START/MOVE/END",
+          "pose": "pinch held longer than 350ms OR path exceeds 28px",
+          "effect": "drag panel or orbit sphere, never select",
+          "mode": "STAGE"
+        },
+        {
+          "id": "TWO_HAND_PINCH",
+          "source_pdf_pages": [
+            18,
+            20
+          ],
+          "event": "TWO_HAND_ZOOM",
+          "pose": "both hands pinching",
+          "effect": "scale/zoom using separation of 2 pinch centers",
+          "mode": "STAGE",
+          "adapter_note": "Source v1.25 uses camera-radius factor previousDistance/newDistance. The gesture engine emits newDistance/previousDistance: invert factor when applying it to camera radius."
+        },
+        {
+          "id": "OPEN_SWIPE",
+          "source_pdf_pages": [
+            19,
+            20
+          ],
+          "event": "OPEN_SWIPE_NEXT / OPEN_SWIPE_PREV",
+          "pose": "four fingers out; palm moves >20% screen width in 380ms",
+          "effect": "next / previous agent",
+          "mode": "STAGE"
+        },
+        {
+          "id": "FIST_HOLD",
+          "source_pdf_pages": [
+            19,
+            20
+          ],
+          "event": "FIST_CLOSE",
+          "pose": "all curled, thumb not extended, hold 900ms",
+          "effect": "close card or lightbox",
+          "mode": "STAGE"
+        },
+        {
+          "id": "THUMBS_UP_HOLD",
+          "source_pdf_pages": [
+            19,
+            20
+          ],
+          "event": "REVIEW_APPROVAL",
+          "pose": "thumb out, other fingers folded, hold 1600ms",
+          "effect": "open confirmation review ONLY; does not submit approval",
+          "mode": "STAGE"
+        },
+        {
+          "id": "THUMBS_DOWN_HOLD",
+          "source_pdf_pages": [
+            19,
+            20
+          ],
+          "event": "OPEN_SENDBACK_FORM",
+          "pose": "thumb down, other fingers folded, hold 1200ms",
+          "effect": "open send-back form; explicit reason/action needed",
+          "mode": "STAGE"
+        }
+      ],
+      "mode_machine": {
+        "available_modes": [
+          "STAGE",
+          "CREATIVE_DRAW",
+          "CREATIVE_SWARM"
+        ],
+        "stage": "Only Stage events allowed; no creative emission",
+        "creative_draw": "Finger trails and two-finger strokes; cannot trigger approval, panel mutation or HQ commands",
+        "creative_swarm": "Bird boids gather/orbit/release; cannot trigger approval, publish or task mutation",
+        "switching": "Explicit user-selected mode, visible indicator, safe reset on track loss"
+      },
+      "creative_gestures_proposed_not_implemented": [
+        {
+          "id": "INDEX_DRAW",
+          "input": "index fingertip",
+          "result": "volumetric glowing line"
+        },
+        {
+          "id": "TWO_FINGER_DRAW",
+          "input": "two fingertips",
+          "result": "dual emission trails"
+        },
+        {
+          "id": "SWARM_ATTRACT",
+          "input": "open hand near flock",
+          "result": "orbit hand with boid separation"
+        },
+        {
+          "id": "SWARM_RELEASE",
+          "input": "open palm release action",
+          "result": "disperse flock"
+        },
+        {
+          "id": "SWARM_SPLIT",
+          "input": "two hands distinct centers",
+          "result": "separate attractors"
+        }
+      ],
+      "glove_visual_contract": {
+        "production_renderer": "continuous anatomical 3D SkinnedMesh .glb per hand",
+        "invisible_internal_rig_landmarks": 21,
+        "debug_markers_enabled_by_default": false,
+        "debug_markers_only_when_opted_in": true,
+        "not_allowed_primary_glove": [
+          "landmark skeleton",
+          "flat sprite glove",
+          "isolated joint spheres",
+          "cylindrical segments with visible gaps"
+        ],
+        "material": {
+          "optical_glass": true,
+          "rim_color_token": "ice",
+          "accent_token": "cyan",
+          "nonapproved_gold_glove_bundle_must_be_rebuilt": true
+        },
+        "reference_procedural_glove_is_not_final_asset": true,
+        "approved_glb_required": true,
+        "IK_bone_mapping_and_handedness_validation_required": true
+      },
+      "action_policy": {
+        "never_execute_final_approval_from_gesture": true,
+        "final_approval_methods": [
+          "authenticated explicit click",
+          "clear authenticated spoken approval with contextual confirmation"
+        ],
+        "gesture_thumb_up": "opens review only",
+        "gesture_thumb_down": "opens send back note form only",
+        "tracking_dropout": "cancel active drag; do not trigger confirmations or approvals",
+        "fall_back_controls": [
+          "touch",
+          "mouse",
+          "keyboard",
+          "voice where authorized"
+        ]
+      },
+      "hand_onboarding": {
+        "camera_off_by_default": true,
+        "show_gesture_help": true,
+        "camera_preview_hidden_by_default": true,
+        "show_privacy_state": true,
+        "stop_camera_tracks_on_exit": true
+      },
+      "status": {
+        "pose_classification_and_synthetic_tests": "TESTED_LOCALLY",
+        "camera_inference_on_real_device": "NOT_TESTED",
+        "complete_3d_skinned_mesh": "ASSET_REQUIRED_NOT_IMPLEMENTED",
+        "true_occlusion": "NOT_TESTED"
+      }
+    },
+    "screen_atlas": [
+      {
+        "screen_id": "HOME_STAGE",
+        "source_pdf_page": 21,
+        "route_alias": "stage",
+        "surface_profile": "WORLD_3D",
+        "components": [
+          "Core sphere",
+          "agent nodes and connectors",
+          "LIVE summary",
+          "HAMZA entry",
+          "dock"
+        ],
+        "user_actions": [
+          "select agent",
+          "orbit / zoom",
+          "open launcher",
+          "voice entry"
+        ],
+        "acceptance_rule": "Sphere remains visible whenever reading glass is foregrounded",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      },
+      {
+        "screen_id": "ACCESS_GATE",
+        "source_pdf_page": 22,
+        "route_alias": "access",
+        "surface_profile": "CRITICAL",
+        "components": [
+          "6-digit code form",
+          "verification status"
+        ],
+        "user_actions": [
+          "enter code",
+          "submit once"
+        ],
+        "acceptance_rule": "No hard-coded access bypass; validate via authoritative brain",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      },
+      {
+        "screen_id": "MORNING_BRIEF",
+        "source_pdf_page": 23,
+        "route_alias": "brief",
+        "surface_profile": "READING",
+        "components": [
+          "greeting",
+          "since-yesterday changes",
+          "needs you",
+          "due today",
+          "linked calendar events"
+        ],
+        "user_actions": [
+          "open project",
+          "read aloud"
+        ],
+        "acceptance_rule": "Data provenance and stale state required",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      },
+      {
+        "screen_id": "PANELS_LAUNCHER",
+        "source_pdf_page": 24,
+        "route_alias": "launcher",
+        "surface_profile": "AMBIENT",
+        "components": [
+          "panels",
+          "widgets",
+          "close all",
+          "reset positions"
+        ],
+        "user_actions": [
+          "open panel",
+          "close all",
+          "reset layout"
+        ],
+        "acceptance_rule": "Single launcher; no duplicate panel list in menu",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      },
+      {
+        "screen_id": "PROJECTS",
+        "source_pdf_page": 25,
+        "route_alias": "projects",
+        "surface_profile": "READING",
+        "components": [
+          "status filters",
+          "progress rows",
+          "next dates"
+        ],
+        "user_actions": [
+          "open project",
+          "filter status"
+        ],
+        "acceptance_rule": "Preserve exact status meanings",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      },
+      {
+        "screen_id": "PROJECT_PAGE",
+        "source_pdf_page": 26,
+        "route_alias": "project",
+        "surface_profile": "READING",
+        "components": [
+          "overview",
+          "tasks",
+          "approvals",
+          "files",
+          "dates",
+          "activity"
+        ],
+        "user_actions": [
+          "navigate tabs",
+          "open file",
+          "request approval"
+        ],
+        "acceptance_rule": "Critical actions separate",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      },
+      {
+        "screen_id": "PROJECT_TASKS",
+        "source_pdf_page": 27,
+        "route_alias": "tasks",
+        "surface_profile": "READING",
+        "components": [
+          "task columns",
+          "owner",
+          "due date"
+        ],
+        "user_actions": [
+          "add task",
+          "change state"
+        ],
+        "acceptance_rule": "No fabricated task completion",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      },
+      {
+        "screen_id": "TASK_BOARD",
+        "source_pdf_page": 28,
+        "route_alias": "board",
+        "surface_profile": "READING",
+        "components": [
+          "seven-state workflow",
+          "project filter"
+        ],
+        "user_actions": [
+          "drag task",
+          "long press quick menu"
+        ],
+        "acceptance_rule": "Phone uses scrollable single-column focus, not seven tiny columns",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      },
+      {
+        "screen_id": "CREW",
+        "source_pdf_page": 29,
+        "route_alias": "crew",
+        "surface_profile": "READING",
+        "components": [
+          "agent roles",
+          "state",
+          "current work",
+          "last 7 days"
+        ],
+        "user_actions": [
+          "select agent",
+          "open task"
+        ],
+        "acceptance_rule": "Agent identity colors only within 3D/agent visual area",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      },
+      {
+        "screen_id": "INSIGHTS",
+        "source_pdf_page": 30,
+        "route_alias": "insights",
+        "surface_profile": "READING",
+        "components": [
+          "progress",
+          "status counts",
+          "needs-you",
+          "week",
+          "KPI"
+        ],
+        "user_actions": [
+          "filter projects",
+          "inspect source"
+        ],
+        "acceptance_rule": "Numbers must bind to real data in production",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      },
+      {
+        "screen_id": "CALENDAR",
+        "source_pdf_page": 31,
+        "route_alias": "calendar",
+        "surface_profile": "READING",
+        "components": [
+          "month dates",
+          "day agenda",
+          "reminders"
+        ],
+        "user_actions": [
+          "change month",
+          "add event"
+        ],
+        "acceptance_rule": "RTL date meaning remains correct",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      },
+      {
+        "screen_id": "MEDIA",
+        "source_pdf_page": 32,
+        "route_alias": "media",
+        "surface_profile": "READING",
+        "components": [
+          "channels",
+          "media player",
+          "thumbnail rail"
+        ],
+        "user_actions": [
+          "select channel",
+          "open viewer"
+        ],
+        "acceptance_rule": "Media pauses or stills with reduced motion",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      },
+      {
+        "screen_id": "SHOWREEL",
+        "source_pdf_page": 33,
+        "route_alias": "showreel",
+        "surface_profile": "AMBIENT",
+        "components": [
+          "full bleed NOJARA portfolio",
+          "story progress"
+        ],
+        "user_actions": [
+          "open player",
+          "hide"
+        ],
+        "acceptance_rule": "Preserve branded media; no autoplay sound",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      },
+      {
+        "screen_id": "FULLSCREEN_PLAYER",
+        "source_pdf_page": 34,
+        "route_alias": "player",
+        "surface_profile": "IMMERSIVE",
+        "components": [
+          "media stage",
+          "minimal controls"
+        ],
+        "user_actions": [
+          "prev",
+          "next",
+          "close",
+          "pause"
+        ],
+        "acceptance_rule": "Focus trapped for modal, captions and sound controls",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      },
+      {
+        "screen_id": "HAMZA_TYPED",
+        "source_pdf_page": 35,
+        "route_alias": "hamzaChat",
+        "surface_profile": "READING",
+        "components": [
+          "transcript",
+          "attachments",
+          "composer",
+          "status"
+        ],
+        "user_actions": [
+          "send",
+          "attach",
+          "call"
+        ],
+        "acceptance_rule": "One HAMZA experience, not duplicated in bottom dock",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      },
+      {
+        "screen_id": "HAMZA_CALL",
+        "source_pdf_page": 36,
+        "route_alias": "hamzaCall",
+        "surface_profile": "READING",
+        "components": [
+          "orb",
+          "listening/thinking/speaking/acting states",
+          "mute",
+          "end"
+        ],
+        "user_actions": [
+          "mute",
+          "end",
+          "type"
+        ],
+        "acceptance_rule": "Voice state reflects real call status, no false indicators",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      },
+      {
+        "screen_id": "AGENT_CARD",
+        "source_pdf_page": 37,
+        "route_alias": "agentCard",
+        "surface_profile": "READING",
+        "components": [
+          "identity",
+          "role",
+          "state",
+          "KPIs",
+          "recent work"
+        ],
+        "user_actions": [
+          "open crew",
+          "give task"
+        ],
+        "acceptance_rule": "Contextual to selected 3D node",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      },
+      {
+        "screen_id": "MENU",
+        "source_pdf_page": 38,
+        "route_alias": "menu",
+        "surface_profile": "AMBIENT",
+        "components": [
+          "connection state",
+          "settings",
+          "one-agent task",
+          "chain of two"
+        ],
+        "user_actions": [
+          "configure",
+          "close"
+        ],
+        "acceptance_rule": "No second list of panels",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      },
+      {
+        "screen_id": "REFERENCES",
+        "source_pdf_page": 39,
+        "route_alias": "references",
+        "surface_profile": "READING",
+        "components": [
+          "reference board",
+          "source links",
+          "keep/drop"
+        ],
+        "user_actions": [
+          "keep",
+          "drop",
+          "open original",
+          "lock board"
+        ],
+        "acceptance_rule": "Source links verifiable; no invented references",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      },
+      {
+        "screen_id": "APPROVAL_HOLD",
+        "source_pdf_page": 40,
+        "route_alias": "approval",
+        "surface_profile": "CRITICAL",
+        "components": [
+          "what finished",
+          "artifacts",
+          "approve",
+          "send back"
+        ],
+        "user_actions": [
+          "explicit click",
+          "authenticated clear voice confirmation"
+        ],
+        "acceptance_rule": "Gestures open review ONLY; neither approval nor publication without explicit authorization",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      },
+      {
+        "screen_id": "CAMERA_MODE",
+        "source_pdf_page": 41,
+        "route_alias": "camera",
+        "surface_profile": "READING",
+        "components": [
+          "gesture legend",
+          "3D continuous glove mesh",
+          "cursor feedback",
+          "privacy status"
+        ],
+        "user_actions": [
+          "start/stop",
+          "pinch",
+          "swipe",
+          "zoom",
+          "diagnostics toggle"
+        ],
+        "acceptance_rule": "Camera disabled by default; no visible raw webcam except opt-in preview",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      },
+      {
+        "screen_id": "ARABIC_RTL",
+        "source_pdf_page": 42,
+        "route_alias": "rtl",
+        "surface_profile": "READING",
+        "components": [
+          "GE typography",
+          "RTL layout",
+          "mixed-language labels"
+        ],
+        "user_actions": [
+          "EN/AR toggle"
+        ],
+        "acceptance_rule": "Do not mirror meaningful 3D motion or direction",
+        "responsive": {
+          "desktop": "contextual free window around visible sphere",
+          "tablet_landscape": "constrained multi-window context",
+          "tablet_portrait": "bounded sheet, one task at time",
+          "phone": "single active sheet with persistent bottom dock and safe area"
+        },
+        "implementation_status": "REFERENCE_ONLY_NOT_INTEGRATED"
+      }
+    ],
+    "build_steps": [
+      {
+        "order": 0,
+        "stage": "SOURCE_AUDIT",
+        "action": "Get actual ELCEREBRO repository or exported source; check v1.25 page-47 paths and live target snapshot. Do not infer source from inaccessible website.",
+        "completion_gate": "Repo commit hash and current working build captured",
+        "authorized_now": true
+      },
+      {
+        "order": 1,
+        "stage": "DESIGN_REVIEW",
+        "action": "Compare visual screens and tokens against owner-approved master NOJARA assets; resolve 3D glove identity, root naming and live-state colors.",
+        "completion_gate": "Owner visual approval explicitly recorded",
+        "authorized_now": false
+      },
+      {
+        "order": 2,
+        "stage": "TOKENS_AND_FONTS",
+        "action": "Integrate source-preserving color/motion/type tokens into app CSS with correct EN/AR asset font paths. No redistribution of font binaries.",
+        "completion_gate": "Palette/font/RTL/static responsive tests pass",
+        "authorized_now": false
+      },
+      {
+        "order": 3,
+        "stage": "WORLD_AND_GLASS",
+        "action": "Implement proper WebGL world anchors/occlusion, adaptive DOM glass and focus management with fallback.",
+        "completion_gate": "GPU WebGL tests plus mobile no-jank screen QA",
+        "authorized_now": false
+      },
+      {
+        "order": 4,
+        "stage": "HANDS",
+        "action": "Wire MediaPipe 21\u00d72, stable handedness, skinned GLB glove, velocity/filtering, gesture engine, safe StagePorts.",
+        "completion_gate": "Physical desktop, phone, iPad camera tests and approval safety pass",
+        "authorized_now": false
+      },
+      {
+        "order": 5,
+        "stage": "SCREENS",
+        "action": "Implement the screen atlas incrementally without breaking current app workflows; voice and data must use real bound states.",
+        "completion_gate": "Responsive + keyboard + touch + RTL + source-diff tests pass",
+        "authorized_now": false
+      },
+      {
+        "order": 6,
+        "stage": "QA_AND_RELEASE",
+        "action": "Run original UI Guardian and expanded spatial QA; capture new screenshots; request separate deploy approval.",
+        "completion_gate": "Measured performance, accessibility and owner approval",
+        "authorized_now": false
+      }
+    ],
+    "qa_acceptance_contract": {
+      "verified_current_review": {
+        "pdfs": "35-page spec and 15-page atlas rendered with no out-of-page text",
+        "responsive": "20 Chromium captures at 1440x900, 820x1180, 360x780, 390x844, 430x932; no page errors or document overflow",
+        "hand_typecheck": "gesture engine TypeScript compiles in strict mode",
+        "gesture_unit_tests": "Six synthetic pose classes, once-per-hold and two-hand zoom PASS",
+        "webgl": "NO_CONTEXT_AVAILABLE; NOT_TESTED"
+      },
+      "gates_before_live_integration": [
+        "lock owner-approved logo and wordmark exactly",
+        "verify real repository paths and commit",
+        "fonts available in current repo, no substituted copies",
+        "palette banned-color gate",
+        "contrast WCAG AA for dynamic composition",
+        "min target sizes and body 16 CSS px",
+        "mobile safe areas/keyboard focus and no side scroll",
+        "RTL Unicode mixed-script and bidirectional controls",
+        "21\u00d72 valid landmark validation and hand identity across crossings",
+        "gesture debounce, hysteresis, false positive, dropout and once-per-hold",
+        "final approval requires explicit confirmation, never pose alone",
+        "WebGL true 3D frame capture and occlusion checks on GPU",
+        "performance real hardware profiling, 60 FPS target and approved fallback",
+        "reduced motion/transparency and optional access",
+        "media playback and voice controls not obscured",
+        "re-run all existing UI guardian tests"
+      ],
+      "original_ui_guard_documented_not_rerun": {
+        "tests_claimed": [
+          171,
+          41,
+          33,
+          30
+        ],
+        "status": "DOC_ONLY"
+      },
+      "required_device_sizes": [
+        "360x780",
+        "390x844",
+        "430x932",
+        "820x1180",
+        "1024x1366",
+        "1440x900",
+        "1920x1080"
+      ],
+      "disallow_fake_claims": true
+    },
+    "integration_target": {
+      "preview_url": "https://thirty-nine-os-build-preview.nojara.chatgpt.site",
+      "source_code_attached": false,
+      "verified_source_paths": false,
+      "desired_action": "Rebuild only after access and approval",
+      "do_not_scrape_assume_assets": true,
+      "no_background_work_or_deployment_initiated": true
+    },
+    "source_code_reference_modules": {
+      "css_system": {
+        "target_filename": "hamza-spatial.css",
+        "source_path_in_review_package": "src/hamza-spatial.css",
+        "sha256": "07ed2054274aa02cc760a985d240befcfba8e40b7a92ba1f96797302fa30fe38",
+        "status": "REFERENCE_IMPLEMENTATION",
+        "content": "/* HAMZA v2.0 proposal. Deliberately preserves source v1.25 status semantics. */\n:root {\n  --hz-stage: #05090e; --hz-stage-deep: #04060b;\n  --hz-text: #eef4f7; --hz-dim: #9fb3c2; --hz-ice: #b4ddff;\n  --hz-cyan: #5ee1ff; --hz-cobalt: #3a6fb0;\n  --hz-amber: #ffb454; --hz-red: #ff7d86;\n  --hz-line: rgba(180,221,255,.22); --hz-line2: rgba(180,221,255,.14);\n  --hz-in: rgba(180,221,255,.06);\n  --hz-glass-ambient: rgba(20,38,50,.30);\n  --hz-glass-reading: rgba(20,38,50,.78);\n  --hz-glass-critical: rgba(20,38,50,.94);\n  --hz-glass-glint: rgba(237,249,255,.38);\n  --hz-radius-lg: 22px; --hz-radius-md: 16px; --hz-radius-sm: 12px;\n  --hz-gutter: 24px; --hz-dock-height: 48px;\n  --hz-body: 16px; --hz-caption: 13px; --hz-panel-title: 20px;\n  --hz-shadow: 0 22px 70px rgba(0,0,0,.50), 0 1px 0 rgba(255,255,255,.07) inset;\n  --hz-focus: 0 0 0 2px #5ee1ff, 0 0 0 6px rgba(94,225,255,.14);\n  color-scheme: dark;\n}\n* { box-sizing: border-box; }\nhtml, body { margin:0; min-width: 320px; min-height:100%; background:var(--hz-stage); }\nbody {font-family: Vonca,\"Vonca\",Arial,sans-serif; font-size:var(--hz-body); line-height:1.55; color:var(--hz-text)}\nbody[dir=\"rtl\"], [lang=\"ar\"] {font-family:GE,\"Noto Sans Arabic\",Tahoma,sans-serif; line-height:1.7}\nbutton,input,textarea,select {font:inherit;color:inherit}\nbutton {min-height:44px;min-width:44px;cursor:pointer}\nbutton:focus-visible, a:focus-visible, [tabindex]:focus-visible {outline:none;box-shadow:var(--hz-focus)}\n.hz-material { position:relative; isolation:isolate; border:1px solid var(--hz-line);\n  box-shadow:var(--hz-shadow);border-radius:var(--hz-radius-lg);\n  -webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);\n}\n.hz-material::before{content:\"\";pointer-events:none;position:absolute;inset:0;border-radius:inherit;\n background:linear-gradient(125deg,rgba(255,255,255,.15),rgba(255,255,255,.025) 22%,transparent 50%,rgba(180,221,255,.035) 90%);\n opacity:.6;}\n.hz-material--ambient {background:var(--hz-glass-ambient)}\n.hz-material--reading {background:var(--hz-glass-reading)}\n.hz-material--critical {background:var(--hz-glass-critical)}\n.hz-material--critical::before{opacity:.35}\n.hz-panel-head {display:flex;align-items:center;justify-content:space-between;gap:12px; padding:16px 18px 12px; border-bottom:1px solid var(--hz-line2)}\n.hz-title {margin:0;font-size:var(--hz-panel-title);font-weight:600;letter-spacing:.01em;line-height:1.28}\n.hz-caption{font-size:var(--hz-caption);color:var(--hz-dim)}\n.hz-pill{border:1px solid var(--hz-line);border-radius:999px;background:rgba(180,221,255,.075);padding:8px 14px;min-height:44px}\n.hz-pill[aria-pressed=\"true\"],.hz-pill.is-active {border-color:rgba(94,225,255,.42);background:rgba(58,111,176,.36);color:var(--hz-text)}\n.hz-pill:hover {border-color:rgba(94,225,255,.48)}\n.hz-kpi {background:rgba(180,221,255,.055);border-radius:var(--hz-radius-md);border:1px solid var(--hz-line2);padding:14px}\n.hz-kpi strong{font-family:\"JetBrains Mono\",monospace;font-size:24px;font-variant-numeric:tabular-nums}\n.hz-status{display:inline-flex;align-items:center;gap:6px;border:1px solid currentColor;border-radius:999px;font-size:13px;line-height:1.1;padding:7px 11px}\n.hz-status--track{color:var(--hz-cyan)}.hz-status--waiting{color:var(--hz-amber)}.hz-status--blocked{color:var(--hz-red)}\n.hz-text{color:var(--hz-text)!important;opacity:1!important;filter:none!important;mix-blend-mode:normal!important}\n.hz-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}\n@media (max-width:1100px){:root{--hz-gutter:16px}}\n@media (max-width:640px){:root{--hz-gutter:12px;--hz-panel-title:18px;--hz-body:16px;--hz-radius-lg:20px}}\n@media (max-width:640px){\n  .hz-sheet{position:fixed;inset-inline:var(--hz-gutter);top:max(56px, env(safe-area-inset-top));\n    bottom:calc(48px + 22px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}\n  .hz-dock{height:48px;position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));\n    inset-inline:var(--hz-gutter)}\n  input,select,textarea{font-size:16px} /* iOS: prevent input zoom */\n}\n@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}\n@media (prefers-reduced-transparency:reduce){:root{--hz-glass-ambient:rgba(20,38,50,.93);--hz-glass-reading:rgba(20,38,50,.97)}}\n@media (forced-colors:active){.hz-material{background:Canvas;box-shadow:none;border:1px solid CanvasText}}\n"
+      },
+      "gesture_engine": {
+        "target_filename": "hand-gestures.ts",
+        "source_path_in_review_package": "src/hand-gestures.ts",
+        "sha256": "d921994a5780027f3afd9330cbbd02e8651caaa8f96b8c485e705fdef6ce1091",
+        "status": "REFERENCE_IMPLEMENTATION",
+        "content": "/** HAMZA HandRigOS v2.0 PROPOSED. Baseline: v1.25 PDF pp.16-20.\n * This module has no camera or DOM dependencies, and is unit-testable.\n * 21 MediaPipe landmarks per hand; maximum 42 across two hands.\n */\nexport type HandSide = 'Left' | 'Right';\nexport type Point3 = Readonly<{ x:number; y:number; z:number }>;\nexport type Hand21 = Readonly<{ side:HandSide; landmarks:ReadonlyArray<Point3>; confidence:number }>;\nexport type Pose = 'OPEN'|'POINT'|'PINCH'|'FIST'|'THUMBS_UP'|'THUMBS_DOWN'|'OTHER';\nexport type GestureEvent =\n  | 'CURSOR_MOVE' | 'AGENT_DWELL' | 'QUICK_PINCH' | 'PINCH_DRAG_START' | 'PINCH_DRAG_MOVE' | 'PINCH_DRAG_END'\n  | 'TWO_HAND_ZOOM' | 'OPEN_SWIPE_NEXT' | 'OPEN_SWIPE_PREV' | 'FIST_CLOSE'\n  | 'REVIEW_APPROVAL' | 'OPEN_SENDBACK_FORM' | 'TRACK_LOST';\nexport interface EventPayload { type:GestureEvent; side?:HandSide; x?:number; y?:number; scale?:number; timestampMs:number; }\nexport interface HandObservation { pose:Pose; cursor:Point3; size:number; pinchRatio:number; indexOut:boolean; }\n\nconst sq = (x:number) => x*x;\nconst dist=(a:Point3,b:Point3)=> Math.sqrt(sq(a.x-b.x)+sq(a.y-b.y));\nconst avg=(p:ReadonlyArray<Point3>, ids:number[]):Point3=>{\n  const a=ids.map(i=>p[i]);return {x:a.reduce((v,q)=>v+q.x,0)/a.length,y:a.reduce((v,q)=>v+q.y,0)/a.length,z:a.reduce((v,q)=>v+q.z,0)/a.length};\n};\nconst ensure=(p:ReadonlyArray<Point3>)=>{if(p.length!==21||p.some(k=>!Number.isFinite(k.x)||!Number.isFinite(k.y)||!Number.isFinite(k.z))) throw new Error('Expected exactly 21 finite hand landmarks');};\n\nexport function classifyHand(hand:Hand21, previousPinch=false):HandObservation {\n  const p=hand.landmarks;ensure(p);\n  const size=Math.max(1e-5,dist(p[0],p[9]));\n  const extended=([ [8,6],[12,10],[16,14],[20,18] ] as const).map(([tip,pip])=>dist(p[tip],p[0])>1.12*dist(p[pip],p[0]));\n  const [idx,mid,ring,pinky]=extended;\n  const indexOut=dist(p[8],p[0])>1.05*dist(p[5],p[0]);\n  const thumbOut=dist(p[4],p[5])/size>.55&&dist(p[4],p[17])/size>.90;\n  const pinchRatio=dist(p[4],p[8])/size;\n  const pinching=indexOut&&(pinchRatio<(previousPinch?.48:.32));\n  let pose:Pose='OTHER';\n  if(pinching) pose='PINCH';\n  else if(idx&&mid&&ring&&pinky) pose='OPEN';\n  else if(idx&&!mid&&!ring&&!pinky) pose='POINT';\n  else if(!idx&&!mid&&!ring&&!pinky&&thumbOut) {\n    if(p[4].y < p[5].y-.35*size) pose='THUMBS_UP';\n    else if(p[4].y > p[0].y+.15*size) pose='THUMBS_DOWN';\n  } else if(!idx&&!mid&&!ring&&!pinky&&!thumbOut) pose='FIST';\n  const cursor=pose==='POINT'?p[8]:pose==='OPEN'?avg(p,[0,5,9,13,17]):avg(p,[4,8]);\n  return {pose,cursor,size,pinchRatio,indexOut};\n}\n\nexport const BASELINE = Object.freeze({\n  settleMs:170, minReads:2, tapMs:350, tapDistancePx:28, dwellMs:800,\n  fistMs:900, approvalMs:1600, sendbackMs:1200, cooldownMs:900,\n  swipeMs:380, swipeFrac:.2, swipeIgnoreFirstMs:250, rotateRadPerPx:.008,\n  pinchStartRatio:.32, pinchReleaseRatio:.48\n});\n\ninterface SideState {\n  raw:Pose; stable:Pose; reads:number; rawSince:number; stableSince:number;\n  startPt:Point3; startMs:number; lastPt:Point3; movedPx:number;\n  dragging:boolean; lastAction:number; lastSeen:number; firedForPose?:boolean; smoothPt?:Point3;\n  dwellTarget?:string; dwellSince?:number; dwellFired?:boolean;\n}\n\nexport class GestureEngine {\n  private handStates:Partial<Record<HandSide,SideState>>={};\n  private previousPairDistance?:number;\n  private zoomLastSeen=0;\n  constructor(private viewport:()=>{width:number;height:number}, private targetAt?:(x:number,y:number)=>string|undefined){}\n  update(hands:ReadonlyArray<Hand21>, nowMs:number):EventPayload[]{\n    const events:EventPayload[]=[];\n    const {width,height}=this.viewport();\n    if(width<=0||height<=0) return events;\n    const stablePinches:Array<{side:HandSide;point:Point3}>=[];\n    for(const hand of hands.slice(0,2)){\n      if(hand.confidence<.5)continue;\n      const side=hand.side, old=this.handStates[side];\n      const o=classifyHand(hand,old?.stable==='PINCH');\n      const s=old??{raw:o.pose,stable:'OTHER' as Pose,reads:0,rawSince:nowMs,stableSince:nowMs,startPt:o.cursor,startMs:nowMs,lastPt:o.cursor,movedPx:0,dragging:false,lastAction:-1e9,lastSeen:nowMs};\n      s.lastSeen=nowMs;\n      const prevSmoothed=s.smoothPt??o.cursor;\n      const rawTravelPx=Math.hypot((o.cursor.x-prevSmoothed.x)*width,(o.cursor.y-prevSmoothed.y)*height);\n      const smoothWeight=.18+.67*Math.min(1,rawTravelPx/85); // source .18 slow -> .85 fast\n      const cursor:Point3={x:prevSmoothed.x+(o.cursor.x-prevSmoothed.x)*smoothWeight,\n        y:prevSmoothed.y+(o.cursor.y-prevSmoothed.y)*smoothWeight,\n        z:prevSmoothed.z+(o.cursor.z-prevSmoothed.z)*smoothWeight};\n      s.smoothPt=cursor;\n      if(o.pose!==s.raw){s.raw=o.pose;s.reads=1;s.rawSince=nowMs;}\n      else s.reads++;\n      const canCommit=(nowMs-s.rawSince>=BASELINE.settleMs && s.reads>=BASELINE.minReads);\n      if(canCommit&&s.raw!==s.stable){\n        if(s.stable==='PINCH'){\n          const duration=nowMs-s.startMs;\n          if(!s.dragging && duration<=BASELINE.tapMs && s.movedPx<BASELINE.tapDistancePx && nowMs-s.lastAction>=BASELINE.cooldownMs){\n            events.push({type:'QUICK_PINCH',side,x:s.lastPt.x*width,y:s.lastPt.y*height,timestampMs:nowMs});s.lastAction=nowMs;\n          }\n          if(s.dragging)events.push({type:'PINCH_DRAG_END',side,timestampMs:nowMs});\n          s.dragging=false;\n        }\n        s.stable=s.raw;s.stableSince=nowMs;s.startMs=nowMs;s.startPt=cursor;s.lastPt=cursor;s.movedPx=0;s.dwellFired=false;s.firedForPose=false;\n      }\n      const dx=(cursor.x-s.lastPt.x)*width,dy=(cursor.y-s.lastPt.y)*height;\n      s.movedPx+=Math.hypot(dx,dy);\n      s.lastPt=cursor;\n      events.push({type:'CURSOR_MOVE',side,x:cursor.x*width,y:cursor.y*height,timestampMs:nowMs});\n      if(s.stable==='PINCH'){\n        stablePinches.push({side,point:cursor});\n        if(!s.dragging&&(nowMs-s.startMs>BASELINE.tapMs||s.movedPx>BASELINE.tapDistancePx)){\n          s.dragging=true;events.push({type:'PINCH_DRAG_START',side,x:cursor.x*width,y:cursor.y*height,timestampMs:nowMs});\n        }else if(s.dragging)events.push({type:'PINCH_DRAG_MOVE',side,x:cursor.x*width,y:cursor.y*height,timestampMs:nowMs});\n      }\n      if(s.stable==='POINT'&&this.targetAt){\n        const target=this.targetAt(cursor.x*width,cursor.y*height);\n        if(target!==s.dwellTarget){s.dwellTarget=target;s.dwellSince=nowMs;s.dwellFired=false;}\n        if(target&&!s.dwellFired&&nowMs-(s.dwellSince??nowMs)>=BASELINE.dwellMs){\n          events.push({type:'AGENT_DWELL',side,x:cursor.x*width,y:cursor.y*height,timestampMs:nowMs});s.dwellFired=true;\n        }\n      }\n      if(s.stable==='OPEN'){\n        const swipeX=(cursor.x-s.startPt.x)*width;\n        const age=nowMs-s.startMs;\n        if(age>=BASELINE.swipeIgnoreFirstMs&&age<=BASELINE.swipeMs&&Math.abs(swipeX)>width*BASELINE.swipeFrac&&nowMs-s.lastAction>=BASELINE.cooldownMs){\n          events.push({type:swipeX>0?'OPEN_SWIPE_NEXT':'OPEN_SWIPE_PREV',side,timestampMs:nowMs});s.lastAction=nowMs;\n        }\n      }\n      if(nowMs-s.lastAction>=BASELINE.cooldownMs && !s.firedForPose){\n        const held=nowMs-s.stableSince;\n        const action=s.stable==='FIST'&&held>=BASELINE.fistMs?'FIST_CLOSE':\n          s.stable==='THUMBS_UP'&&held>=BASELINE.approvalMs?'REVIEW_APPROVAL':\n          s.stable==='THUMBS_DOWN'&&held>=BASELINE.sendbackMs?'OPEN_SENDBACK_FORM':undefined;\n        if(action){events.push({type:action,side,timestampMs:nowMs});s.lastAction=nowMs;s.firedForPose=true;}\n      }\n      this.handStates[side]=s;\n    }\n    if(stablePinches.length===2){\n      const d=dist(stablePinches[0].point,stablePinches[1].point);\n      if(this.previousPairDistance&&d>.001){\n        const scale=Math.max(.8,Math.min(1.2,d/this.previousPairDistance));\n        if(Math.abs(scale-1)>.005) events.push({type:'TWO_HAND_ZOOM',scale,timestampMs:nowMs});\n      }\n      this.previousPairDistance=d;this.zoomLastSeen=nowMs;\n    } else if(nowMs-this.zoomLastSeen>150)this.previousPairDistance=undefined;\n    for(const side of ['Left','Right'] as const){\n      const s=this.handStates[side];if(s&&nowMs-s.lastSeen>350){events.push({type:'TRACK_LOST',side,timestampMs:nowMs});delete this.handStates[side];}\n    }\n    return events;\n  }\n}\n\n/** Required application security boundary. Never execute a final approval from a gesture. */\nexport function safeStageAction(event:EventPayload): string {\n switch(event.type){\n  case 'REVIEW_APPROVAL':return 'OPEN_APPROVAL_CONFIRMATION';\n  case 'OPEN_SENDBACK_FORM':return 'OPEN_SENDBACK_FORM';\n  case 'FIST_CLOSE':return 'CLOSE_ACTIVE_CARD';\n  case 'AGENT_DWELL':return 'OPEN_TARGET_CARD';\n  default:return event.type;\n }\n}\n"
+      },
+      "mediapipe_adapter": {
+        "target_filename": "mediapipe-adapter.ts",
+        "source_path_in_review_package": "src/mediapipe-adapter.ts",
+        "sha256": "5d8612304b5e4ff68c993ec245903ece0c552b8bad9c7f6c20811deaf2333b5a",
+        "status": "CONTRACT_OR_UNTESTED_ADAPTER",
+        "content": "/** Camera adapter, separated from the gesture engine and stage view.\n * Dependencies: @mediapipe/tasks-vision. HTTPS or localhost and explicit camera permission required.\n * Data is processed locally; no upload in this module. WebCam is hidden in stage mode.\n */\nimport { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';\nimport type { Hand21, Point3, HandSide } from './hand-gestures';\n\nexport interface HandInputHandle{ stop():void; isRunning():boolean; }\nexport async function openHands(onFrame:(hands:Hand21[],timeMs:number)=>void,\n  wasmRoot:string,modelAssetPath:string):Promise<HandInputHandle>{\n  if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera API not supported');\n  if(!window.isSecureContext)throw new Error('Camera requires HTTPS or localhost');\n  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});\n  const video=document.createElement('video');video.muted=true;video.playsInline=true;\n  video.srcObject=stream;video.width=1;video.height=1;video.style.cssText='position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';\n  document.body.append(video);await video.play();\n  const vision=await FilesetResolver.forVisionTasks(wasmRoot);\n  let landmarker:HandLandmarker;\n  try{landmarker=await HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath,delegate:'GPU'},runningMode:'VIDEO',numHands:2,\n      minHandDetectionConfidence:.70,minHandPresenceConfidence:.70,minTrackingConfidence:.50});}\n  catch{landmarker=await HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath,delegate:'CPU'},runningMode:'VIDEO',numHands:2,\n      minHandDetectionConfidence:.70,minHandPresenceConfidence:.70,minTrackingConfidence:.50});}\n  let running=true,frame=0,lastVideoTime=-1;\n  const tick=()=>{\n    if(!running)return;\n    const t=performance.now();\n    if(video.readyState>=HTMLMediaElement.HAVE_CURRENT_DATA&&video.currentTime!==lastVideoTime){\n      const result=landmarker.detectForVideo(video,t);lastVideoTime=video.currentTime;\n      const hands:Hand21[]=(result.landmarks??[]).slice(0,2).map((p,i)=>({\n        side:((result.handedness?.[i]?.[0]?.categoryName??'Right') as HandSide),\n        confidence:result.handedness?.[i]?.[0]?.score??.5,\n        landmarks:p.map(v=>({x:v.x,y:v.y,z:v.z}) as Point3)\n      }));\n      onFrame(hands,t);\n    }\n    frame=requestAnimationFrame(tick);\n  };\n  frame=requestAnimationFrame(tick);\n  return {stop(){if(!running)return;running=false;cancelAnimationFrame(frame);landmarker.close();stream.getTracks().forEach(t=>t.stop());video.remove();},isRunning(){return running;}};\n}\n"
+      },
+      "stage_action_adapter": {
+        "target_filename": "stage-gesture-controller.ts",
+        "source_path_in_review_package": "src/stage-gesture-controller.ts",
+        "sha256": "5bc068cb5b720235b81320c6b0111c914f8b2e9b650231050581200f38a86969",
+        "status": "REFERENCE_IMPLEMENTATION",
+        "content": "/** Integration boundary between the neutral gesture engine and ELCEREBRO modules.\n * The actual stage adapters must be bound only after inspecting current source code.\n * All gesture actions have click/touch/keyboard equivalents.\n */\nimport type { EventPayload } from './hand-gestures';\nimport { safeStageAction } from './hand-gestures';\n\nexport interface StagePorts {\n  cursor: { set(x:number,y:number):void; clear():void };\n  world: { beginDrag(x:number,y:number):void; drag(x:number,y:number):void; endDrag():void; zoomBy(factor:number):void; nextAgent():void; previousAgent():void };\n  panels: { selectAt(x:number,y:number):void; openAgentAt(x:number,y:number):void; closeActive():void };\n  approvals: { openReview():void; openSendBack():void };\n}\n\n/** mode must be explicit: drawing and swarms cannot fire HQ commands. */\nexport type InputMode = 'STAGE' | 'CREATIVE_DRAW' | 'CREATIVE_SWARM';\n\nexport function dispatchToStage(e:EventPayload,ports:StagePorts,mode:InputMode='STAGE'):void {\n  if(mode!=='STAGE'){\n    // Route these gestures through the separately approved creative tool controller.\n    // Do not allow creative mode to approve, publish or mutate HQ panels.\n    return;\n  }\n  const action=safeStageAction(e);\n  switch(action){\n    case 'CURSOR_MOVE':if(e.x!==undefined&&e.y!==undefined)ports.cursor.set(e.x,e.y);break;\n    case 'TRACK_LOST':ports.cursor.clear();ports.world.endDrag();break;\n    case 'QUICK_PINCH':if(e.x!==undefined&&e.y!==undefined)ports.panels.selectAt(e.x,e.y);break;\n    case 'AGENT_DWELL':if(e.x!==undefined&&e.y!==undefined)ports.panels.openAgentAt(e.x,e.y);break;\n    case 'PINCH_DRAG_START':if(e.x!==undefined&&e.y!==undefined)ports.world.beginDrag(e.x,e.y);break;\n    case 'PINCH_DRAG_MOVE':if(e.x!==undefined&&e.y!==undefined)ports.world.drag(e.x,e.y);break;\n    case 'PINCH_DRAG_END':ports.world.endDrag();break;\n    case 'TWO_HAND_ZOOM':if(e.scale!==undefined)ports.world.zoomBy(e.scale);break;\n    case 'OPEN_SWIPE_NEXT':ports.world.nextAgent();break;\n    case 'OPEN_SWIPE_PREV':ports.world.previousAgent();break;\n    case 'FIST_CLOSE':ports.panels.closeActive();break;\n    case 'OPEN_APPROVAL_CONFIRMATION':ports.approvals.openReview();break;\n    case 'OPEN_SENDBACK_FORM':ports.approvals.openSendBack();break;\n    default:break;\n  }\n}\n"
+      },
+      "reference_volumetric_mesh": {
+        "target_filename": "hand-glove-mesh.ts",
+        "source_path_in_review_package": "src/hand-glove-mesh.ts",
+        "sha256": "de26ffaddfba1edcd263c20f58fd46873f169ad2cc491e4629846b9cce200807",
+        "status": "CONTRACT_OR_UNTESTED_ADAPTER",
+        "content": "/** Proposed 3D GLASS glove rendering contract. Requires npm package 'three'.\n * Mesh consists of volumetric palm and continuous bone sections with rounded joints.\n * Landmark debug points are intentionally not drawn in normal mode.\n * NOTE: This is a reference mesh, not a production anatomical retopology.\n */\nimport * as THREE from 'three';\nimport type { Point3 } from './hand-gestures';\n\nconst FINGERS = [[0,1,2,3,4],[0,5,6,7,8],[0,9,10,11,12],[0,13,14,15,16],[0,17,18,19,20]] as const;\nconst bonePairs=FINGERS.flatMap(f=>f.slice(1).map((n,i)=>[f[i],n] as const));\nexport class GlassGlove extends THREE.Group {\n  private segments:THREE.Mesh[]=[];\n  private joints:THREE.Mesh[]=[];\n  private palm:THREE.Mesh;\n  private material=new THREE.MeshPhysicalMaterial({\n    color:0xb4ddff, metalness:.08, roughness:.18, transmission:.38,\n    thickness:.18, transparent:true, opacity:.57, side:THREE.DoubleSide,\n    depthWrite:true, clearcoat:.85, clearcoatRoughness:.12\n  });\n  private unit=new THREE.CylinderGeometry(1,1,1,12,1,true);\n  private ball=new THREE.SphereGeometry(1,12,10);\n  private palmUnit=new THREE.SphereGeometry(1,20,14);\n  constructor(){\n    super();\n    this.palm=new THREE.Mesh(this.palmUnit,this.material);this.add(this.palm);\n    for(let i=0;i<bonePairs.length;i++){const m=new THREE.Mesh(this.unit,this.material);this.segments.push(m);this.add(m);}\n    for(let i=0;i<21;i++){const m=new THREE.Mesh(this.ball,this.material);this.joints.push(m);this.add(m);}\n    this.visible=false;\n  }\n  updateFromLandmarks(landmarks:ReadonlyArray<Point3>,pixelToWorld=1){\n    if(landmarks.length!==21){this.visible=false;return;}\n    const pts=landmarks.map(p=>new THREE.Vector3((p.x-.5)*2*pixelToWorld,(.5-p.y)*2*pixelToWorld,-p.z*pixelToWorld));\n    const size=Math.max(.005,pts[0].distanceTo(pts[9]));\n    const radius=size*.095;\n    const a=pts[0].clone().add(pts[5]).add(pts[9]).add(pts[13]).add(pts[17]).multiplyScalar(.2);\n    this.palm.position.copy(a);this.palm.scale.set(size*.67,size*.81,size*.20);\n    const Y=new THREE.Vector3(0,1,0);\n    bonePairs.forEach(([from,to],i)=>{\n      const b=pts[to].clone().sub(pts[from]);const len=b.length();\n      const m=this.segments[i];m.position.copy(pts[from]).addScaledVector(b,.5);\n      m.scale.set(radius*(1-(i%4)*.08),len,radius*.84);\n      m.quaternion.setFromUnitVectors(Y,b.normalize());\n    });\n    this.joints.forEach((m,i)=>{m.position.copy(pts[i]);const r=i===0?radius*1.35:radius*(i%4===0?.80:1);m.scale.setScalar(r);});\n    this.visible=true;\n  }\n  setGestureActive(active:boolean){this.material.emissive.setHex(active?0x205c86:0x092333);this.material.emissiveIntensity=active?.42:.14;}\n  dispose(){this.unit.dispose();this.ball.dispose();this.palmUnit.dispose();this.material.dispose();}\n}\n"
+      },
+      "preferred_skinned_mesh_contract": {
+        "target_filename": "skinned-glove-contract.ts",
+        "source_path_in_review_package": "src/skinned-glove-contract.ts",
+        "sha256": "b9480bbbef00781f76ecfa73cd969abeee4760a0b7670aa193e2157cb97c9fac",
+        "status": "CONTRACT_OR_UNTESTED_ADAPTER",
+        "content": "/** Preferred production path for user-approved continuous anatomical 3D glove.\n * Model-ready, not tested. Exact approved *.glb and skeleton bone names are required.\n * This is a typed skeleton/asset contract, not a fabricated licensed glove model.\n */\nimport * as THREE from 'three';\nimport { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\nimport type { Point3,HandSide } from './hand-gestures';\nexport type LandmarkIndex=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20;\nexport interface GloveAssetManifest {\n  url:string;                   // exact approved asset repository URL\n  rigHand:'Left'|'Right';\n  meshName:string;              // real continuous SkinnedMesh in approved GLB\n  landmarkBoneNames:Record<LandmarkIndex,string>;\n  scaleMetersPerNormalizedUnit:number; // camera-calibrated for browser input\n}\nexport class SkinnedGloveRig {\n  readonly root:THREE.Group;\n  private mesh:THREE.SkinnedMesh;\n  private bones:THREE.Bone[];\n  private constructor(root:THREE.Group,mesh:THREE.SkinnedMesh,bones:THREE.Bone[]){\n    this.root=root;this.mesh=mesh;this.bones=bones;this.mesh.frustumCulled=false;\n    this.mesh.material=new THREE.MeshPhysicalMaterial({color:0xb4ddff,metalness:.04,roughness:.18,transmission:.42,\n      transparent:true,opacity:.7,clearcoat:.8,clearcoatRoughness:.14,side:THREE.DoubleSide});\n  }\n  static async load(manifest:GloveAssetManifest):Promise<SkinnedGloveRig>{\n    const gltf=await new GLTFLoader().loadAsync(manifest.url);\n    const root=gltf.scene;\n    let mesh:THREE.SkinnedMesh|undefined;\n    root.traverse(x=>{if(x.name===manifest.meshName&&(x as THREE.SkinnedMesh).isSkinnedMesh)mesh=x as THREE.SkinnedMesh;});\n    if(!mesh)throw new Error('Approved GLB does not contain named SkinnedMesh: '+manifest.meshName);\n    const boneByName=new Map(mesh.skeleton.bones.map(b=>[b.name,b]));\n    const bones=Array.from({length:21},(_,i)=>{\n      const name=manifest.landmarkBoneNames[i as LandmarkIndex],bone=boneByName.get(name);\n      if(!bone)throw new Error('Missing glove bone for landmark '+i+': '+name);\n      return bone;\n    });\n    return new SkinnedGloveRig(root,mesh,bones);\n  }\n  /** Animation note: update joint target positions, then solve IK respecting authored bind pose and joint limits.\n   * Writing bone.position directly is intentionally omitted: it destroys the bind pose.\n   * Implementation requires tested IK, hand mirroring, depth calibration and per-joint confidence.\n   */\n  poseTargets(landmarks:ReadonlyArray<Point3>,side:HandSide):Array<{bone:THREE.Bone,target:THREE.Vector3}>{\n    if(landmarks.length!==21)throw new Error('21 landmarks required for each hand');\n    return this.bones.map((bone,i)=>({bone,target:new THREE.Vector3(landmarks[i].x,landmarks[i].y,landmarks[i].z)}));\n  }\n}\n"
+      },
+      "gesture_tests": {
+        "target_filename": "gesture-tests.cjs",
+        "source_path_in_review_package": "qa/gesture-tests.cjs",
+        "sha256": "922c12921d7eda59f15a1b05808c470d4e3763df4316fa29a42c83e923eb2157",
+        "status": "REFERENCE_IMPLEMENTATION",
+        "content": "const assert=require('node:assert/strict');\nconst {classifyHand,GestureEngine,safeStageAction}=require('./.tmp/hand-gestures.js');\nfunction pt(x,y,z=0){return {x,y,z}}\nfunction hand(pose,side='Right'){\n  const p=Array.from({length:21},()=>pt(.5,.8));\n  p[0]=pt(.5,.85);\n  [p[1],p[2],p[3],p[4]]=[pt(.42,.76),pt(.36,.67),pt(.31,.57),pt(.26,.48)];\n  [p[5],p[6],p[7],p[8]]=[pt(.48,.62),pt(.47,.49),pt(.47,.35),pt(.47,.22)];\n  [p[9],p[10],p[11],p[12]]=[pt(.57,.60),pt(.58,.48),pt(.59,.34),pt(.60,.20)];\n  [p[13],p[14],p[15],p[16]]=[pt(.64,.61),pt(.66,.51),pt(.66,.39),pt(.66,.26)];\n  [p[17],p[18],p[19],p[20]]=[pt(.71,.64),pt(.74,.56),pt(.76,.44),pt(.77,.33)];\n  if(pose==='POINT'||pose==='PINCH'||pose==='FIST'||pose==='UP'||pose==='DOWN'){\n    p[12]=pt(.57,.78);p[16]=pt(.64,.80);p[20]=pt(.70,.80);\n  }\n  if(pose==='FIST'||pose==='UP'||pose==='DOWN')p[8]=pt(.48,.80);\n  if(pose==='FIST')p[4]=pt(.45,.75);\n  if(pose==='UP')p[4]=pt(.45,.43);\n  if(pose==='DOWN')p[4]=pt(.49,.95);\n  if(pose==='PINCH')p[4]=pt(.48,.25);\n  return {side,landmarks:p,confidence:.99};\n}\nfor(const [f,want] of [['OPEN','OPEN'],['POINT','POINT'],['PINCH','PINCH'],['FIST','FIST'],['UP','THUMBS_UP'],['DOWN','THUMBS_DOWN']]){\n const got=classifyHand(hand(f)).pose;\n assert.equal(got,want,`${f} incorrectly classified as ${got}`);\n}\nassert.throws(()=>classifyHand({...hand('OPEN'),landmarks:[{x:0,y:0,z:0}]}),/21/);\nconst eng=new GestureEngine(()=>({width:640,height:480}));\nlet ev=[];\nfor(const time of [0,200,401,1101,1401])ev.push(...eng.update([hand('FIST')],time));\nassert.equal(ev.filter(e=>e.type==='FIST_CLOSE').length,1,'FIST should fire once per hold');\nconst approve=new GestureEngine(()=>({width:640,height:480}));\nlet av=[];\nfor(const time of [0,200,1200,1801,2600])av.push(...approve.update([hand('UP')],time));\nassert.equal(av.filter(e=>e.type==='REVIEW_APPROVAL').length,1,'Thumbs-up opens review once per hold');\nassert.equal(safeStageAction(av.find(e=>e.type==='REVIEW_APPROVAL')),'OPEN_APPROVAL_CONFIRMATION');\nconst zoom=new GestureEngine(()=>({width:640,height:480}));\nlet zv=[];\nfor(const time of [0,200,250,450,650]){\n const a=hand('PINCH','Left'),b=hand('PINCH','Right');\n // Shift entire right hand to create between-hand distance without changing pinch proportions\n const shift=time>=450?.12:.02;\n b.landmarks=b.landmarks.map(p=>({...p,x:p.x+shift}));\n zv.push(...zoom.update([a,b],time));\n}\nassert(zv.some(e=>e.type==='TWO_HAND_ZOOM'),'Two-hand pinch should produce zoom');\nconsole.log('PASS: 21-joint validation, six poses, held-action safety and two-hand zoom');\n"
+      }
+    },
+    "source_code_coverage": {
+      "embedded_modules": [
+        "css_system",
+        "gesture_engine",
+        "mediapipe_adapter",
+        "stage_action_adapter",
+        "reference_volumetric_mesh",
+        "preferred_skinned_mesh_contract",
+        "gesture_tests"
+      ],
+      "compiled_prototype_coverage": "pure gestures only; browser screens no runtime ELCEREBRO integration",
+      "missing_source_modules": [
+        "stage.html",
+        "src/js/17-hands.js",
+        "hands.js",
+        "vendor/crb-gloves.js",
+        "scripts/ui-guard.mjs",
+        "approved continuous skinned glove GLB",
+        "approved master logo/font assets"
+      ],
+      "preview_html": "Not embedded in locked JSON because its data-URI fallback and images make it 692KB; available separately in the review package. JSON itself is still self-contained for tokens, screens, hand rules and reference source."
+    },
+    "hard_prohibitions": [
+      "Do not rename HAMZA to 39 OS",
+      "Do not confuse KR agent role with HAMZA environment",
+      "Do not claim proposal equals approval",
+      "Do not claim browser demo equals production runtime",
+      "Do not ship flat segmented glove as final continuous mesh",
+      "Do not substitute unofficial logo or distribute brand fonts",
+      "Do not autoplay audio",
+      "Do not approve/publish/send via an unconfirmed gesture",
+      "Do not deploy or overwrite without explicit authorization",
+      "Do not add banned UI chrome hues outside the amber-liquid-glass material class authorized 18 Nov 2026",
+      "QA checks (palette/overlap/typography) are non-blocking as of 18 Nov 2026: they flag in the Decision Card, they do not halt a build"
+    ]
+  }
+}

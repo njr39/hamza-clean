@@ -8,6 +8,8 @@
     Object.keys(nodes).forEach(function(k){var n=nodes[k];if(n.group&&n.group.parent)n.group.parent.remove(n.group);if(n.wire&&n.wire.parent)n.wire.parent.remove(n.wire);
       if(n.wire&&n.wire.userData.bnFibre)bnFibreDrop(n.wire);if(n.coreMat)bnLiveDrop(n.coreMat);(n.shellMats||[]).forEach(function(m){var gi=glassMats.indexOf(m);if(gi>=0)glassMats.splice(gi,1);try{m.dispose();}catch(e){}});});   // v1.37: a rebuilt roster leaves no old tether or node shader ticking
     bnNoHue=[];nodes={};setTimeout(function(){srMirror();},0);pickables=(galleryItems||[]).filter(function(it){return it.panel.userData.media>=0;}).map(function(it){return it.panel;});
+    if(window.Elastic)Elastic.reset();   // v1.0 elastic: a rebuilt roster starts the spring network clean
+    if(window.Elastic)Elastic.addNode("KR",{home:new THREE.Vector3(0,0,0),mass:2.5,frame:true,maxDrag:R*1.1});   // Core is registered BEFORE the agents: their tethers attach to it (registered after, every link was skipped). It is a draggable frame: only its outer position moves
     var others=list.filter(function(a){return a.code!=="KR"});
     others.forEach(function(a,i){
       var dir=fib(i,others.length), pos=dir.clone().multiplyScalar(R);
@@ -36,6 +38,7 @@
       nodes[a.code]={agent:a,col:AC,group:group,body:body,mat:mat,coreMat:coreMat,shellMats:shellMats,ring:ring,glow:glow,label:label,wire:wire,wireMat:wireMat,curve:curve,holo:holo,
                      dir:dir,state:"idle",out:"",hover:0,pulse:0,phase:Math.random()*6};
       pickables.push(hitTarget);
+      if(window.Elastic)Elastic.addNode(a.code,{home:pos,mass:1,tetherTo:[{id:"KR",k:60}]});   // v1.0 elastic: hub-and-spoke tether, matches the existing visual wire to Karsa
     });
     if(bnNoHue.length)try{console.warn("SR-02: no hue on file for "+bnNoHue.join(", ")+". Shown in the default 0x65acff until a hue is approved.");}catch(e){}
     try{window.__hamza=window.__hamza||{};window.__hamza.noHue=function(){return bnNoHue.slice();};}catch(e){}

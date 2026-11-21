@@ -1,7 +1,9 @@
   /* ================= WORLD: environments, sub-agents and skin made through Hamza ================= */
-  var PAL={atrium:["#5ee1ff","#ffb454"],ember:["#ff8a3d","#ff5a64"],ice:["#dff6ff","#5ee1ff"],gold:["#ffd27a","#b8862e"],mono:["#eaf0ff","#8d9ab5"],jade:["#59f0a0","#2fa37a"],ocean:["#4f9dff","#223C73"]};
+  var PAL={atrium:["#5ee1ff","#ffb454"],ember:["#ff8a3d","#ff5a64"],ice:["#dff6ff","#5ee1ff"],gold:["#ffd27a","#b8862e"],mono:["#eaf0ff","#8d9ab5"],jade:["#59f0a0","#2fa37a"],ocean:["#4f9dff","#223C73"],eea:["#b79aff","#ffc4ab"]};
   var WORLD_EXT=12.2,envGroup=null,envSpin=[],bnRoutes=[];
-  function envPos(i){var side=i%2?-1:1,k=Math.floor(i/2);return new THREE.Vector3(side*(27+k*13),3-k*3,-4-k*4);}
+  // Even radial slots (21 Nov 2026): n worlds sit on ONE ring around the Core, 360/n degrees apart, first slot behind the Core (never between the camera and it).
+  // Before this the slots were two stacked columns, so a third world landed on the same side and line as the first.
+  function envPos(i,n,rad){n=Math.max(1,n||1);var a=-Math.PI/2+i/n*Math.PI*2;return new THREE.Vector3(Math.cos(a)*rad,0,Math.sin(a)*rad);}
   function applyWorld(w){
     if(!w)return;var pal=PAL[w.skin]||PAL.atrium;
     document.documentElement.style.setProperty("--cyan",pal[0]);
@@ -11,15 +13,16 @@
     if(envGroup){scene.remove(envGroup);var og=envGroup;beads=beads.filter(function(b){var p=b.m.parent;while(p&&p!==og)p=p.parent;return !p;});}envGroup=new THREE.Group();scene.add(envGroup);envSpin=[];
     var envList=[];window.__envList=envList;
     try{envLiveIds().forEach(function(k){if(!(w.environments||[]).some(function(e){return (e.id||e.name)===k&&e.scene;}))envDrop(k);});}catch(_){}
+    var envN=(w.environments||[]).length,envRad=(w.environments||[]).some(function(e){return e.scene;})?44:27;
     var subs=w.subagents||[];WORLD_EXT=12.2;var prevIds=window.__envIds||null,nowIds=new Set();
     (w.environments||[]).forEach(function(e,i){
-      var c=PAL[e.palette]||PAL.jade,col=new THREE.Color(c[0]),pos=envPos(i);if(e.scene)pos.multiplyScalar(1.55);/* v1.27 a built world sits beside the core sphere, never over it */var g=new THREE.Group();g.position.copy(pos);envGroup.add(g);nowIds.add(e.id||e.name);var isNew=prevIds&&!prevIds.has(e.id||e.name),bStart=beads.length,routeMesh=null;
-      WORLD_EXT=Math.max(WORLD_EXT,Math.abs(pos.x)+(GLASS?9:7));
+      var c=PAL[e.palette]||PAL.jade,col=new THREE.Color(c[0]),pos=envPos(i,envN,envRad);var g=new THREE.Group();g.position.copy(pos);g.userData.envId=e.id||e.name;g.userData.envName=e.name||e.id;envGroup.add(g);nowIds.add(e.id||e.name);var isNew=prevIds&&!prevIds.has(e.id||e.name),bStart=beads.length,routeMesh=null;
+      WORLD_EXT=Math.max(WORLD_EXT,envRad+(GLASS?9:7));
       var hasScene=!!e.scene;
       if(!hasScene)g.add(new THREE.Mesh(new THREE.SphereGeometry(1.3,32,32),new THREE.MeshBasicMaterial({color:col})));
       if(GLASS&&!hasScene){var sh1=new THREE.Mesh(new THREE.SphereGeometry(4.4,64,40),glassShellMaterial(true)),sh2=new THREE.Mesh(new THREE.SphereGeometry(4.4,64,40),glassShellMaterial(false));
         sh1.material.uniforms.uRim.value.set(c[0]);g.add(sh1);g.add(sh2);}
-      if(!(hasScene&&e.noGlow))g.add(glowSprite(col.getHex(),hasScene?3:5.5,hasScene?.25:.5));
+      if(!(hasScene&&e.noGlow)){var bnGs=glowSprite(col.getHex(),hasScene?3:5.5,hasScene?.25:.5);try{bnGs.userData.envGlow=bnGs.material.opacity;}catch(_){}g.add(bnGs);}
       var sh;
       if(hasScene){sh=new THREE.Group();try{envScene(e,sh,c);}catch(err){console.warn(err);}}
       else if(e.shape==="rings"){sh=new THREE.Group();[2.6,3.4].forEach(function(r,j){var t=new THREE.Mesh(new THREE.TorusGeometry(r,.03,8,96),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.6}));t.rotation.x=Math.PI/2+(j?.5:-.3);sh.add(t);});}
@@ -28,19 +31,23 @@
         pg.setAttribute("position",new THREE.BufferAttribute(pa,3));sh=new THREE.Points(pg,new THREE.PointsMaterial({color:col,size:.09,transparent:true,opacity:.8}));}
       else{sh=new THREE.Mesh(new THREE.IcosahedronGeometry(3.2,1),new THREE.MeshBasicMaterial({color:col,wireframe:true,transparent:true,opacity:.35}));}
       g.add(sh);if(!hasScene)envSpin.push(sh);
-      envList.push({id:e.id||e.name,name:e.name,purpose:e.purpose||"",g:g,scene:hasScene,workflow:e.workflow||[]});
-      var lab=labelSprite(e.name,"ENV");lab.position.set(0,hasScene?(e.labelY||4.4):4.6,0);lab.scale.multiplyScalar(1.15);g.add(lab);
+      envList.push({id:e.id||e.name,name:e.name,purpose:e.purpose||"",g:g,scene:hasScene,workflow:e.workflow||[],home:pos.clone()});
+      if(window.Elastic)Elastic.addEnvironment("env:"+(e.id||e.name),{home:pos,tetherTo:[{id:"KR",k:40}]});   // Elastic Tether Field: every world is a registered body tethered to the Core
+      var lab=labelSprite(e.name,"ENV");lab.position.set(0,hasScene?(e.labelY||4.4):4.6,0);lab.scale.multiplyScalar(1.15);lab.userData.envLabel=lab.scale.clone();g.add(lab);
       // the wire back to the main sphere, alive
       // v1.37 SR-01, 18 Nov 2026, Banna: the route to a world is a thin luminous Bezier fibre (was the v1.33 hanging rope, radius .17, 13% sag).
       // Two pulses travel out from the core in the shader; the bead meshes are gone. It is an indexed tube, so the draw-in below still runs on it.
       var curve=bnFibreCurve(new THREE.Vector3(0,0,0),pos.clone(),.04,i*1.7+.6,.07);   // v1.39: a long route hangs a little less than an agent tether
       // v1.40, 18 Nov 2026, Banna (Tarek's live prompt): the route takes the hue of the world's own agent from the ACOL table (bnRouteHue below), not one cyan for every world.
       var bnRH=bnRouteHue(e,subs);
-      bnRH={hue:0x5ee1ff,code:bnRH.code};   // v1.49 (Banna, 19 Nov 2026, Tarek's live prompt): every route is the Hamza energy filament, #5EE1FF core, #B4DDFF pulses (the agent code stays on the route for the state logic)
+      // v1.5 Tarek, 21 Nov 2026: outer routes are atmospheric depth in frosted cobalt (#7DB4FF) / ice-cyan (#8CE6FF), never stark white. The EA Awards route was
+      // violet (0xb79aff), which the locked palette bans: it keeps its own colour, now ice-cyan, so it still reads apart from the cobalt routes.
+      if(e.id==="eea-awards")bnRH={hue:0x8ce6ff,code:bnRH.code};
+      else bnRH={hue:0x7db4ff,code:bnRH.code};   // #6CA8FF is "royal blue" to the palette gate (scripts/ui-guard.mjs); #7DB4FF is the same hue, just lighter   // v1.49 (Banna, 19 Nov 2026, Tarek's live prompt): routes share the Hamza filament except worlds with a declared palette
       routeMesh=bnFibreMesh(curve,.06,bnRH.hue);bnTetherState(routeMesh.material,"idle",bnRH.hue);routeMesh.material.uniforms.uCount.value=2;routeMesh.material.uniforms.uDim.value=.7;
-      routeMesh.material.uniforms.uPulseColor.value.setHex(0xb4ddff);routeMesh.material.uniforms.uGain.value=2.1;routeMesh.userData.bnSp={p:new THREE.Vector3(),v:new THREE.Vector3(),e:new THREE.Vector3(),ev:new THREE.Vector3()};
+      routeMesh.material.uniforms.uPulseColor.value.setHex(0x8ce6ff);routeMesh.material.uniforms.uGain.value=1.15;routeMesh.material.uniforms.uCap.value=.78;routeMesh.userData.bnSp={p:new THREE.Vector3(),v:new THREE.Vector3(),e:new THREE.Vector3(),ev:new THREE.Vector3()};
       // v1.49 (Wasla, 19 Nov 2026, Tarek's zero-stop order): a wide, faint #B4DDFF additive halo rides on the same curve and the same uniforms as the core filament (synced in bnRouteElastic), so the bloom pass has a soft glow to lift.
-      var bnGl=bnFibreMesh(curve,.2,0xb4ddff);bnGl.material.uniforms.uGain.value=1;bnGl.userData.noPick=true;bnGl.frustumCulled=false;routeMesh.userData.bnGlow=bnGl;routeMesh.userData.bnSh=sh;envGroup.add(bnGl);
+      var bnGl=bnFibreMesh(curve,.2,0x7db4ff);bnGl.material.uniforms.uGain.value=.6;bnGl.material.uniforms.uCap.value=.5;bnGl.userData.noPick=true;bnGl.frustumCulled=false;routeMesh.userData.bnGlow=bnGl;routeMesh.userData.bnSh=sh;envGroup.add(bnGl);
       routeMesh.userData.bnEnv=e.id||e.name;routeMesh.userData.bnHue=bnRH.hue;routeMesh.userData.bnAgent=bnRH.code;routeMesh.userData.bnState="idle";bnRoutes.push(routeMesh);envGroup.add(routeMesh);
       // sub-agents living in this environment
       var mine=subs.filter(function(x){return x.env===e.id;});

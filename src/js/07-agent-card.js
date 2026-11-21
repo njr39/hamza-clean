@@ -12,7 +12,7 @@
       '<div class="wc-body">'+esc(body)+'</div>'+
       '<div class="wc-foot"><button type="button" class="wc-ghost" data-wc="chat">Chat</button><button type="button" class="wc-ghost" data-wc="focus">Focus</button></div>';
     acard.querySelector(".x").onclick=function(){closeCard();goFree();};
-    acard.querySelector('[data-wc="chat"]').onclick=function(){try{hzShow(true);var i=$("hzin");if(i){i.value="@"+code+" ";i.focus();}}catch(e){}};
+    acard.querySelector('[data-wc="chat"]').onclick=function(){try{userInput();WSH.route[code]="direct";wsChatOpen(code);var ci=$("wsChat").querySelector(".wscf textarea");if(ci)setTimeout(function(){try{ci.focus();}catch(_){}},60);}catch(e){}};
     acard.querySelector('[data-wc="focus"]').onclick=function(){try{focus(code);}catch(e){}};
   }
   function wsRenderCardFull(code){

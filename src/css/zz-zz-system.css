@@ -103,7 +103,7 @@ html[dir="rtl"] #hzw .tx:empty::before{content:"اكتب لهمزة: «افتح 
 #hzw .tx .ln.you b{color:var(--hz-dim)}
 #hzw .tx .act{font-size:11.5px;color:var(--hz-cyan);opacity:.9}
 #hzf{border-top:1px solid var(--hz-line2)!important}
-#hzf input#hzin{background:rgba(5,9,14,.45)!important;border-color:var(--hz-line)!important;font-size:14px!important;height:42px!important}
+#hzf textarea#hzin{background:rgba(5,9,14,.45)!important;border-color:var(--hz-line)!important;font-size:14px!important}
 #hzf button{border-color:var(--hz-line)!important;background:var(--hz-in)!important;width:42px!important;height:42px!important;flex-basis:42px!important}
 #hzf button.go{background:var(--hz-cyan)!important;border-color:var(--hz-cyan)!important;color:#05121a!important}
 #hzf .chip{border-color:rgba(180,221,255,.4)!important;background:var(--hz-in)!important}
@@ -195,7 +195,7 @@ html body .mw:not(.hq) .empty{padding:12px 14px 14px}
   /* Hamza widget header fits one line */
   #hzw .wh{padding:8px 8px 8px 12px!important}
   #hzw .wh .st{min-width:0}
-  #hzf input#hzin{font-size:16px!important}   /* 16px keeps iOS from zooming in */
+  #hzf textarea#hzin{font-size:16px!important}   /* 16px keeps iOS from zooming in */
 }
 @media (prefers-reduced-motion:reduce){html.look-glass body #top>#hzopen.call .dot{animation:none}}
 
@@ -403,7 +403,7 @@ html[dir="rtl"] #hzw .tx .ln b{margin-right:0;margin-left:6px}
 html[dir="rtl"] .rvc .rva{justify-content:flex-start}
 html[dir="rtl"] .hqcp .cph,
 html[dir="rtl"] .cpdo{text-align:start}
-html[dir="rtl"] #hzf input#hzin{direction:rtl;text-align:right}
+html[dir="rtl"] #hzf textarea#hzin{direction:rtl;text-align:right}
 html[dir="rtl"] #hz-camera-debug .status{direction:ltr}
 
 /* Constrain fixed panels to short screens and landscape phones. */
@@ -678,8 +678,8 @@ body.wsk #wsD #wskb{border-color:rgba(94,225,255,.6);background:rgba(94,225,255,
 .wscf{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:8px;margin:0;border-top:1px solid var(--hz-line2)}
 .wsz .wscf .rt{flex:0 0 auto;min-height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--hz-line2);background:var(--hz-in);font-size:11.5px;color:var(--hz-ice);white-space:nowrap}
 .wsz .wscf .rt[aria-pressed="true"]{border-color:rgba(94,225,255,.6);color:var(--hz-text)}
-.wsz .wscf input,#wsB .rp input{flex:1 1 auto;width:100%;min-width:0;height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--hz-line);background:rgba(5,9,14,.45);font-size:16px}
-.wsz .wscf input::placeholder,#wsB .rp input::placeholder{color:var(--hz-dim);opacity:1;font-size:13px}
+.wsz .wscf textarea,#wsB .rp input{flex:1 1 auto;width:100%;min-width:0;height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--hz-line);background:rgba(5,9,14,.45);font-size:16px}
+.wsz .wscf textarea::placeholder,#wsB .rp input::placeholder{color:var(--hz-dim);opacity:1;font-size:13px}
 .wsz .wscf .go{flex:0 0 40px;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--hz-cyan);color:#05121a}
 
 /* ---------- Zone B: the decision card ---------- */
@@ -866,8 +866,8 @@ html[dir="rtl"] .wsme{border-radius:16px 16px 16px 4px}
 .wsz button.wslk{min-height:32px;font-size:13px;line-height:16px}
 .wscf{gap:8px;padding:8px}
 .wsz .wscf .rt{min-height:40px;padding:0 16px;font-size:12px;line-height:16px}
-.wsz .wscf input,#wsB .rp input{height:40px;padding:0 16px;line-height:24px}
-.wsz .wscf input::placeholder,#wsB .rp input::placeholder{font-size:13px}
+.wsz .wscf textarea,#wsB .rp input{height:40px;padding:0 16px;line-height:24px}
+.wsz .wscf textarea::placeholder,#wsB .rp input::placeholder{font-size:13px}
 
 /* ---------- Zone B ---------- */
 #wsB{top:var(--ws-top);right:var(--ws-r);width:360px;max-width:calc(100vw - 2*var(--ws-e))}
@@ -1086,8 +1086,8 @@ html body:not(.wsk) .mw.hq:not(.sheet):not(.big){width:376px}
   .wsz button.wslk{min-height:26px;font-size:12px}
   #wsChat .wsdec .row .wsbtn{min-height:32px;font-size:12px}
   .wsz .wscf .rt{min-height:32px}
-  .wsz .wscf input,#wsB .rp input{height:32px;padding:0 12px;font-size:13px;line-height:18px}
-  .wsz .wscf input::placeholder,#wsB .rp input::placeholder{font-size:12px}
+  .wsz .wscf textarea,#wsB .rp input{height:32px;padding:0 12px;font-size:13px;line-height:18px}
+  .wsz .wscf textarea::placeholder,#wsB .rp input::placeholder{font-size:12px}
   .wsz .wscf .go{flex:0 0 32px;width:32px;height:32px}
   #wsB .wsbp{min-height:34px}
   #wsB footer button{width:32px;height:32px;font-size:18px}
@@ -1340,7 +1340,7 @@ body.wsk #wsKt,body.wsk #wsKs{opacity:1!important}
 }
 /* ---------- no clipped label ---------- */
 /* a long hint in a narrow field ends in an ellipsis instead of being cut mid-letter */
-#wsD #wscmd,.wsz .wscf input,#wsB .rp input{text-overflow:ellipsis}
+#wsD #wscmd,.wsz .wscf textarea,#wsB .rp input{text-overflow:ellipsis}
 /* the three decision buttons in the chat keep their whole word: they wrap to a second row before any label is cut */
 #wsChat .wsdec .row{flex-wrap:wrap}
 #wsChat .wsdec .row .wsbtn{flex:1 1 auto;min-width:max-content;overflow:visible;text-overflow:clip}
@@ -1408,7 +1408,7 @@ html body #mwrail .mw:not(.hq) .sl img,html body #mwrail .mw:not(.hq) .sl video{
 /* WS v1.47 OBSIDIAN HUD (19 Nov 2026, Tarek's live prompt): deep obsidian glass scrims on the standard HUD only, 48px hit targets, visionOS / Meta contrast.
    Contrast (computed against rgba(10,14,22,.90) over the void): body text #eef4f7 about 16:1 (needs 4.5), dim text #aec2d1 about 9:1, headlines and cyan #5ee1ff about 12:1 (needs 3).
    EXEMPT: the five portfolio media panels (.mp: Channel 2412, Insights, NOJARA, Tarek, UNMADE Examples) keep their frameless, borderless rest state, their three size circles and hover-only overlays.
-   Nothing below selects .mp or #mwrail .mw:not(.hq). Palette: ice cyan #5ee1ff, glacier #89cff0, ice #b4ddff, frost #e6f6ff; no blue, violet, gold, tan or green. */
+   Nothing below selects .mp or #mwrail .mw:not(.hq). Palette: ice cyan #5ee1ff, glacier #89cff0, ice #b4ddff, frost #e6f6ff; no blue, no purple, gold, tan or green. */
 html body #wsA .wsp,html body #wsD,html body #wsC,html body #wsB .wsbc,html body #wsChat,html body #wsKt,html body #wsKm,html body #wsS,html body #wsS .wssb,html body .mw.hq{
   --hz-surface:rgba(10,14,22,.90);--hz-surface2:rgba(10,14,22,.94);--hz-dim:#aec2d1;--wsg-glacier:#89cff0;--wsg-frost:#e6f6ff;}
 html body #wsA .wsp,html body #wsD,html body #wsB .wsbc,html body #wsChat,html body #wsKt,html body #wsKm,html body .mw.hq:not(.mp){background:rgba(10,14,22,.90)!important;
@@ -1621,7 +1621,7 @@ html body #hztx .ln time{font:400 10px/1 "JetBrains Mono",monospace;color:#B4DDF
 html body #hztx .ln span{flex:0 0 100%;margin-top:4px;font:400 13px/1.45 Vonca,GE,sans-serif;color:#F4F7FB;overflow-wrap:anywhere}
 html body #hztx .ln.tent{opacity:.7}
 html body #hztx .act,html body #hztx .callmark{font:500 10px/1.3 "JetBrains Mono",monospace;color:#89CFF0;padding:2px 10px}
-html body #hzin{height:40px!important;min-height:40px;box-sizing:border-box;padding:0 16px!important;border-radius:999px!important;background:rgba(10,14,22,.86)!important;border:1px solid rgba(180,221,255,.14)!important;color:#F4F7FB!important;font:400 13px/1 Vonca,GE,sans-serif!important;box-shadow:none!important;outline:none}
+html body #hzin{min-height:40px;box-sizing:border-box;padding:10px 16px!important;border-radius:999px!important;background:rgba(10,14,22,.86)!important;border:1px solid rgba(180,221,255,.14)!important;color:#F4F7FB!important;font:400 13px/20px Vonca,GE,sans-serif!important;box-shadow:none!important;outline:none}
 html body #hzin:focus{border-color:rgba(94,225,255,.5)!important}
 /* ===== end WS compact card + chat ===== */
 
@@ -1635,8 +1635,8 @@ html body #wsChat .wsk em,html body #wsChat .wsd em,html body #wsChat .wsme em,h
 html body #wsChat .wsme small,html body #wsChat .wsup b{font:400 10px/14px "JetBrains Mono",monospace;color:#E6F6FF;opacity:.5}
 html body #wsChat .wsch{padding:8px 10px}
 html body #wsChat .wscf{padding:8px 10px;gap:6px;border-top:1px solid rgba(180,221,255,.10)}
-html body #wsChat .wscf input{height:40px;border-radius:999px;background:rgba(10,14,22,.86);border:1px solid rgba(180,221,255,.14);color:#F4F7FB;padding:0 14px}
-html body #wsChat .wscf input:focus{border-color:rgba(94,225,255,.5);outline:none}
+html body #wsChat .wscf textarea{height:40px;border-radius:999px;background:rgba(10,14,22,.86);border:1px solid rgba(180,221,255,.14);color:#F4F7FB;padding:0 14px}
+html body #wsChat .wscf textarea:focus{border-color:rgba(94,225,255,.5);outline:none}
 html body #wsChat .wscf .rt{background:none;border-color:transparent;color:#B4DDFF;font-family:"JetBrains Mono",monospace}
 html body #wsChat .wscf .go{background:rgba(94,225,255,.14);color:#5EE1FF}
 /* ===== end WS micro-chat ===== */
@@ -1712,7 +1712,7 @@ html body #brand{
 .mp .mpsz button,.mp .mppin,.mp .mpx{width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important;border-radius:8px!important}
 .mp .mps{margin-top:28px!important}
 
-/* Strict palette guard: no purple/violet or red/amber text accents remain in visible states. */
+/* Strict palette guard: no purple or red/amber text accents remain in visible states. */
 :root{--hz-void:#050505;--hz-obsidian:#05090E;--hz-glass:#142632;--hz-glass-deep:#101D27}
 .hq .hqneed,.hq .tbsteps span.aw,.wsd.ask,.wsdec,.cps.asking,.cpnow.ask,.rvc .rvk,#envhud .bar.ask,#envph .pr.k-asking{
   color:#b4ddff!important;border-color:rgba(180,221,255,.45)!important;background:rgba(20,38,50,.18)!important}
@@ -1929,3 +1929,123 @@ html body.wshud #wsA #wsdot,html body.wshud #wsA #wsenv{display:none!important}
   html body.wshud #mwrail #mdw .scr{aspect-ratio:16/9!important;max-height:130px!important}
 }
 @media (prefers-reduced-motion:reduce){html body.wshud #wsA,html body.wshud #hzTopBar #wsmMenu{transition:none}}
+
+/* 21 Nov 2026 WS: mic dictation and attach in every chat (Hamza widget + agent micro-chat) */
+#hzf button.mic,.wsz .wscf .wsmic,.wsz .wscf .wsatb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;border-radius:50%;border:1px solid var(--hz-line);background:var(--hz-in);color:var(--hz-ice);position:relative;transition:background .18s ease,border-color .18s ease,color .18s ease}
+#hzf button.mic{flex-basis:42px!important;width:42px!important;height:42px!important}
+#hzf button.mic svg,.wsz .wscf .wsmic svg,.wsz .wscf .wsatb svg{width:18px;height:18px}
+#hzf button.mic:hover,.wsz .wscf .wsmic:hover,.wsz .wscf .wsatb:hover{border-color:rgba(94,225,255,.6);color:var(--hz-text)}
+#hzf button.mic:focus-visible,.wsz .wscf .wsmic:focus-visible,.wsz .wscf .wsatb:focus-visible{outline:2px solid #9cc6ff;outline-offset:2px}
+#hzf button.mic.rec,.wsz .wscf .wsmic.rec{background:var(--hz-cyan)!important;border-color:var(--hz-cyan)!important;color:#05121a!important;animation:wsvpulse 1.4s ease-out infinite}
+#hzf button.mic.na,.wsz .wscf .wsmic.na{opacity:.45}
+@keyframes wsvpulse{0%{box-shadow:0 0 0 0 rgba(94,225,255,.55)}100%{box-shadow:0 0 0 12px rgba(94,225,255,0)}}
+.wsz .wscf{flex-wrap:wrap}
+.wsz .wscf .wsct{flex:0 0 100%;display:flex;align-items:center;gap:6px;min-width:0}
+.wsz .wscf .wsct .rt{margin-right:auto}
+.wsz .wscf .wsachip{flex:1 1 100%;order:5;display:flex;align-items:center;gap:6px;min-width:0;padding:3px 4px 3px 12px;border-radius:999px;border:1px dashed rgba(180,221,255,.4);background:var(--hz-in);font-size:12px;color:var(--hz-text)}
+.wsz .wscf .wsachip[hidden]{display:none}
+.wsz .wscf .wsachip span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wsz .wscf .wsachip button{all:unset;cursor:pointer;flex:0 0 28px;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:17px;color:var(--hz-ice)}
+.wsz .wscf .wsachip button:focus-visible{outline:2px solid #9cc6ff}
+@media (pointer:coarse){#hzf button.mic,.wsz .wscf .wsmic,.wsz .wscf .wsatb{flex-basis:44px;width:44px;height:44px}}
+@media (prefers-reduced-motion:reduce){#hzf button.mic.rec,.wsz .wscf .wsmic.rec{animation:none}#hzf button.mic,.wsz .wscf .wsmic,.wsz .wscf .wsatb{transition:none}}
+/* the Hamza widget is narrow on desktop: the field takes its own row, the three buttons sit under it */
+#hzf textarea#hzin{flex:1 1 100%!important;order:-1}
+#hzf .chip{order:-2}
+#hzf button.go{margin-left:auto}
+.wsz .wscf>textarea{flex:1 1 0!important;width:auto!important;min-width:0}
+html body.wschat #mwrail{opacity:0!important;pointer-events:none!important;transition:opacity .2s ease}
+html body.wschat #mwrail *{pointer-events:none!important}   /* the floating media panel must never cover the agent chat's field and buttons on a phone */
+
+/* 21 Nov 2026 BN: chat boxes are auto-growing text areas (Hamza widget and every agent DM) */
+#hzf{align-items:flex-end}
+#hzf textarea#hzin,.wsz .wscf textarea{resize:none;box-sizing:border-box;font-family:inherit;line-height:20px;min-height:42px;max-height:40vh;padding:10px 14px!important;height:auto;overflow-wrap:anywhere;white-space:pre-wrap;border-radius:20px!important;text-overflow:clip!important}
+.wsz .wscf textarea{min-height:40px;border:1px solid rgba(180,221,255,.14);background:rgba(10,14,22,.86);color:#F4F7FB}
+.wscf{align-items:flex-end}
+html body #hzf textarea#hzin{height:auto;max-height:40vh!important}
+html body #wsChat .wscf textarea{padding:10px 14px;max-height:40vh;border-radius:20px}
+
+/* 21 Nov 2026 WS: message boxes grow with their text. Height is set by wsvGrow (important); these rules only give a multi-line box a sane shape. */
+#hzf textarea#hzin,html body #hzin,.wsz .wscf textarea{box-sizing:border-box;resize:none;min-height:40px;max-height:40vh;padding:9px 14px!important;line-height:20px!important;border-radius:20px!important;overflow-wrap:anywhere;white-space:pre-wrap;font-family:inherit}
+.wsz .wscf textarea{text-overflow:clip}
+#wsD #wscmd{text-overflow:clip}
+
+/* 21 Nov 2026 BN: the workspace bar box is a textarea that grows upward with its text, then scrolls. */
+#wsD #wscmd{box-sizing:border-box;resize:none;overflow-y:hidden;overflow-wrap:anywhere;white-space:pre-wrap;font-family:inherit;line-height:20px!important;padding-top:7px!important;padding-bottom:7px!important}
+html body #wsD.wsgrow{height:auto!important;min-height:40px;align-items:flex-end!important;padding-top:4px!important;padding-bottom:4px!important}
+html body #wsD.wsgrow #wscmd{max-height:30vh}
+
+/* 21 Nov 2026 WS: the workspace chat text box is transparent glass again (was a near-opaque fill). */
+html body #wsChat .wscf textarea,html body .wsz .wscf textarea{background:rgba(5,9,14,.28)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(180,221,255,.22)}
+html body #wsChat .wscf textarea:focus,html body .wsz .wscf textarea:focus{background:rgba(5,9,14,.38)!important;border-color:rgba(94,225,255,.5)}
+/* BN 21 Nov: workspace chat text box back to transparent glass */
+html body #wsChat .wscf textarea,html body .wsz .wscf textarea{background:rgba(5,9,14,.45)!important;border:1px solid rgba(180,221,255,.22)}
+html body #wsChat .wscf textarea:focus{background:rgba(5,9,14,.35)!important}
+.wsz .wscf .wsct{flex-wrap:wrap}
+.wsz .wscf .wsct .rt{flex:0 0 auto}
+.wsz .wscf .wsct .wsachip{flex:0 0 100%;order:5}
+
+/* ===== 21 Nov 2026 WS: the Hamza widget and the workspace chat are two different surfaces =====
+   Hamza = voice + text assistant. Own orb button outside the command bar, anchored bottom-left, obsidian glass with a cyan rim,
+   conversation bubbles. Workspace chat = agent micro-chat, anchored bottom-right, flat slab, agent-coloured. */
+body.wshud #hzopen.wsorb{position:fixed;z-index:57;bottom:var(--dockb);left:calc(50% - min(360px,calc(50vw - var(--e,16px))) - 58px);width:48px;height:48px;min-height:48px;padding:0;margin:0;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,rgba(94,225,255,.22),rgba(5,9,14,.92) 70%);border:1px solid rgba(94,225,255,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 4px rgba(94,225,255,.07),0 0 22px rgba(94,225,255,.28),0 10px 30px rgba(0,0,0,.5);transition:box-shadow .25s ease,transform .2s ease}
+body.wshud #hzopen.wsorb span{display:none}
+body.wshud #hzopen.wsorb .dot{width:14px;height:14px;flex:0 0 14px;border-radius:50%;background:var(--hz-ice);box-shadow:0 0 0 3px rgba(180,221,255,.16),0 0 14px rgba(94,225,255,.6)}
+body.wshud #hzopen.wsorb:hover{transform:scale(1.06)}
+body.wshud #hzopen.wsorb.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 4px rgba(94,225,255,.16),0 0 30px rgba(94,225,255,.5),0 10px 30px rgba(0,0,0,.5)}
+body.wshud #hzopen.wsorb.call .dot{background:var(--hz-cyan);animation:hzdot 1.6s ease-in-out infinite}
+body.wshud #hzopen.wsorb.call.talk .dot{background:var(--hz-amber)}
+@media (max-width:860px){body.wshud #hzopen.wsorb{left:var(--e,16px);bottom:calc(var(--dockb) + var(--dockh) + 10px);width:44px;height:44px;min-height:44px}}
+@media (pointer:coarse){body.wshud #hzopen.wsorb{width:52px;height:52px;min-height:52px}}
+@media (prefers-reduced-motion:reduce){body.wshud #hzopen.wsorb,body.wshud #hzopen.wsorb.call .dot{transition:none;animation:none}}
+
+@media (min-width:861px){
+  html.look-glass body .wdg#hzw:not(.moved){left:var(--e,16px)!important;right:auto!important;bottom:calc(var(--dockb) + 62px)!important;width:min(400px,calc(50vw - 40px))!important}
+}
+html.look-glass body .wdg#hzw{border-radius:30px 30px 30px 12px!important;border:1px solid rgba(94,225,255,.38)!important;
+  background:linear-gradient(180deg,rgba(10,22,32,.96),rgba(4,9,15,.97))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 60px rgba(94,225,255,.05),0 0 0 1px rgba(94,225,255,.06),0 0 36px rgba(94,225,255,.14),0 28px 70px rgba(0,0,0,.6)!important}
+#hzw .wh{background:linear-gradient(180deg,rgba(94,225,255,.10),rgba(94,225,255,0))!important;border-bottom-color:rgba(94,225,255,.2)!important}
+#hzw .wh .hzwm{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.26em}
+#hzw .wh .hzwm::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--hz-ice);box-shadow:0 0 0 3px rgba(180,221,255,.16),0 0 12px rgba(94,225,255,.6)}
+#hzw .tx{gap:10px!important;padding:14px!important}
+#hzw .tx .ln{display:flex;flex-direction:column;gap:3px;max-width:88%;padding:9px 13px;border-radius:18px 18px 18px 6px;background:rgba(94,225,255,.07);border:1px solid rgba(94,225,255,.18)}
+#hzw .tx .ln.you{align-self:flex-end;border-radius:18px 18px 6px 18px;background:rgba(180,221,255,.09);border-color:rgba(180,221,255,.2)}
+#hzw .tx .ln b{margin:0!important}
+#hzw .tx .ln time{font-family:var(--hz-mono);font-size:10px;color:var(--hz-dim);align-self:flex-end;order:3}
+#hzf{margin:0 10px 10px;padding:6px!important;border:1px solid rgba(94,225,255,.3)!important;border-radius:26px;background:rgba(5,9,14,.6);box-shadow:inset 0 0 18px rgba(94,225,255,.05)}
+#hzf textarea#hzin{border:0!important;background:transparent!important}
+html[dir="rtl"] #hzw .tx .ln.you{align-self:flex-start}
+html[dir="rtl"] #hzw .tx .ln:not(.you){align-self:flex-end}
+
+/* v1.5 Tarek, 21 Nov 2026: the composer mic is the call's mute switch (14-hamza-widget.js hzMicSync). Live: cyan ring and a soft glow.
+   Muted: dimmed surface with a diagonal slash. Outside a call it is the plain dictation button above. */
+#hzf button.mic.calllive{position:relative;opacity:1!important;border-color:var(--hz-cyan,#5ee1ff)!important;color:var(--hz-text,#eef4f7)!important;box-shadow:0 0 0 1px rgba(94,225,255,.55),0 0 14px rgba(94,225,255,.38)!important}
+#hzf button.mic.callmute{position:relative;opacity:1!important;background:rgba(20,38,50,.55)!important;border-color:rgba(180,221,255,.22)!important;color:#9fb3c2!important;box-shadow:none!important}
+#hzf button.mic.callmute::after{content:"";position:absolute;left:50%;top:50%;width:62%;height:2px;border-radius:2px;background:var(--hz-text,#eef4f7);transform:translate(-50%,-50%) rotate(-45deg);pointer-events:none}
+@media (prefers-reduced-motion:reduce){#hzf button.mic.calllive{box-shadow:0 0 0 1px rgba(94,225,255,.55)!important}}
+
+/* ================= v1.5 Tarek, 21 Nov 2026: visionOS polish ================= */
+/* 1. The bottom command bar (#wscmd) became a <textarea> and nothing gave it a background, so the browser painted it solid white.
+      The bar is visionOS glass (workspace/_kb/visionos-tokens.css): locked surface at glass alpha, 24px blur, 1px specular top rim, light text. */
+html body #wsD{background:rgba(20,38,50,.78)!important;-webkit-backdrop-filter:blur(24px) saturate(180%)!important;backdrop-filter:blur(24px) saturate(180%)!important;border:1px solid rgba(180,221,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(180,221,255,.08),0 24px 60px rgba(0,0,0,.58)!important;color:#eef4f7}
+html body #wsD #wscmd{-webkit-appearance:none;appearance:none;background:transparent!important;background-color:transparent!important;border:0!important;box-shadow:none!important;color:#eef4f7!important;-webkit-text-fill-color:#eef4f7;caret-color:#5ee1ff}
+html body #wsD #wscmd::placeholder{color:#9fb3c2!important;-webkit-text-fill-color:#9fb3c2;opacity:1}
+/* 2. "Media Panels" stays on one line, so the dock keeps one height */
+html body #mpl .mplt,html body #mpl .mplt span{white-space:nowrap!important}
+/* 3. One layer order, fixed: content windows (HQ + media panels, 41-55) < dock 56 < media launcher 57 < Hamza widget 60 < agent chat 62
+      < decision card 66 (Approve / Send back always on top of all of them) < full review 70. Full-screen media and the phone sheets keep
+      their own modal layers above. 45-layers.js also slides the Hamza widget out from under the decision card or a chat. */
+:root{--hz-z-dock:56;--hz-z-mpl:57;--hz-z-hamza:60;--hz-z-dm:62;--hz-z-decide:66;--hz-z-review:70}
+html body #wsD{z-index:var(--hz-z-dock)!important}
+html body #mpl{z-index:var(--hz-z-mpl)!important}
+html body #hzw{z-index:var(--hz-z-hamza)!important}
+html body #wsChat{z-index:var(--hz-z-dm)!important}
+html body #wsB{z-index:var(--hz-z-decide)!important}
+html body #hzw.lydodge{transition:left .32s cubic-bezier(.22,.9,.28,1),top .32s cubic-bezier(.22,.9,.28,1)}
+@media (prefers-reduced-motion:reduce){html body #hzw.lydodge{transition:none}}
+/* 4. The "need you" pill: an icon for the count and one for the waiting time */
+#wsB .wsbp .wsbic{flex:none;width:14px;height:14px;color:#9fb3c2}
+#wsB .wsbp em{white-space:nowrap}

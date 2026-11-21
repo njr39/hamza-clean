@@ -70,7 +70,7 @@ export function paletteCheck() {
   const out = [];
   const envFiles = []; const walkEnv = (d) => { try { for (const n of readdirSync(path.join(ROOT, d), { withFileTypes: true })) { const r = d + "/" + n.name; if (n.isDirectory()) walkEnv(r); else if (n.name.endsWith(".js")) envFiles.push(r); } } catch {} };
   walkEnv("vendor/env");   // v1.26 environment scenes keep the stage palette too
-  const SCENE_GRADE = new Set(["vendor/env/elbatron-talent.js"]);   // v1.27 a film-graded world (Tarek, 17 Nov 2026: "1-A"); its UI cards still use the stage palette
+  const SCENE_GRADE = new Set(["vendor/env/elbatron-talent.js", "vendor/env/eea-awards.js"]);   // separate approved world grades stay out of the Core/HUD chrome gate
   for (const f of [...UI_FILES, "src/js/29-env-scenes.js", ...envFiles.filter((f) => !SCENE_GRADE.has(f))]) { const p = path.join(ROOT, f); if (!existsSync(p)) continue;
     readFileSync(p, "utf8").split("\n").forEach((line, i) => { for (const m of line.matchAll(COLOR_RE)) { const fam = banned(parseColor(m[0])); if (fam) out.push(`${f}:${i + 1}  ${m[0]}  (${fam})`); } }); }
   for (const f of ["dist/stage.css"]) { const p = path.join(ROOT, f); if (!existsSync(p)) continue; const css = readFileSync(p, "utf8");

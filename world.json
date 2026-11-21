@@ -4,7 +4,7 @@
     {
       "id": "unmade",
       "name": "UNMADE",
-      "palette": "gold",
+      "palette": "ice",
       "shape": "lattice",
       "purpose": "A new environment wired to the main Hamza sphere, dedicated to UNMADE's workflow: the step-by-step campaign generation process (the business model NOJARA runs). Design must be spatial and tactile, with haptic feedback, and mobile-first (layout built for phones first, not scaled down from desktop). Built in Three.js WebGL as one continuous environment: a single unbroken camera movement, no cuts, one continuous scene the camera moves through back and forth.",
       "created": "2026-11-16T21:55:28.158Z"
@@ -17,6 +17,14 @@
       "noGlow": true,
       "purpose": "El Batron's talent world, built on the concrete grain silo of Marwan Pablo's Ghaba video: the forest of pillars, the great pier, the crown over Cairo, the cathedral of light. One continuous 31-second camera film on arrival, then free orbit. Stations from the El Batron founding document and Talent OS.",
       "created": "2026-11-17T08:10:00.000Z"
+    },
+    {
+      "id": "eea-awards",
+      "name": "EEA Awards",
+      "palette": "eea",
+      "shape": "lattice",
+      "purpose": "A separate synthetic investor walkthrough: trophy review, a founder moment, private replay and next-step draft. It is connected to Core by one tether and does not start capture or live event operations.",
+      "created": "2026-11-21T00:00:00.000Z"
     }
   ],
   "subagents": []
