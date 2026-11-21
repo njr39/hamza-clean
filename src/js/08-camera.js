@@ -1,8 +1,16 @@
   /* ================= CAMERA: drag orbit, zoom, spring ================= */
   var dragging=false,lx=0,ly=0,idleT=0,pinch=0,downX=0,downY=0,camMom={t:0,p:0},lastMoveT=0,lastAudioMoveT=0,touchPoints={},touchPinched=false;
+
+  /* v1.8 (Banna, 21 Nov 2026): ten global camera speed levels. One level (1..10, default 5) scales every camera movement: drag gain, drag resistance (heavier at low levels), momentum, wheel, pinch, spin, stepped moves, hand drags. Same code path in the main stage and inside every sub-environment (HZORB). The number is never spoken or printed unless 39 asks. */
+  var BNSPD={L:5,MIN:1,MAX:10};
+  function bnSpdF(){return Math.pow(1.3,BNSPD.L-5);}   // level 1 = .35x, 5 = 1x, 10 = 3.7x
+  function bnSpdSet(l){BNSPD.L=Math.max(BNSPD.MIN,Math.min(BNSPD.MAX,Math.round(l)));return BNSPD.L;}
+  function bnDragD(px,base){var f=bnSpdF(),v=px*base*f,m=.05+.07*f;return Math.max(-m,Math.min(m,v));}   // radians per pointer event; the cap is the drag resistance: a fast flick cannot snap the camera
+  function bnDragDamp(){return .9+(BNSPD.MAX-BNSPD.L)*.26;}   // momentum decay per second: low level stops quickly (heavy), high level glides
+  function canvasPointer(x,y){var r=$("gl").getBoundingClientRect();mouse.x=(x-r.left)/r.width*2-1;mouse.y=1-(y-r.top)/r.height*2;}
   var nodeDragCode=null,downT=0,bnDragPlane=GL_OK?new THREE.Plane():null,bnDragPt=GL_OK?new THREE.Vector3():null,bnDragN=GL_OK?new THREE.Vector3():null;   // v1.0 elastic: node grab-and-drag, layered on top of the existing camera-orbit drag below
   function bnPickNode(e){   // same precedence as pick() below: an environment hit always wins over a node
-    mouse.x=e.clientX/innerWidth*2-1;mouse.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(mouse,camera);
+    canvasPointer(e.clientX,e.clientY);raycaster.setFromCamera(mouse,camera);
     try{if(envPickAt(raycaster))return null;}catch(_){}
     var hit=raycaster.intersectObjects(pickables,false)[0];
     if(!hit||hit.object.userData.media!=null||!hit.object.userData.code)return null;
@@ -13,7 +21,7 @@
     cv.addEventListener("pointerdown",function(e){
       cancelCameraWarp("pointer-down");try{envFilmStop();}catch(_){}
       lastAudioMoveT=performance.now();
-      if(window.Elastic&&Elastic.enabled&&!e.ctrlKey&&!e.metaKey){
+      if(e.pointerType!=="touch"&&window.Elastic&&Elastic.enabled&&!e.ctrlKey&&!e.metaKey){
         var bnCode=bnPickNode(e);
         if(bnCode&&nodes[bnCode]&&(nodes[bnCode].group||bnCode==="KR")){
           nodeDragCode=bnCode;downX=e.clientX;downY=e.clientY;downT=performance.now();
@@ -25,7 +33,7 @@
       if(e.pointerType==="touch"){
         if(!Object.keys(touchPoints).length)touchPinched=false;
         touchPoints[e.pointerId]={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY};
-        if(Object.keys(touchPoints).length>1){touchPinched=true;dragging=false;pinch=0;cv.classList.remove("drag");}
+        if(Object.keys(touchPoints).length>1){touchPinched=true;dragging=false;var pts=Object.values(touchPoints);pinch=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);cv.classList.remove("drag");}
         else{dragging=true;camMom.t=0;camMom.p=0;lx=downX=e.clientX;ly=downY=e.clientY;cv.classList.add("drag");}
         try{cv.setPointerCapture(e.pointerId);}catch(_){}
         userInput();return;
@@ -33,7 +41,7 @@
       dragging=true;camMom.t=0;camMom.p=0;lx=downX=e.clientX;ly=downY=e.clientY;cv.classList.add("drag");cv.setPointerCapture(e.pointerId);userInput();
     });
     cv.addEventListener("pointermove",function(e){
-      mouse.x=e.clientX/innerWidth*2-1;mouse.y=-(e.clientY/innerHeight)*2+1;
+      canvasPointer(e.clientX,e.clientY);
       if(nodeDragCode){
         raycaster.setFromCamera(mouse,camera);
         if(raycaster.ray.intersectPlane(bnDragPlane,bnDragPt)){if(nodeDragCode==="KR")Elastic.grab("KR",bnDragPt);else{orbit.updateMatrixWorld();Elastic.grab(nodeDragCode,orbit.worldToLocal(bnDragPt.clone()));}}
@@ -44,7 +52,7 @@
         var ids=Object.keys(touchPoints);
         if(ids.length>1){
           var p1=touchPoints[ids[0]],p2=touchPoints[ids[1]],d=Math.hypot(p1.x-p2.x,p1.y-p2.y);
-          if(pinch){if(HZORB)HZORB.r=Math.min(40,Math.max(3,HZORB.r-(d-pinch)*.03));else cam.tRadius=Math.min(MAXR,Math.max(11,cam.tRadius-(d-pinch)*.05));
+          if(pinch){if(HZORB)HZORB.r=Math.min(40,Math.max(3,HZORB.r-(d-pinch)*.03*bnSpdF()));else cam.tRadius=Math.min(MAXR,Math.max(11,cam.tRadius-(d-pinch)*.05*bnSpdF()));
             try{var audio=window.CerebroSpaceAudio,at=performance.now();if(audio)audio.updateTouchDrag(Math.abs(d-pinch)/Math.max(8,at-lastAudioMoveT)/1.2);lastAudioMoveT=at;}catch(_){}}
           pinch=d;return;
         }
@@ -52,15 +60,15 @@
         var tdx=e.clientX-lx,tdy=e.clientY-ly,at=performance.now();lx=e.clientX;ly=e.clientY;
         try{var audio=window.CerebroSpaceAudio;if(audio)audio.updateTouchDrag(Math.hypot(tdx,tdy)/Math.max(8,at-lastAudioMoveT)/1.2);lastAudioMoveT=at;}catch(_){}
         if(mode!=="free"&&Math.hypot(e.clientX-downX,e.clientY-downY)>5){closeCard();goFree();}
-        if(HZORB){HZORB.th+=tdx*.006;HZORB.ph=Math.min(1.5,Math.max(.12,HZORB.ph-tdy*.006));userInput();return;}
-        if(mode==="free"){cam.tTheta+=tdx*.006;cam.tPhi=Math.min(2.7,Math.max(.35,cam.tPhi-tdy*.006));}
+        if(HZORB){HZORB.th+=bnDragD(tdx,.006);HZORB.ph=Math.min(1.5,Math.max(.12,HZORB.ph-bnDragD(tdy,.006)));userInput();return;}
+        if(mode==="free"){cam.tTheta+=bnDragD(tdx,.006);cam.tPhi=Math.min(2.7,Math.max(.35,cam.tPhi-bnDragD(tdy,.006)));}
         userInput();return;
       }
       if(!dragging)return;var dx=e.clientX-lx,dy=e.clientY-ly,at=performance.now();lx=e.clientX;ly=e.clientY;
       try{var audio=window.CerebroSpaceAudio;if(audio)audio.updateTouchDrag(Math.hypot(dx,dy)/Math.max(8,at-lastAudioMoveT)/1.2);lastAudioMoveT=at;}catch(_){}
       if(mode!=="free"&&Math.hypot(e.clientX-downX,e.clientY-downY)>5){closeCard();goFree();}
-      if(HZORB){HZORB.th+=dx*.006;HZORB.ph=Math.min(1.5,Math.max(.12,HZORB.ph-dy*.006));userInput();return;}
-      if(mode==="free"){cam.tTheta+=dx*.006;cam.tPhi=Math.min(2.7,Math.max(.35,cam.tPhi-dy*.006));var nt=performance.now(),dtm=Math.max(8,nt-lastMoveT)/1000;lastMoveT=nt;camMom.t=camMom.t*.6+(dx*.006/dtm)*.4;camMom.p=camMom.p*.6+(-dy*.006/dtm)*.4;}userInput();});
+      if(HZORB){HZORB.th+=bnDragD(dx,.006);HZORB.ph=Math.min(1.5,Math.max(.12,HZORB.ph-bnDragD(dy,.006)));userInput();return;}
+      if(mode==="free"){cam.tTheta+=bnDragD(dx,.006);cam.tPhi=Math.min(2.7,Math.max(.35,cam.tPhi-bnDragD(dy,.006)));var nt=performance.now(),dtm=Math.max(8,nt-lastMoveT)/1000;lastMoveT=nt;camMom.t=camMom.t*.6+(bnDragD(dx,.006)/dtm)*.4;camMom.p=camMom.p*.6+(-bnDragD(dy,.006)/dtm)*.4;}userInput();});
     function endTouchPointer(e,allowPick){
       var p=touchPoints[e.pointerId];if(!p)return false;
       var wasOnly=Object.keys(touchPoints).length===1;delete touchPoints[e.pointerId];pinch=0;
@@ -83,11 +91,12 @@
     cv.addEventListener("pointercancel",function(e){
       if(nodeDragCode){var bnCode=nodeDragCode;nodeDragCode=null;cv.classList.remove("drag");Elastic.release(bnCode);return;}
       if(endTouchPointer(e,false)){camMom.t=0;camMom.p=0;return;}dragging=false;cv.classList.remove("drag");try{if(window.CerebroSpaceAudio)window.CerebroSpaceAudio.endTouchDrag();}catch(_){}});
-    cv.addEventListener("wheel",function(e){e.preventDefault();try{envFilmStop();}catch(_){}if(mode!=="free"){closeCard();goFree();}userInput();if(HZORB){HZORB.r=Math.min(40,Math.max(3,HZORB.r+e.deltaY*.01));return;}cam.tRadius=Math.min(MAXR,Math.max(11,cam.tRadius+e.deltaY*.02));},{passive:false});
+    ["touchmove","gesturechange"].forEach(function(type){cv.addEventListener(type,function(e){if(e.cancelable)e.preventDefault();},{passive:false});});
+    cv.addEventListener("wheel",function(e){e.preventDefault();try{envFilmStop();}catch(_){}if(mode!=="free"){closeCard();goFree();}userInput();if(HZORB){HZORB.r=Math.min(40,Math.max(3,HZORB.r+e.deltaY*.01*bnSpdF()));return;}cam.tRadius=Math.min(MAXR,Math.max(11,cam.tRadius+e.deltaY*.02*bnSpdF()));},{passive:false});
     addEventListener("resize",function(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(window.__bgFit)try{__bgFit();}catch(e){}PHONE_W=innerWidth<640;MAXR=Math.max(70,baseRadius()*1.7);cam.tRadius=initialRadius();if(composer)composer.setSize(innerWidth,innerHeight);if(bokeh)bokeh.uniforms.aspect.value=camera.aspect;if(gloves)gloves.resize();});
   }
   function pick(e){
-    mouse.x=e.clientX/innerWidth*2-1;mouse.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(mouse,camera);
+    canvasPointer(e.clientX,e.clientY);raycaster.setFromCamera(mouse,camera);
     var hit=raycaster.intersectObjects(pickables,false)[0];
     try{var eh=envPickAt(raycaster);if(eh&&(!hit||eh.distance<hit.distance)){envPicked(eh);return;}}catch(_){}   // v1.26 a phase, the hologram, or a whole environment
     if(!hit)return;

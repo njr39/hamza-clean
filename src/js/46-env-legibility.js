@@ -6,7 +6,8 @@
   function elTick(){requestAnimationFrame(elTick);if(!GL_OK||!envGroup||document.hidden)return;
     try{envGroup.children.forEach(function(g){if(!g.userData||!g.userData.envId)return;g.getWorldPosition(ELV);
       var k=Math.max(1,Math.min(EL_MAX,ELV.distanceTo(camera.position)/EL_NEAR));
+      var HLA=null;g.children.forEach(function(c){if(c.userData&&c.userData.hzLabelAt)HLA=c.userData.hzLabelAt;});   // a scene may park its world title (ctx.group.userData.hzLabelAt={x,y,z}) so it clears the top HUD; UNMADE does (Banna, 21 Nov 2026)
       g.children.forEach(function(c){var u=c.userData;if(!u)return;
-        if(u.envLabel){var b=u.envLabel;c.scale.set(b.x*k,b.y*k,b.z);}
+        if(u.envLabel){var b=u.envLabel;if(HLA)c.position.set(HLA.x||0,HLA.y,HLA.z||0);c.scale.set(b.x*k,b.y*k,b.z);}
         else if(u.envGlow!=null&&c.material)c.material.opacity=Math.min(.9,u.envGlow*(1+.35*(k-1)));});});}catch(e){}}
   if(GL_OK)requestAnimationFrame(elTick);

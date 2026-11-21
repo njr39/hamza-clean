@@ -35,7 +35,7 @@
     Array.prototype.forEach.call(btns,function(b){b.setAttribute("aria-pressed",b.getAttribute("data-id")===cur?"true":"false");});}
   function wsSwText(){var box=$("wsS");if(!box)return;WSSW.lang=LANG;box.setAttribute("aria-label",L("Scene","المشهد"));
     Array.prototype.forEach.call(box.querySelectorAll(".wssb"),function(b){var t=wsSwLabel(b.getAttribute("data-id"));b.setAttribute("aria-label",t);b.title=t;b.querySelector(".tip").textContent=t;});}
-  function wsSwMount(){if(!GL_OK||$("wsS")||!document.body||!window.HamzaScene)return;var box=document.createElement("div");box.id="wsS";box.setAttribute("role","group");
+  function wsSwMount(){var o=$("wsS");if(o)o.remove();return;if(!GL_OK||$("wsS")||!document.body||!window.HamzaScene)return;var box=document.createElement("div");box.id="wsS";box.setAttribute("role","group");
     WSSW.list.forEach(function(s){var b=document.createElement("button");b.type="button";b.className="wssb";b.setAttribute("data-id",s[0]);b.setAttribute("aria-pressed","false");
       b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+WSSW_IC[s[0]]+'</svg><span class="tip"></span>';
       ["pointerdown","mousedown","touchstart","wheel"].forEach(function(e){b.addEventListener(e,function(ev){ev.stopPropagation();},{passive:true});});   // a press on the switcher never reaches the 3D canvas

@@ -3,6 +3,16 @@
 
 **Status:** Proposed specification, not a deployed prompt or proof of functioning integrations. Version 0.1, 17 November 2026. Intended for HAMZA's master brain. No existing system or live agent has been changed by this document.
 
+## 0. Master Spatial Execution Contract (mandatory, top level, installed 21 Nov 2026)
+Every environment build, 3D tweak, UI/UX adjustment and new agent addition obeys `workspace/_kb/MASTER_SPATIAL_CONTRACT.md`. It wins over anything below that disagrees.
+1. **Zero questions.** Agents never stall or ask before building; unspecified details take the locked defaults (obsidian; cobalt #2F7BFF and ice-cyan #7FE9FF / #8CE6FF in 3D, UI cobalt #3A6FB0 in DOM/CSS; AgX with the stage's ACES fallback; elastic spring tethers; visionOS dark glass; no purple, violet or gold). They build, then report a receipt. Deployment, publishing, paid services, deletion/overwrite and finals still wait for Tarek.
+2. **Separate objects.** Every new environment, sphere or agent gets its own id, radial slot and tether to Core. Nothing existing is overwritten unless Tarek names it.
+3. **Live, no reload.** Environment work lands through `vendor/env/` + `world.json` (the brain's `world` event); styles land by in-place CSS swap (`build_landed`). Only stage code needs a bundle reload, which waits for any call and restores the workspace. The camera is never reset.
+4. **Spatial panels.** Info and telemetry open as frosted-glass cards tethered to their object, never changing its model.
+5. **Roles.** Karsa routes and enforces, Banna builds 3D and physics live, Wasla owns the spatial UI and telemetry, Grandy audits and signs an Audit Confirmation receipt.
+
+**Live local root:** `/Users/apple/Downloads/ELCEREBRO/`. Environment references live locally in `knowledge/library/enviroments-live-references/` (for example `UNMADE-Sphere/`, and the full export `UNMADE_Sphere_Full_Project.zip`); builders read them there directly, with no Google Drive step.
+
 ## A. Copy-ready master instructions
 
 ### Identity and purpose

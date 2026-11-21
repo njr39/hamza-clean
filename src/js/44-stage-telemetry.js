@@ -10,7 +10,9 @@
     if(GL_OK){
       try{Object.keys(nodes).forEach(function(k){var n=nodes[k];if(!n)return;var o=n.group||(k==="KR"?coreGroup:null);if(!o)return;o.getWorldPosition(V);s.nodes.push({code:k,state:n.state||"idle",pos:[stR(V.x),stR(V.y),stR(V.z)]});});}catch(e){}
       try{if(envGroup){var box=new THREE.Box3(),sph=new THREE.Sphere();envGroup.children.forEach(function(g){if(!g.userData||!g.userData.envId||g.visible===false)return;
-        g.getWorldPosition(V);var r=4.4;try{box.setFromObject(g);if(!box.isEmpty()){box.getBoundingSphere(sph);r=sph.radius;}}catch(_){}
+        g.getWorldPosition(V);var r=0;try{var gp=V.clone(),C=new THREE.Vector3(),SC=new THREE.Vector3();   // v1.5 real size: meshes only; a sky dome or dust cloud (> 40 units) does not count
+          g.traverse(function(o){if(!o.isMesh||o.visible===false||!o.geometry)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();var bs=o.geometry.boundingSphere;if(!bs)return;
+            o.getWorldScale(SC);var rad=bs.radius*Math.max(SC.x,SC.y,SC.z);if(rad>40)return;o.localToWorld(C.copy(bs.center));r=Math.max(r,C.distanceTo(gp)+rad);});}catch(_){}if(!r)r=4.4;
         s.envs.push({id:g.userData.envId,name:g.userData.envName,pos:[stR(V.x),stR(V.y),stR(V.z)],radius:stR(r)});});}}catch(e){}
       for(var i=0;i<s.envs.length;i++)for(var j=i+1;j<s.envs.length;j++){var a=s.envs[i],b=s.envs[j],dx=a.pos[0]-b.pos[0],dy=a.pos[1]-b.pos[1],dz=a.pos[2]-b.pos[2],d=Math.sqrt(dx*dx+dy*dy+dz*dz),gap=d-a.radius-b.radius;
         if(gap<0)s.overlaps.push({a:a.name,b:b.name,overlap_by:stR(-gap)});}}

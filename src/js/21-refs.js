@@ -47,7 +47,7 @@
     else if(e.key==="Escape"){refsOpen(false);}},true);
   addEventListener("keydown",function(e){var t=document.activeElement&&document.activeElement.tagName;if(/INPUT|TEXTAREA|SELECT/.test(t))return;if((e.key==="f"||e.key==="F")&&!e.metaKey&&!e.ctrlKey){refsOpen();}});
   function onRefs(e){
-    if(e.type==="refs_start"){REFS.q=e.query;REFS.busy=true;refsOpen(true);$("refin").value=e.query;$("refst").textContent=L("Bilal is scouting: ","بلال بيدوّر: ")+e.query;try{packet("BL",false);setState("BL","working","Scouting references: "+e.query);}catch(_){} }
+    if(e.type==="refs_start"){REFS.q=e.query;REFS.busy=true;$("refin").value=e.query;$("refst").textContent=L("Bilal is scouting: ","بلال بيدوّر: ")+e.query;try{packet("BL",false);setState("BL","working","Scouting references: "+e.query);}catch(_){} }
     if(e.type==="refs_item"&&e.item){REFS.deck.push(e.item);if(REFS.deck.length<=3)refsDraw();else $("refctl").style.visibility="visible";
       $("refst").textContent=L("Bilal found ","بلال لقى ")+(REFS.deck.length+REFS.kept.length)+L(" · swipe to choose"," · اسحب واختار");}
     if(e.type==="refs_done"){REFS.busy=false;try{setState("BL","done","Scouted "+e.count+" references for: "+REFS.q);packet("BL",true);}catch(_){}refsDraw();

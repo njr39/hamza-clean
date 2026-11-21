@@ -1,31 +1,68 @@
 {
-  "skin": "atrium",
-  "environments": [
-    {
-      "id": "unmade",
-      "name": "UNMADE",
-      "palette": "ice",
-      "shape": "lattice",
-      "purpose": "A new environment wired to the main Hamza sphere, dedicated to UNMADE's workflow: the step-by-step campaign generation process (the business model NOJARA runs). Design must be spatial and tactile, with haptic feedback, and mobile-first (layout built for phones first, not scaled down from desktop). Built in Three.js WebGL as one continuous environment: a single unbroken camera movement, no cuts, one continuous scene the camera moves through back and forth.",
-      "created": "2026-11-16T21:55:28.158Z"
-    },
-    {
-      "id": "elbatron-talent",
-      "name": "El Batron Talent",
-      "palette": "mono",
-      "labelY": 12.6,
-      "noGlow": true,
-      "purpose": "El Batron's talent world, built on the concrete grain silo of Marwan Pablo's Ghaba video: the forest of pillars, the great pier, the crown over Cairo, the cathedral of light. One continuous 31-second camera film on arrival, then free orbit. Stations from the El Batron founding document and Talent OS.",
-      "created": "2026-11-17T08:10:00.000Z"
-    },
-    {
-      "id": "eea-awards",
-      "name": "EEA Awards",
-      "palette": "eea",
-      "shape": "lattice",
-      "purpose": "A separate synthetic investor walkthrough: trophy review, a founder moment, private replay and next-step draft. It is connected to Core by one tether and does not start capture or live event operations.",
-      "created": "2026-11-21T00:00:00.000Z"
-    }
-  ],
-  "subagents": []
+ "skin": "atrium",
+ "environments": [
+  {
+   "id": "unmade",
+   "name": "UNMADE",
+   "palette": "ice",
+   "shape": "lattice",
+   "purpose": "A new environment wired to the main Hamza sphere, dedicated to UNMADE's workflow: the step-by-step campaign generation process (the business model NOJARA runs). Design must be spatial and tactile, with haptic feedback, and mobile-first (layout built for phones first, not scaled down from desktop). Built in Three.js WebGL as one continuous environment: a single unbroken camera movement, no cuts, one continuous scene the camera moves through back and forth.",
+   "created": "2026-11-16T21:55:28.158Z"
+  },
+  {
+   "id": "elbatron-talent",
+   "name": "El Batron Talent",
+   "palette": "mono",
+   "labelY": 12.6,
+   "noGlow": true,
+   "purpose": "El Batron's talent world, built on the concrete grain silo of Marwan Pablo's Ghaba video: the forest of pillars, the great pier, the crown over Cairo, the cathedral of light. One continuous 31-second camera film on arrival, then free orbit. Stations from the El Batron founding document and Talent OS.",
+   "created": "2026-11-17T08:10:00.000Z"
+  },
+  {
+   "id": "elgenerator",
+   "name": "Elgenerator",
+   "palette": "ice",
+   "labelY": 4.9,
+   "purpose": "The UNMADE production workflow as one glass sphere: 14 production steps on an internal spiral through four phases (the idea, pre-production, the shoot, the edit), dependency flows between steps, five approval gates, and the knotted core filament (Karsa routes). The 19 core agents appear here as aliases scoped to this world. Built from the local UNMADE-Sphere reference under the master spatial contract: a separate world with its own slot and tether to Core.",
+   "created": "2026-11-21T06:39:40.503Z"
+  },
+  {
+   "id": "hamza-film-studio",
+   "name": "HAMZA Film Studio",
+   "palette": "ice",
+   "labelY": 4.6,
+   "noGlow": true,
+   "purpose": "HAMZA Film Studio: pick a capture frame, choose and open an asset, light and grade it, record a pitch take. The recording itself runs in the reference app; here it is a simulated stage.",
+   "created": "2026-11-21T09:00:00.000Z"
+  },
+  {
+   "id": "wonderlab",
+   "name": "Wonderlab",
+   "palette": "ice",
+   "labelY": 4.6,
+   "noGlow": true,
+   "purpose": "Wonderlab: a child learning world with a Wonder orb, three worlds and a guardian-gated Parent Space. Voice is opt-in; sound and haptics have a guardian switch.",
+   "created": "2026-11-21T09:00:00.000Z"
+  },
+  {
+   "id": "young-and-human",
+   "name": "Young and Human",
+   "palette": "ice",
+   "labelY": 4.6,
+   "noGlow": true,
+   "purpose": "Young and Human: a Gen-Z multi-tainment creative block party, five verticals around a Talent OS seal, aligned to Cairo Design Week.",
+   "created": "2026-11-21T09:00:00.000Z"
+  },
+  {
+   "id": "eea-awards-sphere",
+   "name": "EEA Awards",
+   "palette": "ice",
+   "shape": "lattice",
+   "labelY": 4.6,
+   "noGlow": true,
+   "purpose": "EEA, Egypt's Entrepreneur Awards: '48 Hours to Doors', a private simulated T−2 prototype. A glass sphere with a real-time reflective trophy (CubeCamera) at its centre and three orbiting stations: Founder's Vision (neutral unless a cleared portrait exists), Awards Landscape (verified context only) and Build a Brief (a fictional 30-second brief becomes owner, draft, approver, next step). HAMZA is the product; the awards are the example. No capture, sending, endorsement or investment claim. One tether to Core.",
+   "created": "2026-11-21T10:00:00.000Z"
+  }
+ ],
+ "subagents": []
 }

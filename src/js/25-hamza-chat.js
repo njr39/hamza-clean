@@ -69,7 +69,7 @@
 
   /* ---------- the Hamza button in the dock ---------- */
   (function(){var b=$("hzopen");if(!b)return;
-    b.onclick=function(e){e.stopPropagation();userInput();var on=!$("hzw").classList.contains("show");hzShow(on);if(on&&!hzIsSheet())setTimeout(function(){try{$("hzin").focus({preventScroll:true});}catch(_){}},60);};
+    b.onclick=function(e){e.stopPropagation();userInput();hzToggle();};
     $("hzx").onclick=function(){hzShow(false);};
     hzChatLabel();})();
   addEventListener("beforeunload",function(){try{hzChatEnd();}catch(e){}});
