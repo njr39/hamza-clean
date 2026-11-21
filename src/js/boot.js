@@ -60,3 +60,28 @@ if (!window.THREE) { document.write('<script src="https://cdnjs.cloudflare.com/a
     setTimeout(giveUp, 3200);
   });
 })();
+
+// v1.51 (Wasla, 21 Nov 2026) BUILD WATCH. A page served by the brain (http/https) asks every 10 s whether dist/stage.js changed on disk
+// (a fingerprint of the file). If it did, a small pill offers "New build ready. Reload". It never reloads by itself, so a task or a drag is never cut off.
+// Not available when the file is opened by double-click (file://): there is no server to ask; reload by hand.
+(function () {
+  if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
+  var base = null, shown = false;
+  function sig(t) { var h = 5381, i; for (i = 0; i < t.length; i += 7) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return t.length + ":" + h; }   // the brain sends no ETag or Last-Modified, so the file text itself is fingerprinted
+  function pill() {
+    if (shown) return; shown = true;
+    var d = document.createElement("div"), b = document.createElement("button");
+    d.id = "wsbuildwatch"; d.setAttribute("role", "status");
+    d.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;display:flex;gap:10px;align-items:center;padding:8px 8px 8px 16px;border-radius:999px;background:rgba(20,38,50,.94);border:1px solid rgba(94,225,255,.45);color:#eef4f7;font:500 13px Inter,system-ui,sans-serif;box-shadow:0 12px 36px rgba(0,0,0,.5)";
+    d.textContent = "New build ready";
+    b.type = "button"; b.textContent = "Reload"; b.style.cssText = "min-height:36px;padding:0 16px;border-radius:999px;border:0;background:#5ee1ff;color:#05090e;font:600 13px Inter,system-ui,sans-serif;cursor:pointer";
+    b.onclick = function () { location.reload(); }; d.append(b); document.body.append(d);
+  }
+  function poll() {
+    if (document.hidden) return;
+    fetch("dist/stage.js", { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+      if (!t) return; var s = sig(t); if (base === null) base = s; else if (s !== base) pill();
+    }).catch(function () {});
+  }
+  addEventListener("load", function () { poll(); setInterval(poll, 10000); });
+})();

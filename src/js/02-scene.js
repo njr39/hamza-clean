@@ -146,5 +146,5 @@
     var cage=new THREE.Object3D();coreGroup.add(cage);   // kept as an empty handle: other sections scale it with Hamza's voice
     coreGroup.userData.core=core;coreGroup.userData.cage=cage;coreGroup.userData.mat=coreMat;coreGroup.userData.rings=[];coreGroup.userData.spherePreset=ACTIVE_SPHERE_PRESET.id;
     coreGroup.add(glowSprite(acol("KR"),5.2,.26));
-    flare=glowSprite(0x8fe6ff,1,GLASS?.12:.3);flare.scale.set(22,.28,1);coreGroup.add(flare);   // one soft anamorphic streak
+    flare=glowSprite(0x6ca8ff,1,GLASS?.12:.22);flare.scale.set(22,.28,1);coreGroup.add(flare);   // one soft anamorphic streak
   }

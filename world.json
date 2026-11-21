@@ -4,7 +4,7 @@
     {
       "id": "unmade",
       "name": "UNMADE",
-      "palette": "gold",
+      "palette": "ice",
       "shape": "lattice",
       "purpose": "A new environment wired to the main Hamza sphere, dedicated to UNMADE's workflow: the step-by-step campaign generation process (the business model NOJARA runs). Design must be spatial and tactile, with haptic feedback, and mobile-first (layout built for phones first, not scaled down from desktop). Built in Three.js WebGL as one continuous environment: a single unbroken camera movement, no cuts, one continuous scene the camera moves through back and forth.",
       "created": "2026-11-16T21:55:28.158Z"

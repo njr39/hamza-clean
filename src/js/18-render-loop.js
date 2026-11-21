@@ -94,6 +94,7 @@
       var bnIsFocused=bnFocusActive&&k===bnFocusKey;
       n.bnDim=(n.bnDim==null?1:n.bnDim)+((bnFocusActive?(bnIsFocused?1:.32):1)-(n.bnDim==null?1:n.bnDim))*Math.min(1,dt*8);
       var bob=REDUCED?0:Math.sin(T*1.2+n.phase)*.12;n.pushv=(n.pushv||0)+(((GT&&GT.push.indexOf(k)>=0)?1.1:0)-(n.pushv||0))*Math.min(1,dt*5);n.group.position.copy(n.dir).multiplyScalar((n.rad||R)+bob+n.hover*.4+n.pushv);   // v1.47: n.rad is set by the scene controller (35-scene-controller.js); R when none
+      if(window.Elastic){Elastic.setHome(k,n.group.position);var bnEo=Elastic.offset(k);if(bnEo)n.group.position.add(bnEo);}   // v1.0 elastic: a draggable spring offset on top of the home this line just computed -- every line below keeps reading n.group.position as it always has
       // v1.41: ELASTIC TETHERS. The fibre curve is still the static Bezier built in 05-agents.js, but uSway (already trailing the camera,
       // v1.37) now also carries the live gap between the node's resting spot and where it actually is right now -- the bob, the hover
       // growth, a hand push -- so the tether visibly flexes toward a moving node instead of staying glued to its rest position.
@@ -113,10 +114,12 @@
         if(PHONE_W&&lo>0&&!bnLive&&ld>cam.radius-R*.35)lo=0;
         var kk=Math.max(.45,Math.min(1.6,ld*Math.tan(camera.fov*Math.PI/360)/(PHONE_W?7.5:9.5)))*1.16;
         // v1.38 label depth (idea: HAMZA_CAN_BUILD section 03B): names on the far side of the sphere drop to .18 opacity and .88 scale, so the front reads first
-        var bnF=bnLive?1:Math.max(0,Math.min(1,(LV.dot(camera.position)/(Math.max(.001,LV.length())*Math.max(.001,camera.position.length()))+.3)/.6));lo*=.18+.82*bnF;kk*=.88+.12*bnF;
+        var bnF=bnLive?1:Math.max(0,Math.min(1,(LV.dot(camera.position)/(Math.max(.001,LV.length())*Math.max(.001,camera.position.length()))+.3)/.6));lo*=.72+.28*bnF;kk*=.88+.12*bnF;   // v1.50: far-side names floor at .72 opacity, never fade into the grid
+        var bnAct=(k===focusCode||n.hover>.1||n.state==="working")?1:0;
         n.label.scale.set(3.2*kk,kk,1);n.label.position.y=.55+.45*kk;
         if(occ.length&&lo>0){LS.copy(LV).project(camera);var sx2=(LS.x+1)/2*innerWidth,sy2=(1-LS.y)/2*innerHeight;for(var oi=0;oi<occ.length;oi++){var o=occ[oi];if(sx2>o.left-30&&sx2<o.right+30&&sy2>o.top-16&&sy2<o.bottom+16){lo=0;break;}}}
-        n.label.material.opacity+=(lo-n.label.material.opacity)*Math.min(1,dt*10);}
+        n.label.material.opacity+=(lo-n.label.material.opacity)*Math.min(1,dt*10);
+        if(n.label.userData&&n.label.userData.ring){var bnRm=n.label.userData.ring.material;bnRm.opacity+=(bnAct*n.label.material.opacity-bnRm.opacity)*Math.min(1,dt*10);}}
       n.ring.lookAt(camera.position);
       var bnWait=n.state==="hold"||n.state==="asking"||n.state==="waiting";   // v1.38: waiting on Tarek is its own look (slow amber breath), not the red blink of blocked
       var lit=n.state==="working"?1:(k===focusCode||k===hovered)?1:(n.state==="blocked"||bnWait)?.6:0;n.holo.group.visible=hu0(n)>.15||lit>0;
@@ -125,6 +128,10 @@
       var rp=n.state==="working"?.6+.4*Math.sin(T*8):n.state==="blocked"?(Math.sin(T*9)>0?1:.15):n.state==="done"?.85:bnWait?(REDUCED?.8:.6+.3*Math.sin(T*1.7+n.phase)):n.state==="queued"?.5:.45+.2*Math.sin(T*1.4+n.phase);
       n.ring.material.opacity=rp*n.bnDim;n.mat.emissiveIntensity=(n.state==="idle"?.5:.9)*(.7+.3*rp)*(.4+.6*n.bnDim);   // v1.41: cluster illumination dims a non-focused node's ring and glass heart, never to black
       if(n.coreMat)n.coreMat.uniforms.uGain.value=(n.state==="idle"?.72:1.05)*(.85+.15*rp)*(.5+.5*n.bnDim);});   // v1.37 SR-02: an idle node is dimmed, never grey; its heart keeps its hue. v1.41: further dimmed when a sibling is focused
+    if(window.Elastic){Elastic.step(dt);
+      // The Core's sprung offset moves the whole network as one rigid body (Core, agents, their tethers, worlds, shell, gallery); nothing inside the Core changes.
+      var kro=Elastic.offset("KR");if(kro){coreGroup.position.copy(kro);orbit.position.copy(kro);shell.position.copy(kro);gallery.position.copy(kro);if(envGroup)envGroup.position.copy(kro);}
+      (window.__envList||[]).forEach(function(en){var id="env:"+en.id;if(!Elastic.has(id))Elastic.addEnvironment(id,{home:en.home,tetherTo:[{id:"KR",k:40}]});Elastic.setHome(id,en.home);var eo=Elastic.offset(id);if(eo)en.g.position.copy(en.home).add(eo);});}   // v1.0 elastic: once per frame, after every node's home for THIS frame is set -- next frame reads the settled offsets
     for(var i=packets.length-1;i>=0;i--){var p=packets[i];p.t+=dt/p.dur;var u=p.inward?1-p.t:p.t;
       if(p.t>=1){orbit.remove(p.g);packets.splice(i,1);continue;}p.g.position.copy(p.curve.getPoint(Math.max(0,Math.min(1,u))));}
     for(var j=ripples.length-1;j>=0;j--){var r=ripples[j];r.t+=dt;r.m.scale.setScalar(1+r.t*3);r.m.material.opacity=Math.max(0,.9-r.t*1.4);

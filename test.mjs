@@ -162,7 +162,11 @@ check("absolute path outside denied", !checkTool("Write", { file_path: "/etc/hos
 check("read outside workspace denied", !checkTool("Read", { file_path: "../roster.json" }, R).ok);
 check("sneaky dot-dot path denied", !checkTool("Edit", { file_path: "dr-wonder/../../brain.mjs" }, R).ok);
 check("script file types denied", !checkTool("Write", { file_path: "dr-wonder/run.sh" }, R).ok && !checkTool("Write", { file_path: "x.command" }, R).ok);
-check("Bash denied", !checkTool("Bash", { command: "ls" }, R).ok);
+// v1.1 (21 Nov 2026, Tarek): Banna and Wasla now get full, unrestricted Bash. checkTool is not agent-aware --
+// the real gate is roster.json's per-agent "tools" list, which is what decides whether the SDK ever hands an
+// agent the Bash tool in the first place (see "Bash granted only to Banna and Wasla in roster" below).
+check("Bash allowed by checkTool (gate moved to roster.json tools list)", checkTool("Bash", { command: "ls" }, R).ok);
+check("Bash granted only to Banna and Wasla in roster", rosterFile.agents.filter((a) => (a.tools || []).includes("Bash")).map((a) => a.code).sort().join(",") === "BN,WS");
 check("web fetch denied", !checkTool("WebFetch", { url: "https://x.com" }, R).ok);
 check("glob escaping workspace denied", !checkTool("Glob", { pattern: "../*" }, R).ok && !checkTool("Grep", { pattern: "x", path: ".." }, R).ok);
 check("glob inside workspace allowed", checkTool("Glob", { pattern: "**/*.html" }, R).ok);

@@ -1,6 +1,6 @@
   /* ================= v1.10 LANGUAGE: English / Egyptian Arabic ================= */
   var I18N=[
-    ["hzmute",null,"Mute","كتم"],["work",null,"Panels","اللوحات"],["roll",null,"Roll call","نداء الفريق"],
+    ["work",null,"Panels","اللوحات"],["roll",null,"Roll call","نداء الفريق"],
     ["full",null,"Full screen","ملء الشاشة"],
     ["task","placeholder","Task for one agent","مهمة لـ agent واحد"],
     ["ctask","placeholder","Chain of two","سلسلة من اتنين"],["note","placeholder","Note (required to send back)","ملاحظة (لازم عشان ترجّعها)"],

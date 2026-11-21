@@ -212,8 +212,8 @@ html.look-glass body #more .hqrow{order:-2}
 
 /* ---------- Hamza widget: type, attach, preview cards ---------- */
 #hzf{display:flex;align-items:center;gap:6px;padding:8px 10px 10px;border-top:1px solid rgba(180,221,255,.14);flex:0 0 auto;flex-wrap:wrap;position:relative}
-#hzf input#hzin{flex:1;min-width:0;height:38px;border-radius:999px;border:1px solid rgba(180,221,255,.24);background:rgba(4,10,18,.5);color:#eef4f7;font:inherit;font-size:13px;padding:0 14px}
-#hzf input#hzin:focus-visible{outline:2px solid #9cc6ff;outline-offset:1px}
+#hzf textarea#hzin{flex:1;min-width:0;height:38px;border-radius:999px;border:1px solid rgba(180,221,255,.24);background:rgba(4,10,18,.5);color:#eef4f7;font:inherit;font-size:13px;padding:0 14px}
+#hzf textarea#hzin:focus-visible{outline:2px solid #9cc6ff;outline-offset:1px}
 #hzf button{all:unset;box-sizing:border-box;cursor:pointer;width:38px;height:38px;border-radius:999px;display:flex;align-items:center;justify-content:center;flex:0 0 38px;color:#eef4f7;border:1px solid rgba(180,221,255,.24);background:rgba(255,255,255,.05)}
 #hzf button svg{width:17px;height:17px}
 #hzf button.go{background:#ffb454;border-color:#ffb454;color:#142632}

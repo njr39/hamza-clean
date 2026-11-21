@@ -1,0 +1,4 @@
+# Your own project list for the Hamza stage. One per line:  Name | Status | Note
+# Hamza briefs appear automatically; add anything else you want to see on the stage here.
+# Example:
+# HAMZA Shark Tank | Preparing | Application and pitch

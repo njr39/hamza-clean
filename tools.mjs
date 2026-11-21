@@ -16,6 +16,11 @@ const inRead = (p, roots) => roots.some((r) => inside(p, r));
 // those files before they work, runs the build and the UI guardian gates after, and puts everything back if a gate fails.
 export function checkTool(toolName, input = {}, root = WORK_ROOT, readRoots = READ_ROOTS, writeRoots = []) {
   const inWrite = (p) => writeRoots.some((r) => inside(p, r));
+  // v1.1 Bash (21 Nov 2026, Tarek, full unrestricted access for Banna/Wasla): any agent whose roster.json
+  // "tools" list includes "Bash" gets it allowed unconditionally here -- no allowlist, no file_path logic,
+  // since a Bash call has no file_path. This is the only gate; brain.mjs's canUseTool falls through to checkTool
+  // for every tool it doesn't special-case itself, so returning ok here is what actually lets the command run.
+  if (toolName === "Bash") return { ok: true };
   const allowedTools = ["Read", "Write", "Edit", "Glob", "Grep"];
   if (!allowedTools.includes(toolName)) return { ok: false, reason: `${toolName} is not allowed. Agents can only read and write files in the workspace folder.` };
   if (toolName === "Glob" || toolName === "Grep") {

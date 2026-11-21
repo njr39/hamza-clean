@@ -37,7 +37,9 @@
       var sbq=c.querySelector(".rvsb"),taq=sbq.querySelector("textarea");sbq.classList.add("open");taq.placeholder=L("Type your answer. ","اكتب إجابتك. ")+(cp.q.name||"")+L(" carries on with it."," هيكمل بيها.");taq.setAttribute("aria-label",L("Your answer","إجابتك"));
       var an=c.querySelector(".rvan");an.textContent=L("Send answer","ابعت الإجابة");
       an.onclick=function(){var v=taq.value.trim();if(!v){taq.focus();return;}if(RV.busy)return;RV.busy=true;send({type:"answer",id:cp.q.id,text:v});rvDone(c,"up",L("Answer sent to ","الإجابة اتبعتت لـ ")+(cp.q.name||""));};}
-    else if(kind==="question"){c.querySelector(".rvan").onclick=function(){rvClose();var n=$("hzin");hzShow(true);n.focus();n.value=L("Answer for ","إجابة لـ ")+((g.agent||"")+": ");};
+    else if(kind==="question"){c.querySelector(".rvan").onclick=function(){rvClose();var qc=findCode(g.agent||"");   // 21 Nov 2026 BN: an agent's question is answered in that agent's direct chat, not in Hamza's widget
+        if(qc&&typeof wsChatOpen==="function"&&WSH.on){try{WSH.route[qc]="direct";wsChatOpen(qc);var qi=$("wsChat").querySelector(".wscf textarea");if(qi)setTimeout(function(){try{qi.focus();}catch(_){}},60);return;}catch(_){}}
+        var n=$("hzin");hzShow(true);n.focus();n.value=L("Answer for ","إجابة لـ ")+((g.agent||"")+": ");};
       c.querySelector(".rvpj2").onclick=function(){var pid=cp.project&&hqFindProject(cp.project);rvClose();hqOpen(pid?"project":"projects",pid?{id:pid.id||pid,tab:"Overview"}:{filter:"Waiting on 39"},"tarek");};}
     else{var sb=c.querySelector(".rvsb"),ta=sb.querySelector("textarea");
       if(cp.qa&&cp.qa.length){   // v1.32, 18 Nov 2026: built-first QA flags -- informational, never blocks Approve

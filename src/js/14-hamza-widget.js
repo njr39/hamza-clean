@@ -14,15 +14,48 @@
   var hzTent=null,hzMirror=false;
   function hzScroll(){var t=$("hztx");if(t.scrollHeight-t.scrollTop-t.clientHeight<120)t.scrollTop=t.scrollHeight;}
   function wsClock(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);}   // 19 Nov 2026 WS: chat row timestamp
-  function hzAddLine(who,text,final){var t=$("hztx");
-    if(who==="hamza"&&!final){if(!hzTent){hzTent=document.createElement("div");hzTent.className="ln hamza tent";hzTent.innerHTML="<b>"+L("HAMZA","همزة")+"</b><span></span>";t.append(hzTent);}hzTent.querySelector("span").textContent=text;hzScroll();return;}
-    if(who==="hamza"&&hzTent){hzTent.remove();hzTent=null;}
-    var d=document.createElement("div");
+  // v1.5 Tarek, 21 Nov 2026: "I always refresh and come back where I stopped." Every finished line gets an id and a time, is kept in
+  // this browser for 24 hours (and on the Mac, brain.mjs hamza-history.json), and is drawn again after a refresh. The id also ends
+  // double lines for good: a line whose id is already on screen is never drawn twice, whichever way it comes back (our own echo from
+  // the brain, the Mac's history, another screen). Lines older than 24 hours are cleared by themselves.
+  var HZKEY="cerebro.hzhist.v1",HZDAY=864e5,HZSEEN={},HZRID={};
+  function hzNewId(){return "L"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+  function hzStoreAll(){try{var l=JSON.parse(localStorage.getItem(HZKEY)||"[]");return Array.isArray(l)?l:[];}catch(e){return [];}}
+  function hzStorePut(l){try{var cut=Date.now()-HZDAY;l=l.filter(function(x){return x&&x.id&&Date.parse(x.at)>cut;}).slice(-300);localStorage.setItem(HZKEY,JSON.stringify(l));}catch(e){}}
+  function hzKeep(m){var l=hzStoreAll();if(l.some(function(x){return x.id===m.id;}))return;l.push(m);hzStorePut(l);}
+  function hzClock(at){var d=at?new Date(at):new Date();if(isNaN(d.getTime()))d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);}
+  // v1.5 Tarek, 21 Nov 2026: the name is همزة, never حمزة -- fixed in every line before it is drawn or kept
+  function hzName(x){return String(x==null?"":x).replace(/حمزة/g,"همزة").replace(/حمزه/g,"همزه");}
+  function hzAddLine(who,text,final,o){var t=$("hztx");o=o||{};text=hzName(text);
+    if(who==="hamza"&&!final){if(!hzTent){hzTent=document.createElement("div");hzTent.className="ln hamza tent";hzTent.innerHTML="<b>"+L("HAMZA","همزة")+"</b><span></span>";t.append(hzTent);}hzTent.querySelector("span").textContent=text;hzScroll();return null;}
+    var id=o.id||hzNewId(),at=o.at||new Date().toISOString();
+    if(HZSEEN[id])return id;HZSEEN[id]=1;
+    if(who==="hamza"&&hzTent&&!o.hist){hzTent.remove();hzTent=null;}
+    if(!o.restore)hzKeep({id:id,who:who,text:String(text),at:at});
+    HZRID[who+"|"+text]={id:id,at:at,t:Date.now()};if(who==="call")HZRID.call={id:id,at:at,t:Date.now()};
+    var d=document.createElement("div");d.setAttribute("data-id",id);d.setAttribute("data-at",at);
     if(who==="call"){d.className="callmark";d.textContent=text;}
-    else{d.className="ln "+(who==="you"?"you":"hamza");d.innerHTML="<b>"+(who==="you"?L("YOU","إنت"):L("HAMZA","همزة"))+"</b><time>"+wsClock()+"</time><span></span>";d.querySelector("span").textContent=text;}
-    t.append(d);while(t.children.length>160)t.firstChild.remove();t.scrollTop=t.scrollHeight;}
+    else{d.className="ln "+(who==="you"?"you":"hamza");d.innerHTML="<b>"+(who==="you"?L("YOU","إنت"):L("HAMZA","همزة"))+"</b><time>"+hzClock(at)+"</time><span></span>";d.querySelector("span").textContent=text;}
+    if(o.hist){var ms=Date.parse(at),before=null;for(var i=0;i<t.children.length;i++){var c=t.children[i],ca=c.getAttribute("data-at");if(ca&&Date.parse(ca)>ms){before=c;break;}}
+      if(!before&&hzTent&&hzTent.parentNode===t)before=hzTent;if(before)t.insertBefore(d,before);else t.append(d);}
+    else t.append(d);
+    while(t.children.length>300)t.firstChild.remove();if(!o.hist)t.scrollTop=t.scrollHeight;return id;}
+  // lines from the Mac's 24-hour history (sent when this screen connects): only the ones not already on screen are added, in time order
+  function hzHistoryMerge(lines){var cut=Date.now()-HZDAY,n=0;(lines||[]).slice().sort(function(a,b){return Date.parse(a.at)-Date.parse(b.at);}).forEach(function(l){
+      if(!l||!l.id||HZSEEN[l.id]||!(Date.parse(l.at)>cut))return;hzAddLine(l.who,l.who==="call"?String(l.text).toUpperCase():l.text,true,{id:l.id,at:l.at,hist:true});n++;});
+    if(n){var t=$("hztx");t.scrollTop=t.scrollHeight;}return n;}
   function hzAct(text){var d=document.createElement("div");d.className="act";d.textContent=text;$("hztx").append(d);hzScroll();}
-  function hzRelay(who,text,final){if(ws&&ws.readyState===1)try{ws.send(JSON.stringify({type:"hamza_line",who:who,text:text,final:final!==false}));}catch(e){}}
+  // v1.4 kept as a fallback for an older brain that does not echo ids: our own echo is recognised by its text for a few seconds
+  var HZECHO={};
+  function hzIsEcho(who,text){try{var k=who+"|"+text,t=HZECHO[k];if(t&&Date.now()-t<8000){delete HZECHO[k];return true;}}catch(e){}return false;}
+  // the line we just drew keeps its id when it goes to the brain, so the echo (and the Mac's history) carry the same id
+  function hzRelay(who,text,final){text=hzName(text);var r=HZRID[who+"|"+text]||(who==="call"?HZRID.call:null),id,at;
+    if(r&&Date.now()-r.t<8000){id=r.id;at=r.at;}else{id=hzNewId();at=new Date().toISOString();}
+    HZSEEN[id]=1;try{HZECHO[who+"|"+text]=Date.now();}catch(e){}
+    if(ws&&ws.readyState===1)try{ws.send(JSON.stringify({type:"hamza_line",who:who,text:text,final:final!==false,id:id,at:at}));}catch(e){}}
+  // the last 24 hours, drawn at once from this browser before the brain even answers
+  (function(){try{var cut=Date.now()-HZDAY,l=hzStoreAll().filter(function(x){return x&&x.id&&Date.parse(x.at)>cut;}).sort(function(a,b){return Date.parse(a.at)-Date.parse(b.at);});
+    l.forEach(function(x){hzAddLine(x.who,x.text,true,{id:x.id,at:x.at,restore:true,hist:true});});hzStorePut(l);var t=$("hztx");t.scrollTop=t.scrollHeight;}catch(e){}})();
   // v1.25 Hamza's widget: opened from the Hamza button in the dock. On a phone or iPad portrait it is a sheet, one sheet at a time.
   function hzIsSheet(){return innerWidth<=640||(innerWidth<=1100&&innerHeight>innerWidth);}
   function hzShow(on){var w=$("hzw");w.classList.toggle("show",!!on);document.body.classList.toggle("hzopen",!!on);
@@ -41,10 +74,19 @@
 
   // --- mute ---
   var hzMuted=false;
-  function hzMute(v){hzMuted=v===undefined?!hzMuted:v;try{hzOrb();}catch(e){}if(HZ.conv)try{HZ.conv.setMicMuted(hzMuted);}catch(e){}
-    $("hzmute").classList.toggle("on",hzMuted);$("hzmute").textContent=hzMuted?L("Muted","مكتوم"):L("Mute","كتم");hzLabel();}
-  $("hzmute").onclick=function(e){e.stopPropagation();hzMute();};
-  function hzLabel(){$("hzst").textContent=HZ.state==="off"?(hzMirror?L("call on another screen","المكالمة على شاشة تانية"):(typeof HZT!=="undefined"&&HZT.state==="on")?L("chat","شات"):(typeof HZT!=="undefined"&&HZT.state==="connecting")?L("connecting","بيتصل"):L("type or call","اكتب أو كلّم")):HZ.state==="connecting"?L("connecting","بيتصل"):(HZ.state==="speaking"?L("speaking","بيتكلم"):L("listening","بيسمع"))+(hzMuted?L(" · your mic is muted"," · المايك مقفول"):"");}
+  function hzMuteApply(){   // v1.50 push the mute state to the live call; safe to call any time, repeatedly
+    var c=HZ.conv;if(!c)return;
+    try{c.setMicMuted(hzMuted);}catch(e){try{toast(L("Could not change the mic. Try again.","مقدرتش أغيّر المايك. جرّب تاني."));}catch(_){}}}
+  function hzMute(v){hzMuted=v===undefined?!hzMuted:!!v;try{hzOrb();}catch(e){}hzMuteApply();
+    hzLabel();}
+  // v1.5 Tarek, 21 Nov 2026: no Mute pill in the header any more. During a call the composer's mic (next to the paperclip) IS the
+  // mute switch: a cyan ring while the mic is live, dimmed with a slash while muted. Outside a call it is dictation, as before.
+  // The switch only mutes this browser's mic track (setMicMuted): the call itself keeps running.
+  function hzMicSync(){var b=$("hzmic");if(!b)return;var inCall=!!(HZ&&HZ.state&&HZ.state!=="off");
+    b.classList.toggle("calllive",inCall&&!hzMuted);b.classList.toggle("callmute",inCall&&hzMuted);
+    if(inCall){b.setAttribute("aria-pressed",hzMuted?"true":"false");var tt=hzMuted?L("Unmute mic","شغّل المايك"):L("Mute mic","اكتم المايك");b.title=tt+" (M)";b.setAttribute("aria-label",tt);b.setAttribute("data-call","1");}
+    else if(b.getAttribute("data-call")){b.removeAttribute("data-call");b.setAttribute("aria-pressed","false");b.setAttribute("aria-label",L("Dictate with the microphone","اتكلم بالميكروفون"));b.title=L("Tap, speak, tap again","دوس واتكلم ودوس تاني");}}
+  function hzLabel(){try{hzMicSync();}catch(e){}$("hzst").textContent=HZ.state==="off"?(hzMirror?L("call on another screen","المكالمة على شاشة تانية"):(typeof HZT!=="undefined"&&HZT.state==="on")?L("chat","شات"):(typeof HZT!=="undefined"&&HZT.state==="connecting")?L("connecting","بيتصل"):L("type or call","اكتب أو كلّم")):HZ.state==="connecting"?L("connecting","بيتصل"):(HZ.state==="speaking"?L("speaking","بيتكلم"):L("listening","بيسمع"))+(hzMuted?L(" · your mic is muted"," · المايك مقفول"):"");}
 
   // --- Hamza's hand: flies to what he is working on ---
   var hzHandT=0;

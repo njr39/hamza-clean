@@ -1,0 +1,179 @@
+UNMADE x HIGGSFIELD PRODUCTION RULEBOOK  v1.0  (16 Nov 2026)
+Owner: El Generator (EG). Used by: Rasma (look), Musa (frames), Fakir (gate), Grandy (audit).
+Built from the eleven guides 39 supplied, all read on 16 Nov 2026, plus FRAME Visual Director (39's recipe tool) and the live Higgsfield model list.
+Core rule: whatever you do not define, the model invents. Define once, save it, reuse it.
+
+------------------------------------------------------------
+1. THE PIPELINE (nothing that spends credits runs before its gate)
+------------------------------------------------------------
+STAGE 0  BRIEF + BEATS
+  Four beats per story: setup, problem, choice, resolution. One block = one video prompt (can hold several scenes).
+  Every shot gets: start position, one action, END STATE. The end state of shot N is the start of shot N+1.
+STAGE 1  STORYBOARD (cheap)
+  Black-and-white pencil storyboard sheets, one sheet per call, 16:9, numbered panels (Seedream 5.5).
+  Fix camera angles and actions here, while they cost image credits, not video credits.
+  GATE A: 39 approves the storyboard.
+STAGE 2  LOOK LOCK (the cinematography profile)
+  One look for the whole film, taken from FRAME: visual language, light, base lens, aperture, finish, palette.
+  Saved as the film's profile and mapped to Cinema Studio settings (section 4). Never changes shot to shot except declared per-shot lens overrides.
+STAGE 3  ASSETS -> ELEMENTS
+  Cast sheets, wardrobe edits, props (every state), empty locations (master + views), logo, voices.
+  Each approved asset is saved as a Higgsfield Element with an @name (section 2). Same @names in Hamza prompts and in Higgsfield.
+  Test cast + location together (one keyframe) before building anything else.
+  GATE B: 39 approves cast, locations, props.
+STAGE 4  KEYFRAMES (stills only, no motion)
+  One still per shot, same anchors every time. Never a contact sheet instead of individual frames.
+  GATE C: 39 approves every frame (FRAME's "no video before approval"). Any change to look, cast or shot direction clears the approval.
+STAGE 5  MOTION
+  Draft first: Seedance 2.5 at 480p draft mode; when a take works, re-render that same take at 1080p (draft_job_id).
+  Cinema Studio 4.0 for multi-shot with full camera/lens/light control (12 credits per second at 1080p).
+  Kling 3.0 Omni for multi-shot with audio, Genjutsu for motion transfer or object swap.
+  Run each block 2-3 times; cut the best moments from different takes.
+  GATE D: 39 approves picture lock.
+STAGE 6  EDIT + MASTER
+  Make each story work alone first. Intercut on matching beats (setup to setup, problem to problem, choice to choice, resolution to resolution).
+  Cut on generated details (product, wardrobe, prop). End on the packshot. Composite the real logo and all legible text in post.
+  Relight or regrade a finished clip only with a video edit (section 7), never by regenerating.
+STAGE 7  DELIVERY
+  Into the job folder: 10_DELIVERABLES_VIDEO, PPM sections, 14_CLIENT_DELIVERY after 39 approves.
+
+------------------------------------------------------------
+2. ELEMENT NAMES (one name, used everywhere)
+------------------------------------------------------------
+  @char_<who>_<look>      e.g. @char_lead_main, @char_lead_suit
+  @outfit_<name>          wardrobe product sheet, front and back
+  @prop_<name>_<state>    e.g. @prop_tube_closed, @prop_tube_open
+  @loc_<place>_<view>     e.g. @loc_kitchen_master, @loc_kitchen_overhead
+  @logo_<brand>           exact supplied mark, composited in post
+  @voice_<who>            saved voice
+One Higgsfield project per job (UNM-xxxx), one folder per hero or scene.
+
+------------------------------------------------------------
+3. ASSET TEMPLATES
+------------------------------------------------------------
+CHARACTER SHEET (Soul Cinema or Soul 2.0; generate 4, keep the face that looks like a real person, not a model)
+  One horizontal 16:9 image, flat matte mid-grey seamless backdrop, no gradient, no floor line, soft even diffused light, neutral white balance.
+  Panel 1 LEFT: large head-and-shoulders portrait, looking into camera, the ONLY head on the sheet (50 mm).
+  Panel 2 MIDDLE: full body FRONT from the base of the neck to the shoes, NO head (85 mm).
+  Panel 3 RIGHT: full body BACK, same framing and scale, NO head.
+  Write: exact age, origin, build, height in cm, face details, hair, eyes. Wardrobe "identical in every view".
+  Skin block: visible pores, faint expression lines, matte, no wet shine, no beauty filter, no plastic look.
+  Negatives: no captions, labels, panel borders, text, logos, props, extra people, cropped feet.
+  Two or more characters: one sheet each, never shared; non-overlapping wardrobe palettes; real height difference.
+  Real person: Soul ID trained on 20-80 photos of that person, with their permission. Never invent a real person from a name.
+WARDROBE CHANGE
+  Edit the existing sheet (Seedream 5.0 Pro) with the outfit sheet attached. Change only the clothes.
+  Compare face and proportions with the original before any video. For a real product, photograph it front and back.
+PROPS
+  Exact dimensions in cm, materials, hex colours, counts (screws, buttons), no extra details.
+  One reference per STATE the action needs (closed/open, dull/white, before/after). Same shape and texture across states.
+  Wearables are shown hollow (no body inside) at two 3/4 angles, same scale.
+LOCATIONS
+  Empty plate, no people, 16:9, 3/4 or corner-to-corner diagonal for depth, open space where the action happens.
+  Describe the light as carefully as the furniture. Pick the colour preset BEFORE generating so every location shares one grade.
+  Write a GEOGRAPHY block "locked for the whole film": what is on which wall, entrances, window side.
+  Make the master, then the views the shots need (toward the sofa, toward the window, overhead, floor level). Each view is a reusable shot.
+  Art, murals or signage go into the location with ONE image edit (numbered CHANGE blocks, everything else identical).
+VOICES
+  Test one line several ways, save the chosen voice as @voice_<who>. Tag the voice after every line of dialogue.
+
+------------------------------------------------------------
+4. THE CINEMATOGRAPHY PROFILE -> CINEMA STUDIO 4.0 SETTINGS
+------------------------------------------------------------
+Lock these as SETTINGS, not words (the camera guide: aperture locks depth of field, a lighting preset locks the light source).
+  FRAME visual language -> genre_id + color_palette + era_id
+  FRAME lighting        -> light preset: Soft Cross / Window / Contre-jour / Practicals / Overhead Fall / Silhouette
+                           or a custom rig (first source is the key: direction, colour, brightness, diffuse)
+  FRAME base lens       -> camera_lens_id: Clean Sharp (product reads) / Anamorphic (theatrical) / Vintage Anamorphic / Warm Vintage / Halation Vintage
+  FRAME aperture        -> camera_aperture_id: f/1.4 (isolated) / f/4 (moderate) / f/11 (deep focus)
+  FRAME finish          -> camera_model_id: Modern / 35mm Film / 8mm Film / DV Camcorder
+  Edit rhythm           -> pacing_id: Calm / Dynamic / Chaotic / Single Shot
+The focal length in mm and the move still go in the prompt per shot (the settings carry no mm value).
+Keep the same settings, references and movement wording for every shot of a scene. Reruns use Recreate with identical wording.
+[Open item, owner EG: read the exact id values for camera, lens, aperture, light, genre, era and pacing from Higgsfield. This needs 39's OK, because the check that lists them goes through the generation call.]
+
+------------------------------------------------------------
+5. VIDEO PROMPT ARCHITECTURE (every block uses these sections, in this order)
+------------------------------------------------------------
+HEADER     "Cinematic N-second sequence, X shots, hard cuts at stated boundaries, realistic, no overacting, no slow motion." Global look line (film stock, no halation, no bloom, no flare). "Nobody looks into the camera."
+ACTIVE REFERENCES   each @tag -> exactly what it governs, and what is NOT inherited.
+            Cast: identity, hair, wardrobe. "Reference poses, background and lighting are not inherited."
+            Location: geography only. "Create new camera positions; the location image is never the opening frame."
+            Movement video: "MOVEMENT REFERENCE ONLY. Take nothing else: not its person, clothes, room, light or camera."
+            Previz video: controls camera path, speed, blocking and timing only; render everything photoreal.
+REFERENCE PRIORITY  which reference wins for which detail, and for which time window.
+LOCKS      count ("one X and one Y"), scale (heights in cm and ratio), screen side, which hand holds what, prop states and positions, where things start and end.
+ACTING     scene direction, motive, goal, obstacle, tactic. Eyes, jaw, lips, breath. No performed emotion.
+TIMING     per shot: time range, lens in mm or field of view in degrees, camera height and position, framing (top edge to bottom edge), ONE move, ONE action, micro-motions, END STATE, what happens across the cut.
+AUDIO      diegetic sound tied to visible actions; dialogue in quotes with "@voice" after each line and "speak only the quoted lines"; designed silences with durations; "no music" unless the brief asks for it.
+RULES / NEGATIVE    every failure mode seen in earlier takes, as a plain list.
+HOLD FOR THE FULL TIMELINE   a short recap of the non-negotiables.
+Writing rules
+  Write like a director of photography: lens, aperture, light source with Kelvin, film stock. No "8K, masterpiece, stunning".
+  One dynamic action per shot plus small micro-motions (breath, hair, fabric, gaze).
+  One clean camera vector per shot. Never stack moves.
+  If a pose matters, open on a STATIC wide so the model sees the pose before the camera moves in.
+  Write hand actions in physical order (open, add, close, press).
+  Carry a continuous action across a cut at the same speed so it does not restart.
+  Absolutes in capitals, repeated in more than one section.
+  Multi-shot in Cinema Studio: "Multi-shot cinematic scene", "Shot 1:", "Shot 2:", each with its own camera and action. Continue a scene with "@video1" plus the next beat; no new keyframe needed.
+
+------------------------------------------------------------
+6. CAMERA MOVE DICTIONARY (name it, give speed and easing, give start and end framing, exclude the rest)
+------------------------------------------------------------
+  PAN: camera fixed, rotates about 90 degrees, constant speed, settles in the last half second. Exclude travel, dolly, truck, arc, zoom, tilt.
+  DOLLY IN or OUT: straight line, constant speed, lens height stated (e.g. 1.5 m), decelerates into a hold, field of view fixed. Exclude zoom, pan, tilt, crane, handheld drift.
+  ZOOM: focal length changes (e.g. 18 to 84 degree field of view), camera position identical first to last frame, zero parallax. Exclude dolly, crane, drone.
+  ORBIT: constant radius (e.g. 2.5 m), constant height, one direction, constant angular speed, returns to the opening framing.
+  TRACKING: constant distance to a moving subject, strict 90-degree side view, three parallax layers named.
+  180-DEGREE ARC: vertical semicircle over the subject (radius 4.2 m, lens 5 cm above the floor, aim point 0.85 m, 43 mm, horizon not levelled). Fast in, slow at the top, fast out. Best built as a grey Blender previz attached as a movement-only reference.
+  HANDHELD: "quiet handheld breath" only where stated.
+  Matched move: the camera tracks backward at the exact pace of the subject's walk so the lens-to-subject distance stays constant.
+If a take misses the move: compare it with the plan or the previz and fix only the wrong movement or timing.
+
+------------------------------------------------------------
+7. LIGHTING LIBRARY
+------------------------------------------------------------
+For generation, name the setup in the prompt and lock the preset. For a finished clip, relight with a video edit (Seedance 2.5) using this template:
+  "LIGHTING & COLOUR CHANGE ONLY - <LOOK>. REFERENCES: @video1 is the only source for subject, scene, framing and action. @image1 is a reference for lighting and colour only; do not copy its people, clothes, location or composition, or use it as a start frame. PRESERVE MY SHOT: same subjects, faces, hair, clothing, setting, objects; same camera movement, framing, duration, timing, expressions, gestures, lip sync. LIGHTING: <recipe>. Keep shadows, falloff and reflections physically believable as subject and camera move. FINISH: photorealistic, natural skin texture, original lens perspective; preserve original speech and audio; no added music or text."
+The 34 looks, with their recipes:
+  High-key (large soft frontal, strong fill) | Low-key (one soft key pool, near-black background) | Rembrandt (key high at 45 degrees, triangle under the far eye) | Butterfly (key high in front) | Split (hard side light at 90 degrees, half the face) | Loop (soft key slightly off-axis, nose shadow loops to the cheek) | Broad (lit side toward camera) | Short (lit side away from camera) | Chiaroscuro (one hard directional source, old-master contrast) | Silhouette | Rim/backlight | Hard light | Soft light (large wrap) | Bounce (off a warm wall, no visible source) | Top light | Under lighting | Golden hour | Blue hour | Day-for-night | Moonlight (cool blue-silver, low, soft) | Window light | Practical (tungsten pools, never add lamps) | Firelight/candle (warm, low, flicker, no visible flame) | Venetian blinds | Dappled gobo | Volumetric god rays | Overcast flat | Neon (orange-red one side, electric blue the other, sources off-screen) | Teal and orange | Monochrome red | Screen glow | Passing light | Strobe/flicker (pulses are never cuts) | Theatrical spotlight
+The subject takes its light only from the world it stands in: same direction, hardness, colour temperature and level. Studio light from a cast sheet must never appear in a scene.
+
+------------------------------------------------------------
+8. CREDIT DISCIPLINE
+------------------------------------------------------------
+  Storyboard and keyframes before any video. Draft video at 480p, re-render the winner at 1080p.
+  Price every video before generating (check the cost first) and show the total to 39 before running it.
+  Change ONE variable per retry (the prompt OR one reference), never several.
+  Regenerate one shot, not the sequence. Trim small errors at the start or end in the edit; trimming is free.
+  Fix a broken detail (garbled lettering on a panel) by editing one frame in an image model and attaching it as the reference for that time window.
+  Fix one drifting face with Genjutsu object swap, not a full regeneration.
+  Benchmarks from the guides: Cinema Studio 4.0 at 1080p costs 12 credits per second; a 60-second two-character film cost about 727 credits; a three-hero 60-second commercial cost about 8,500 credits including unused takes. Cinema Studio 4.0, Seedance 2.5 and Genjutsu need a Plus or Ultra plan.
+
+------------------------------------------------------------
+9. QC BEFORE ANYTHING GOES TO 39 (Grandy)
+------------------------------------------------------------
+  Compare every close-up with the centre panel of the cast sheet.
+  Count the characters in every shot. Check hair, wardrobe and props have not swapped between characters.
+  Check heights and screen sides in every wide shot.
+  Watch every clip to the end: drift usually starts around 5 to 8 seconds.
+  Check product geometry, logo, and that no invented text appears (real text is composited in post).
+  Check the light on people matches the world they stand in.
+  Log each take with its job id, settings, references and verdict, so any take can be re-rendered or recreated exactly.
+
+------------------------------------------------------------
+10. SOURCES (read 16 Nov 2026)
+------------------------------------------------------------
+  Cinema Studio prompt guide (higgsfield.ai/blog/cinema-studio-3.0)
+  Camera movement, angles and lens (higgsfield.ai/blog/ai-video-camera-control)
+  Two characters, one scene (higgsfield.ai/blog/two-characters-one-scene-ai-video)
+  Video lighting guide (@rourkeblog)
+  Cinematic AI video prompts (@ronin1dmr)
+  Realistic AI commercial without wasting credits (@adilinthewildtempo)
+  Cinematic sports ad with Seedance 2.5 (@adilinthewildtempo)
+  The 180 effect with Blender (@uixmax)
+  AI cartoon full breakdown (@sanjii)
+  Art is live prompts (@kaye_creatives)
+  Claude Motion Tips (withian.notion.site): open-source motion libraries (Matter.js, Rough.js, PixiJS filters, Anime.js, p5.brush) for graphics and titles, and XML-structured long prompts. Not used for Higgsfield generation.
+Not yet pulled (downloads; need 39's OK): directing-workflow.md and dance-direction.md (sports-ad post), Higgsfield Seedance Prompt Writer and Acting Director skills (commercial post), cartoon-scene-builder skill (cartoon post).
