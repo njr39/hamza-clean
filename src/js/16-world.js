@@ -1,5 +1,5 @@
   /* ================= WORLD: environments, sub-agents and skin made through Hamza ================= */
-  var PAL={atrium:["#5ee1ff","#ffb454"],ember:["#ff8a3d","#ff5a64"],ice:["#dff6ff","#5ee1ff"],gold:["#ffd27a","#b8862e"],mono:["#eaf0ff","#8d9ab5"],jade:["#59f0a0","#2fa37a"],ocean:["#4f9dff","#223C73"]};
+  var PAL={atrium:["#5ee1ff","#ffb454"],ember:["#ff8a3d","#ff5a64"],ice:["#dff6ff","#5ee1ff"],gold:["#ffd27a","#b8862e"],mono:["#eaf0ff","#8d9ab5"],jade:["#59f0a0","#2fa37a"],ocean:["#4f9dff","#223C73"],eea:["#b79aff","#ffc4ab"]};
   var WORLD_EXT=12.2,envGroup=null,envSpin=[],bnRoutes=[];
   function envPos(i){var side=i%2?-1:1,k=Math.floor(i/2);return new THREE.Vector3(side*(27+k*13),3-k*3,-4-k*4);}
   function applyWorld(w){
@@ -36,7 +36,8 @@
       var curve=bnFibreCurve(new THREE.Vector3(0,0,0),pos.clone(),.04,i*1.7+.6,.07);   // v1.39: a long route hangs a little less than an agent tether
       // v1.40, 18 Nov 2026, Banna (Tarek's live prompt): the route takes the hue of the world's own agent from the ACOL table (bnRouteHue below), not one cyan for every world.
       var bnRH=bnRouteHue(e,subs);
-      bnRH={hue:0x5ee1ff,code:bnRH.code};   // v1.49 (Banna, 19 Nov 2026, Tarek's live prompt): every route is the Hamza energy filament, #5EE1FF core, #B4DDFF pulses (the agent code stays on the route for the state logic)
+      if(e.id==="eea-awards")bnRH={hue:0xb79aff,code:bnRH.code};
+      else bnRH={hue:0x5ee1ff,code:bnRH.code};   // v1.49 (Banna, 19 Nov 2026, Tarek's live prompt): routes share the Hamza filament except worlds with a declared palette
       routeMesh=bnFibreMesh(curve,.06,bnRH.hue);bnTetherState(routeMesh.material,"idle",bnRH.hue);routeMesh.material.uniforms.uCount.value=2;routeMesh.material.uniforms.uDim.value=.7;
       routeMesh.material.uniforms.uPulseColor.value.setHex(0xb4ddff);routeMesh.material.uniforms.uGain.value=2.1;routeMesh.userData.bnSp={p:new THREE.Vector3(),v:new THREE.Vector3(),e:new THREE.Vector3(),ev:new THREE.Vector3()};
       // v1.49 (Wasla, 19 Nov 2026, Tarek's zero-stop order): a wide, faint #B4DDFF additive halo rides on the same curve and the same uniforms as the core filament (synced in bnRouteElastic), so the bloom pass has a soft glow to lift.
