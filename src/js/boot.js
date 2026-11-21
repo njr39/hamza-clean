@@ -72,14 +72,15 @@ if (!window.THREE) { document.write('<script src="https://cdnjs.cloudflare.com/a
     if (shown) return; shown = true;
     var d = document.createElement("div"), b = document.createElement("button");
     d.id = "wsbuildwatch"; d.setAttribute("role", "status");
-    d.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;display:flex;gap:10px;align-items:center;padding:8px 8px 8px 16px;border-radius:999px;background:rgba(20,38,50,.94);border:1px solid rgba(94,225,255,.45);color:#eef4f7;font:500 13px Inter,system-ui,sans-serif;box-shadow:0 12px 36px rgba(0,0,0,.5)";
+    d.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;display:flex;gap:10px;align-items:center;padding:8px 8px 8px 16px;border-radius:999px;background:rgba(20,38,50,.94);border:1px solid rgba(94,225,255,.45);color:#eef4f7;font:500 13px Vonca,GE,system-ui,sans-serif;box-shadow:0 12px 36px rgba(0,0,0,.5)";
     d.textContent = "New build ready";
-    b.type = "button"; b.textContent = "Reload"; b.style.cssText = "min-height:36px;padding:0 16px;border-radius:999px;border:0;background:#5ee1ff;color:#05090e;font:600 13px Inter,system-ui,sans-serif;cursor:pointer";
+    b.type = "button"; b.textContent = "Reload"; b.style.cssText = "min-height:36px;padding:0 16px;border-radius:999px;border:0;background:#5ee1ff;color:#05090e;font:600 13px Vonca,GE,system-ui,sans-serif;cursor:pointer";
     b.onclick = function () { location.reload(); }; d.append(b); document.body.append(d);
   }
   function poll() {
     if (document.hidden) return;
-    fetch("dist/stage.js", { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+    // 21 Nov 2026: ask for the ~40-byte build id instead of the ~500 KB bundle; a brain started before this change does not serve it yet, so fall back
+    fetch("dist/build-id.js", { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : fetch("dist/stage.js", { cache: "no-store" }).then(function (r2) { return r2.ok ? r2.text() : ""; }); }).then(function (t) {
       if (!t) return; var s = sig(t); if (base === null) base = s; else if (s !== base) pill();
     }).catch(function () {});
   }

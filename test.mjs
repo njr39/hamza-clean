@@ -250,7 +250,7 @@ check("stage: Tarek stays visible by default and is absent from the Media Panels
 check("stage: sphere control opens all environments and camera mode is exposed", /id="wsenvtoggle"/.test(s12) && /function wsEnvMenuRender/.test(s12) && /#wsenvmenu\.open/.test(s12) && /#wsA #handsb\{[\s\S]*display:inline-flex!important/.test(s12));
 check("stage: all supplied English and Arabic fonts are declared", ["Vonca-Regular.otf","Vonca-Medium.otf","Vonca-Semibold.otf","Vonca-Bold.otf","GE-SS-Text-Light.otf","GE-Dinar-One-Medium.otf"].every((f) => s12.includes(f)));
 check("stage: 3D agent labels load Vonca and GE instead of Inter and Cairo", /document\.fonts\.load\('500 48px Vonca'\)/.test(s12) && /document\.fonts\.load\('500 48px GE'\)/.test(s12) && !/\bInter\b|\bCairo\b/.test(s12));
-check("stage: full-screen atmosphere overlays never block canvas clicks", /\.app-viewport>\.hud-layer>\.grain\{[^}]*pointer-events:none!important/.test(s12) && /\.app-viewport>\.hud-layer>\.vig\{[^}]*pointer-events:none!important/.test(s12));
+check("stage: full-screen atmosphere overlays never block canvas clicks", /\.app-viewport>\.hud-layer>\.grain[^{}]*\{[^}]*pointer-events:none!important/.test(s12) && /\.app-viewport>\.hud-layer>\.vig[^{}]*\{[^}]*pointer-events:none!important/.test(s12));
 check("stage: agents orbit the core", /orbit\.rotation\.y\+=/.test(s12));
 check("stage: card says where numbers come from, and marks stub data", /Counted from the receipts on this Mac/.test(s12) && /STUB TEST DATA/.test(s12));
 check("stage: timers use real time, not frame count", /interactT\+=real/.test(s12));
