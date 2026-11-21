@@ -10,7 +10,7 @@ import { computeStats } from "./stats.mjs";
 const APPROVE_WORD = /\b(approve|approved|i approve)\b|وافق|موافق/i;
 export const HAMZA_KEY_FILE = process.env.CEREBRO_HAMZA_KEY_FILE || ".cerebro-hamza-key";
 export const WORLD_FILE = process.env.CEREBRO_WORLD_FILE || "world.json";
-const PALETTES = { atrium: ["#5ee1ff", "#ffb454"], ember: ["#ff8a3d", "#ff5a64"], ice: ["#dff6ff", "#5ee1ff"], gold: ["#ffd27a", "#b8862e"], mono: ["#eaf0ff", "#8d9ab5"], jade: ["#59f0a0", "#2fa37a"], ocean: ["#4f9dff", "#223C73"] };
+const PALETTES = { atrium: ["#5ee1ff", "#ffb454"], ember: ["#ff8a3d", "#ff5a64"], ice: ["#dff6ff", "#5ee1ff"], gold: ["#ffd27a", "#b8862e"], mono: ["#eaf0ff", "#8d9ab5"], jade: ["#59f0a0", "#2fa37a"], ocean: ["#4f9dff", "#223C73"], eea: ["#b79aff", "#ffc4ab"] };
 const SHAPES = ["lattice", "rings", "crystal", "particles"];
 const MAX_BODY = 64 * 1024;
 
