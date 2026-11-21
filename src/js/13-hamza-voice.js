@@ -34,7 +34,7 @@
     .then(function(j){if(!j||run!==HZ.run)return null;return ElevenLabsClient.Conversation.startSession({signedUrl:j.signedUrl,connectionType:"websocket",
         clientTools:{stage_show:function(p){try{return stageShow(p);}catch(e){return "Could not do that on the stage: "+e.message;}}},
         onConnect:function(p){if(run!==HZ.run)return;try{if(p&&p.conversationId)send({type:"hamza_conv",id:p.conversationId});}catch(_){}setTimeout(prdTellHamza,700);hzSet("listening","Hamza · listening");hzAddLine("call",L("CALL STARTED ","بدأت المكالمة ")+new Date().toTimeString().slice(0,5),true);hzRelay("call","Call started");try{hzMuteApply();}catch(e){}},
-        onDisconnect:function(){if(run!==HZ.run)return;HZ.conv=null;hzRelay("call","Call ended");hzSet("off");},
+        onDisconnect:function(){if(run!==HZ.run)return;HZ.run++;HZ.conv=null;hzAddLine("call",L("CALL ENDED ","خلصت المكالمة ")+new Date().toTimeString().slice(0,5),true);hzRelay("call","Call ended");hzSet("off");},
         onMessage:function(m){if(run!==HZ.run)return;var who=(m.role||m.source)==="user"?"you":"hamza";ORB.think=(who==="you");try{hzOrb();}catch(e){}if(who==="you")try{var wsc=window.HamzaScene&&HamzaScene.parse(m.message);if(wsc)HamzaScene.set(wsc);}catch(_){}hzAddLine(who,m.message,true);hzRelay(who,m.message,true);},
         onError:function(m){if(run===HZ.run)toast("Hamza: "+(m&&m.message||m||"connection problem"));},
         onModeChange:function(m){if(run!==HZ.run||HZ.state==="off")return;if(m.mode==="speaking")ORB.think=false;hzSet(m.mode==="speaking"?"speaking":"listening",m.mode==="speaking"?"Hamza · speaking":"Hamza · listening");}});})
@@ -42,7 +42,7 @@
     .catch(function(e){if(run!==HZ.run)return;HZ.conv=null;hzSet("off");var m=String(e&&e.message||e);
       if(/Permission|NotAllowed|denied/i.test(m))m="Allow the microphone for this page, then press Hamza again.";toast("Hamza: "+m);});
   }
-  function hzStop(){var c=HZ.conv;HZ.run++;HZ.conv=null;if(HZ.state!=="off")hzRelay("call","Call ended");hzSet("off");if(c)try{c.endSession();}catch(e){toast("Hamza: "+(e.message||e));}}
+  function hzStop(){var c=HZ.conv;HZ.run++;HZ.conv=null;if(HZ.state!=="off"){hzAddLine("call",L("CALL ENDED ","خلصت المكالمة ")+new Date().toTimeString().slice(0,5),true);hzRelay("call","Call ended");}hzSet("off");if(c)try{c.endSession();}catch(e){toast("Hamza: "+(e.message||e));}}
   function hzToggle(){if(HZ.conv||HZ.state==="connecting")hzStop();else hzStart();}
   function hzFrame(dt){if(!HZ.conv)return HZ.lvl=Math.max(0,HZ.lvl-dt*2);var v=0;
     try{v=HZ.state==="speaking"?HZ.conv.getOutputVolume():HZ.conv.getInputVolume()*.6;}catch(e){}

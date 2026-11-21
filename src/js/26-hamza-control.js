@@ -7,12 +7,12 @@
   function hzRelease(){if(HZCAM){HZCAM=null;goFree();}}
   // v1.26 inside a built environment: the camera orbits that world (drag, pinch, wheel, Hamza's camera moves) until Tarek leaves it
   var HZORB=null;
-  function hzOrbEnter(env,fromP){cancelCameraWarp("environment-enter");var P=env.g.getWorldPosition(new THREE.Vector3()),d=(fromP||camPos||P.clone().add(new THREE.Vector3(9,6,9))).clone().sub(P);if(d.lengthSq()<1)d.set(9,6,9);
+  function hzOrbEnter(env,fromP){stageDismissSurfaces();cancelCameraWarp("environment-enter");var P=env.g.getWorldPosition(new THREE.Vector3()),d=(fromP||camPos||P.clone().add(new THREE.Vector3(9,6,9))).clone().sub(P);if(d.lengthSq()<1)d.set(9,6,9);
     var r=Math.max(7,Math.min(16,d.length()));d.normalize();HZORB={id:env.id||env.name,name:env.name,P:P,th:Math.atan2(d.z,d.x),ph:Math.min(1.45,Math.max(.35,Math.acos(d.y))),r:r};
     try{var bnF=null;env.g.children.forEach(function(c){if(c.userData&&c.userData.hzFrame)bnF=c.userData.hzFrame;});   // v1.5 (Banna, 21 Nov 2026): a scene may declare its own entry frame, ctx.group.userData.hzFrame={R,cy,ly,th,ph}: the whole shell fits the screen, either orientation, with room under the top bar
       if(bnF){var vf=camera.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*camera.aspect),fa=Math.min(vf,hf)/2;HZORB.r=Math.min(40,Math.max(7,bnF.R/Math.sin(fa)*(bnF.pad||1.12)));if(bnF.th!=null)HZORB.th=bnF.th;if(bnF.ph!=null)HZORB.ph=bnF.ph;HZORB.ly=bnF.ly;r=HZORB.r;}}catch(_){}
     HZCAM=null;if(mode!=="free"){closeCard();mode="free";focusCode=null;}hzNow();try{envHudShow(HZORB);}catch(_){}var filming=false;try{filming=envFilmStart(HZORB.id);}catch(_){}if(!filming){var w=new THREE.Vector3(),l=new THREE.Vector3();hzOrbWant(w,l);warpCameraToPose(w,l,{standoff:r,label:HZORB.name});}}   /* v1.27 a world with a film plays it on arrival */
-  function hzOrbLeave(){if(!HZORB)return;try{ENVFILM=null;}catch(_){}HZORB=null;try{envHudShow(null);envPhaseClose();}catch(_){}goFree();}
+  function hzOrbLeave(){if(!HZORB)return;stageDismissSurfaces();try{ENVFILM=null;}catch(_){}HZORB=null;try{envHudShow(null);envPhaseClose();}catch(_){}goFree();}
   function hzOrbWant(want,look){var o=HZORB;want.set(o.P.x+o.r*Math.sin(o.ph)*Math.cos(o.th),o.P.y+o.r*Math.cos(o.ph),o.P.z+o.r*Math.sin(o.ph)*Math.sin(o.th));look.copy(o.P).add(new THREE.Vector3(0,o.ly||.3,0));}
   function hzNow(){interactT=0;}
   function worldOf(code){var v=new THREE.Vector3();if(code==="KR"||!nodes[code]||!nodes[code].group){if(coreGroup)coreGroup.getWorldPosition(v);return v;}nodes[code].group.getWorldPosition(v);return v;}
@@ -163,7 +163,7 @@
     if(!t||/^(overview|everything|all|the whole stage|الكل)$/i.test(t)){hzRelease();return hzCamera("overview");}
     if(/^(core|karsa|kr|hamza|center|centre|المركز)$/i.test(low)){hzRelease();focus("KR");hzHandAtCode("KR","Karsa");return "At the core: Karsa.";}
     var code=findCode(t);if(code&&nodes[code]){hzRelease();focus(code);hzHandAtCode(code,nodes[code].agent.name);return "At "+nodes[code].agent.name+".";}
-    var env=hzFindEnv(t);if(env){var P=env.g.getWorldPosition(new THREE.Vector3());
+    var env=hzFindEnv(t);if(env){if(!env.scene)stageDismissSurfaces();var P=env.g.getWorldPosition(new THREE.Vector3());
       if(env.scene){var rd=P.clone().setY(0).normalize(),sd=new THREE.Vector3(-rd.z,0,rd.x);if(sd.dot(new THREE.Vector3(0,0,1))<0)sd.negate();   // a built world: enter it and orbit it, from the side so the core is not behind it
         hzOrbEnter(env,P.clone().addScaledVector(rd,6).addScaledVector(sd,9).add(new THREE.Vector3(0,5.5,0)));}
       else{HZORB=null;hzCamFrame(P,17,3.5);}setTimeout(function(){hzPointWorld(P,env.name);},700);return "Flying to the "+env.name+" environment.";}

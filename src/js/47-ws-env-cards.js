@@ -52,17 +52,17 @@
     ex.querySelectorAll("[data-b]").forEach(function(b){b.onclick=function(ev){ev.stopPropagation();try{userInput();}catch(_){}var k=b.getAttribute("data-b");if(WSEC_B.on[k])delete WSEC_B.on[k];else WSEC_B.on[k]=1;wsecBeep();ex.removeAttribute("data-sig");var c=WSEC.cards["eea-awards-sphere"];if(c)c.sig="";};});}
   function wsecOp(id,op){id=id||WSEC.sel||(window.HZORB&&HZORB.id);if(WSEC.ids.indexOf(id)<0)return "No such world.";var en=wsecEnv(id);if(!en)return wsecName(id)+" is not on the stage yet.";
     if(op==="select"){WSEC.sel=id;WSEC.step=0;return wsecName(id)+" selected.";}
-    if(op==="enter"){WSEC.sel=id;WSEC.step=0;try{hzOrbEnter(en);}catch(_){return "Could not fly in.";}return "Entering "+wsecName(id)+".";}
+    if(op==="enter"){WSEC.step=0;try{hzOrbEnter(en);WSEC.sel=id;}catch(_){return "Could not fly in.";}return "Entering "+wsecName(id)+".";}
     if(op==="leave"||op==="close"){try{hzOrbLeave();}catch(_){}WSEC.sel=null;return "Back on the stage.";}
     var n=(wsecEnv(id).workflow||[]).length;if(!n)return "No steps.";
     if(op==="next")WSEC.step=(WSEC.step+1)%n;else if(op==="prev")WSEC.step=(WSEC.step-1+n)%n;else return "Unknown op "+op;
     try{window.__hamza.envPhaseOpen(id,WSEC.step+1);}catch(_){}return "Step "+(WSEC.step+1)+": "+(en.workflow[WSEC.step].title||"")+".";}
   function wsecTick(){requestAnimationFrame(wsecTick);if(document.hidden)return;WSEC.t++;if(WSEC.t%2)return;wsecMount();if(!WSEC.layer)return;
-    var W=innerWidth,H=innerHeight,phone=W<640,inId=window.HZORB&&WSEC.ids.indexOf(HZORB.id)>=0?HZORB.id:null;if(inId)WSEC.sel=inId;
+    var W=innerWidth,H=innerHeight,phone=W<640,inId=HZORB&&WSEC.ids.indexOf(HZORB.id)>=0?HZORB.id:null;
     var shown=0,rt=WSEC.layer.querySelector("#wsecR"),selPt=null;
     WSEC.ids.forEach(function(id){var en=wsecEnv(id),c=WSEC.cards[id];
       if(!en){if(c)c.el.style.display="none";return;}
-      var full=inId===id,showTag=!inId;if(!full&&!showTag){if(c){c.el.style.display="none";c.p.style.display="none";c.dt.style.display="none";}return;}
+      var full=inId===id,showTag=!inId;if(HZ.state!=="off"||WSEC.sel!==id||(!full&&!showTag)){if(c){c.el.style.display="none";c.p.style.display="none";c.dt.style.display="none";}return;}
       c=wsecCard(id);wsecRender(id,full);c.el.style.display="";
       var ax=W*.5,ay=H*.5,front=true;
       if(GL_OK&&en.g){en.g.getWorldPosition(WSEC.v);WSEC.v.project(camera);front=WSEC.v.z<1;ax=(WSEC.v.x*.5+.5)*W;ay=(-WSEC.v.y*.5+.5)*H;}

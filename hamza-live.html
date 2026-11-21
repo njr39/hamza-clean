@@ -110,9 +110,10 @@
   var ACT={status:"checking the status",list_waiting:"checking what waits for you",agents:"reading the team",give_task:"giving a task",ask_agent:"asking",roll_call:"calling the roll",prepare_approval:"preparing your approval",confirm_approval:"approving",send_back:"sending it back",propose_change:"proposing a change",prepare_change:"preparing the change",confirm_change:"making it live",round_up:"rounding up"};
   function onEv(e){
     if(e.type==="hello")(e.agents||[]).forEach(function(a){names[a.code]=a.name;});
+    var wasCall=orbCall;
     try{orbEvent(e);}catch(_){}
-    if(e.type==="hamza_line")line(e.who,e.text,e.final);
-    if(e.type==="hamza_act")line("act","Hamza: "+(ACT[e.tool]||e.tool)+(e.code&&names[e.code]?" · "+names[e.code]:"")+(e.text?" — "+e.text:""),true);
+    if(e.type==="hamza_line"&&!e.voice)line(e.who,e.text,e.final);
+    if(e.type==="hamza_act"&&!wasCall)line("act","Hamza: "+(ACT[e.tool]||e.tool)+(e.code&&names[e.code]?" · "+names[e.code]:"")+(e.text?" — "+e.text:""),true);
     if(e.type==="start")upd(e.code,{since:Date.now(),state:"working",task:e.task,peek:"",end:0});
     if(e.type==="working"&&e.peek)upd(e.code,{peek:e.peek});
     if(e.type==="file")upd(e.code,{peek:"Wrote "+e.path});

@@ -50,17 +50,20 @@
     while(t.children.length>300)t.firstChild.remove();if(!o.hist)t.scrollTop=t.scrollHeight;return id;}
   // lines from the Mac's 24-hour history (sent when this screen connects): only the ones not already on screen are added, in time order
   function hzHistoryMerge(lines){var cut=Date.now()-HZDAY,n=0;(lines||[]).slice().sort(function(a,b){return Date.parse(a.at)-Date.parse(b.at);}).forEach(function(l){
-      if(!l||!l.id||HZSEEN[l.id]||!(Date.parse(l.at)>cut))return;hzAddLine(l.who,l.who==="call"?String(l.text).toUpperCase():l.text,true,{id:l.id,at:l.at,hist:true});n++;});
+      if(!l||l.voice||!l.id||HZSEEN[l.id]||!(Date.parse(l.at)>cut))return;hzAddLine(l.who,l.who==="call"?String(l.text).toUpperCase():l.text,true,{id:l.id,at:l.at,hist:true});n++;});
     if(n){var t=$("hztx");t.scrollTop=t.scrollHeight;}return n;}
   function hzAct(text){var d=document.createElement("div");d.className="act";d.textContent=text;$("hztx").append(d);hzScroll();}
   // v1.4 kept as a fallback for an older brain that does not echo ids: our own echo is recognised by its text for a few seconds
-  var HZECHO={};
+  var HZECHO={},HZPENDING=[];
+  function hzRelayFlush(){while(HZPENDING.length&&ws&&ws.readyState===1){try{ws.send(JSON.stringify(HZPENDING[0]));HZPENDING.shift();}catch(e){toast(L("Conversation history is waiting for the connection.","سجل المحادثة مستني الاتصال."));return;}}}
   function hzIsEcho(who,text){try{var k=who+"|"+text,t=HZECHO[k];if(t&&Date.now()-t<8000){delete HZECHO[k];return true;}}catch(e){}return false;}
   // the line we just drew keeps its id when it goes to the brain, so the echo (and the Mac's history) carry the same id
   function hzRelay(who,text,final){text=hzName(text);var r=HZRID[who+"|"+text]||(who==="call"?HZRID.call:null),id,at;
     if(r&&Date.now()-r.t<8000){id=r.id;at=r.at;}else{id=hzNewId();at=new Date().toISOString();}
     HZSEEN[id]=1;try{HZECHO[who+"|"+text]=Date.now();}catch(e){}
-    if(ws&&ws.readyState===1)try{ws.send(JSON.stringify({type:"hamza_line",who:who,text:text,final:final!==false,id:id,at:at}));}catch(e){}}
+    HZPENDING.push({type:"hamza_line",who:who,text:text,final:final!==false,id:id,at:at,voice:HZ.state!=="off"});
+    if((!ws||ws.readyState!==1)&&HZPENDING.length===1)toast(L("Conversation history will sync when the connection returns.","سجل المحادثة هيتزامن لما الاتصال يرجع."));
+    hzRelayFlush();}
   // the last 24 hours, drawn at once from this browser before the brain even answers
   (function(){try{var cut=Date.now()-HZDAY,l=hzStoreAll().filter(function(x){return x&&x.id&&Date.parse(x.at)>cut;}).sort(function(a,b){return Date.parse(a.at)-Date.parse(b.at);});
     l.forEach(function(x){hzAddLine(x.who,x.text,true,{id:x.id,at:x.at,restore:true,hist:true});});hzStorePut(l);var t=$("hztx");t.scrollTop=t.scrollHeight;}catch(e){}})();

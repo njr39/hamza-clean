@@ -23,3 +23,20 @@ html body #wsA .wsp.on,html body.wshud #wsD #hzopen.on,html body #top>#snd.on,ht
   box-shadow:0 0 0 1px var(--cin-ring-gold-soft),0 0 14px rgba(212,154,42,.22)!important}
 html body #wsA .wsp.on::before{background:var(--cin-ring-gold)}
 @media (prefers-reduced-motion:reduce){html body #top>button,html body.wshud #wsA #handsb,html body #wsA .wsp,.cin-card{transition:none;animation:none}}
+
+/* The HUD shell must not trap its dialogs beneath body-level controls. */
+html body .app-viewport>.hud-layer{z-index:auto}
+html body.wshud #hzTopBar{z-index:auto}
+html body.wshud #hzTopBar #langb,html body.wshud #hzTopBar #brand,html body.wshud #hzTopBar #wsmMenu{position:relative!important;z-index:10!important}
+html body.wshud #wsA{z-index:10!important}
+html body #acard,html body #refs,html body #envph{z-index:55!important}
+html body #envhud{top:calc(max(12px,env(safe-area-inset-top,0px)) + 90px)!important;z-index:10!important}
+html body.hzon #hzw{display:none!important}
+@media (max-width:860px){
+  html body.wshud #hzopen.wsorb{left:12px!important;bottom:max(12px,env(safe-area-inset-bottom,0px))!important;width:48px!important;height:48px!important;min-height:48px!important;z-index:57}
+  html body.wshud #wsD{left:72px!important;right:12px!important;transform:none!important;width:auto!important}
+}
+@media (max-width:768px){
+  html body #acard,html body #envph,html body #wsChat{max-height:min(38dvh,calc(100dvh - 180px))!important}
+  html body #refs{top:calc(max(12px,env(safe-area-inset-top,0px)) + 94px)!important;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 60px)!important}
+}

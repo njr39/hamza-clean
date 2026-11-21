@@ -204,7 +204,7 @@
     for(j=0;j<21;j++)V[j].sub(anchor).multiplyScalar(visualScale).add(anchor);
     var target=bngScreen(S,S.pin?null:8),rect=$("gl").getBoundingClientRect();
     var ray=new THREE.Vector3((target.x-rect.left)/rect.width*2-1,1-(target.y-rect.top)/rect.height*2,0.5).applyMatrix4(camera.projectionMatrixInverse);
-    var correction=ray.multiplyScalar(anchor.z/ray.z).sub(anchor);
+    var correction=(S.hitPoint?camera.worldToLocal(S.hitPoint.clone()):ray.multiplyScalar(anchor.z/ray.z)).sub(anchor);
     for(j=0;j<21;j++)V[j].add(correction);
     // v1.57 (Wasla): where the index tip and the pinch midpoint are really DRAWN, in screen px (camera projection, so depth and view offset are included).
     // Hamza's pointing loop (26-hamza-control.js) steers on this, not on the input landmark, so the fingertip lands on the target.
@@ -242,9 +242,14 @@
       if(S.on<=0||!S.c){S.grp.visible=false;S.tn.c=null;S.contact+=(0-S.contact)*Math.min(1,dt*8);return;}
       any=true;S.grp.visible=true;
       // contact: the index fingertip (or the pinch point) over an agent brightens the rim; hold .8 s opens its card (same rule as the CRB glove)
-      var tip=bngScreen(S,S.pin?null:8),best=56,hit=null;
-      if(ok){Object.keys(nodes).forEach(function(k){var n=nodes[k],obj=n.group||(n.core&&coreGroup);if(!obj)return;obj.getWorldPosition(LV);LV.project(camera);
-          var x=(LV.x+1)/2*innerWidth,y=(1-LV.y)/2*innerHeight,d=Math.hypot(x-tip.x,y-tip.y);if(d<best){best=d;hit=k;}
+      var tip=bngScreen(S,S.pin?null:8),hit=null;S.hitPoint=null;
+      if(ok){canvasPointer(tip.x,tip.y);raycaster.setFromCamera(mouse,camera);
+        var rayHit=raycaster.intersectObjects(pickables,false)[0],envHit=envPickAt(raycaster);
+        if(rayHit&&(!envHit||rayHit.distance<=envHit.distance)){hit=rayHit.object.userData.code||null;S.hitPoint=rayHit.point;}
+        else if(envHit)S.hitPoint=raycaster.ray.at(envHit.distance,new THREE.Vector3());
+        var rect=$("gl").getBoundingClientRect();
+        Object.keys(nodes).forEach(function(k){var n=nodes[k],obj=n.group||(n.core&&coreGroup);if(!obj)return;obj.getWorldPosition(LV);LV.project(camera);
+          var x=rect.left+(LV.x+1)/2*rect.width,y=rect.top+(1-LV.y)/2*rect.height;
           if(h.g&&h.g.name==="open"&&Math.hypot(x-S.c[9][0],y-S.c[9][1])<Math.max(120,S.Lp*1.5))push.push(k);});
         var T2=S.tn;if(hit!==T2.c){T2.c=hit;T2.t=0;T2.done=false;}else T2.t+=dt;if(hit&&!touch)touch=hit;
         if(hit&&!T2.done&&T2.t>=.8&&!S.pin){T2.done=true;if(mode==="tour")stopTour();openCard(hit,"focus");gest(L("opened ","فتحت ")+nodes[hit].agent.name);}}
@@ -264,6 +269,7 @@
       vis=true;S.grp.visible=true;S.contact+=((h&&h.contact?1:0)-S.contact)*Math.min(1,dt*10);try{bngDraw(S,dt);}catch(e){S.grp.visible=false;}});
     B.root.visible=vis||B.hands[0].grp.visible||B.hands[1].grp.visible;return vis;}
   function bnHamzaTip(pose){var B=BNG,S=B&&B.hands[2];if(!S||S.on<.6||!S.tip8)return null;return pose==="pinch"?S.tipMid:S.tip8;}   // v1.57: the drawn fingertip of Hamza's right hand, screen px
+  function bnGloveTip(i){var S=BNG&&BNG.hands[i];return S&&S.active&&S.c?bngScreen(S,S.pin?null:8):null;}
   /* v1.58 (Banna): read-only probe for tests: per slot (0-1 Tarek's camera hands, 2-3 Hamza's hands) whether the 21-point rig is live and drawn, and what it draws. 42 points = 2 hands x 21. */
   window.__bngState=function(){var B=BNG;if(!B)return null;return {slots:B.hands.map(function(S,i){var k=S.sk;return {slot:i,on:+S.on.toFixed(2),visible:!!S.grp.visible,pts:S.c?S.c.length:0,skinPoints:k?k.pts.geometry.attributes.position.count:0,
       skinVisible:!!(k&&k.pts.visible),bonesVisible:S.bones.filter(function(m){return m.visible;}).length,skinOp:k?+k.mat.uniforms.uOp.value.toFixed(2):0,tip8:S.tip8||null};}),rootVisible:B.root.visible};};

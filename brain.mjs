@@ -1294,10 +1294,11 @@ function hamzaLine(msg) {
   const final = msg.final !== false;
   const id = String(msg.id || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) || `S${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   const atMs = Date.parse(msg.at || ""), at = Number.isFinite(atMs) && Math.abs(Date.now() - atMs) < HZHIST_MS ? new Date(atMs).toISOString() : new Date().toISOString();
-  send({ type: "hamza_line", who, text, final, id, at });
+  const voice = msg.voice === true;
+  send({ type: "hamza_line", who, text, final, id, at, voice });
   if (!final) return;
   if (HZHIST.some((l) => l.id === id)) return;   // the same line relayed twice is kept once
-  HZHIST.push({ id, who, text, at }); hzHistPrune(); hzHistSave();
+  HZHIST.push({ id, who, text, at, voice }); hzHistPrune(); hzHistSave();
   try {
     const dir = pathResolve(DELIVERABLES_ROOT, "_sessions"); mkdirSync(dir, { recursive: true });
     const now = new Date(), stamp = now.toISOString().slice(0, 10);

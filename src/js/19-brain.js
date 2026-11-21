@@ -1,7 +1,7 @@
   /* ================= BRAIN ================= */
   function connect(){
     ws=new WebSocket(withT(URL));
-    ws.onopen=function(){statusEl.textContent=L("Connected","متوصل");statusEl.className="ok";statusEl.title="";};
+    ws.onopen=function(){statusEl.textContent=L("Connected","متوصل");statusEl.className="ok";statusEl.title="";hzRelayFlush();};
     ws.onclose=function(){statusEl.textContent=L("Offline · retrying","مش متوصل · بيحاول تاني");statusEl.className="off";setTimeout(connect,3000);};
     ws.onerror=function(){say("connection error");};
     ws.onmessage=function(m){var e;try{e=JSON.parse(m.data);}catch(x){return;}handle(e);};
@@ -19,7 +19,7 @@
     // not flown for another start in the last 4 seconds. Otherwise the start is a ripple on the node, as on a phone, so several starts at
     // once no longer throw the camera from agent to agent.
     if(e.type==="start"&&e.replay)setState(e.code,"working","Task: "+e.task);   // v1.5 a refresh catches up quietly: no camera flight, no sound
-    if(e.type==="start"&&!e.replay){var bnBusy=bnOthersLive(e.code),bnNow=Date.now();setState(e.code,"working","Task: "+e.task);humStart(e.code);packet(e.code,false);if(!e.chainId||String(e.chainId).indexOf("ROLL-")!==0){if(innerWidth<=640||bnBusy||bnNow-bnLastFly<4000){ripple(e.code);}else{bnLastFly=bnNow;focus(e.code);}}else if(mode==="tour")stopTour();interactT=0;}
+    if(e.type==="start"&&!e.replay){setState(e.code,"working","Task: "+e.task);humStart(e.code);packet(e.code,false);ripple(e.code);interactT=0;}
     if(e.type==="overview"){var hadMedia=JSON.stringify(overview.media.map(function(m){return m.url+m.modified}));overview=e;renderDock();
       if(hadMedia!==JSON.stringify(e.media.map(function(m){return m.url+m.modified}))||!galleryItems.length)buildGallery();try{mwOverview(e.channels);}catch(_){}try{mpOverview(e.channels);}catch(_){}}
     if(e.type==="world")applyWorld(e.world);
@@ -35,7 +35,7 @@
     if(e.type==="hamza_history")try{hzHistoryMerge(e.lines);}catch(_){}
     if(e.type==="build_landed")try{lbOnEvent(e);}catch(_){}
     if(e.type==="stage_state_request")try{stOnEvent(e);}catch(_){}   // v1.5 Hamza asked: report now (44-stage-telemetry.js)   // v1.5 live builds (43-live-build.js)   // v1.5 the Mac's last 24 hours, after a refresh
-    if(e.type==="hamza_line"&&!(e.id&&HZSEEN[e.id])&&!(!e.id&&typeof hzIsEcho==="function"&&hzIsEcho(e.who,e.text))){if(e.final!==false||e.who==="hamza"){hzMirror=!(e.who==="call"&&/ended/i.test(e.text));hzShow(true);hzAddLine(e.who,e.who==="call"?String(e.text).toUpperCase():e.text,e.final!==false,e.final!==false?{id:e.id||null,at:e.at||null}:null);hzLabel();}}   // v1.5 a line already on screen (same id) is never drawn twice
+    if(e.type==="hamza_line"&&!e.voice&&!(e.id&&HZSEEN[e.id])&&!(!e.id&&typeof hzIsEcho==="function"&&hzIsEcho(e.who,e.text))){if(e.final!==false||e.who==="hamza"){hzMirror=!(e.who==="call"&&/ended/i.test(e.text));hzShow(true);hzAddLine(e.who,e.who==="call"?String(e.text).toUpperCase():e.text,e.final!==false,e.final!==false?{id:e.id||null,at:e.at||null}:null);hzLabel();}}   // v1.5 a line already on screen (same id) is never drawn twice
     if(e.type==="start")liveUpd(e.code,{since:e.since||Date.now(),state:"working",task:e.task,peek:"",end:0});
     if(e.type==="working"&&e.peek)liveUpd(e.code,{peek:e.peek});
     if(e.type==="file")liveUpd(e.code,{peek:"Wrote "+e.path});
