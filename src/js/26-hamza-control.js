@@ -184,6 +184,12 @@
     s.push({k:"end",t:"End of the tour",say:"Back to the whole stage."});return s;}
   // v1.7 EEA journey (Tarek, 21 Nov 2026): "Amr Mansy", "EEA" or "EE Awards" starts a pitch tour that ends inside the EEA Awards sphere.
   // Lines follow HAMZA_EEA_ElevenLabs_System_Instructions.md: HAMZA is the product, EEA is the example, T-2 is a simulated private prototype.
+  // v2.0 (spec 3.4, 3.7, R2) Hamza never moves the tour on by himself. A stop that would leave this world waits for "Next" or a named place;
+  // "keep going", "show me more" and "next station" only move between stations inside the same world. Never ask whether to continue.
+  function hzTourWait(){var nx=HZTOUR.stops&&HZTOUR.stops[HZTOUR.i+1];
+    if(!nx)return "This is the last stop. Wait for the guest; never ask whether to continue.";
+    if(nx.k==="fly")return "Then stop and wait. Call tour next only when the guest says Next or names another place; keep going, show me more or next station do not leave this world. Never ask whether to continue.";
+    return "Then wait. Call tour next when the guest says Next, keep going, show me more or next station. Never ask whether to continue.";}
   function hzEeaStops(){var eea=hzEnvList().find(function(e){return e.id==="eea-awards-sphere"||/^eea/i.test(e.name||"");}),s=[];
     s.push({k:"showoff",t:"Let me show you what I can do",say:"Open fun and short, then move at once: But wait, before I tell you everything, let me show you what I can do. (The camera is already bouncing, spinning and carrying the whole network around.) Look at that. I built this world, and I move it however you like: bounce, spin, faster, slower, take them all for a ride."});
     s.push({k:"ui",t:"What is on the screen",say:"Walk the screen as the hand points: Call Hamza bottom left opens the chat and the call; the bar in the middle is where you type to me or call anyone with @; Worlds jumps between environments; then sound, auto-orbit, camera mode and the menu. Say we are finalizing it and it is fully coded, not a mock-up."});
@@ -212,7 +218,7 @@
     else if(s.k==="phase"){try{var pe=hzFindEnv(s.env);if(pe){if(pe.scene&&(!HZORB||HZORB.id!==(pe.id||pe.name)))hzOrbEnter(pe);setTimeout(function(){envPhaseOpen(pe,{nums:s.nums,meta:{title:s.t}});},HZORB&&HZORB.id===(pe.id||pe.name)?0:1600);}}catch(_){}}
     else if(s.k==="stay"){}
     else if(s.k==="end"){var r=hzTour("stop");return "Stop "+(HZTOUR.stops?HZTOUR.i+1:"last")+": "+s.t+". "+r;}
-    if(HZTOUR.stops&&HZTOUR.stops.eea)return "EEA tour stop "+(HZTOUR.i+1)+" of "+HZTOUR.stops.length+": "+s.t+". "+s.say+" Say it to the guest in one or two lines in their language (Masri if Arabic), as a sharp Egyptian producer. Never claim endorsement, investment or a launch date. Then call tour next yourself after a short beat; never ask whether to continue.";
+    if(HZTOUR.stops&&HZTOUR.stops.eea)return "EEA tour stop "+(HZTOUR.i+1)+" of "+HZTOUR.stops.length+": "+s.t+". "+s.say+" Say it to the guest in one or two lines in their language (Masri if Arabic), as a sharp Egyptian producer. Never claim endorsement, investment or a launch date. "+hzTourWait();
     return "Tour stop "+(HZTOUR.i+1)+" of "+HZTOUR.stops.length+": "+s.t+". "+s.say+" Say this to Tarek in one or two Masri lines, then call tour next when he is ready (or tour stop).";}
 
   // ---------- press, scroll, point on anything visible ----------
