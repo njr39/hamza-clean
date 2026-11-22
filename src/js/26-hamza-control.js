@@ -139,6 +139,8 @@
       if(op==="orbit_left")o.th-=rr;else if(op==="orbit_right")o.th+=rr;else if(op==="orbit_up")o.ph=Math.max(.15,o.ph-rr);else if(op==="orbit_down")o.ph=Math.min(1.5,o.ph+rr);
       else if(op==="zoom_in")o.r=Math.max(3,o.r*(1-ff));else if(op==="zoom_out")o.r=Math.min(40,o.r*(1+ff));hzNow();return "Camera inside "+o.name+": "+op.replace(/_/g," ")+".";}
     if(HZORB&&/^(overview|reset|leave|exit|back)$/.test(op))hzOrbLeave();
+    if(mode==="focus"&&/^(zoom_in|zoom_out|dolly_in|dolly_out)$/.test(op)){var za=Number(amount),zf=isFinite(za)&&za>0?Math.min(.85,za/100):Math.min(.6,.3*bnSpdF()),z0=SR_FZ;   // v2.0 (spec 2.4) zoom to the focused agent; the card stays open
+      SR_FZ=/_in$/.test(op)?Math.max(.45,SR_FZ*(1-zf)):Math.min(2.4,SR_FZ*(1+zf));hzNow();return SR_FZ===z0?"The camera is already as close or as far as it goes.":"Camera: "+op.replace(/_/g," ")+" on "+(focusCode&&nodes[focusCode]?nodes[focusCode].agent.name:"the core")+".";}
     var shot=hzShot(op,amount);if(shot)return shot;
     var a=Number(amount),has=isFinite(a)&&a>0,rad=(has?Math.min(a,180):30*bnSpdF())*Math.PI/180,f=has?Math.min(.85,a/100):Math.min(.6,.3*bnSpdF());
     if(op!=="spin_on"&&op!=="spin_off"&&op!=="spin_normal"){if(HZCAM){HZCAM=null;goFree();}if(mode!=="free"){closeCard();goFree();}}

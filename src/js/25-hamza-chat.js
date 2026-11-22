@@ -17,7 +17,7 @@
     HZT.ready=fetch(withT("/api/voice"),{cache:"no-store",headers:TOKEN?{Authorization:"Bearer "+TOKEN}:{}})
       .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||("Hamza said "+r.status));return j;});})
       .then(function(j){return ElevenLabsClient.Conversation.startSession({signedUrl:j.signedUrl,connectionType:"websocket",textOnly:true,
-        clientTools:{stage_show:function(p){try{var r=stageShow(p);try{orbBump("move",2400,String(p&&p.action||"").replace(/_/g," "));}catch(_){}return r;}catch(e){return "Could not do that on the stage: "+e.message;}}},
+        clientTools:{stage_show:function(p){try{var r=stageCommand(p);try{orbBump("move",2400,String(p&&p.action||"").replace(/_/g," "));}catch(_){}return r;}catch(e){return "Could not do that on the stage: "+e.message;}}},
         onConnect:function(p){try{if(p&&p.conversationId)send({type:"hamza_conv",id:p.conversationId});}catch(_){}HZT.state="on";hzChatLabel();},
         onDisconnect:function(){HZT.conv=null;HZT.ready=null;HZT.state="off";hzChatLabel();},
         onMessage:function(m){if((m.role||m.source)==="user")return;   // Tarek's own line is already in the widget
