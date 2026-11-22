@@ -30,10 +30,12 @@ import { makeChannels, OWNER_FILE } from "./channels.mjs";
 import { makeGcal } from "./gcal.mjs";
 import { makeCodeBook, matchCode, trustDevice, deviceTrusted, OWNER_ROUTE, DEVICE_MS, DEVICES_FILE } from "./access.mjs";
 
-// Claude sign-in for the agents: a long-life token saved by `npm run claude-token` (lasts about a year).
-// Used only when no token is already set in the environment.
+// v2.0 (22 Nov 2026) the agents run on Grok (xAI) through grok-agent.mjs. Key: `npm run grok-key` (saved in .cerebro-grok-key).
+// CEREBRO_AI=claude switches back to the old Claude engine for the cutover week only; that path and its token are removed after.
+const AI_ENGINE = (process.env.CEREBRO_AI || "grok").toLowerCase() === "claude" ? "claude" : "grok";
+// Claude sign-in (cutover week only, CEREBRO_AI=claude): the long-life token saved by `npm run claude-token`.
 const CLAUDE_TOKEN_FILE = process.env.CEREBRO_CLAUDE_TOKEN_FILE || ".cerebro-claude-token";
-if (!process.env.CLAUDE_CODE_OAUTH_TOKEN && existsSync(CLAUDE_TOKEN_FILE)) {
+if (AI_ENGINE === "claude" && !process.env.CLAUDE_CODE_OAUTH_TOKEN && existsSync(CLAUDE_TOKEN_FILE)) {
   const t = readFileSync(CLAUDE_TOKEN_FILE, "utf8").trim();
   if (t) { process.env.CLAUDE_CODE_OAUTH_TOKEN = t; console.log("Claude sign-in: using the saved Hamza token (.cerebro-claude-token)."); }
 }
@@ -55,8 +57,14 @@ const PLAN_MARK = "Return ONLY lines in the format CODE: task";
 const NO_PLAN = new Set(["KR", "DR", "GD"]);
 
 let query = null;
-let createSdkMcpServer = null, sdkTool = null, zodLib = null;
-if (!STUB) { const sdk = await import("@anthropic-ai/claude-agent-sdk"); ({ query } = sdk); createSdkMcpServer = sdk.createSdkMcpServer; sdkTool = sdk.tool; zodLib = (await import("zod")).z; }
+let createSdkMcpServer = null, sdkTool = null, zodLib = null;   // custom in-process tools (Karsa's dispatch), same names on both engines
+if (!STUB) {
+  if (AI_ENGINE === "claude") { const sdk = await import("@anthropic-ai/claude-agent-sdk"); ({ query } = sdk); createSdkMcpServer = sdk.createSdkMcpServer; sdkTool = sdk.tool; zodLib = (await import("zod")).z; }
+  else {
+    const g = await import("./grok-agent.mjs"); ({ query, createSdkMcpServer } = g); sdkTool = g.tool;   // Grok: tool inputs are plain JSON Schema, no zod
+    console.log(`Agents: Grok (${g.GROK_MODEL})` + (g.grokKey() ? "." : ". No Grok API key yet: run npm run grok-key, then restart."));
+  }
+}
 
 let driveClient = null;
 async function getDrive() {
@@ -135,7 +143,7 @@ const HAMZA_AGENT_ID = process.env.HAMZA_AGENT_ID || "agent_7201m53ed3kred6ba17r
 const VOICE_KEY_FILE = process.env.CEREBRO_VOICE_KEY_FILE || ".cerebro-voice-key";
 // The stage is served from this folder at http://localhost:PORT so the browser allows the camera.
 // Only these files and the vendor folder are served, read-only.
-const STATIC_FILES = new Set(["/stage.html", "/dist/stage.css", "/dist/stage.js", "/dist/boot.js", "/hamza-live.html", "/glove-lab.html", "/glove3d.js", "/avatars.js", "/assets/bg-reel.mp4", "/assets/fonts/JaapokkiSubtract-Regular.otf", "/assets/fonts/ArabicModern-Bold.otf", "/assets/fonts/JetBrainsMono-Regular.ttf", "/assets/fonts/Inter-Variable-latin.woff2", "/assets/fonts/Inter-Variable-latin-ext.woff2", "/assets/fonts/Cairo-Arabic-400.woff2", "/assets/fonts/Cairo-Arabic-600.woff2", "/assets/fonts/Cairo-Arabic-700.woff2",
+const STATIC_FILES = new Set(["/stage.html", "/dist/stage.css", "/dist/stage.js", "/dist/boot.js", "/dist/build-id.js", "/hamza-live.html", "/glove-lab.html", "/glove3d.js", "/avatars.js", "/assets/bg-reel.mp4", "/assets/fonts/JaapokkiSubtract-Regular.otf", "/assets/fonts/ArabicModern-Bold.otf", "/assets/fonts/JetBrainsMono-Regular.ttf", "/assets/fonts/Inter-Variable-latin.woff2", "/assets/fonts/Inter-Variable-latin-ext.woff2", "/assets/fonts/Cairo-Arabic-400.woff2", "/assets/fonts/Cairo-Arabic-600.woff2", "/assets/fonts/Cairo-Arabic-700.woff2",
   ...["Vonca-Regular.otf","Vonca-Medium.otf","Vonca-Semibold.otf","Vonca-Bold.otf","GE-SS-Text-Light.otf","GE-Dinar-One-Medium.otf"].map((f) => `/assets/fonts/${f}`), "/stage-2d.html", "/hands.js", "/assets/nojara-logo-white.png", "/assets/nojara-logo-deck.png",
   ...["right-open", "right-point", "right-pinch", "left-pinch", "right-release"].map((n) => `/assets/gloves/${n}.webp`)]);
 
@@ -741,10 +749,17 @@ function appendHamzaLog(entry) {
 const karsaDispatch = makeDispatcher({ roster, runChain: (a) => runChain(a), send, log: (m) => appendHamzaLog(m) });
 const KARSA_TOOL_NAME = `mcp__karsa__${DISPATCH_TOOL}`;
 const KARSA_DISPATCH_ON = !STUB;
+// v2.0 the dispatch tool's inputs, as plain JSON Schema for Grok (the same fields as the zod version used by the Claude engine)
+const DISPATCH_JSON_SCHEMA = { type: "object", required: ["jobs"], properties: {
+  jobs: { type: "array", minItems: 1, maxItems: 5, items: { type: "object", required: ["agent", "task"], properties: {
+    agent: { type: "string", description: "agent code or name, e.g. BN" }, task: { type: "string", description: "the exact assignment for that agent" },
+    done_criteria: { type: "array", items: { type: "string" } }, locked_elements: { type: "array", items: { type: "string" } } } } },
+  brief: { type: "string" }, project: { type: "string" } } };
 function karsaServer(state) {
   const z = zodLib;
   return createSdkMcpServer({ name: "karsa", version: "1.0.0", tools: [sdkTool(DISPATCH_TOOL,
     "Start work for other agents right now. Call this once, right after you plan, with every job in the order they should work. Grandy is appended automatically to audit. Use agent codes such as BN, WS, RS, BL.",
+    !z ? DISPATCH_JSON_SCHEMA :
     { jobs: z.array(z.object({ agent: z.string().describe("agent code or name, e.g. BN"), task: z.string().describe("the exact assignment for that agent"), done_criteria: z.array(z.string()).optional(), locked_elements: z.array(z.string()).optional() })).min(1).max(5), brief: z.string().optional(), project: z.string().optional() },
     async (args) => { const out = karsaDispatch(args, state, "KR"); return { content: [{ type: "text", text: JSON.stringify(out) }], isError: !!out.error }; })] });
 }
