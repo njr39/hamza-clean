@@ -28,5 +28,7 @@ The Cast and locations node in Elgenerator and U22 Cast in UNMADE expose them
 on demand, without replacing checkpoint outputs. Missing files are labelled.
 The 17 intake questions shown at UNMADE's input node are draft atlas wording,
 not an answer form; Arabic is a proposed translation pending review.
+The separate 39 OS workflow described in knowledge/library/general/
+39_OS_Technical_Review_v1.pdf is not implemented by the Elgenerator sphere.
 
 Security rules the brain enforces: every /api, /media, /deck route and the WebSocket need a valid session from the key or code; Hamza webhooks need X-Hamza-Key; src and server files are not served.

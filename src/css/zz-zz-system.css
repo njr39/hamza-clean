@@ -319,7 +319,6 @@ html body .mw .mwh .tt b[dir="rtl"]{font-family:"GE","Vonca",sans-serif;letter-s
 #envph .envrefs summary,#envph .envquestions summary{cursor:pointer;line-height:1.4}
 #envph .envrefs p,#envph .envquestions p,#envph .envquestions li{font-size:12px;line-height:1.5;color:var(--hz-dim)}
 #envph .envquestions ol{padding-inline-start:24px}
-#envph .envworkflowlabel{margin:8px 0;color:var(--hz-dim);font-size:12px}
 #envph .envrefgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
 #envph .envrefgrid a{min-width:0;color:var(--hz-text);font-size:11px;overflow-wrap:anywhere}
 #envph .envrefgrid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}

@@ -171,8 +171,6 @@
     el.querySelector(".tt b").textContent=m.title||en.name;el.querySelector(".sub").textContent=en.name+" · "+pct+"%";
     el.querySelector(".x").onclick=envPhaseClose;
     el.querySelectorAll(".op").forEach(function(b){b.onclick=function(){hqOpen("viewer",{file:{name:(m.title||"output")+".pdf",url:b.getAttribute("data-pdf")},project:(cp&&cp.project)||en.name},"tarek");};});
-    if(en.id==="elgenerator"&&ph.nums.length===1){var n=ph.nums[0],stage=n===1?L("Raw input & brief","المدخلات الأولية والموجز"):n===2?L("Structured synthesis","الخلاصة المنظمة"):n>=3&&n<=8?L("Node reference mapping","ربط المراجع بالعقد"):L("Generation & review","الإنتاج والمراجعة");
-      var label=document.createElement("p");label.className="envworkflowlabel";label.textContent=L("39 OS workflow: ","مسار 39 OS: ")+stage;el.querySelector(".mwbody").insertBefore(label,el.querySelector(".envrows"));}
     if(en.id==="unmade"&&ph.nums.indexOf(2)>=0){var q=document.createElement("details");q.className="envquestions";
       var qs=document.createElement("summary");qs.textContent=L("17 intake questions · draft","أسئلة البداية الـ١٧ · مسودة");q.append(qs);
       var qnote=document.createElement("p");qnote.textContent=L("Atlas wording; not yet compared with the SOP. Arabic is a proposed translation. Answers are not collected here.","نص الأطلس لم يُقارن بعد بإجراءات العمل. الترجمة العربية مقترحة. لا تُجمع الإجابات هنا.");q.append(qnote);
