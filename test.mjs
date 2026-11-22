@@ -1,11 +1,12 @@
 import { spawn } from "node:child_process";
 import { readdirSync, readFileSync, rmSync } from "node:fs";
 import WebSocket from "ws";
+import { protectReceipts } from "./test-safe.mjs";
 
 const PORT = 8799;
 process.env.CEREBRO_DELIVERABLES = "test-deliverables";
 rmSync("test-deliverables", { recursive: true, force: true });
-rmSync("receipts", { recursive: true, force: true });
+protectReceipts();   // 22 Nov 2026: never delete the real receipts (see test-safe.mjs)
 const brain = spawn("node", ["brain.mjs"], { env: { ...process.env, CEREBRO_STUB: "1", PORT: String(PORT), CEREBRO_DELIVERABLES: "test-deliverables" } });
 const results = [];
 const check = (name, ok) => { results.push(ok); console.log(`${ok ? "PASS" : "FAIL"}  ${name}`); };

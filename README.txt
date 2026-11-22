@@ -12,10 +12,15 @@ FIRST RUN (stub mode, no Claude login needed)
 5. Pick El Generator, type a task, press Send. The card turns blue and shows a receipt.
 6. In a second Terminal window run:  npm test   (171 checks should pass)
 
-LIVE RUN (real agents)
-1. Install the Claude Code tool and sign in once by typing:  claude
-2. Stop the stub with Ctrl+C, then run:  npm start
-3. Use stage.html the same way. Agents have no tools: they think and write only.
+LIVE RUN (real agents) - v2.0, 22 Nov 2026: the agents run on GROK (xAI), not Claude
+1. Create an API key at console.x.ai (API Keys). The API is billed there, separately from a SuperGrok app subscription.
+2. In this folder run:  npm run grok-key   and paste the key. It is checked with xAI, then saved in .cerebro-grok-key (never uploaded).
+3. Stop the stub with Ctrl+C, then run:  npm start   (or npm run online). The Terminal says:  Agents: Grok (grok-4.7).
+4. Other model: start with  CEREBRO_GROK_MODEL=<model name> npm start
+5. Cutover week only: CEREBRO_AI=claude npm start  runs the old Claude engine. That path is removed after the switch is confirmed.
+6. Hamza's VOICE is set inside ElevenLabs, not here: check which model its agent uses in the ElevenLabs dashboard.
+7. Tests never delete the real receipts folder any more: they move it aside and put it back (test-safe.mjs).
+   Do not run tests while the live brain is running.  New tests:  npm run test:grok   and   node test-grok-brain.mjs
 
 RULES BUILT IN
 Only Tarek approves. Every handoff writes a receipt in the receipts folder.

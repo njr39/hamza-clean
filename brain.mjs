@@ -29,10 +29,12 @@ import { makeChannels, OWNER_FILE } from "./channels.mjs";
 import { makeGcal } from "./gcal.mjs";
 import { makeCodeBook, matchCode, trustDevice, deviceTrusted, OWNER_ROUTE, DEVICE_MS, DEVICES_FILE } from "./access.mjs";
 
-// Claude sign-in for the agents: a long-life token saved by `npm run claude-token` (lasts about a year).
-// Used only when no token is already set in the environment.
+// v2.0 (22 Nov 2026) the agents run on Grok (xAI) through grok-agent.mjs. Key: `npm run grok-key` (saved in .cerebro-grok-key).
+// CEREBRO_AI=claude switches back to the old Claude engine for the cutover week only; that path and its token are removed after.
+const AI_ENGINE = (process.env.CEREBRO_AI || "grok").toLowerCase() === "claude" ? "claude" : "grok";
+// Claude sign-in (cutover week only, CEREBRO_AI=claude): the long-life token saved by `npm run claude-token`.
 const CLAUDE_TOKEN_FILE = process.env.CEREBRO_CLAUDE_TOKEN_FILE || ".cerebro-claude-token";
-if (!process.env.CLAUDE_CODE_OAUTH_TOKEN && existsSync(CLAUDE_TOKEN_FILE)) {
+if (AI_ENGINE === "claude" && !process.env.CLAUDE_CODE_OAUTH_TOKEN && existsSync(CLAUDE_TOKEN_FILE)) {
   const t = readFileSync(CLAUDE_TOKEN_FILE, "utf8").trim();
   if (t) { process.env.CLAUDE_CODE_OAUTH_TOKEN = t; console.log("Claude sign-in: using the saved Hamza token (.cerebro-claude-token)."); }
 }
@@ -54,7 +56,13 @@ const PLAN_MARK = "Return ONLY lines in the format CODE: task";
 const NO_PLAN = new Set(["KR", "DR", "GD"]);
 
 let query = null;
-if (!STUB) ({ query } = await import("@anthropic-ai/claude-agent-sdk"));
+if (!STUB) {
+  if (AI_ENGINE === "claude") ({ query } = await import("@anthropic-ai/claude-agent-sdk"));
+  else {
+    const g = await import("./grok-agent.mjs"); query = g.query;
+    console.log(`Agents: Grok (${g.GROK_MODEL})` + (g.grokKey() ? "." : ". No Grok API key yet: run npm run grok-key, then restart."));
+  }
+}
 
 let driveClient = null;
 async function getDrive() {
