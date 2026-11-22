@@ -107,12 +107,14 @@
     if(h.kind==="phase")envPhaseOpen(en,h.phase);}
   function envEl(id,cls){var el=$(id);if(!el){el=document.createElement("div");el.id=id;el.className=cls||"";document.body.append(el);}return el;}
   function envHudShow(o){var el=envEl("envhud");if(!o){el.classList.remove("show");return;}
-    el.innerHTML='<div class="eh"><b></b><span class="st"></span><button type="button" class="bk">'+L("Back","ارجع للمسرح")+'</button></div>';
+    el.innerHTML='<div class="eh"><b></b><span class="st"></span><button type="button" class="bk">'+L("Back","ارجع للمسرح")+'</button></div>'+
+      '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="'+L("Progress","التقدم")+'"><i></i></div>'+   // v2.0 the bar envHudTick fills (it was never drawn, so the tick threw before writing the status)
+      '<div class="hint">'+L("Tap a station to see its steps","دوس على أي محطة عشان تشوف خطواتها")+'</div>';
     el.querySelector("b").textContent=o.name;el.querySelector(".bk").onclick=function(){hzOrbLeave();};el.classList.add("show");envHudTick();}
-  function envHudTick(){var el=$("envhud");if(!el||!el.classList.contains("show")||!HZORB)return;var cp=ENVCP[HZORB.id],st=el.querySelector(".st"),bar=el.querySelector(".bar"),fill=bar.querySelector("i");
+  function envHudTick(){var el=$("envhud");if(!el||!el.classList.contains("show")||!HZORB)return;var cp=ENVCP[HZORB.id],st=el.querySelector(".st"),bar=el.querySelector(".bar"),fill=bar&&bar.querySelector("i");if(!st)return;
     var pct=cp&&cp.total?Math.round(100*cp.done/cp.total):0,cur=cp&&cp.steps?cp.steps.find(function(s){return s.state==="working"||s.state==="asking";}):null;
     st.textContent=cp?(cp.done+" / "+cp.total+L(" done"," خلص")+(cur?" · "+cur.name+(cur.state==="asking"?L(" needs you"," محتاجك"):L(" working"," شغال")):"")):L("No brief running here yet","مفيش brief شغال هنا لسه");
-    fill.style.width=pct+"%";bar.setAttribute("aria-valuenow",pct);bar.classList.toggle("ask",!!cur&&cur.state==="asking");}
+    if(fill){fill.style.width=pct+"%";bar.setAttribute("aria-valuenow",pct);bar.classList.toggle("ask",!!cur&&cur.state==="asking");}}
   setInterval(function(){try{envHudTick();}catch(_){}},1000);
   function envPhaseClose(){var el=$("envph");if(el)el.classList.remove("show");}
   function envPhaseOpen(en,ph){var el=envEl("envph","mw hq"),cp=ENVCP[en.id||en.name],wf=en.workflow||[],m=ph.meta||{};

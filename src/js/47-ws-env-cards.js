@@ -50,7 +50,7 @@
       '<div class="bld"><small>'+L("Build a sample brief: tap each","ابني بريف تجريبي: اضغط كل واحدة")+'</small><div>'+labels.map(function(t,i){return '<button type="button" data-b="'+i+'" class="'+(B[i]?"got":"")+'" aria-pressed="'+(B[i]?"true":"false")+'">'+(B[i]?"&#10003; ":"")+t+'</button>';}).join("")+'</div>'+
       (n===3?'<p class="rw">'+L("Sample brief ready for Tarek's review. Simulated, nothing sent.","البريف التجريبي جاهز لمراجعة طارق. محاكاة، ولا حاجة اتبعتت.")+'</p>':'')+'</div>';
     ex.querySelectorAll("[data-b]").forEach(function(b){b.onclick=function(ev){ev.stopPropagation();try{userInput();}catch(_){}var k=b.getAttribute("data-b");if(WSEC_B.on[k])delete WSEC_B.on[k];else WSEC_B.on[k]=1;wsecBeep();ex.removeAttribute("data-sig");var c=WSEC.cards["eea-awards-sphere"];if(c)c.sig="";};});}
-  function wsecOp(id,op){id=id||WSEC.sel||(window.HZORB&&HZORB.id);if(WSEC.ids.indexOf(id)<0)return "No such world.";var en=wsecEnv(id);if(!en)return wsecName(id)+" is not on the stage yet.";
+  function wsecOp(id,op){id=id||WSEC.sel||(HZORB&&HZORB.id);/* v2.0 HZORB lives in this bundle, not on window */if(WSEC.ids.indexOf(id)<0)return "No such world.";var en=wsecEnv(id);if(!en)return wsecName(id)+" is not on the stage yet.";
     if(op==="select"){WSEC.sel=id;WSEC.step=0;return wsecName(id)+" selected.";}
     if(op==="enter"){WSEC.step=0;try{hzOrbEnter(en);WSEC.sel=id;}catch(_){return "Could not fly in.";}return "Entering "+wsecName(id)+".";}
     if(op==="leave"||op==="close"){try{hzOrbLeave();}catch(_){}WSEC.sel=null;return "Back on the stage.";}

@@ -1,6 +1,6 @@
 {
   "orchestrator": "EG",
-  "orchestrator_note": "El Generator orchestrates UNMADE and owns every output: he runs first, briefs each role, and signs off the final delivery. Higgsfield and Lovart generation follows his rulebook; nothing that spends credits runs before Tarek approves.",
+  "orchestrator_note": "El Generator orchestrates UNMADE and owns every output: he runs first, briefs each role, and signs off the final delivery. Generation follows his rulebook; nothing that spends credits runs before Tarek approves.",
   "steps": [
     {
       "title": "Arrival and Profile",
@@ -65,5 +65,5 @@
       "code": "EG"
     }
   ],
-  "agent_map_note": "Role to agent map ASSUMED by Claude on 17 Nov 2026, Tarek to confirm: Karsa=KR, Strategist=Bilal (BL), Creative Director=Fakir (FK), Storyboard=El Generator (EG), Cast=Musa (MU), Edit plan=Haraka (HR), Client PPM=Katib (KT), Actual-media review=Grandy (GD), Prepared handoff=El Generator (EG, signs off as orchestrator). Change a step code here to reassign it."
+  "agent_map_note": "Role to agent map ASSUMED on 17 Nov 2026, Tarek to confirm: Karsa=KR, Strategist=Bilal (BL), Creative Director=Fakir (FK), Storyboard=El Generator (EG), Cast=Musa (MU), Edit plan=Haraka (HR), Client PPM=Katib (KT), Actual-media review=Grandy (GD), Prepared handoff=El Generator (EG, signs off as orchestrator). Change a step code here to reassign it."
 }

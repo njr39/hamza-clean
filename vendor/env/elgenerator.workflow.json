@@ -1,6 +1,6 @@
 {
   "orchestrator": "KR",
-  "orchestrator_note": "Elgenerator: the UNMADE production workflow, 14 steps in four phases with four approval gates; nothing is sent automatically. Karsa routes; the 19 agents appear here as aliases scoped to this world.",
+  "orchestrator_note": "Elgenerator: the UNMADE production workflow, 14 steps in four phases with five approval gates (steps 2, 3, 7, 10 and 14); nothing is sent automatically. Karsa routes; the 19 agents appear here as aliases scoped to this world.",
   "source": "knowledge/library/enviroments-live-references/UNMADE-Sphere (site/dist/sphere.js STEPS, work/core.json agents and procedures)",
   "ownership_note": "Which agent owns which step is derived from each step owner role in sphere.js (Strategy, Creative, Director, Producer, Generation, Editor, Final check) matched to each agent contract role. core.json does not map agents to steps. Edit freely.",
   "phases": [
@@ -147,7 +147,7 @@
     {
       "title": "The film",
       "detail": "The final film, plus a link with every shot separate. Gate: Approve the final film. It is marked ready. Nothing is sent automatically.",
-      "agent": "MN ZB AM WS BN",
+      "agent": "Mansy, Zebda, Account Manager, Wasla, Banna",
       "code": "MN",
       "phase": "The edit",
       "after": [
@@ -339,7 +339,7 @@
       "name": "El Generator",
       "alias_of": "EG",
       "scope": "elgenerator",
-      "role": "Lovart prompts, generation, shot records, master PPM.",
+      "role": "Builds the looks, the shot records and the master PPM.",
       "works_with": "Musa, Rasma, Haraka",
       "steps": [
         4,

@@ -2,7 +2,7 @@
   "orchestrator": "KR",
   "orchestrator_note": "EEA Awards Sphere: a private, simulated T−2 prototype called '48 Hours to Doors'. It shows how HAMZA turns a spoken brief into a workflow with owners, handoffs and approvals; the awards are the example, HAMZA is the product. Mock states and local preview only: no capture, recording, sending, publishing, live event integration, partnership, endorsement or investment commitment is claimed.",
   "source": "HAMZA_EEA_Private_Knowledge_Base.md and HAMZA_EEA_ElevenLabs_System_Instructions.md (Tarek, 21 Nov 2026, editorial drafts, not approved); eeawards.org About and Awards pages for verified facts.",
-  "agent_map_note": "Role to agent map ASSUMED by Claude on 21 Nov 2026, Tarek to confirm: Karsa routes (KR), Mansy clears the founder portrait and trophy GLB (MN), Bilal verifies award facts (BL), Katib drafts the sample workflow copy (KT), Grandy audits (GD), Account Manager drafts the next step (AM). Change a step code to reassign it.",
+  "agent_map_note": "Role to agent map ASSUMED on 21 Nov 2026, Tarek to confirm: Karsa routes (KR), Mansy clears the founder portrait and trophy GLB (MN), Bilal verifies award facts (BL), Katib drafts the sample workflow copy (KT), Grandy audits (GD), Account Manager drafts the next step (AM). Change a step code to reassign it.",
   "assets": {
     "trophy_glb": "vendor/env/media/eea-trophy.glb (not present; procedural crystal trophy shown until Mansy places a cleared model)",
     "founder_portrait": "vendor/env/media/eea-founder-portrait.approved.png (not present; the neutral Founder's Vision station shows until a cleared image is placed)"

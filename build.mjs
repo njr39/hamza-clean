@@ -4,6 +4,9 @@
 import { build, transform } from "esbuild";
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { scan as copyScan } from "./scripts/copy-guard.mjs";
+// v2.0 (spec 0.3.8) a vendor, tool or model name in the stage copy or a world stops the build, before dist/ changes
+{ const hits = copyScan(); if (hits.length) { console.log(`Build stopped by copy-guard: ${hits.length} place(s) name a vendor, tool or model. Run  node scripts/copy-guard.mjs  to see them.`); for (const h of hits.slice(0, 8)) console.log(`  ${h.file}:${h.where}  [${h.terms.join(", ")}]`); process.exit(1); } }
 mkdirSync("dist", { recursive: true });
 const read = (p) => readFileSync(p, "utf8");
 const parts = readdirSync("src/js").filter((f) => /^\d\d-.*\.js$/.test(f)).sort();

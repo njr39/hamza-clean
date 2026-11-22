@@ -43,6 +43,7 @@ HAMZA_ENV(function (ctx) {
       var card = ctx.card(s.title, s.detail || s.agent || '', { kicker: n + '  ' + WORD[state], kickColor: COL[state], w: 1.7, h: 1.0 });
       card.position.set(Math.cos(a) * R, y + (i % 2) * .3, Math.sin(a) * R); root.add(card);
       var dot = mesh(new T.SphereGeometry(.08, 16, 12), glowM(0x7fe9ff, .95), card.position.x * .96, -1.45, card.position.z * .96);
+      if (ctx.phase) [card, dot].forEach(function (o) { ctx.phase(o, [n], { title: s.title }); });   // v2.0 tapping a station opens its step
       return { card: card, dot: dot, state: state, s: s, n: n };
     });
     var poll = 0;
