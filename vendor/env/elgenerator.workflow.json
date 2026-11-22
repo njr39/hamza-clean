@@ -1,0 +1,460 @@
+{
+  "orchestrator": "KR",
+  "orchestrator_note": "Elgenerator: the UNMADE production workflow, 14 steps in four phases with four approval gates; nothing is sent automatically. Karsa routes; the 19 agents appear here as aliases scoped to this world.",
+  "source": "knowledge/library/enviroments-live-references/UNMADE-Sphere (site/dist/sphere.js STEPS, work/core.json agents and procedures)",
+  "ownership_note": "Which agent owns which step is derived from each step owner role in sphere.js (Strategy, Creative, Director, Producer, Generation, Editor, Final check) matched to each agent contract role. core.json does not map agents to steps. Edit freely.",
+  "phases": [
+    "The idea",
+    "Pre-production",
+    "The shoot",
+    "The edit"
+  ],
+  "steps": [
+    {
+      "title": "The brief",
+      "detail": "Seventeen easy questions, answered or marked “not sure yet”. We never fill in an answer for you.",
+      "agent": "Account Manager, Bilal",
+      "code": "AM",
+      "phase": "The idea",
+      "after": []
+    },
+    {
+      "title": "What we understood",
+      "detail": "One page in plain words: what you told us, what we know, and what we still need to find out. Gate: Is this right? Approve to start the concepts, or tell us what to fix.",
+      "agent": "Bilal, Katib",
+      "code": "BL",
+      "phase": "The idea",
+      "after": [
+        1
+      ],
+      "gate": "approval"
+    },
+    {
+      "title": "Creative concepts",
+      "detail": "Three concepts, each with the idea, the story in one line and how it looks. You pick one. Gate: Pick one concept and approve it. Pre-production starts from your pick.",
+      "agent": "Fakir, Katib",
+      "code": "FK",
+      "phase": "The idea",
+      "after": [
+        2
+      ],
+      "gate": "approval"
+    },
+    {
+      "title": "Storyboard",
+      "detail": "One still image per shot, in order, with the framing, lens and camera move written under each.",
+      "agent": "Fakir, El Generator",
+      "code": "FK",
+      "phase": "Pre-production",
+      "after": [
+        3
+      ]
+    },
+    {
+      "title": "Cast and locations",
+      "detail": "The faces, places, wardrobe and product. Each photo has one job: a face stays that face, a product keeps its exact shape, and the logo is always your original file.",
+      "agent": "Mansy, Musa, Driver",
+      "code": "MN",
+      "phase": "Pre-production",
+      "after": [
+        3
+      ]
+    },
+    {
+      "title": "The look",
+      "detail": "Light, lens, colour and texture, chosen once and kept the same in every shot.",
+      "agent": "El Generator, Rasma",
+      "code": "EG",
+      "phase": "Pre-production",
+      "after": [
+        3
+      ]
+    },
+    {
+      "title": "PPM",
+      "detail": "The pre-production meeting book in ten parts: strategy, story, storyboard, cast, locations, art, wardrobe, camera, deliverables, timeline and approvals. Gate: Approve the PPM to start the shoot. Chang",
+      "agent": "Rasma, Hesab, DAWWAR, Billion, Katib",
+      "code": "RS",
+      "phase": "Pre-production",
+      "after": [
+        4,
+        5,
+        6
+      ],
+      "gate": "approval"
+    },
+    {
+      "title": "Shot list",
+      "detail": "The film planned in 15-second sequences. Every shot has one job, an exact length and a clean start and end for the cut; each sequence adds up to exactly 15 seconds.",
+      "agent": "Fakir, Haraka",
+      "code": "FK",
+      "phase": "The shoot",
+      "after": [
+        7
+      ]
+    },
+    {
+      "title": "Shooting",
+      "detail": "Each shot made as its own video.",
+      "agent": "El Generator, Musa, Banna",
+      "code": "EG",
+      "phase": "The shoot",
+      "after": [
+        8
+      ]
+    },
+    {
+      "title": "Shots for approval",
+      "detail": "A link with every shot separate. Approve each one, or ask for one to be remade. Only that shot is redone. Gate: Approve every shot to start the edit.",
+      "agent": "Grandy, Fakir, Wasla",
+      "code": "GD",
+      "phase": "The shoot",
+      "after": [
+        9
+      ],
+      "gate": "approval"
+    },
+    {
+      "title": "The cut",
+      "detail": "Shots cut to the rhythm, with each transition planned. Every 15-second sequence is exactly 15 seconds.",
+      "agent": "Haraka, Musa",
+      "code": "HR",
+      "phase": "The edit",
+      "after": [
+        10
+      ]
+    },
+    {
+      "title": "Sound and finish",
+      "detail": "Sound, colour, titles and subtitles. Your original logo is placed on top, never redrawn.",
+      "agent": "Haraka, Samna, Rasma",
+      "code": "HR",
+      "phase": "The edit",
+      "after": [
+        11
+      ]
+    },
+    {
+      "title": "Final check",
+      "detail": "Picture, sound, subtitles, rights and file formats, each checked against the real file.",
+      "agent": "Grandy, Zebda",
+      "code": "GD",
+      "phase": "The edit",
+      "after": [
+        12
+      ]
+    },
+    {
+      "title": "The film",
+      "detail": "The final film, plus a link with every shot separate. Gate: Approve the final film. It is marked ready. Nothing is sent automatically.",
+      "agent": "MN ZB AM WS BN",
+      "code": "MN",
+      "phase": "The edit",
+      "after": [
+        13
+      ],
+      "gate": "approval"
+    }
+  ],
+  "procedures": [
+    {
+      "number": 1,
+      "name": "Brief to delivery",
+      "steps": [
+        "Intake through the brief bar, Hamza, or a PRD with Tarek’s answers.",
+        "Karsa selects one to five owners in order. Each receives the brief and earlier outputs.",
+        "Grandy audits each output against the nine checks. Send-backs return to the owner with a written note for revision and re-audit. At the third revision, escalate.",
+        "On a pass, hold for Tarek. He approves or sends back. Save the approved result. Email only if a recipient is named.",
+        "Zebda logs every handoff, audit, hold and Tarek’s exact words."
+      ]
+    },
+    {
+      "number": 2,
+      "name": "PRD intake",
+      "steps": [
+        "Attach a PDF, DOCX, Markdown or text file up to 15 MB. The reference stage reads its text and saves the intake.",
+        "Hamza reads the PRD, summarizes it in one line and asks three to five questions about the objective, audience, locks, deadline and done criteria.",
+        "With Tarek’s go, send the PRD, answers and brief to Karsa. Karsa selects the team.",
+        "If a specialist is missing, Hamza proposes a sub-agent. A new sub-agent requires approval before it can enter the delivery workflow."
+      ]
+    },
+    {
+      "number": 3,
+      "name": "Approval",
+      "steps": [
+        "Prepare a read-back of the exact work or change, pages and any named email destination.",
+        "Hamza reads it back. Tarek must say “approve” or “وافق”. Save his exact words.",
+        "Confirm within two minutes. If the window expires, prepare another read-back. Other responses leave the work at the gate."
+      ]
+    },
+    {
+      "number": 4,
+      "name": "Stage changes",
+      "steps": [
+        "Tarek requests an environment, sub-agent, skin or agent upgrade.",
+        "Prepare a proposal with the name, purpose, palette and shape as relevant. Wasla or Banna prepares the change.",
+        "Apply the two-step approval rule to the exact proposal. Only an approved change updates the world or contract and redraws the stage."
+      ]
+    },
+    {
+      "number": 5,
+      "name": "Hold and escalation",
+      "steps": [
+        "Hold for a missing locked element, unsynced Drive file, priced generation, external contact or publication, or when revision three is reached.",
+        "Karsa holds the job and tells Tarek through Hamza or the hold panel."
+      ]
+    },
+    {
+      "number": 6,
+      "name": "Call round-up",
+      "steps": [
+        "On Tarek’s round-up request, give a three- to five-line summary and the task list with owners.",
+        "Ask whether to start. Only on his go does the operator start the agreed tasks."
+      ]
+    }
+  ],
+  "aliases": [
+    {
+      "code": "KR",
+      "name": "Karsa",
+      "alias_of": "KR",
+      "scope": "elgenerator",
+      "role": "Orchestrator. The only agent who routes work: splits the brief, picks 1 to 5 owners in order, tracks to audit and hand-off.",
+      "works_with": "All agents; Grandy always last",
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ]
+    },
+    {
+      "code": "GD",
+      "name": "Grandy",
+      "alias_of": "GD",
+      "scope": "elgenerator",
+      "role": "Auditor above delivery. Checks every output against its done criteria and locked elements.",
+      "works_with": "Karsa, Zebda, Tarek",
+      "steps": [
+        10,
+        13
+      ]
+    },
+    {
+      "code": "ZB",
+      "name": "Zebda",
+      "alias_of": "ZB",
+      "scope": "elgenerator",
+      "role": "Note taker. Records decisions, approvals, send-backs and where work stopped.",
+      "works_with": "Karsa, Tarek, Grandy",
+      "steps": [
+        13,
+        14
+      ]
+    },
+    {
+      "code": "FK",
+      "name": "Fakir",
+      "alias_of": "FK",
+      "scope": "elgenerator",
+      "role": "Creative direction and concept owner; applies gates Advance, Refine, Rethink, Hold.",
+      "works_with": "Katib, El Generator",
+      "steps": [
+        3,
+        4,
+        8,
+        10
+      ]
+    },
+    {
+      "code": "KT",
+      "name": "Katib",
+      "alias_of": "KT",
+      "scope": "elgenerator",
+      "role": "Copy and the Arabic voice, English and Arabic.",
+      "works_with": "Fakir, Bilal, Rasma, Wasla",
+      "steps": [
+        2,
+        3,
+        7
+      ]
+    },
+    {
+      "code": "BL",
+      "name": "Bilal",
+      "alias_of": "BL",
+      "scope": "elgenerator",
+      "role": "Research and evidence, account direction, strategy.",
+      "works_with": "Fakir, Katib, DAWWAR, Billion",
+      "steps": [
+        1,
+        2
+      ]
+    },
+    {
+      "code": "DW",
+      "name": "DAWWAR",
+      "alias_of": "DW",
+      "scope": "elgenerator",
+      "role": "Economic research: market size, cost and revenue models, recoup models, business cases.",
+      "works_with": "Bilal, Hesab, Billion",
+      "steps": [
+        7
+      ]
+    },
+    {
+      "code": "BI",
+      "name": "Billion",
+      "alias_of": "BI",
+      "scope": "elgenerator",
+      "role": "Investment banking, facing outward: valuation, term sheets, cap table logic, investor and pitch material (Shark Tank).",
+      "works_with": "DAWWAR, Hesab, Bilal, Fakir, Katib",
+      "steps": [
+        7
+      ]
+    },
+    {
+      "code": "HS",
+      "name": "Hesab",
+      "alias_of": "HS",
+      "scope": "elgenerator",
+      "role": "Digital CFO, facing inward: budgets, cash, costs, subscriptions, pricing, invoicing.",
+      "works_with": "DAWWAR, Billion, Account Manager",
+      "steps": [
+        7
+      ]
+    },
+    {
+      "code": "EG",
+      "name": "El Generator",
+      "alias_of": "EG",
+      "scope": "elgenerator",
+      "role": "Lovart prompts, generation, shot records, master PPM.",
+      "works_with": "Musa, Rasma, Haraka",
+      "steps": [
+        4,
+        6,
+        9
+      ]
+    },
+    {
+      "code": "MU",
+      "name": "Musa",
+      "alias_of": "MU",
+      "scope": "elgenerator",
+      "role": "Media curation and frame preparation.",
+      "works_with": "Mansy, El Generator, Rasma, Haraka",
+      "steps": [
+        5,
+        9,
+        11
+      ]
+    },
+    {
+      "code": "RS",
+      "name": "Rasma",
+      "alias_of": "RS",
+      "scope": "elgenerator",
+      "role": "Visual design and layout: decks, documents, infographics.",
+      "works_with": "Musa, Mansy, Haraka",
+      "steps": [
+        6,
+        7,
+        12
+      ]
+    },
+    {
+      "code": "HR",
+      "name": "Haraka",
+      "alias_of": "HR",
+      "scope": "elgenerator",
+      "role": "Motion design, animation, code-rendered motion, cinematic sequences.",
+      "works_with": "Musa, El Generator, Rasma",
+      "steps": [
+        8,
+        11,
+        12
+      ]
+    },
+    {
+      "code": "WS",
+      "name": "Wasla",
+      "alias_of": "WS",
+      "scope": "elgenerator",
+      "role": "Front end and UX; owner of the stage.",
+      "works_with": "Banna, Mansy",
+      "steps": [
+        10,
+        14
+      ]
+    },
+    {
+      "code": "BN",
+      "name": "Banna",
+      "alias_of": "BN",
+      "scope": "elgenerator",
+      "role": "Builder: infrastructure, environments, GitHub, deployment, platform builds.",
+      "works_with": "Wasla, Mansy",
+      "steps": [
+        9,
+        14
+      ]
+    },
+    {
+      "code": "MN",
+      "name": "Mansy",
+      "alias_of": "MN",
+      "scope": "elgenerator",
+      "role": "Asset librarian and client brand package.",
+      "works_with": "Driver, every making agent",
+      "steps": [
+        5,
+        14
+      ]
+    },
+    {
+      "code": "DR",
+      "name": "Driver",
+      "alias_of": "DR",
+      "scope": "elgenerator",
+      "role": "Google Drive retriever only, read-only.",
+      "works_with": "Mansy, Bilal",
+      "steps": [
+        5
+      ]
+    },
+    {
+      "code": "SM",
+      "name": "Samna",
+      "alias_of": "SM",
+      "scope": "elgenerator",
+      "role": "Music intelligence for El Batron: artists, releases, scenes, catalogue.",
+      "works_with": "Bilal, Fakir, Katib",
+      "steps": [
+        12
+      ]
+    },
+    {
+      "code": "AM",
+      "name": "Account Manager",
+      "alias_of": "AM",
+      "scope": "elgenerator",
+      "role": "Keeps the internal client register and turns Tarek's brief into a clean job brief.",
+      "works_with": "Karsa, Bilal",
+      "steps": [
+        1,
+        14
+      ]
+    }
+  ]
+}

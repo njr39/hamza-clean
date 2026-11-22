@@ -10,4 +10,10 @@ build.mjs         joins and minifies src into dist
 Edit src, then run:  npm install   (first time only)   then   npm run build
 Restart is not needed for stage changes; refresh the page.
 
+Stage interaction: tap the Hamza circle to start or end an audio call; B opens
+the text widget. Call speech is relayed to the brain for session history, not
+drawn in the widget while the call is active. Agent panels and reference boards
+open on request, and are dismissed when entering another world or starting a call.
+On the canvas, drag to orbit and use two fingers to zoom.
+
 Security rules the brain enforces: every /api, /media, /deck route and the WebSocket need a valid session from the key or code; Hamza webhooks need X-Hamza-Key; src and server files are not served.

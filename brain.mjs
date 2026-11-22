@@ -23,6 +23,7 @@ import { buildDeck, buildStepPdf, COMPOSER_PROMPT } from "./deck.mjs";
 import { resolveOutputs, publishFiles, makeLiveDocs, KNOWLEDGE_DIR } from "./outputs.mjs";
 import { recipientsFromBrief, cleanRecipients, sendDeckMail } from "./mail.mjs";
 import { makeHamza, loadWorld } from "./hamza.mjs";
+import { makeDispatcher, DISPATCH_TOOL } from "./dispatch.mjs";   // 21 Nov 2026 Karsa direct dispatch
 import { makeScout } from "./scout.mjs";
 import { makeRegister } from "./register.mjs";
 import { makeChannels, OWNER_FILE } from "./channels.mjs";
@@ -56,10 +57,11 @@ const PLAN_MARK = "Return ONLY lines in the format CODE: task";
 const NO_PLAN = new Set(["KR", "DR", "GD"]);
 
 let query = null;
+let createSdkMcpServer = null, sdkTool = null, zodLib = null;   // custom in-process tools (Karsa's dispatch), same names on both engines
 if (!STUB) {
-  if (AI_ENGINE === "claude") ({ query } = await import("@anthropic-ai/claude-agent-sdk"));
+  if (AI_ENGINE === "claude") { const sdk = await import("@anthropic-ai/claude-agent-sdk"); ({ query } = sdk); createSdkMcpServer = sdk.createSdkMcpServer; sdkTool = sdk.tool; zodLib = (await import("zod")).z; }
   else {
-    const g = await import("./grok-agent.mjs"); query = g.query;
+    const g = await import("./grok-agent.mjs"); ({ query, createSdkMcpServer } = g); sdkTool = g.tool;   // Grok: tool inputs are plain JSON Schema, no zod
     console.log(`Agents: Grok (${g.GROK_MODEL})` + (g.grokKey() ? "." : ". No Grok API key yet: run npm run grok-key, then restart."));
   }
 }
@@ -641,7 +643,7 @@ const BUILDERS = new Set(["BN", "WS"]);
 // v1.4 Tarek, 21 Nov 2026: builder-class agents whose tasks (multi-step builds, UI gates, long pastes/screenshots)
 // burn through the shared 40-turn cap faster than a typical agent's task -- these three get a higher ceiling.
 const HIGH_TURN_AGENTS = new Set(["WS", "BN", "BL"]);
-const BUILD_ROOTS = [pathResolve("src"), pathResolve("contracts"), pathResolve("stage.html"), pathResolve("vendor/env")];
+const BUILD_ROOTS = [pathResolve("src"), pathResolve("contracts"), pathResolve("stage.html"), pathResolve("world.json"), pathResolve("vendor/env")];   // v1.5 21 Nov 2026: world.json too, so a world-only change (new entry, rename, palette) lands live
 try { mkdirSync(pathResolve("vendor/env"), { recursive: true }); } catch {}
 const NASA_MODELS = (() => { try { return readdirSync(pathResolve("vendor/models/nasa")).filter((f) => f.endsWith(".glb")).map((f) => f.slice(0, -4)); } catch { return []; } })();
 const BUILD_RULES = `\n\nYOU MAY CHANGE THE STAGE AND THE WORKFLOWS (Banna and Wasla only). Writable for you, besides the workspace:
@@ -684,7 +686,7 @@ function buildCheck(agent, snap) {
   const mine = (f) => snap.touched.has(f);
   const changed = Object.keys(now).filter((f) => snap.files[f] !== now[f] && mine(f)), removed = Object.keys(snap.files).filter((f) => !(f in now) && mine(f));
   if (!changed.length && !removed.length) return "";
-  const rel = (f) => f.slice(process.cwd().length + 1), stageChanged = [...changed, ...removed].some((f) => !rel(f).startsWith("contracts") && !rel(f).startsWith("vendor/env"));
+  const rel = (f) => f.slice(process.cwd().length + 1), stageChanged = [...changed, ...removed].some((f) => !rel(f).startsWith("contracts") && !rel(f).startsWith("vendor/env") && rel(f) !== "world.json");   // world.json, like vendor/env, lands by the world event: no build, no reload
   const restore = () => { for (const f of [...changed, ...removed]) { const from = pathResolve(snap.dir, rel(f)); try { if (existsSync(from)) copyFileSync(from, f); else rmSync(f, { force: true }); } catch {} } };
   if (stageChanged && !STUB) {
     for (const [what, args] of [["the build", ["build.mjs"]], ["the palette gate", ["scripts/ui-guard.mjs", "palette"]], ["the font gate", ["scripts/ui-guard.mjs", "fonts"]]]) {
@@ -695,7 +697,7 @@ function buildCheck(agent, snap) {
         return `\n\nSTAGE CHANGE ROLLED BACK: ${what} failed, so every file was put back as it was. ${why}`; }
     }
   }
-  if ([...changed, ...removed].some((f) => rel(f).startsWith("vendor/env"))) send({ type: "world", world: loadWorld() });   // v1.26 an environment's scene or workflow changed: Tarek sees it at once
+  if ([...changed, ...removed].some((f) => rel(f).startsWith("vendor/env") || rel(f) === "world.json")) send({ type: "world", world: loadWorld() });   // env_hot_swap: the stage rebuilds the worlds in place, no reload (MASTER_SPATIAL_CONTRACT rule 3)   // v1.26 an environment's scene or workflow changed: Tarek sees it at once
   send({ type: stageChanged ? "stage_updated" : "workflow_updated", agent: agent.name, code: agent.code, files: [...changed, ...removed].map(rel), backup: snap.dir });
   // v1.5 Tarek, 21 Nov 2026: the build is live on every open screen without a manual refresh. A change only to src/css is swapped in
   // place (no reload, no flicker); anything else needs the page bundle again, which the page reloads by itself -- never during a call.
@@ -743,7 +745,26 @@ function appendHamzaLog(entry) {
   } catch (e) { console.log(`[hamza-log] could not save: ${e.message}`); }
 }
 
-async function think(agent, task) {
+// 21 Nov 2026 Karsa direct dispatch: one in-process tool, only for Karsa. dispatchState is per Karsa run (see runBrief).
+const karsaDispatch = makeDispatcher({ roster, runChain: (a) => runChain(a), send, log: (m) => appendHamzaLog(m) });
+const KARSA_TOOL_NAME = `mcp__karsa__${DISPATCH_TOOL}`;
+const KARSA_DISPATCH_ON = !STUB;
+// v2.0 the dispatch tool's inputs, as plain JSON Schema for Grok (the same fields as the zod version used by the Claude engine)
+const DISPATCH_JSON_SCHEMA = { type: "object", required: ["jobs"], properties: {
+  jobs: { type: "array", minItems: 1, maxItems: 5, items: { type: "object", required: ["agent", "task"], properties: {
+    agent: { type: "string", description: "agent code or name, e.g. BN" }, task: { type: "string", description: "the exact assignment for that agent" },
+    done_criteria: { type: "array", items: { type: "string" } }, locked_elements: { type: "array", items: { type: "string" } } } } },
+  brief: { type: "string" }, project: { type: "string" } } };
+function karsaServer(state) {
+  const z = zodLib;
+  return createSdkMcpServer({ name: "karsa", version: "1.0.0", tools: [sdkTool(DISPATCH_TOOL,
+    "Start work for other agents right now. Call this once, right after you plan, with every job in the order they should work. Grandy is appended automatically to audit. Use agent codes such as BN, WS, RS, BL.",
+    !z ? DISPATCH_JSON_SCHEMA :
+    { jobs: z.array(z.object({ agent: z.string().describe("agent code or name, e.g. BN"), task: z.string().describe("the exact assignment for that agent"), done_criteria: z.array(z.string()).optional(), locked_elements: z.array(z.string()).optional() })).min(1).max(5), brief: z.string().optional(), project: z.string().optional() },
+    async (args) => { const out = karsaDispatch(args, state, "KR"); return { content: [{ type: "text", text: JSON.stringify(out) }], isError: !!out.error }; })] });
+}
+
+async function think(agent, task, dispatchState = null) {
   if (agent.code === "DR") {
     const req = parseDriverTask(task);
     if (!req) return `Driver only retrieves from Google Drive. Send  FIND: part of a file name,  READ: file id or a Drive link,  LIST: folder id,  or  COPY: file or folder id (copies it into the workspace). The shared library: ${LIB.map((f) => f.name + (f.abs ? "" : " (not synced yet)")).join(", ") || "none set"}.  For a zip, READ: zip id lists it and READ: zip id!inner file reads one file inside. I cannot rename, move, edit, share or delete anything.`;
@@ -775,6 +796,7 @@ async function think(agent, task) {
   const web = WEB_AGENTS.has(agent.code) ? ["WebSearch", "WebFetch"] : [];
   const tools = [...fileTools, ...web];
   const hasBash = tools.includes("Bash");
+  const karsaTool = agent.code === "KR" && !!createSdkMcpServer && !!dispatchState;   // only in a planning run that owns a dispatch state
   const pastMemoryFull = readMemory(agent.code);
   const memoryPrompt = pastMemoryFull
     ? `\n\nYOUR TASK HISTORY SINCE DAY ONE (for continuity -- re-check the actual files/state before relying on any of this, it can go stale). Showing the most recent part; the complete file, going back to day one, is readable in full at ${memoryPath(agent.code)}:\n${recentWindow(pastMemoryFull)}`
@@ -789,13 +811,16 @@ async function think(agent, task) {
     (hasBash
       ? `You can run code and use the terminal (Bash) without restriction -- builds, node, git, installs, anything a shell can do -- to build, test and verify your own work. This access is unrestricted, so be careful: never run a destructive or irreversible command outside your working roots, and never deploy or publish externally without Tarek's sign-off. `
       : `You cannot run code or use the terminal. `) +
-    `When you finish, name the files you wrote, every command you ran and its result, and anything you did not test.`;
+    `When you finish, name the files you wrote, every command you ran and its result, and anything you did not test.` +
+    (karsaTool ? `\n\nDIRECT DISPATCH: you have the tool ${KARSA_TOOL_NAME}. When your plan names agents, call it once, in the same turn, with every job (agent code, exact assignment, done criteria, locked elements) in working order. It starts them at once; Grandy is added to audit. Do not stop at a written plan and do not ask Tarek first. If a job comes back skipped, fix it and call again only for the skipped ones.` : "");
   for await (const m of query({
     prompt: task,
     options: {
       systemPrompt: instructionsFor(agent) + "\n\n" + reach + libraryPrompt(LIB) + LIVE.promptFor(agent.code) + (BUILDERS.has(agent.code) ? BUILD_RULES : "") + memoryPrompt + hamzaPrompt,
+      ...(karsaTool ? { mcpServers: { karsa: karsaServer(dispatchState) } } : {}),
       tools, settingSources: [], cwd: WORK_ROOT, maxTurns: tools.length ? (HIGH_TURN_AGENTS.has(agent.code) ? 100 : 40) : 6,
       canUseTool: async (toolName, input) => {
+        if (karsaTool && toolName === KARSA_TOOL_NAME) { send({ type: "working", agent: agent.name, code: agent.code, step: "dispatch", peek: `Dispatching: ${(Array.isArray(input?.jobs) ? input.jobs.map((j) => j.agent).join(", ") : "")}` }); return { behavior: "allow", updatedInput: input }; }
         if (toolName === "WebSearch" || toolName === "WebFetch") {
           send({ type: "working", agent: agent.name, code: agent.code, step: toolName === "WebSearch" ? "search" : "open", peek: toolName === "WebSearch" ? `Searching: ${String(input?.query || "").slice(0, 140)}` : `Opening: ${String(input?.url || "").slice(0, 140)}` });
           return web.length ? { behavior: "allow", updatedInput: input } : { behavior: "deny", message: "No web access for this agent." };
@@ -859,7 +884,7 @@ function displayTask(task) {
   if (cut.length) t = t.slice(0, Math.min(...cut));
   return t.replace(/^Original request from Tarek:\n/, "").trim().slice(0, 1200);
 }
-async function runTask({ agentCode, task, receiver = "Grandy", chainId = null, step = null }) {
+async function runTask({ agentCode, task, receiver = "Grandy", chainId = null, step = null, dispatchState = null }) {
   const agent = roster.agents.find((a) => a.code === agentCode);
   if (!agent) { send({ type: "error", message: `No agent ${agentCode}` }); return null; }
   if (!task || !String(task).trim()) { send({ type: "error", message: "Empty task" }); return null; }
@@ -869,7 +894,7 @@ async function runTask({ agentCode, task, receiver = "Grandy", chainId = null, s
   const t0 = Date.now();
   try {
     if (STUB) send({ type: "working", agent: agent.name, code: agent.code });
-    const text = await think(agent, task);
+    const text = await think(agent, task, dispatchState || (agentCode === "KR" && !chainId ? { task, started: null } : null));
     const receipt = {
       receipt_id: `${agent.code}-${Date.now()}`,
       sender: agent.name,
@@ -986,7 +1011,32 @@ const CLIENT_FACTS = `\nFacts the client said out loud are unchecked (speech-to-
 // v1.23 a step that comes back as a hard HOLD stops the chain at once and asks Tarek one question, instead of every agent running only to say HOLD
 const isHardHold = (out) => { const head = String(out || "").slice(0, 420); return /(^|[\s*:>#-])HOLD\b/.test(head) && !/\b(no hold|not a hold|without a hold)\b/i.test(head); };
 const firstLines = (s, n = 2) => String(s || "").split("\n").map((l) => l.replace(/[*#>`]/g, "").trim()).filter(Boolean).slice(0, n).join(" ").slice(0, 360);
-async function runChain({ agents, task, note = null, revisionOf = null, revision = 0, assign = null, project = null, gates = null, env = null, chainId: keepId = null, startAt = 0, prior = null, dir = null }) {
+// v1.6 Tarek, 21 Nov 2026: RESTART-PROOF WORK. A brief Karsa had just planned (three environments, 08:52) was lost when the brain
+// restarted before Banna started: running work lived only in memory (holds were already saved; running chains were not).
+// Now every brief that is being planned, and every chain that is running, is written to deliverables/_ledger/running.json and
+// updated after each finished step. A normal end (finished, on hold, stopped) removes it. If the brain stops mid-work, the entry
+// stays, and the next start resumes it from the last finished step, says so on the stage and in Hamza's log. Each piece of work
+// is resumed at most twice, so a step that crashes the brain cannot loop forever.
+const RUNNING_FILE = pathResolve(DELIVERABLES_ROOT, "_ledger", "running.json");
+function runningRead() { try { const j = JSON.parse(readFileSync(RUNNING_FILE, "utf8")); return j && typeof j === "object" && !Array.isArray(j) ? j : {}; } catch { return {}; } }
+function runningWrite(all) { try { mkdirSync(pathResolve(DELIVERABLES_ROOT, "_ledger"), { recursive: true }); writeFileSync(RUNNING_FILE, JSON.stringify(all, null, 2)); } catch {} }
+function runningPut(id, entry) { const all = runningRead(); all[id] = { ...(all[id] || {}), ...entry, updated: new Date().toISOString() }; runningWrite(all); }
+function runningDrop(id) { const all = runningRead(); if (all[id]) { delete all[id]; runningWrite(all); } }
+function runningStep(chainId, nextStep, done, t) {
+  const all = runningRead(), e = all[chainId]; if (!e) return;
+  const files = t ? t.steps.map((st) => st.file) : [];
+  e.startAt = nextStep; e.dir = t ? t.dir : e.dir || null; e.note = null;   // a send-back note belongs to the first redone step only
+  e.prior = done.map((d, k) => ({ name: d.name, code: d.code, receipt: d.receipt, output: String(d.output).slice(0, 12000), file: files[k] || null }));
+  e.updated = new Date().toISOString(); runningWrite(all);
+}
+async function runChain(opts) {
+  const id = opts.chainId || opts.freshId || `CH-${Date.now()}`;
+  const { agents, task, note = null, revisionOf = null, revision = 0, assign = null, project = null, gates = null, env = null } = opts;
+  runningPut(id, { kind: "chain", agents, task, note, revisionOf, revision, assign, project, gates, env, startAt: opts.startAt || 0, prior: opts.prior || [], dir: opts.dir || null, attempts: opts._attempt || 0, resumed: !!opts.chainId });
+  try { return await runChainInner(opts.chainId ? opts : { ...opts, freshId: id }); }
+  finally { runningDrop(id); }
+}
+async function runChainInner({ agents, task, note = null, revisionOf = null, revision = 0, assign = null, project = null, gates = null, env = null, chainId: keepId = null, startAt = 0, prior = null, dir = null, freshId = null }) {
   // v1.27 an environment workflow (UNMADE) runs its own fixed steps, up to 12, and stops at its approval gates on the way
   const maxLen = env ? 12 : MAX_CHAIN;
   if (!Array.isArray(agents) || agents.length < 2 || agents.length > maxLen)
@@ -995,7 +1045,7 @@ async function runChain({ agents, task, note = null, revisionOf = null, revision
   if (unknown.length) return send({ type: "error", message: `No agent ${unknown.join(", ")}` });
   if (!task || !String(task).trim()) return send({ type: "error", message: "Empty task" });
 
-  const chainId = keepId || `CH-${Date.now()}`;
+  const chainId = keepId || freshId || `CH-${Date.now()}`;
   const names = agents.map((c) => roster.agents.find((a) => a.code === c).name);
   const gateAt = new Set(Array.isArray(gates) ? gates.filter((n) => Number.isInteger(n) && n >= 0 && n < agents.length - 1) : []);
   if (!keepId) send({ type: "chain_start", chainId, agents, names, task, revision, revisionOf, assign, project, env, gates: [...gateAt] });
@@ -1047,6 +1097,7 @@ async function runChain({ agents, task, note = null, revisionOf = null, revision
     }
     if (!last) { const t = trail.get(chainId); if (t) writeIndex(t.dir, { task, chainId, revision, status: `stopped at step ${i + 1}`, steps: t.steps, files: [...(filesByChain.get(chainId) || [])] }); return send({ type: "chain_stopped", chainId, atStep: i + 1, reason: "step failed, no further agents were run" }); }
     input = last.output; done.push({ name: names[i], code: agents[i], receipt: last.receipt_id, output: last.output });
+    runningStep(chainId, i + 1, done, trail.get(chainId));   // v1.6 a restart now resumes from here
     // v1.27 an approval gate in the environment's workflow: this exact version waits for Tarek before the next step starts
     if (gateAt.has(i)) {
       const t = trail.get(chainId), stepTitle = (assign && assign[i] ? String(assign[i]).split(":")[0] : names[i]).slice(0, 80);
@@ -1183,7 +1234,11 @@ function envWorkflowNote(project, task) {
   return (orch ? ` ${orch.name} (${orch.code}) orchestrates ${env.name} and owns its outputs: put ${orch.code} FIRST in your plan, to brief the team and set the look and the generation plan, and make every other step hand its work back to him. ${env.orchestratorNote || ""}` : "") +
     ` This brief belongs to the ${env.name} environment, which has its own workflow approved by Tarek. Follow its steps in this order and give each step to the agent it names (map each role to the closest agent on the team): ${env.workflow.map((s, i) => `${i + 1}. ${s.title}${s.agent ? ` (${s.agent})` : ""}${s.detail ? `: ${s.detail}` : ""}`).join("; ")}.`;
 }
-async function runBrief({ task, project = null, client = null }) {
+async function runBrief(opts) {
+  const id = `BRQ-${Date.now()}`; runningPut(id, { kind: "brief", task: opts.task, project: opts.project || null, client: opts.client || null, attempts: opts._attempt || 0 });
+  try { return await runBriefInner({ ...opts, onChain: () => runningDrop(id) }); } finally { runningDrop(id); }
+}
+async function runBriefInner({ task, project = null, client = null, onChain = null }) {
   if (!task || !String(task).trim()) return send({ type: "error", message: "Empty task" });
   const karsa = roster.agents.find((a) => a.code === "KR");
   if (!karsa) return send({ type: "error", message: "No agent KR" });
@@ -1191,20 +1246,26 @@ async function runBrief({ task, project = null, client = null }) {
   send({ type: "brief_start", briefId, task, project, client });
   // v1.27 a brief that belongs to an environment whose every step names an agent runs that workflow exactly: same steps,
   // same order, same gates, so the stations, the progress bar and the approvals always agree. No free planning.
-  { const env = envFor(project, task), wf = env && env.workflow;
+  // 21 Nov 2026: a brief that itself names two or more worker agents (e.g. "Banna builds, Wasla does UI/UX, Rasma does the visual pass") is a multi-agent
+  // build brief, not a campaign: Karsa plans it and dispatches it directly, instead of being pushed into the project's fixed campaign workflow.
+  const named = roster.agents.filter((a) => !NO_PLAN.has(a.code) && new RegExp(`\\b${a.name}\\b`, "i").test(String(task))).length, direct = named >= 2;
+  { const env = direct ? null : envFor(project, task), wf = env && env.workflow;
     if (wf && wf.length >= 2 && wf.length <= 12 && wf.every((s) => s.code && roster.agents.some((a) => a.code === s.code))) {
       const codes = wf.map((s) => s.code), assign = wf.map((s) => `${s.title}: ${s.detail || ""}`.trim()),
         gates = wf.map((s, i) => s.gate === "approval" ? i : -1).filter((i) => i >= 0);
       send({ type: "brief_plan", briefId, agents: codes, assign, env: env.name, fixed: true });
-      return runChain({ agents: codes, task, assign, project: project || env.name, gates, env: env.name });
+      onChain?.(); return runChain({ agents: codes, task, assign, project: project || env.name, gates, env: env.name });
     } }
   const menu = roster.agents.filter((a) => !NO_PLAN.has(a.code)).map((a) => `${a.code} (${a.name}): ${a.role}`).join("\n");
   const planPrompt = `Tarek's brief:\n${task}\n\nPlan the work under your contract. Choose 1 to 5 agents from this list, in the order they should work, each with the exact assignment for that agent:\n${menu}\n\nGrandy audits automatically at the end, and Driver is not used.` +
     (isProduction(task) ? "" : ` This is IDEAS stage work: do not tell agents to hold for a logo, identity, approved copy or a price list; those are open items, not stops. Put the research agent first and the creative agents after it.`) +
-    envWorkflowNote(project, task) +
+    (direct ? "" : envWorkflowNote(project, task)) +
+    (KARSA_DISPATCH_ON ? ` Then call the dispatch tool ${KARSA_TOOL_NAME} once with these same jobs so the agents start at once.` : "") +
     ` ${PLAN_MARK}, one line per agent, nothing else.`;
-  const rec = await runTask({ agentCode: "KR", task: planPrompt, receiver: "Hamza", chainId: briefId, step: 0 });
+  const dState = { task, project, briefId, started: null };
+  const rec = await runTask({ agentCode: "KR", task: planPrompt, receiver: "Hamza", chainId: briefId, step: 0, dispatchState: dState });
   if (!rec) return send({ type: "brief_stopped", briefId, reason: "Karsa could not plan; nothing was run" });
+  if (dState.started) return { briefId, dispatched: dState.started.agents };   // Karsa already started the chain with his dispatch tool; do not start a second one
   const seen = new Set(); const codes = []; const assign = [];
   for (const line of rec.output.split("\n")) {
     const m = line.trim().match(/^([A-Z]{2})\s*[:\-]\s*(.+)$/);
@@ -1216,7 +1277,7 @@ async function runBrief({ task, project = null, client = null }) {
   codes.push("GD");
   assign.push("Audit the chain's work against what done looks like and the locked elements. Pass it or send it back with a written note.");
   send({ type: "brief_plan", briefId, agents: codes, assign });
-  return runChain({ agents: codes, task, assign, project });
+  onChain?.(); return runChain({ agents: codes, task, assign, project });
 }
 
 async function runRollCall() {
@@ -1248,10 +1309,11 @@ function hamzaLine(msg) {
   const final = msg.final !== false;
   const id = String(msg.id || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) || `S${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   const atMs = Date.parse(msg.at || ""), at = Number.isFinite(atMs) && Math.abs(Date.now() - atMs) < HZHIST_MS ? new Date(atMs).toISOString() : new Date().toISOString();
-  send({ type: "hamza_line", who, text, final, id, at });
+  const voice = msg.voice === true;
+  send({ type: "hamza_line", who, text, final, id, at, voice });
   if (!final) return;
   if (HZHIST.some((l) => l.id === id)) return;   // the same line relayed twice is kept once
-  HZHIST.push({ id, who, text, at }); hzHistPrune(); hzHistSave();
+  HZHIST.push({ id, who, text, at, voice }); hzHistPrune(); hzHistSave();
   try {
     const dir = pathResolve(DELIVERABLES_ROOT, "_sessions"); mkdirSync(dir, { recursive: true });
     const now = new Date(), stamp = now.toISOString().slice(0, 10);
@@ -1372,6 +1434,25 @@ console.log(existsSync(VOICE_KEY_FILE) || process.env.ELEVENLABS_API_KEY ? "Hamz
 wss.on("connection", onConnection);
 if (wssOnline) wssOnline.on("connection", onConnection);
 
+// v1.6 resume whatever a restart cut off (see RESTART-PROOF WORK). Off in test mode unless CEREBRO_RESUME=1.
+function resumeRunning() {
+  const all = runningRead(), ids = Object.keys(all); if (!ids.length) return;
+  runningWrite({});   // each resumed run writes itself back
+  for (const id of ids) {
+    const e = all[id] || {}, attempt = (e.attempts || 0) + 1;
+    if (attempt > 2) { appendHamzaLog(`Gave up resuming ${id} after two restarts: ${String(e.task || "").slice(0, 200)}`); send({ type: "error", message: `Gave up resuming ${id} after two restarts. Send it again.` }); continue; }
+    const what = String(e.task || "").replace(/\s+/g, " ").slice(0, 160);
+    if (e.kind === "brief") { appendHamzaLog(`The brain restarted while Karsa was planning. Planning again: ${what}`); runBrief({ task: e.task, project: e.project, client: e.client, _attempt: attempt }).catch((err) => console.error(err)); continue; }
+    if (e.kind !== "chain" || !Array.isArray(e.agents)) continue;
+    const fresh = !e.startAt && !(e.prior || []).length && !e.resumed;
+    const next = e.agents[e.startAt || 0], who = (roster.agents.find((a) => a.code === next) || {}).name || next;
+    appendHamzaLog(`The brain restarted mid-work. ${fresh ? "Starting" : "Resuming"} ${id} at step ${(e.startAt || 0) + 1} (${who}): ${what}`);
+    send({ type: "working", agent: who, code: next, peek: `Picked up again after a brain restart: step ${(e.startAt || 0) + 1}` });
+    const base = { agents: e.agents, task: e.task, note: e.note, revisionOf: e.revisionOf, revision: e.revision || 0, assign: e.assign, project: e.project, gates: e.gates, env: e.env, _attempt: attempt };
+    (fresh ? runChain({ ...base, freshId: id }) : runChain({ ...base, chainId: id, startAt: e.startAt || 0, prior: e.prior || [], dir: e.dir || null })).catch((err) => console.error(err));
+  }
+}
+if (!STUB || process.env.CEREBRO_RESUME === "1") setTimeout(() => { try { resumeRunning(); } catch (err) { console.error(err); } }, 6000);
 server.listen(PORT, HOST, () => {
   console.log(`Hamza brain listening on ws://localhost:${PORT}${STUB ? " (STUB mode)" : ""}  /  open the stage at http://localhost:${PORT}  /  portfolio: ${PORTFOLIO || "folder in portfolio.txt not found"}`);
   if (SHARE) {

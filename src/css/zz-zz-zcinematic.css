@@ -1,0 +1,42 @@
+/* ===== CINEMATIC LAYER (WS, 21 Nov 2026, Rev 1, Tarek's styling override of IMG_3616) =====
+   Tokens from workspace/WS_style_ref/cinematic-ref-tokens.css, now live. Loads after zz-zz-system.css.
+   Flag for the Decision Card: the active top-button ring is gold (--cin-ring-gold), allowed by Tarek for top buttons ONLY.
+   Amber stays reserved for "Waiting on 39" elsewhere. Everything else here is void, navy glass and cyan/ice. */
+:root{
+  --cin-void:#000; --cin-ground:#05090e;
+  --cin-card:rgba(10,16,32,.92); --cin-line:rgba(180,221,255,.22);
+  --cin-rim:#5ee1ff; --cin-rim2:#b4ddff; --cin-cobalt:#3a6fb0;
+  --cin-ring-gold:#d49a2a; --cin-ring-gold-soft:rgba(212,154,42,.34); --cin-ring-fill:rgba(212,154,42,.10);
+  --cin-glow:0 0 24px rgba(94,225,255,.35);
+  --cin-in:180ms; --cin-card-in:600ms;
+}
+html body{background:var(--cin-void)}
+.cin-card,html body .mw,html body #hold{background:var(--cin-card);border-color:var(--cin-line);border-radius:14px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 24px 60px rgba(0,0,0,.58)}
+.cin-kicker{font:500 10.5px/1 "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#9fb3c2}
+/* top buttons: 1px outline, dark fill; ONLY the active ones carry a thin gold ring */
+html body #top>button,html body.wshud #wsA #handsb,html body #wsA .wsp{background:rgba(5,9,14,.85);border:1px solid var(--cin-line);transition:border-color var(--cin-in) ease-out,box-shadow var(--cin-in) ease-out,background var(--cin-in) ease-out}
+html.look-glass body #top>#hzopen.on,html.look-glass body #top>#work.on,html.look-glass body #top.menu>#tog,
+html body #top>button[aria-pressed="true"],html body.wshud.camon #wsA #handsb,html body.wshud #wsA #handsb[aria-pressed="true"],
+html body #wsA .wsp.on,html body.wshud #wsD #hzopen.on,html body #top>#snd.on,html body #top>#roll.on{
+  border-color:var(--cin-ring-gold)!important;background:var(--cin-ring-fill)!important;color:#eef4f7!important;
+  box-shadow:0 0 0 1px var(--cin-ring-gold-soft),0 0 14px rgba(212,154,42,.22)!important}
+html body #wsA .wsp.on::before{background:var(--cin-ring-gold)}
+@media (prefers-reduced-motion:reduce){html body #top>button,html body.wshud #wsA #handsb,html body #wsA .wsp,.cin-card{transition:none;animation:none}}
+
+/* The HUD shell must not trap its dialogs beneath body-level controls. */
+html body .app-viewport>.hud-layer{z-index:auto}
+html body.wshud #hzTopBar{z-index:auto}
+html body.wshud #hzTopBar #langb,html body.wshud #hzTopBar #brand,html body.wshud #hzTopBar #wsmMenu{position:relative!important;z-index:10!important}
+html body.wshud #wsA{z-index:10!important}
+html body #acard,html body #refs,html body #envph{z-index:55!important}
+html body #envhud{top:calc(max(12px,env(safe-area-inset-top,0px)) + 90px)!important;z-index:10!important}
+html body.hzon #hzw{display:none!important}
+@media (max-width:860px){
+  html body.wshud #hzopen.wsorb{left:12px!important;bottom:max(12px,env(safe-area-inset-bottom,0px))!important;width:48px!important;height:48px!important;min-height:48px!important;z-index:57}
+  html body.wshud #wsD{left:72px!important;right:12px!important;transform:none!important;width:auto!important}
+}
+@media (max-width:768px){
+  html body #acard,html body #envph,html body #wsChat{max-height:min(38dvh,calc(100dvh - 180px))!important}
+  html body #refs{top:calc(max(12px,env(safe-area-inset-top,0px)) + 94px)!important;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 60px)!important}
+}

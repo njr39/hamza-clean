@@ -74,7 +74,10 @@
   // called by the world for an environment that has a scene file
   function envScene(e,g,pal){var id=e.id||e.name;g.userData.envId=id;envDrop(id);if(!e.scene||!GL_OK)return;var tag=ENVLOAD[id]=Date.now();
     var ctx={THREE:THREE,group:g,camera:camera,env:{id:id,name:e.name,purpose:e.purpose||"",workflow:e.workflow||[]},palette:{main:pal[0],accent:pal[1]},radius:4.4,
-      need:envNeed,model:envModel,phase:function(obj,nums,meta){obj.userData.hzPhase={env:id,nums:[].concat(nums||[]),meta:meta||{}};},checkpoint:function(){return ENVCP[id]||null;},media:envMedia,card:envCard,glass:envGlass,fit:envFit,stepState:function(n){return envStepState(id,n);},template:function(n,o){return envTemplate(n,ctx,o);}};
+      need:envNeed,model:envModel,phase:function(obj,nums,meta){obj.userData.hzPhase={env:id,nums:[].concat(nums||[]),meta:meta||{}};},checkpoint:function(){return ENVCP[id]||null;},media:envMedia,card:envCard,glass:envGlass,fit:envFit,stepState:function(n){return envStepState(id,n);},template:function(n,o){return envTemplate(n,ctx,o);},
+      /* v1.5 (Banna, 21 Nov 2026) the stage's own liquid-glass shell and luminous fibre, handed to scenes so they reuse the shared shaders (03-shaders.js) instead of copying them */
+      bnShell:function(front){return glassShellMaterial(front);},bnShellDrop:function(m){var i=glassMats.indexOf(m);if(i>=0)glassMats.splice(i,1);try{m.dispose();}catch(_){}},
+      bnFibre:function(curve,radius,hue){return bnFibreMesh(curve,radius,hue);},bnFibreState:function(m,st,hue){return bnTetherState(m,st,hue);},bnFibreDrop:function(mesh){return bnFibreDrop(mesh);}};
     envScript(e.scene,{"data-env":id}).then(function(){if(ENVLOAD[id]!==tag)return;var fn=ENVFN[id];if(!fn)throw new Error("The scene file did not call HAMZA_ENV");
       return Promise.resolve(fn(ctx)).then(function(api){if(ENVLOAD[id]!==tag){try{api&&api.dispose&&api.dispose();}catch(_){}return;}ENVLIVE[id]=api||{};envSeed(e);});})
       .catch(function(err){console.warn("Environment "+e.name+": "+err.message);try{toast(L("Environment ","البيئة ")+e.name+L(" could not load its scene: "," مااتحمّلتش: ")+err.message);}catch(_){}});}

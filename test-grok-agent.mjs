@@ -1,6 +1,6 @@
 // Tests for grok-agent.mjs (22 Nov 2026) against a scripted, fake xAI server. No network, no key, no cost.
 // Run: npm run test:grok
-import { query, readOutput, runLocalTool } from "./grok-agent.mjs";
+import { query, readOutput, runLocalTool, tool, createSdkMcpServer } from "./grok-agent.mjs";
 import { checkTool } from "./tools.mjs";
 import { mkdtempSync, writeFileSync, readFileSync, existsSync, mkdirSync } from "node:fs"; import os from "node:os"; import path from "node:path";
 
@@ -121,6 +121,37 @@ const brainGate = (root) => async (name, input) => { const c = checkTool(name, i
 { const g = fakeGrok([call("r1", "c1", "Read", { file_path: "ed/lines.txt" }), msg("r2", "ok")]);
   const out = await collect(query({ prompt: "x", options: { apiKey: "k", fetch: g.fetch, cwd: W, tools: ["Read"], canUseTool: brainGate(W) } }));
   const u = out.at(-1).usage; ok("usage: tokens and requests summed", u.requests === 2 && u.input_tokens === 150 && u.output_tokens === 30); }
+
+// 14. custom in-process tools (Karsa's dispatch_agents): offered under the mcp__<server>__<tool> name, gated, run, result returned
+{ const SCHEMA = { type: "object", required: ["jobs"], properties: { jobs: { type: "array", items: { type: "object", properties: { agent: { type: "string" }, task: { type: "string" } } } } } };
+  const got = []; const srv = createSdkMcpServer({ name: "karsa", tools: [tool("dispatch_agents", "Start agents now.", SCHEMA, async (a) => { got.push(a); return { content: [{ type: "text", text: JSON.stringify({ started: a.jobs.map((j) => j.agent).concat("GD") }) }] }; })] });
+  ok("custom: createSdkMcpServer has the Claude SDK shape", srv.type === "sdk" && srv.name === "karsa" && srv.tools[0].name === "dispatch_agents");
+  let bad = null; try { tool("x", "y", { a: 1 }, async () => {}); } catch (e) { bad = e; }
+  ok("custom: tool() refuses a schema that is not a JSON Schema object (e.g. a zod shape)", bad && /JSON Schema/.test(bad.message));
+  const jobs = [{ agent: "KT", task: "Write the copy" }, { agent: "EG", task: "Write the shot records" }];
+  const g = fakeGrok([call("r1", "c1", "mcp__karsa__dispatch_agents", { jobs }), msg("r2", "Dispatched.")]); const gate = [];
+  const out = await collect(query({ prompt: "plan", options: { apiKey: "k", fetch: g.fetch, cwd: W, tools: [], mcpServers: { karsa: srv }, canUseTool: async (n, i) => { gate.push(n); return { behavior: "allow", updatedInput: i }; } } }));
+  const offered = g.seen[0].body.tools.find((t) => t.name === "mcp__karsa__dispatch_agents");
+  ok("custom: offered to Grok as a function with its JSON Schema", offered && offered.type === "function" && JSON.stringify(offered.parameters) === JSON.stringify(SCHEMA) && offered.description === "Start agents now.");
+  ok("custom: canUseTool sees the full tool name (the brain's dispatch peek)", gate[0] === "mcp__karsa__dispatch_agents");
+  ok("custom: handler ran with the model's arguments", got.length === 1 && got[0].jobs[1].agent === "EG");
+  ok("custom: handler's text goes back to Grok as the call output", g.seen[1].body.input[0].call_id === "c1" && g.seen[1].body.input[0].output === JSON.stringify({ started: ["KT", "EG", "GD"] }));
+  ok("custom: shown on the stage as a tool_use", out.some((m) => m.type === "assistant" && m.message.content.some((b) => b.type === "tool_use" && b.name === "mcp__karsa__dispatch_agents")) && out.at(-1).subtype === "success");
+  const g2 = fakeGrok([call("r1", "c1", "mcp__karsa__dispatch_agents", { jobs: [] }), msg("r2", "ok")]);
+  const errSrv = createSdkMcpServer({ name: "karsa", tools: [tool("dispatch_agents", "d", SCHEMA, async () => ({ content: [{ type: "text", text: "No jobs given." }], isError: true }))] });
+  await collect(query({ prompt: "x", options: { apiKey: "k", fetch: g2.fetch, mcpServers: { karsa: errSrv } } }));
+  ok("custom: isError comes back as an Error: output", g2.seen[1].body.input[0].output === "Error: No jobs given.");
+  const g3 = fakeGrok([call("r1", "c1", "mcp__karsa__dispatch_agents", { jobs }), msg("r2", "ok")]); let ran = 0;
+  const cnt = createSdkMcpServer({ name: "karsa", tools: [tool("dispatch_agents", "d", SCHEMA, async () => { ran++; return { content: [{ type: "text", text: "x" }] }; })] });
+  await collect(query({ prompt: "x", options: { apiKey: "k", fetch: g3.fetch, mcpServers: { karsa: cnt }, canUseTool: async () => ({ behavior: "deny", message: "not in this run" }) } }));
+  ok("custom: a denied call is not run", ran === 0 && /^Denied: not in this run/.test(g3.seen[1].body.input[0].output));
+  const g4 = fakeGrok([call("r1", "c1", "mcp__karsa__dispatch_agents", { jobs }), msg("r2", "ok")]);
+  const boom = createSdkMcpServer({ name: "karsa", tools: [tool("dispatch_agents", "d", SCHEMA, async () => { throw new Error("chain busy"); })] });
+  await collect(query({ prompt: "x", options: { apiKey: "k", fetch: g4.fetch, mcpServers: { karsa: boom } } }));
+  ok("custom: a handler that throws gives an Error: output, the run goes on", g4.seen[1].body.input[0].output === "Error: chain busy");
+  const g5 = fakeGrok([call("r1", "c1", "mcp__karsa__dispatch_agents", { jobs }), msg("r2", "ok")]);
+  await collect(query({ prompt: "x", options: { apiKey: "k", fetch: g5.fetch, tools: ["Read"], cwd: W } }));
+  ok("custom: not offered or run when the agent has no such server", !g5.seen[0].body.tools.some((t) => t.name === "mcp__karsa__dispatch_agents") && /not available to this agent/.test(g5.seen[1].body.input[0].output)); }
 
 ok("readOutput tolerates an empty reply", readOutput({}).text === "" && readOutput({ output_text: "x" }).text === "x");
 console.log(`${pass}/${pass + fail} passed`); process.exit(fail ? 1 : 0);

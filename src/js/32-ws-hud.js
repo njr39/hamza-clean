@@ -250,8 +250,8 @@
       wsEnvPills().forEach(function(p){p.onclick=function(ev){ev.stopPropagation();wsFly(p.getAttribute("data-env"));};});}
     document.body.classList.toggle("wsxenv",list.length>0);   // v1.42: up to 900px the worlds hang on a second row; the CSS makes room only when there are any
     wsEnvPills().forEach(function(p){var id=p.getAttribute("data-id")||"",on=id?id===cur:!cur;p.classList.toggle("on",on);p.setAttribute("aria-pressed",on?"true":"false");});wsEnvMenuRender();}
-  function wsFly(name){userInput();var r="";
-    try{if(!name){hzOrbLeave();closeCard();r=hzCamera("reset");}else r=hzFly(name);}catch(e){r="";}
+  function wsFly(name){userInput();stageDismissSurfaces();var r="";
+    try{if(!name){hzOrbLeave();closeCard();r=hzCamera("reset");}else r=hzFly(name);}catch(e){toast(L("Could not switch worlds: ","مقدرتش أغيّر العالم: ")+(e.message||e));}
     if(r&&/not running/i.test(r))toast(L("The 3D stage is not running on this screen, so there is nowhere to fly.","الـ 3D مش شغال على الشاشة دي."));
     setTimeout(wsEnvRender,80);}
 
@@ -298,9 +298,7 @@
   function wsChatOpen(code){if(!code||!$("wsChat"))return;wsAg(code).badge=false;WSH.open=code;WSH.chatSig="";wsChatRender(true);$("wsChat").classList.add("show");document.body.classList.add("wschat");wsDockRender();}
   function wsChatClose(){WSH.open=null;var c=$("wsChat");if(c)c.classList.remove("show");document.body.classList.remove("wschat");wsDockRender();}
   // auto-pop: a finished step, a blocker, a question or a hold opens that agent's chat; it never interrupts Tarek while he types
-  function wsPop(code){var ae=document.activeElement,typing=ae&&/INPUT|TEXTAREA/.test(ae.tagName||"")&&ae.value;
-    if((typing&&WSH.open!==code)||document.body.classList.contains("rvon")||document.body.classList.contains("hqsheet")){wsAg(code).badge=true;return;}
-    wsChatOpen(code);}
+  function wsPop(code){wsAg(code).badge=true;wsDockRender();}
   function wsChatRender(force){var box=$("wsChat"),code=WSH.open;if(!box||!code)return;var a=wsAg(code),it=wsItemFor(code),st=a.state,g=it?(it.gate||{}):{},q=g.kind==="question";
     if(WSH.chatFor!==code||!box.firstChild){WSH.chatFor=code;WSH.chatSig="";
       box.innerHTML='<header class="wsch"><span class="wsav sm">'+WSRING+'<b></b></span><div class="tt"><b></b><small></small></div><button type="button" class="wsi cd">'+wsSvg(WSIC.card)+'</button><button type="button" class="wsi x">'+wsSvg(WSIC.x)+'</button></header>'+
@@ -389,7 +387,8 @@
     // v1.5 Tarek, 21 Nov 2026: "10 3075m" was unreadable. The number is how many jobs need a decision; the time is how long the oldest
     // has waited, now as 2d 3h instead of raw minutes, with an icon for each and a plain tooltip.
     var mins=t?Math.max(0,Math.round((Date.now()-t)/60000)):0,short=!t?"":mins<60?mins+"m":mins<1440?Math.floor(mins/60)+"h "+(mins%60)+"m":Math.floor(mins/1440)+"d "+Math.floor((mins%1440)/60)+"h";
-    var long=!t?"":mins<60?mins+L(" minutes"," دقيقة"):mins<1440?Math.floor(mins/60)+L(" hours "," ساعة ")+(mins%60)+L(" minutes"," دقيقة"):Math.floor(mins/1440)+L(" days "," يوم ")+Math.floor((mins%1440)/60)+L(" hours"," ساعة");
+    var u=function(n,one,many,ar){return n+" "+L(n===1?one:many,ar);},hh=Math.floor(mins/60),mm=mins%60,dd=Math.floor(mins/1440),dh=Math.floor((mins%1440)/60);
+    var long=!t?"":mins<60?u(mins,"minute","minutes","دقيقة"):mins<1440?u(hh,"hour","hours","ساعة")+(mm?" "+u(mm,"minute","minutes","دقيقة"):""):u(dd,"day","days","يوم")+(dh?" "+u(dh,"hour","hours","ساعة"):"");
     em.textContent=short;var n=items.length,p=B.querySelector(".wsbp");
     if(p){var tip=n+(n===1?L(" job needs your decision"," شغلانة محتاجة قرارك"):L(" jobs need your decision"," شغلانات محتاجة قرارك"))+(long?L(" · the oldest has waited "," · أقدمهم مستني بقاله ")+long:"");p.title=tip;p.setAttribute("aria-label",tip);}}
   // v1.51 (Banna): the one door to the unified review card. Every "Review" in the stage (28-review.js rvOpen) lands here. It opens the card on the asked chain; it never decides anything.

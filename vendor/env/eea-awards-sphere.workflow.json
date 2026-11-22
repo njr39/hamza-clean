@@ -1,0 +1,55 @@
+{
+  "orchestrator": "KR",
+  "orchestrator_note": "EEA Awards Sphere: a private, simulated T−2 prototype called '48 Hours to Doors'. It shows how HAMZA turns a spoken brief into a workflow with owners, handoffs and approvals; the awards are the example, HAMZA is the product. Mock states and local preview only: no capture, recording, sending, publishing, live event integration, partnership, endorsement or investment commitment is claimed.",
+  "source": "HAMZA_EEA_Private_Knowledge_Base.md and HAMZA_EEA_ElevenLabs_System_Instructions.md (Tarek, 21 Nov 2026, editorial drafts, not approved); eeawards.org About and Awards pages for verified facts.",
+  "agent_map_note": "Role to agent map ASSUMED by Claude on 21 Nov 2026, Tarek to confirm: Karsa routes (KR), Mansy clears the founder portrait and trophy GLB (MN), Bilal verifies award facts (BL), Katib drafts the sample workflow copy (KT), Grandy audits (GD), Account Manager drafts the next step (AM). Change a step code to reassign it.",
+  "assets": {
+    "trophy_glb": "vendor/env/media/eea-trophy.glb (not present; procedural crystal trophy shown until Mansy places a cleared model)",
+    "founder_portrait": "vendor/env/media/eea-founder-portrait.approved.png (not present; the neutral Founder's Vision station shows until a cleared image is placed)"
+  },
+  "steps": [
+    {
+      "title": "Arrive at T−2",
+      "detail": "From Core, one tether to the EEA sphere. A simulated T−2 clock: '48 hours to doors'. Labelled a private prototype; no launch date is stated until the organizer confirms the schedule.",
+      "agent": "Karsa",
+      "code": "KR"
+    },
+    {
+      "title": "Founder's Vision",
+      "detail": "A neutral station by default. Amr Mansi's approved image appears as a labelled 2.5D portrait only after Mansy clears it. No synthetic speech, no lip sync, no implied endorsement or participation.",
+      "agent": "Mansy",
+      "code": "MN"
+    },
+    {
+      "title": "Awards Landscape",
+      "detail": "Verified context only: Egypt's Entrepreneur Awards, by ievents, recognizes and connects entrepreneurs in Egypt. Edition categories and criteria come from the current organizer pages; no invented nominees, votes or results.",
+      "agent": "Bilal",
+      "code": "BL"
+    },
+    {
+      "title": "Build a Brief",
+      "detail": "A fictional visitor gives a 30-second sample brief. Nothing is recorded or sent.",
+      "agent": "Karsa",
+      "code": "KR"
+    },
+    {
+      "title": "Workflow preview",
+      "detail": "HAMZA assembles the preview: one owner, a draft output, the human approver and the next action. The draft is marked draft.",
+      "agent": "Katib",
+      "code": "KT"
+    },
+    {
+      "title": "Human approval",
+      "detail": "The named approver approves the exact draft version. Only Tarek approves anything that leaves the demo.",
+      "agent": "Grandy",
+      "code": "GD",
+      "gate": "approval"
+    },
+    {
+      "title": "Next step drafted",
+      "detail": "A fictional owner and status are recorded as Prepared, never Sent. Reload resets the demo. No outreach, publishing or live write.",
+      "agent": "Account Manager",
+      "code": "AM"
+    }
+  ]
+}

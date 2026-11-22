@@ -37,6 +37,8 @@
       if(!b.grab)b.grab={target:target.clone(),prev:target.clone(),prevT:now};else b.grab.target.copy(target);
       b.sleeping=false;b.sleepT=0}
     function release(id,vel){var b=B[id];if(!b)return;if(vel)b.vel.copy(vel);else if(b.grab)b.vel.copy(b.grabVel);b.grab=null}
+    // v1.2 (Banna, 21 Nov 2026): impulse(id, vec3) kicks a body (velocity change); it wakes, springs and settles like a drag release. Used by Hamza's bounce and drag commands.
+    function impulse(id,v){var b=B[id];if(!b||b.pinned)return false;b.vel.add(v);b.sleeping=false;b.sleepT=0;return true}
     function has(id){return !!B[id]}
     function offset(id){var b=B[id];return b?b.offset:null}
     function position(id){var b=B[id];if(!b)return null;return tv1.copy(b.home).add(b.offset)}
@@ -105,6 +107,6 @@
       var t=document.activeElement&&document.activeElement.tagName;if(/INPUT|TEXTAREA|SELECT/.test(t))return;
       resetAll();},true)}catch(_){}   // Shift+R (plain R is already bound to resetPanels in 07-agent-card.js -- locked keymap, so this does not reuse it)
     return{addNode:addNode,addEnvironment:addEnvironment,addLink:addLink,remove:remove,reset:reset,resetAll:resetAll,
-      setHome:setHome,has:has,pin:pin,grab:grab,release:release,offset:offset,position:position,step:step,
+      setHome:setHome,impulse:impulse,has:has,pin:pin,grab:grab,release:release,offset:offset,position:position,step:step,
       setEnabled:setEnabled,get enabled(){return enabled},isSleeping:isSleeping};
   })();

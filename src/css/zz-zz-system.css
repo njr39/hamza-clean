@@ -1783,7 +1783,7 @@ html body #brand span{text-shadow:none!important}
   html body.wshud #hstat{display:none!important}
 
   /* Studio is one compact capsule directly below the top rail. */
-  html body #envhud{top:calc(max(12px,env(safe-area-inset-top)) + 108px)!important;left:var(--vos-gutter)!important;right:var(--vos-gutter)!important;width:auto!important;max-width:none!important;padding:4px!important;border-radius:9999px!important;
+  html body #envhud{transform:none!important;top:calc(max(12px,env(safe-area-inset-top)) + 108px)!important;left:var(--vos-gutter)!important;right:var(--vos-gutter)!important;width:auto!important;max-width:none!important;padding:4px!important;border-radius:9999px!important;
     background:var(--vos-glass)!important;border:1px solid rgba(255,255,255,.10)!important;-webkit-backdrop-filter:blur(28px) saturate(160%)!important;backdrop-filter:blur(28px) saturate(160%)!important;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 32px rgba(0,0,0,.45)!important}
   html body #envhud .eh{min-height:40px!important}
@@ -2041,7 +2041,7 @@ html body #mpl .mplt,html body #mpl .mplt span{white-space:nowrap!important}
 :root{--hz-z-dock:56;--hz-z-mpl:57;--hz-z-hamza:60;--hz-z-dm:62;--hz-z-decide:66;--hz-z-review:70}
 html body #wsD{z-index:var(--hz-z-dock)!important}
 html body #mpl{z-index:var(--hz-z-mpl)!important}
-html body #hzw{z-index:var(--hz-z-hamza)!important}
+html body #hzw,html.look-glass body .wdg#hzw:not(.moved),html.look-glass body .wdg#hzw.moved{z-index:var(--hz-z-hamza)!important}   /* the look-glass rule (--z-hz, 52) is more specific: matched and outranked here */
 html body #wsChat{z-index:var(--hz-z-dm)!important}
 html body #wsB{z-index:var(--hz-z-decide)!important}
 html body #hzw.lydodge{transition:left .32s cubic-bezier(.22,.9,.28,1),top .32s cubic-bezier(.22,.9,.28,1)}
@@ -2049,3 +2049,138 @@ html body #hzw.lydodge{transition:left .32s cubic-bezier(.22,.9,.28,1),top .32s 
 /* 4. The "need you" pill: an icon for the count and one for the waiting time */
 #wsB .wsbp .wsbic{flex:none;width:14px;height:14px;color:#9fb3c2}
 #wsB .wsbp em{white-space:nowrap}
+/* the phone badge hides the waiting time (compact badge, rule above at max-width:768px), so its clock icon goes with it */
+@media (max-width:768px){html body.wshud #wsB .wsbp .wsbic+b+.wsbic{display:none!important}}
+
+/* ================= v1.51 Wasla, 21 Nov 2026: world spatial cards, tether filament, corner-bracket reticle ================= */
+/* layer order: under the dock (56), over the canvas and the content windows; the layer itself never takes a click, only its cards do */
+#wsec{position:fixed;inset:0;z-index:48;pointer-events:none}
+#wsecT{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#wsecT .tt{fill:none;stroke:#7fe9ff;stroke-width:1.2;stroke-linecap:round;opacity:.7;stroke-dasharray:3 5;filter:drop-shadow(0 0 4px rgba(127,233,255,.6));animation:wsecflow 1.6s linear infinite}
+#wsecT .td{fill:#8ce6ff;filter:drop-shadow(0 0 6px #8ce6ff)}
+@keyframes wsecflow{to{stroke-dashoffset:-16}}
+.wsec-card{position:absolute;left:0;top:0;pointer-events:auto;width:236px;box-sizing:border-box;padding:12px 14px;border-radius:24px;color:#eef4f7;font-family:"GE","Vonca",sans-serif;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 40%),rgba(20,38,50,.78);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
+  border:1px solid rgba(180,221,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(180,221,255,.08),0 24px 60px rgba(0,0,0,.58),0 4px 16px rgba(0,0,0,.35);
+  transition:opacity .24s ease,border-color .24s ease;will-change:transform}
+.wsec-card.full{width:min(340px,calc(100vw - 16px))}
+.wsec-card.sel{border-color:rgba(94,225,255,.55)}
+.wsec-card header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wsec-card header b{font-weight:600;font-size:15px;letter-spacing:.01em}
+.wsec-card .stp{font-style:normal;font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid rgba(180,221,255,.22);background:rgba(180,221,255,.06);color:#b4ddff;white-space:nowrap}
+.wsec-card .stp.s-running{color:#5ee1ff;border-color:rgba(94,225,255,.55)}
+.wsec-card .stp.s-hold{color:#ffb454;border-color:rgba(255,180,84,.5)}
+.wsec-card .stp.s-audit{color:#eef4f7;border-color:rgba(58,111,176,.8);background:rgba(58,111,176,.3)}
+.wsec-card .mx{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 2px}
+.wsec-card .mx div{padding:6px 8px;border-radius:14px;background:rgba(180,221,255,.06);border:1px solid rgba(180,221,255,.12)}
+.wsec-card .mx small{display:block;font-size:10px;color:#9fb3c2}
+.wsec-card .mx b{font-family:var(--hz-mono,"JetBrains Mono",monospace);font-weight:500;font-size:15px}
+.wsec-card .ph{margin:8px 0 2px;font-size:11px;color:#9fb3c2;font-family:var(--hz-mono,"JetBrains Mono",monospace)}
+.wsec-card .wf{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px;max-height:34vh;overflow:auto}
+.wsec-card .wf li{display:flex;gap:9px;align-items:flex-start;padding:6px 8px;border-radius:14px;border:1px solid transparent}
+.wsec-card .wf li.cur{background:rgba(94,225,255,.08);border-color:rgba(94,225,255,.35)}
+.wsec-card .wf li i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-family:var(--hz-mono,"JetBrains Mono",monospace);border:1px solid rgba(180,221,255,.3);color:#b4ddff}
+.wsec-card .wf li.w-done i{background:#3a6fb0;border-color:#3a6fb0;color:#eef4f7}
+.wsec-card .wf li.w-working i{border-color:#5ee1ff;color:#5ee1ff;box-shadow:0 0 10px rgba(94,225,255,.5)}
+.wsec-card .wf li.w-asking i{border-color:#ffb454;color:#ffb454}
+.wsec-card .wf li.w-stopped i{border-color:#ff7d86;color:#ff7d86}
+.wsec-card .wf b{display:block;font-weight:500;font-size:12.5px}
+.wsec-card .wf small{display:block;font-size:10.5px;color:#9fb3c2;line-height:1.35}
+.wsec-card .ct{display:flex;gap:8px;margin-top:10px}
+.wsec-card .ct button{flex:1;min-height:44px;min-width:44px;border-radius:99px;border:1px solid rgba(180,221,255,.22);background:rgba(180,221,255,.08);color:#eef4f7;font:inherit;font-size:13px;cursor:pointer;transition:transform .16s ease,background .16s ease,border-color .16s ease}
+.wsec-card .ct button.pr{background:rgba(58,111,176,.55);border-color:rgba(94,225,255,.45)}
+.wsec-card .ct button:hover,.wsec-card .ct button.hz-gesture-hover{border-color:#5ee1ff;transform:translateY(-1px)}
+.wsec-card .ct button:active{transform:scale(.97)}
+.wsec-card .ct button:focus-visible{outline:2px solid #5ee1ff;outline-offset:2px}
+/* corner-bracket reticle on the selected world */
+#wsecR{position:absolute;left:0;top:0;display:none;pointer-events:none;will-change:transform}
+#wsecR i{position:absolute;width:18px;height:18px;border:0 solid #8ce6ff;filter:drop-shadow(0 0 5px rgba(140,230,255,.7))}
+#wsecR .a{left:0;top:0;border-width:2px 0 0 2px;border-top-left-radius:6px}
+#wsecR .b{right:0;top:0;border-width:2px 2px 0 0;border-top-right-radius:6px}
+#wsecR .c{left:0;bottom:0;border-width:0 0 2px 2px;border-bottom-left-radius:6px}
+#wsecR .d{right:0;bottom:0;border-width:0 2px 2px 0;border-bottom-right-radius:6px}
+#wsecR span{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);font:500 10px var(--hz-mono,"JetBrains Mono",monospace);letter-spacing:.14em;text-transform:uppercase;color:#b4ddff;white-space:nowrap}
+#wsecR i{animation:wsecbr 2.4s ease-in-out infinite}
+@keyframes wsecbr{50%{opacity:.55}}
+/* inside a world the old env HUD pill keeps the top; the card sits below it */
+@media (max-width:640px){.wsec-card{width:calc(100vw - 24px)}.wsec-card .wf{max-height:24vh}}
+@media (prefers-reduced-motion:reduce){#wsecT .tt,#wsecR i{animation:none}.wsec-card,.wsec-card .ct button{transition:none}}
+
+/* v1.52 (Wasla): the floating stage-view env cards (Enter / Select tags) are removed. The corner-bracket reticle stays; the full card inside a world is unchanged. */
+.wsec-card.tag{display:none !important}
+body:not(.wsec-in) #wsecT{display:none !important}
+/* v1.53 (Wasla): usage card, frosted glass, tethered to the Core. Cobalt/ice-cyan; amber only while connecting; red only when the cap closes the call. */
+#wsuc{position:fixed;inset:0;z-index:47;pointer-events:none}
+#wsucT{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#wsucT .tt{fill:none;stroke:#7fe9ff;stroke-width:1.2;stroke-linecap:round;opacity:.7;stroke-dasharray:3 5;filter:drop-shadow(0 0 4px rgba(127,233,255,.6));animation:wsecflow 1.6s linear infinite}
+#wsucT .td{fill:#8ce6ff;filter:drop-shadow(0 0 6px #8ce6ff)}
+.reduced #wsucT .tt,body.reduced-motion #wsucT .tt{animation:none}
+#wsuc .cd{position:absolute;left:0;top:0;pointer-events:auto;width:236px;box-sizing:border-box;padding:12px 14px;border-radius:24px;color:#eef4f7;font-family:"GE","Vonca",sans-serif;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 40%),rgba(20,38,50,.78);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
+  border:1px solid rgba(180,221,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(180,221,255,.08),0 24px 60px rgba(0,0,0,.58),0 4px 16px rgba(0,0,0,.35);will-change:transform;transition:border-color .24s ease}
+#wsuc .cd.full{width:min(300px,calc(100vw - 16px))}
+#wsuc .cd.k-run{border-color:rgba(94,225,255,.5)}
+#wsuc .cd.k-stop{border-color:rgba(255,125,134,.5)}
+#wsuc header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#wsuc header b{font-weight:600;font-size:15px}
+#wsuc .stp{font-style:normal;font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid rgba(180,221,255,.22);background:rgba(180,221,255,.06);color:#b4ddff;white-space:nowrap}
+#wsuc .stp.s-run,#wsuc .stp.s-wrap{color:#5ee1ff;border-color:rgba(94,225,255,.55)}
+#wsuc .stp.s-wait{color:#ffb454;border-color:rgba(255,180,84,.5)}
+#wsuc .stp.s-stop{color:#ff7d86;border-color:rgba(255,125,134,.5)}
+#wsuc .bar{height:6px;border-radius:99px;margin:10px 0 2px;background:rgba(180,221,255,.1);overflow:hidden}
+#wsuc .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3a6fb0,#7fe9ff);box-shadow:0 0 10px rgba(94,225,255,.5);transition:width .4s linear}
+#wsuc .mx{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 2px}
+#wsuc .mx.two{grid-template-columns:repeat(2,1fr);margin-top:6px}
+#wsuc .mx div{padding:6px 8px;border-radius:14px;background:rgba(180,221,255,.06);border:1px solid rgba(180,221,255,.12)}
+#wsuc .mx small{display:block;font-size:10px;color:#9fb3c2}
+#wsuc .mx b{font-family:var(--hz-mono,"JetBrains Mono",monospace);font-weight:500;font-size:15px}
+#wsuc .nt{margin:8px 0 0;font-size:10.5px;line-height:1.4;color:#9fb3c2}
+#wsuc .ct{display:flex;gap:8px;margin-top:10px}
+#wsuc .ct button{flex:1;min-height:44px;min-width:44px;border-radius:99px;border:1px solid rgba(180,221,255,.22);background:rgba(180,221,255,.08);color:#eef4f7;font:inherit;font-size:13px;cursor:pointer;transition:transform .16s ease,border-color .16s ease}
+#wsuc .ct button:hover,#wsuc .ct button.hz-gesture-hover{border-color:#5ee1ff;transform:translateY(-1px)}
+#wsuc .ct button:active{transform:scale(.97)}
+#wsuc .ct button:focus-visible{outline:2px solid #5ee1ff;outline-offset:2px}
+@media (max-width:639px){#wsuc .cd{width:min(236px,calc(100vw - 16px))}}
+
+/* v1.52 EEA Awards extras (Wasla, 21 Nov 2026): simulated badge, phase rail, tap-to-build brief. Locked palette, visionOS dark glass. */
+.wsec-card .ex{margin-top:8px;display:grid;gap:8px}
+.wsec-card .sim{font:500 10px var(--hz-mono,"JetBrains Mono",monospace);letter-spacing:.1em;color:#b4ddff;padding:5px 10px;border-radius:99px;border:1px dashed rgba(127,233,255,.45);background:rgba(127,233,255,.06);text-align:center}
+.wsec-card .rail{display:flex;gap:4px}
+.wsec-card .rail span{flex:1;text-align:center;font-size:10px;padding:5px 4px;border-radius:99px;border:1px solid rgba(180,221,255,.14);color:#9fb3c2;transition:background .3s,color .3s}
+.wsec-card .rail span.on{color:#eef4f7;background:rgba(58,111,176,.5);border-color:rgba(94,225,255,.5)}
+.wsec-card .rail span.dn{color:#b4ddff;border-color:rgba(58,111,176,.8)}
+.wsec-card .bld small{display:block;font-size:10.5px;color:#9fb3c2;margin-bottom:5px}
+.wsec-card .bld div{display:flex;gap:6px}
+.wsec-card .bld button{flex:1;min-height:44px;border-radius:16px;border:1px solid rgba(180,221,255,.22);background:rgba(180,221,255,.06);color:#eef4f7;font:inherit;font-size:12px;cursor:pointer;transition:transform .15s,background .25s,border-color .25s}
+.wsec-card .bld button:hover,.wsec-card .bld button.hz-gesture-hover{border-color:#5ee1ff}
+.wsec-card .bld button:active{transform:scale(.96)}
+.wsec-card .bld button.got{background:rgba(58,111,176,.55);border-color:rgba(94,225,255,.6);box-shadow:0 0 14px rgba(94,225,255,.3)}
+.wsec-card .bld button:focus-visible{outline:2px solid #5ee1ff;outline-offset:2px}
+.wsec-card .bld .rw{margin:8px 0 0;font-size:11.5px;color:#8ce6ff;animation:wsecrw .6s ease-out}
+@keyframes wsecrw{from{opacity:0;transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.wsec-card .bld .rw{animation:none}.wsec-card .rail span,.wsec-card .bld button{transition:none}}
+
+/* v1.8 ICON LABELS (Wasla, 21 Nov 2026): the Hamza orb is a phone-call button with "Call Hamza" beneath it; icon-only controls name themselves */
+body.wshud #hzopen.wsorb{bottom:calc(var(--dockb) + 20px);overflow:visible}
+body.wshud #hzopen.wsorb .dot{display:none}
+body.wshud #hzopen.wsorb .hzph{width:20px;height:20px;color:var(--hz-ice);filter:drop-shadow(0 0 6px rgba(94,225,255,.55));pointer-events:none}
+body.wshud #hzopen.wsorb.on .hzph{color:var(--hz-cyan)}
+body.wshud #hzopen.wsorb.call .hzph{color:var(--hz-cyan);animation:hzring 1.6s ease-in-out infinite}
+body.wshud #hzopen.wsorb.call.talk .hzph{color:var(--hz-amber)}
+@keyframes hzring{0%,100%{transform:rotate(0)}10%{transform:rotate(-12deg)}20%{transform:rotate(10deg)}30%{transform:rotate(0)}}
+body.wshud #hzopen.wsorb .hzcap{position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%);white-space:nowrap;pointer-events:none;
+  font:600 10.5px/1 "Vonca","GE",system-ui,sans-serif;letter-spacing:.02em;color:var(--hz-ice);text-shadow:0 1px 6px rgba(0,0,0,.8)}
+html[lang=ar] body.wshud #hzopen.wsorb .hzcap,html[dir=rtl] body.wshud #hzopen.wsorb .hzcap{font-family:"GE","Vonca",sans-serif;font-size:11px;letter-spacing:0}
+body.wshud #hzopen.wsorb.call .hzcap{color:var(--hz-cyan)}
+body.wshud #hzopen.wsorb.call.talk .hzcap{color:var(--hz-amber)}
+@media (max-width:860px){body.wshud #hzopen.wsorb{bottom:calc(var(--dockb) + var(--dockh) + 26px)}}
+@media (prefers-reduced-motion:reduce){body.wshud #hzopen.wsorb.call .hzph{animation:none}}
+#wsilTip,#wsilCoach .wsilc{position:fixed;left:0;top:0;z-index:2147482001;pointer-events:none;padding:6px 10px;border-radius:999px;white-space:nowrap;
+  background:rgba(20,38,50,.88);border:1px solid rgba(180,221,255,.22);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  color:#eef4f7;font:600 11px/1 "Vonca","GE",system-ui,sans-serif;letter-spacing:.01em;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#wsilTip{opacity:0;transition:opacity .14s ease}
+#wsilTip.show{opacity:1}
+#wsilCoach{position:fixed;inset:0;z-index:2147482000;pointer-events:none;display:none}
+#wsilCoach.show{display:block}
+#wsilCoach .wsilc{position:absolute;color:#b4ddff;border-color:rgba(94,225,255,.35)}
+@media (prefers-reduced-motion:reduce){#wsilTip{transition:none}}

@@ -8,7 +8,6 @@
     document.body.classList.toggle("quiet",quietT>5&&!typing&&!document.body.classList.contains("wsk"));   // v1.46: an open Workspace is never quieted
     var working=Object.keys(nodes).some(function(k){return nodes[k].state==="working"});
     if(mode==="focus"&&!working&&interactT>20){closeCard();goFree();}
-    if(!REDUCED&&!tourStarted&&innerWidth<=768&&Object.keys(nodes).some(function(k){return k!=="KR"&&nodes[k]&&nodes[k].group;}))startTour();
     if(mode==="tour"){
       tourT+=real;
       if(tourPhase==="overview"&&tourT>=1.5){focusCode=tourOrder[tourIdx];tourPhase="focus";tourT=0;warpToAgent(focusCode,true);}
@@ -18,8 +17,9 @@
     }
     if(!GL_OK)return;
     if(!REDUCED){
+      if(BNRATE>0&&!dragging){if(HZORB)HZORB.th+=dt*BNRATE;else if(mode==="free")cam.tTheta+=dt*BNRATE;}   // v1.7 (Banna): controllable continuous spin
       if(autoOrbit)orbit.rotation.y+=dt*(mode==="tour"?.08:mode==="free"?.02:.008);
-      if(!dragging&&mode==="free"){cam.tTheta+=camMom.t*dt;cam.tPhi=Math.min(2.7,Math.max(.35,cam.tPhi+camMom.p*dt));var dmp=Math.exp(-dt*2.2);camMom.t*=dmp;camMom.p*=dmp;
+      if(!dragging&&mode==="free"){cam.tTheta+=camMom.t*dt;cam.tPhi=Math.min(2.7,Math.max(.35,cam.tPhi+camMom.p*dt));var dmp=Math.exp(-dt*bnDragDamp());camMom.t*=dmp;camMom.p*=dmp;
         var ao=autoOrbit?Math.min(1,Math.max(0,(interactT-2.5)/4)):0;cam.tTheta+=dt*.045*ao*HZSPIN;cam.tPhi+=(1.12+Math.sin(T*.07)*.07-cam.tPhi)*dt*.15*ao;}
     }
     // where the camera wants to be
@@ -49,7 +49,7 @@
     if(mode!=="free"&&!REDUCED){camLook.x+=Math.sin(T*.61)*.012;camLook.y+=Math.sin(T*.83+1.3)*.01;}   // handheld drift
     var FM=null;try{FM=envFilmApply(Math.min(real,.1));}catch(_){FM=null;}
     if(FM){camPos.copy(FM.pos);camLook.copy(FM.look);["x","y","z"].forEach(function(k){camVel[k]=0;lookVel[k]=0;});}   // v1.27 an environment's camera film
-    camera.position.copy(camPos);camera.lookAt(camLook);if(HZROLL)camera.rotateZ(HZROLL);if(FM&&FM.roll)camera.rotateZ(FM.roll);   // v1.26 Hamza's dutch angle
+    camera.position.copy(camPos);camera.lookAt(camLook);if(HZROLL)camera.rotateZ(HZROLL);if(FM&&FM.roll)camera.rotateZ(FM.roll);camera.updateMatrixWorld();   // v1.26 Hamza's dutch angle
     // lens: wide when free, normal on focus, long lens on the tour
     var tf=(FM&&FM.fov)||HZLENS||(mode==="tour"&&tourPhase!=="overview"?19:mode==="focus"?30:46);/* v1.26 a lens Hamza chose holds */tf+=cameraWarpFovEnvelope*CAMERA_WARP_FOV_BOOST;if(Math.abs(camera.fov-tf)>.01){camera.fov+=(tf-camera.fov)*Math.min(1,real*1.6);camera.updateProjectionMatrix();}
     updateCameraWarpTelemetry(real);
@@ -69,6 +69,8 @@
     var bnWc=0;Object.keys(nodes).forEach(function(k){if(nodes[k].state==="working")bnWc++;});window.__bnLoad=(window.__bnLoad||0)+(Math.min(1,bnWc/3)-(window.__bnLoad||0))*Math.min(1,dt*2);var bnLoad=REDUCED?0:window.__bnLoad;
     var hzl=hzFrame(dt);coreGroup.userData.core.scale.setScalar(1+Math.sin(T*.9)*.018+hzl*.22+bnLoad*.035*Math.sin(T*(2.2+bnLoad*2.4)));if(coreGroup.userData.cage)coreGroup.userData.cage.scale.setScalar(1+hzl*.08);coreGroup.userData.mat.uniforms.uTime.value=T;
     bnLiveMats.forEach(function(m){m.uniforms.uTime.value=T;if(m.uniforms.uMotion)m.uniforms.uMotion.value=REDUCED?0:1;});   // v1.37 SR-01 and SR-02: one time uniform drives every tether pulse and node heart; reduced motion stops the pulses, the fibres stay
+    if(!REDUCED){if(window.wsCinStars)window.wsCinStars.rotation.y=T*.004;var cgr=coreGroup.userData.cinRings;if(cgr){cgr.rotation.y=T*.05;cgr.rotation.z=T*.02;}
+      for(var wk in nodes){var nn2=nodes[wk];if(nn2&&nn2.group)nn2.group.children.forEach(function(c){if(c.userData&&c.userData.cin)c.rotation.z+=dt*.25;});}}   // WS cinematic: slow, subtle drift only; off under reduced motion
     flowMats.forEach(function(m){m.uniforms.uTime.value=T;});glassMats.forEach(function(m){m.uniforms.uTime.value=T;});cardiacMats.forEach(function(m){m.uniforms.uTime.value=T;});
     beads.forEach(function(b){var u=((T*b.speed+b.off)%1);b.m.position.copy(b.curve.getPointAt(u));b.m.visible=b.on>0;});holoMats.forEach(function(m){m.uniforms.uTime.value=T;});
     if(outHolo){outHolo.born=Math.min(1,outHolo.born+dt*1.5);outHolo.mesh.material.uniforms.uOpacity.value=outHolo.born;outHolo.mesh.lookAt(camera.position);}
