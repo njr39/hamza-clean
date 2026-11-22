@@ -1,4 +1,4 @@
-  /* ================= CERRBRO GLOVES: Tarek's chrome glove renders, one fixed size, fingertip-led ================= */
+  /* ================= CERRBRO GLOVES: Tarek's glove renders (v1.49 ember particle-dust skin, ref pasted-mwq1e4eg; originals in workspace/WS_gloves/backup-chrome), one fixed size, fingertip-led ================= */
   // Each pose is one of the approved renders. The glove keeps one size, tilts with the wrist, mirrors for the other hand,
   // and is placed so its index fingertip (or pinch point) sits exactly on the point you aim at, with the glove below it.
   var GPOSE={open:{f:"right-open",ax:322,ay:130},point:{f:"right-point",ax:413,ay:55},pinch:{f:"right-pinch",ax:265,ay:250},

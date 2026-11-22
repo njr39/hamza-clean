@@ -56,10 +56,10 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     var hs=handList||[];gloves.draw([],handVideo,T);$("handsb").classList.toggle("track",hs.length>0);var cur=$("hcursor");
     if(!hs.length){cur.style.display="none";endPinch(false);hst.hold=null;hst.cx=null;hst.raw=null;hst.palm=[];gest("");return;}
     cancelCameraWarp("hand-gesture");quietT=0;interactT=0;document.body.classList.remove("quiet");if(mode==="tour")stopTour();
-    var A=hs[0],raw=A.g.name;if(hst.p&&A.g.pinch<.48&&raw!=="open")raw="pinch";var name=stab[0].push(raw,NOW),c=gloves.toScreen(A.g.cursor);if(CRB){var tp0=CRB.tip(0);if(tp0)c=tp0;}if(name!==hst.last){hst.last=name;hst.since=NOW;}
-    var sm=handSmooth(hst.cx==null?null:{x:hst.cx,y:hst.cy},c,hst.raw);hst.raw={x:c.x,y:c.y};hst.cx=sm.x;hst.cy=sm.y;var x=hst.cx,y=hst.cy;
+    var A=hs[0],raw=A.g.name;if(hst.p&&A.g.pinch<.48&&raw!=="open")raw="pinch";var name=stab[0].push(raw,NOW),c=gloves.toScreen(A.g.cursor),rigTip=typeof bnGloveTip==="function"&&bnGloveTip(0);if(rigTip)c=rigTip;else if(CRB){var tp0=CRB.tip(0);if(tp0)c=tp0;}if(name!==hst.last){hst.last=name;hst.since=NOW;}
+    var sm=rigTip?c:handSmooth(hst.cx==null?null:{x:hst.cx,y:hst.cy},c,hst.raw);hst.raw={x:c.x,y:c.y};hst.cx=sm.x;hst.cy=sm.y;var x=hst.cx,y=hst.cy;
     cur.style.display="block";cur.style.left=x+"px";cur.style.top=y+"px";cur.classList.toggle("pinch",name==="pinch");
-    mouse.x=x/innerWidth*2-1;mouse.y=-(y/innerHeight)*2+1;pxN=mouse.x;pyN=-mouse.y;
+    canvasPointer(x,y);pxN=mouse.x;pyN=-mouse.y;
     if(hs[1]){var n2=stab[1].push(hs[1].g.name,NOW);if(name==="pinch"&&n2==="pinch"){var c2=(CRB&&CRB.tip(1))||gloves.toScreen(hs[1].g.cursor),dd=Math.max(20,Math.hypot(c.x-c2.x,c.y-c2.y));
       if(hst.two){if(mode!=="free"){closeCard();goFree();}if(HZORB){try{envFilmStop();}catch(_){}HZORB.r=Math.min(40,Math.max(3,HZORB.r*hst.two/dd));}else cam.tRadius=Math.min(MAXR,Math.max(11,cam.tRadius*hst.two/dd));}hst.two=dd;gest("zoom");endPinch(false);return;}}
     hst.two=null;
@@ -74,8 +74,8 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
       if(NOW-hst.t0>350||hst.moved){
         if(hst.drag){hst.drag.el.classList.add("grabbed");if(hst.drag.mp){mpPlace(hst.drag.mp,x-hst.drag.dx,y-hst.drag.dy);}else{hst.drag.el.style.translate="0px 0px";placePanel(hst.drag.el,x-hst.drag.dx,y-hst.drag.dy);}gest("move panel");}
         else if(hst.scr){hst.scr.scrollTop-=(y-hst.ly);gest("scroll");}   // v1.39 (Wasla): pinch and drag scrolls the list under the hand, the sphere stays still
-        else if(HZORB){try{envFilmStop();}catch(_){}HZORB.th+=(x-hst.lx)*.008;HZORB.ph=Math.min(1.5,Math.max(.12,HZORB.ph-(y-hst.ly)*.008));gest("orbit "+HZORB.name);}   // v1.27 the hands orbit inside a world
-        else{if(mode!=="free"){closeCard();goFree();}cam.tTheta+=(x-hst.lx)*.008;cam.tPhi=Math.min(2.7,Math.max(.35,cam.tPhi-(y-hst.ly)*.008));gest("rotate");}}
+        else if(HZORB){try{envFilmStop();}catch(_){}HZORB.th+=bnDragD(x-hst.lx,.008);HZORB.ph=Math.min(1.5,Math.max(.12,HZORB.ph-bnDragD(y-hst.ly,.008)));gest("orbit "+HZORB.name);}   // v1.27 the hands orbit inside a world
+        else{if(mode!=="free"){closeCard();goFree();}cam.tTheta+=bnDragD(x-hst.lx,.008);cam.tPhi=Math.min(2.7,Math.max(.35,cam.tPhi-bnDragD(y-hst.ly,.008)));gest("rotate");}}
       hst.lx=x;hst.ly=y;return;
     }
     endPinch(true);
@@ -95,8 +95,8 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
          It never presses anything: no click is fired from a swipe. */
       if(Math.abs(dy)>innerHeight*.24&&Math.abs(dy)>Math.abs(dx)*1.4){hst.palm=[];var wsUp=dy<0,wsSc=null;try{wsSc=typeof wsxScroller==="function"?wsxScroller(document.elementFromPoint(x,y)):null;}catch(_){wsSc=null;}
         if(wsSc){wsSc.scrollTop+=(wsUp?1:-1)*Math.max(80,wsSc.clientHeight*.6);gest("scroll");cool("scroll");}
-        else if(HZORB){try{envFilmStop();}catch(_){}HZORB.ph=Math.min(1.5,Math.max(.12,HZORB.ph+(wsUp?.3:-.3)));gest("tilt");cool("tilt");}
-        else{if(mode!=="free"){closeCard();goFree();}cam.tPhi=Math.min(2.7,Math.max(.35,cam.tPhi+(wsUp?.35:-.35)));gest("tilt");cool("tilt");}}
+        else if(HZORB){try{envFilmStop();}catch(_){}HZORB.ph=Math.min(1.5,Math.max(.12,HZORB.ph+(wsUp?.3:-.3)*bnSpdF()));gest("tilt");cool("tilt");}
+        else{if(mode!=="free"){closeCard();goFree();}cam.tPhi=Math.min(2.7,Math.max(.35,cam.tPhi+(wsUp?.35:-.35)*bnSpdF()));gest("tilt");cool("tilt");}}
       else if(Math.abs(dx)>innerWidth*.2&&typeof wsxSwipe==="function"&&wsxSwipe(dx<0?1:-1)){hst.palm=[];gest(dx<0?"next tab":"previous tab");cool(dx<0?"next tab":"previous tab");}   // v1.39 (Wasla): with the Workspace open, a swipe walks its tabs
       else if(Math.abs(dx)>innerWidth*.2&&HZORB){hst.palm=[];try{envFilmStop();var en=hzEnvList().find(function(e){return (e.id||e.name)===HZORB.id;}),n=(en&&en.workflow||[]).length||1,cur=(hst.envStep||0),nx=(cur+(dx<0?1:-1)+n)%n;hst.envStep=nx;envPhaseOpen(en,{nums:[nx+1],meta:{}});gest(dx<0?"next station":"previous station");cool(dx<0?"next station":"previous station");}catch(_){}}   // v1.27 inside a world a swipe walks the stations
       else if(Math.abs(dx)>innerWidth*.2){hst.palm=[];var o=agentOrder(),i=Math.max(0,o.indexOf(cardCode||"KR"));i=(i+(dx<0?1:-1)+o.length)%o.length;openCard(o[i],"focus");gest(dx<0?"next agent":"previous agent");cool(dx<0?"next agent":"previous agent");}

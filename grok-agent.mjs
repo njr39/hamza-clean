@@ -6,6 +6,8 @@
 // on the Mac (Read, Write, Edit, Glob, Grep, Bash), always asking canUseTool first, sends the results back, and repeats
 // until the model answers or maxTurns is reached. Web search runs on xAI's side (server-side "web_search" tool).
 //
+// Custom in-process tools (e.g. Karsa's dispatch_agents): createSdkMcpServer() + tool(), passed as options.mcpServers, exactly like the
+// Claude SDK. The model sees them as mcp__<server>__<tool>; canUseTool is asked first; parameters are plain JSON Schema.
 // Key: XAI_API_KEY, or the file .cerebro-grok-key (npm run grok-key). Model: CEREBRO_GROK_MODEL (default grok-4.7).
 // Messages yielded (the subset of the Claude SDK the brain reads):
 //   { type: "assistant", message: { content: [ {type:"text",text} | {type:"tool_use",id,name,input} ] } }
@@ -25,6 +27,22 @@ const WEB_TOOLS = ["WebSearch", "WebFetch"];
 export function grokKey() {
   if (process.env.XAI_API_KEY) return process.env.XAI_API_KEY.trim();
   try { return existsSync(GROK_KEY_FILE) ? readFileSync(GROK_KEY_FILE, "utf8").trim() : ""; } catch { return ""; }
+}
+
+// ---------- custom in-process tools (the Claude SDK's createSdkMcpServer / tool, same call shape)
+export function tool(name, description, parameters, handler) {
+  if (!parameters || parameters.type !== "object") throw new Error(`tool ${name}: parameters must be a JSON Schema object ({ type: "object", properties: {...} })`);
+  return { name, description, parameters, handler };
+}
+export function createSdkMcpServer({ name, version = "1.0.0", tools = [] }) { return { type: "sdk", name, version, tools }; }
+function customTools(mcpServers) {
+  const map = new Map();
+  for (const [server, def] of Object.entries(mcpServers || {})) for (const t of def?.tools || []) {
+    const full = `mcp__${server}__${t.name}`;
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(full)) throw new Error(`custom tool name ${full} is not allowed (letters, digits, _ and -, at most 64)`);
+    map.set(full, t);
+  }
+  return map;
 }
 
 // ---------- tool definitions sent to Grok (same names and inputs as the Claude tools, so tools.mjs checks them as before)
@@ -156,8 +174,10 @@ export async function* query({ prompt, options = {} }) {
   const wanted = options.tools || [];
   const local = wanted.filter((t) => LOCAL_TOOLS.includes(t)), web = wanted.some((t) => WEB_TOOLS.includes(t));
   const maxTurns = Math.max(1, Number(options.maxTurns) || 40), canUseTool = options.canUseTool;
+  const custom = customTools(options.mcpServers);
   let withWeb = web, chained = true;
-  const toolList = () => [...local.map((n) => ({ type: "function", name: n, description: SCHEMAS[n].description, parameters: SCHEMAS[n].parameters })), ...(withWeb ? [{ type: "web_search" }] : [])];
+  const toolList = () => [...local.map((n) => ({ type: "function", name: n, description: SCHEMAS[n].description, parameters: SCHEMAS[n].parameters })),
+    ...[...custom].map(([full, t]) => ({ type: "function", name: full, description: t.description, parameters: t.parameters })), ...(withWeb ? [{ type: "web_search" }] : [])];
   const transcript = [...(options.systemPrompt ? [{ role: "system", content: String(options.systemPrompt) }] : []), { role: "user", content: String(prompt) }];
   let next = transcript.slice(), prevId = null, lastText = "", turns = 0;
   const usage = { input_tokens: 0, output_tokens: 0, requests: 0 };
@@ -192,11 +212,16 @@ export async function* query({ prompt, options = {} }) {
     for (const c of parsed) {
       let output;
       if (c.input._bad !== undefined) output = "Error: the tool arguments were not valid JSON. Send them again.";
-      else if (!local.includes(c.name)) output = `Error: ${c.name} is not available to this agent.`;
+      else if (!local.includes(c.name) && !custom.has(c.name)) output = `Error: ${c.name} is not available to this agent.`;
       else {
         let decision = { behavior: "allow", updatedInput: c.input };
         if (canUseTool) try { decision = (await canUseTool(c.name, c.input)) || decision; } catch (e) { decision = { behavior: "deny", message: e.message }; }
         if (decision.behavior !== "allow") output = `Denied: ${decision.message || "not allowed"}`;
+        else if (custom.has(c.name)) {
+          try { const r = await custom.get(c.name).handler(decision.updatedInput || c.input);
+            const t = (r?.content || []).filter((x) => x.type === "text").map((x) => x.text).join("\n") || (typeof r === "string" ? r : JSON.stringify(r ?? ""));
+            output = r?.isError ? `Error: ${t}` : t; } catch (e) { output = `Error: ${e.message}`; }
+        }
         else { try { output = await runLocalTool(c.name, decision.updatedInput || c.input, cwd); } catch (e) { output = `Error: ${e.message}`; } }
       }
       const item = { type: "function_call_output", call_id: c.id, output: clip(output) };

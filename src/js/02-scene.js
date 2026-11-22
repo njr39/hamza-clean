@@ -107,7 +107,7 @@
     for(var i=0;i<2400;i++){var r=60+Math.random()*120,t=Math.random()*Math.PI*2,p=Math.acos(2*Math.random()-1);
       sp[i*3]=r*Math.sin(p)*Math.cos(t);sp[i*3+1]=r*Math.cos(p);sp[i*3+2]=r*Math.sin(p)*Math.sin(t);}
     sg.setAttribute("position",new THREE.BufferAttribute(sp,3));
-    var bnStars=new THREE.Points(sg,new THREE.PointsMaterial({color:0x9fb6e0,size:0.35,transparent:true,opacity:.7,fog:false}));bnStars.visible=BN_SKY_VOID;   // v1.41: no stars in a sunset sky
+    var bnStars=new THREE.Points(sg,new THREE.PointsMaterial({color:0x9fb6e0,size:0.22,transparent:true,opacity:.38,fog:false}));bnStars.visible=BN_SKY_VOID;window.wsCinStars=bnStars;   // v1.41: no stars in a sunset sky
     scene.add(bnStars);
 
     // the sphere: lat-long shell
@@ -138,7 +138,7 @@
         "void main(){float nv=clamp(dot(vN,vV),0.,1.);float fr=pow(1.-nv,2.6/max(.1,uHaloScale));vec3 q=vP*1.7;"+
         "float w=n(q+vec3(0.,uTime*uSurfaceDriftSpeed,0.)+n(q*1.9-uTime*uSurfaceDriftSpeed*.67)*1.6);float caust=pow(smoothstep(.45,.95,w),2.);"+
         "vec3 deep=uColor*.18;vec3 lit=mix(uColor,vec3(1.,.82,.55),uHot);"+
-        "vec3 c=deep+lit*(.25+caust*1.1)*(.55+nv*.6)+vec3(.85,.95,1.)*fr*uAtmosphereStrength*1.6+uColor*fr*uRingOpacity*.22;gl_FragColor=vec4(c,1.);}"});
+        "vec3 c=deep+lit*(.25+caust*1.1)*(.55+nv*.6)+vec3(.85,.95,1.)*fr*uAtmosphereStrength*1.6+uColor*fr*uRingOpacity*.22;gl_FragColor=vec4(c,1.);}"});   /* 21 Nov 2026 BN: solid sphere shading restored */
     var core=new THREE.Mesh(new THREE.SphereGeometry(1.0,96,96),coreMat); coreGroup.add(core);
     var glass=new THREE.Mesh(new THREE.SphereGeometry(1.42,96,96),new THREE.MeshPhysicalMaterial({color:0xeaf4ff,metalness:0,roughness:.04,transmission:.96,thickness:.6,ior:1.35,transparent:true,opacity:.34,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.8,specularIntensity:1}));
     coreGroup.add(glass);
@@ -146,5 +146,5 @@
     var cage=new THREE.Object3D();coreGroup.add(cage);   // kept as an empty handle: other sections scale it with Hamza's voice
     coreGroup.userData.core=core;coreGroup.userData.cage=cage;coreGroup.userData.mat=coreMat;coreGroup.userData.rings=[];coreGroup.userData.spherePreset=ACTIVE_SPHERE_PRESET.id;
     coreGroup.add(glowSprite(acol("KR"),5.2,.26));
-    flare=glowSprite(0x6ca8ff,1,GLASS?.12:.22);flare.scale.set(22,.28,1);coreGroup.add(flare);   // one soft anamorphic streak
+    flare=glowSprite(0x6ca8ff,1,.001);flare.visible=false;   // streak removed: the core is the sphere only
   }

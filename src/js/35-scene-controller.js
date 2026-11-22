@@ -6,9 +6,9 @@
   // v1.50 PER-ENVIRONMENT MODES (Banna, 19 Nov 2026, Tarek's zero-stop order): the mode is no longer one global. BNSC.by maps world id -> mode ("sphere" is the main Karsa core and its 19 nodes).
   // BNSC.id is the SPHERE's own mode: it alone drives the 19-node layout, so a button pressed inside UNMADE never moves the sphere (BNSC.gen only changes when the sphere's mode changes).
   // The active world is the one the camera is inside (HZORB, 26-hamza-control.js); outside every world it is "sphere". Each world file reads only its own mode through HamzaScene.getFor(id).
-  var BNSC={id:"studio",list:["orbital","grid","constellation","studio"],gen:1,tgGen:0,tg:null,shell:1,key:"hamza.scene",keyMap:"hamza.scene.byenv",by:{sphere:"studio",unmade:"studio",elbatron:"orbital"},envSeen:null};
-  try{var bnScSaved=localStorage.getItem(BNSC.key);if(bnScSaved&&BNSC.list.indexOf(bnScSaved)>=0)BNSC.by.sphere=bnScSaved;}catch(_){}   // the old global value becomes the sphere's own
-  try{var bnScMap=JSON.parse(localStorage.getItem(BNSC.keyMap)||"null");if(bnScMap)Object.keys(bnScMap).forEach(function(k){if(BNSC.list.indexOf(bnScMap[k])>=0)BNSC.by[k]=bnScMap[k];});}catch(_){}
+  var BNSC={id:"studio",list:["orbital","grid","constellation","studio"],gen:1,tgGen:0,tg:null,shell:1,key:"hamza.scene",keyMap:"hamza.scene.byenv",by:{sphere:"orbital",unmade:"studio",elbatron:"orbital"},envSeen:null};
+  try{var bnScSaved=localStorage.getItem(BNSC.key);/* sphere-only (21 Nov): saved scene ignored */}catch(_){}   // the old global value becomes the sphere's own
+  try{var bnScMap=JSON.parse(localStorage.getItem(BNSC.keyMap)||"null");if(false&&bnScMap)Object.keys(bnScMap).forEach(function(k){if(BNSC.list.indexOf(bnScMap[k])>=0)BNSC.by[k]=bnScMap[k];});}catch(_){}
   BNSC.id=BNSC.by.sphere;
   function bnScEnv(){var h=null;try{h=(typeof HZORB!=="undefined"&&HZORB)?HZORB.id:null;}catch(_){}return h?String(h).toLowerCase():"sphere";}
   function bnScKey(e){e=String(e||"sphere").toLowerCase();if(e in BNSC.by)return e;var ks=Object.keys(BNSC.by);for(var i=0;i<ks.length;i++)if(ks[i]!=="sphere"&&e.indexOf(ks[i])>=0)return ks[i];return e;}   // "elbatron-talent" resolves to the "elbatron" slot
@@ -63,7 +63,7 @@
     if(GL_OK)try{bnEnvTick(dt);}catch(_){}
     if(!GL_OK||!orbit||!nodes)return;
     var keys=Object.keys(nodes).filter(function(k){return nodes[k].group&&nodes[k].dir;}),fresh=false;
-    keys.forEach(function(k){var n=nodes[k];if(!n.sc){var rest=n.dir.clone().multiplyScalar(R);n.sc={rest:rest,cur:rest.clone(),wait:0,fresh:true};}if(n.sc.fresh)fresh=true;});
+    keys.forEach(function(k){var n=nodes[k];if(!n.sc){var rest=n.dir.clone().multiplyScalar(R*WS_TK);n.sc={rest:rest,cur:rest.clone(),wait:0,fresh:true};}if(n.sc.fresh)fresh=true;});
     if(BNSC.tgGen!==BNSC.gen||fresh){
       BNSC.tg=bnScTargets(BNSC.id,keys);BNSC.tgGen=BNSC.gen;
       keys.forEach(function(k,i){var s=nodes[k].sc;if(s.fresh||REDUCED){s.cur.copy(BNSC.tg[k]);s.wait=0;}else s.wait=i*.03;s.fresh=false;});}
@@ -117,7 +117,8 @@
     getFor:function(env){return bnScGet(env);},                        // a world file reads only its own mode
     env:function(){return bnScEnv();},
     map:function(){var c={};Object.keys(BNSC.by).forEach(function(k){c[k]=BNSC.by[k];});return c;},
-    set:function(id,o){id=String(id||"").toLowerCase();if(BNSC.list.indexOf(id)<0)return false;
+    set:function(id,o){id=String(id||"").toLowerCase();if(id!=="orbital")return false;   /* sphere-only: no other scene */
+    if(BNSC.list.indexOf(id)<0)return false;
       var env=bnScKey((o&&o.env)||bnScEnv());                          // default target: the active world only
       if(id!==BNSC.by[env]){BNSC.by[env]=id;
         bnScResetEnvironment(env);

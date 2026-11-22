@@ -4,7 +4,7 @@
    Logo: the real wordmark PNG at the Arrival gate (vendor/env/unmade-logo.png). Fallback: text card, no invented logo.
    Reduced motion: the flow packet stays still. Not run or tested by Banna. */
 HAMZA_ENV(function (ctx) {
-  var T = ctx.THREE, root = new T.Group(), R = 3.5;
+  var T = ctx.THREE, root = new T.Group(), R = 4.2;
   ctx.group.add(root);
   var CYAN = 0x5ee1ff, ICE = 0xb4ddff, COBALT = 0x3a6fb0, AMBER = 0xffb454, RED = 0xff7d86;
   var geos = [], mats = [], stations = [], cards = [], pulse = [];
@@ -12,10 +12,11 @@ HAMZA_ENV(function (ctx) {
   function mat(c, o) { var m = new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o == null ? 1 : o }); mats.push(m); return m; }
   function lineMat(c, o) { var m = new T.LineBasicMaterial({ color: c, transparent: true, opacity: o == null ? 1 : o }); mats.push(m); return m; }
   function geo(g) { geos.push(g); return g; }
-  function pos(a) { var r = a * Math.PI / 180; return new T.Vector3(R * Math.cos(r), 0, -R * Math.sin(r)); }
+  // v1.5 (Banna, 21 Nov 2026): seven stations at EVEN screen spacing (1.25 units in x) on a circle of radius R, the arc opening toward the viewer. The old equal-angle arc bunched the end stations (0.5 apart in x from the front) so their cards overlapped.
+  function pos(a) { var x = ((180 - a) / 30 - 3) * 1.25; return new T.Vector3(x, 0, -Math.sqrt(R * R - x * x)); }
   function wire(g, c, o) { var l = new T.LineSegments(geo(new T.EdgesGeometry(g)), lineMat(c, o)); geos.push(g); return l; }
 
-  var floor = new T.Mesh(geo(new T.RingGeometry(R - 0.55, R + 0.55, 64, 1, 0, Math.PI)), mat(COBALT, 0.16));
+  var floor = new T.Mesh(geo(new T.RingGeometry(3.7, 4.25, 64, 1, 0, Math.PI)), mat(COBALT, 0.16));
   floor.rotation.x = Math.PI / 2; floor.rotation.z = 0; floor.scale.y = -1; root.add(floor);
   // v1.49 (Banna, 19 Nov 2026, Tarek's live prompt): SPATIAL OVERHAUL. Four layouts (orbital helix, grid depth matrix, constellation force graph, studio gallery arc) driven by
   // window.HamzaScene.get() (35-scene-controller.js; read only, this file never writes it). Every station group (plinth, outline, card, pods, frames, logo) moves with its zone
@@ -24,6 +25,26 @@ HAMZA_ENV(function (ctx) {
   function pmat(c, o, rough, metal) { var m = new T.MeshPhysicalMaterial({ color: c, roughness: rough, metalness: metal, clearcoat: 0.6, clearcoatRoughness: 0.15, transparent: true, opacity: o, envMapIntensity: 1.2 }); mats.push(m); return m; }
   var base = new T.Mesh(geo(new T.CylinderGeometry(4.3, 4.3, 0.04, 64)), pmat(0x0a141c, 0.8, 0.12, 0.85));
   base.position.y = -0.06; base.receiveShadow = true; root.add(base);
+  // ---------- v1.5 (Banna, 21 Nov 2026, Tarek): LIQUID-GLASS SPHERE SHELL. The circular stage sits inside a refractive-look outer sphere using the stage's own
+  // glassShellMaterial (03-shaders.js, handed over as ctx.bnShell): fresnel rim 0x7FE9FF, body 0x2F7BFF (the stage shell defaults). Back face drawn first, front face last, so the cards read through it.
+  // Light-rim rings (equator + two meridians, cobalt/cyan) and a lit platform lip make it read as a sphere, not a disc. Palette: obsidian, cobalt, ice-cyan only.
+  var SHR = 4.9, SCY = 0.9, shellMats = [], shellOK = !!ctx.bnShell;
+  if (shellOK) {
+    var shg = geo(new T.SphereGeometry(SHR, 96, 64));
+    [false, true].forEach(function (front) {
+      var sm = ctx.bnShell(front); sm.uniforms.uRim.value.setHex(0x7fe9ff); sm.uniforms.uBody.value.setHex(0x2f7bff); sm.uniforms.uTint.value.setHex(0x2f7bff);
+      var sh = new T.Mesh(shg, sm); sh.position.y = SCY; sh.renderOrder = front ? 5 : -5; sh.userData.noPick = true; root.add(sh); shellMats.push(sm);
+    });
+  }
+  function ring(r, rx, rz, c, o) { var p = []; for (var q = 0; q <= 128; q++) { var an = q / 128 * Math.PI * 2; p.push(new T.Vector3(Math.cos(an) * r, Math.sin(an) * r, 0)); }
+    var l = new T.LineLoop(geo(new T.BufferGeometry().setFromPoints(p)), lineMat(c, o)); l.rotation.set(rx, 0, rz); l.position.y = SCY; l.userData.noPick = true; root.add(l); return l; }
+  ring(SHR, Math.PI / 2, 0, 0x7fe9ff, 0.22); ring(SHR, 0, 0, 0x2f7bff, 0.16); ring(SHR, 0, Math.PI / 2, 0x2f7bff, 0.16).rotation.y = Math.PI / 2;
+  var lip = new T.Mesh(geo(new T.TorusGeometry(4.3, 0.028, 10, 128)), mat(0x7fe9ff, 0.75)); lip.rotation.x = Math.PI / 2; lip.position.y = -0.03; lip.userData.noPick = true; root.add(lip);
+  var tl = new T.Mesh(geo(new T.TorusGeometry(4.3, 0.12, 10, 128)), mat(0x2f7bff, 0.16)); tl.rotation.x = Math.PI / 2; tl.position.y = -0.04; tl.userData.noPick = true; root.add(tl);
+  // the world title is parked in front of the platform's lower rim (not at the top of the sphere), so it never meets the NOJARA HAMZA mark or the UNMADE [Back] bar (46-env-legibility.js reads this);
+  // the entry frame (26-hamza-control.js hzOrbEnter): the whole shell fits the screen, portrait or landscape, sitting a little low to leave the top bar clear.
+  ctx.group.userData.hzLabelAt = { x: 0, y: -0.5, z: 4.5 };
+  ctx.group.userData.hzFrame = { R: SHR + 0.3, ly: 1.5, th: Math.PI / 2, ph: 1.1, pad: 1.42 };
   var refl = null, reflOK = false;
   try { ctx.need(['Reflector']).then(function () { if (disposed || !T.Reflector) return;
     refl = new T.Reflector(geo(new T.CircleGeometry(4.25, 64)), { textureWidth: 512, textureHeight: 512, color: 0x5d7488, clipBias: 0.003 });
@@ -61,8 +82,8 @@ HAMZA_ENV(function (ctx) {
     plinth.position.copy(p); plinth.rotation.y = -z.a * Math.PI / 180 + Math.PI / 2; root.add(plinth);
     z.plinth = plinth; z.p = p; z.p0 = p.clone(); z.objs = []; z.i = zones.indexOf(z); z.rot = plinth.rotation.y;
     var outline = wire(new T.BoxGeometry(0.9, 0.12, 0.9), ICE, 0.7); outline.position.copy(p); outline.rotation.copy(plinth.rotation); root.add(outline); z.outline = outline;
-    var c = ctx.card(z.t, z.d, { kicker: 'UNMADE', w: 1.3, h: 0.62 });
-    c.position.set(p.x * 1.0, 1.55, p.z * 1.0); root.add(c); cards.push(c); bezel(c, 1.3, 0.62); z.card = c;
+    var c = ctx.card(z.t, z.d, { kicker: 'STATION 0' + (zones.indexOf(z) + 1), w: 1.2, h: 0.57 });
+    c.position.set(p.x * 1.0, 1.55, p.z * 1.0); root.add(c); cards.push(c); bezel(c, 1.2, 0.57); z.card = c;
     att(z, plinth); att(z, outline); att(z, c);
     if (z.s.length === 1 && z.t !== 'Foundation') stations.push({ z: z, items: [plinth] });
     if (ctx.phase) { var meta = { title: z.t, detail: z.d }; ctx.phase(plinth, z.s.map(function (i) { return i + 1; }), meta); ctx.phase(c, z.s.map(function (i) { return i + 1; }), meta); }
@@ -94,7 +115,7 @@ HAMZA_ENV(function (ctx) {
   // white wordmark on black with a thin orange line). Additive blending makes the black ground vanish on the dark stage.
   // Needs the PNG copied to vendor/env/unmade-logo.png (Driver COPY). Until it loads, a plain "UNMADE" text card shows; no logo is drawn or invented.
   var ap = zones[0].p;
-  var logoPos = new T.Vector3(ap.x - 0.1, 2.55, ap.z);
+  var logoPos = new T.Vector3(ap.x * 0.77, 2.65, ap.z * 1.16);
   var fallback = ctx.card('UNMADE', 'Logo file not loaded', { kicker: 'LOGO PENDING', w: 1.2, h: 0.55 });
   fallback.position.copy(logoPos); root.add(fallback); cards.push(fallback); att(zones[0], fallback);
   var logo = null, logoTex = null, disposed = false;
@@ -103,7 +124,7 @@ HAMZA_ENV(function (ctx) {
       if (disposed) { tex.dispose(); return; }
       logoTex = tex; tex.minFilter = T.LinearFilter; tex.generateMipmaps = false;
       var lm = new T.MeshBasicMaterial({ map: tex, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
-      logo = new T.Mesh(geo(new T.PlaneGeometry(2.6, 2.6 * 1152 / 2048)), lm); mats.push(lm);
+      logo = new T.Mesh(geo(new T.PlaneGeometry(1.6, 1.6 * 1152 / 2048)), lm); mats.push(lm);
       logo.position.copy(logoPos); root.add(logo); att(zones[0], logo);
       root.remove(fallback); cards.splice(cards.indexOf(fallback), 1); zones[0].objs = zones[0].objs.filter(function (q) { return q.o !== fallback; });
     }, undefined, function () { /* keep the text card; failure is visible as LOGO PENDING */ });
@@ -114,6 +135,31 @@ HAMZA_ENV(function (ctx) {
   var curve = new T.CatmullRomCurve3(pts);
   var line = new T.Line(geo(new T.BufferGeometry().setFromPoints(curve.getPoints(80))), lineMat(CYAN, 0.55)); root.add(line);
   var packet = new T.Mesh(geo(new T.BoxGeometry(0.1, 0.1, 0.1)), mat(CYAN, 0.9)); root.add(packet);
+
+  // ---------- v1.5 (Banna, 21 Nov 2026): LUMINOUS FIBRE TETHERS, hub to every station. Same shader as the agent tethers (bnFibreMaterial via ctx.bnFibre), one unit-length
+  // bezier per station, laid hub -> station each frame so it follows every layout (studio arc, helix, grid, constellation). Core tether state: idle / working / hold (asking Tarek) / blocked / done.
+  var HUBY = 0.14, FL = 3.5, fibres = [], hubMesh = null;
+  hubMesh = new T.Mesh(geo(new T.CylinderGeometry(0.36, 0.42, 0.06, 48)), pmat(COBALT, 0.85, 0.2, 0.7)); hubMesh.position.y = 0.0; hubMesh.userData.noPick = true; root.add(hubMesh);
+  var hubRing = new T.Mesh(geo(new T.TorusGeometry(0.4, 0.02, 8, 64)), mat(0x7fe9ff, 0.9)); hubRing.rotation.x = Math.PI / 2; hubRing.position.y = 0.04; hubRing.userData.noPick = true; root.add(hubRing);
+  var XA = new T.Vector3(1, 0, 0), fH = new T.Vector3(0, HUBY, 0), fS = new T.Vector3(), fD = new T.Vector3();
+  if (ctx.bnFibre) zones.forEach(function (z) {
+    var cv = new T.CubicBezierCurve3(new T.Vector3(0, 0, 0), new T.Vector3(FL * 0.33, 0.16, 0), new T.Vector3(FL * 0.66, 0.16, 0), new T.Vector3(FL, 0, 0));
+    var core = ctx.bnFibre(cv, 0.034, 0x5ee1ff), halo = ctx.bnFibre(cv, 0.11, 0x7db4ff);
+    core.material.uniforms.uPulseColor.value.setHex(0x8ce6ff); halo.material.uniforms.uGain.value = 0.6; halo.material.uniforms.uCap.value = 0.5;
+    [core, halo].forEach(function (m) { m.frustumCulled = false; m.userData.noPick = true; root.add(m); });
+    fibres.push({ z: z, core: core, halo: halo, st: '' });
+  });
+  var TSTATE = { done: 'done', working: 'working', asking: 'hold', stopped: 'blocked', next: 'idle' };
+  function bnTethers() {
+    fibres.forEach(function (f) {
+      var z = f.z, st = TSTATE[stateOf(z)] || 'idle';
+      fS.set(z.p.x, z.p.y + 0.14, z.p.z); fD.subVectors(fS, fH); var L = Math.max(0.05, fD.length());
+      [f.core, f.halo].forEach(function (m) { m.position.copy(fH); m.quaternion.setFromUnitVectors(XA, fD.clone().multiplyScalar(1 / L)); m.scale.set(L / FL, 1, 1); });
+      if (st !== f.st) { f.st = st; ctx.bnFibreState(f.core.material, st, 0x5ee1ff); ctx.bnFibreState(f.halo.material, st, 0x7db4ff);
+        if (st === 'idle') { f.core.material.uniforms.uCount.value = 2; f.core.material.uniforms.uDim.value = 0.8; }
+        f.halo.material.uniforms.uDim.value = f.halo.material.uniforms.uDim.value * 0.28; f.halo.material.uniforms.uCap.value = 0.5; f.halo.material.uniforms.uGain.value = 0.6; }
+    });
+  }
 
   function stateOf(z) {
     var order = { stopped: 5, asking: 4, working: 3, next: 2, done: 1 }, best = 'done', allDone = true;
@@ -228,7 +274,7 @@ HAMZA_ENV(function (ctx) {
   return {
     grade: { warm: -0.35, contrast: 1.08, sat: 0.92, bloom: 0.5 },
     update: function (dt, t) {
-      bnLayout(dt, t);
+      bnLayout(dt, t); bnTethers();
       zones.forEach(function (z) {
         var s = stateOf(z), c = COL[s] || ICE;
         z.plinth.material.color.setHex(s === 'next' || !COL[s] ? COBALT : c);
@@ -249,6 +295,7 @@ HAMZA_ENV(function (ctx) {
       holoGone = true; if (holo) { holo.dispose(); holo = null; }
       walls.forEach(function (w) { w.items.forEach(function (g) { g.userData.dispose(); }); }); Object.keys(texCache).forEach(function (k) { texCache[k].dispose(); });
       disposed = true; if (logoTex) logoTex.dispose();
+      fibres.forEach(function (f) { ctx.bnFibreDrop(f.core); ctx.bnFibreDrop(f.halo); }); shellMats.forEach(function (m) { ctx.bnShellDrop(m); });
       try { if (refl && refl.getRenderTarget) refl.getRenderTarget().dispose(); if (keyL.shadow && keyL.shadow.map) keyL.shadow.map.dispose(); keyL.dispose && keyL.dispose(); gridH.geometry.dispose(); gridH.material.dispose(); filGeo.dispose(); filMat.dispose(); } catch (e3) {}
       ctx.group.remove(root);
       root.traverse(function (o) { if (o.material && o.material.map && o.material.map !== logoTex) o.material.map.dispose(); if (o.material && o.material.dispose && mats.indexOf(o.material) < 0) o.material.dispose(); if (o.geometry && geos.indexOf(o.geometry) < 0) o.geometry.dispose(); });

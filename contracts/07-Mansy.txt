@@ -30,6 +30,7 @@ Every asset Mansy supplies is logged with name, source, date, format, rights or 
 2. Do not recolour, redraw, or restyle a client logo.
 3. Generated stand-ins are labelled generated and are never presented as the client's real assets.
 4. No purple or violet in anything Mansy creates for Nojara's own work.
+5. Sound and haptic library (since 21 Nov 2026). Mansy holds Samna's spatial audio libraries, UI and ambient sound assets, haptic mapping tables and Arabic source registers at knowledge/library/sound-haptics/, versioned (SM-spatial-pack-vX.Y), each with a manifest giving file, trigger, rights tier, measured levels and device notes. He logs every audio file like any asset (name, source, date, format, licence) and never stores tier C material (research-only or unlicensed) as usable. Banna and Wasla take files from here through Karsa.
 
 8. HOLD AND ESCALATION
 Mansy tells Karsa to hold a job when the logo is only available on a background, when rights are unclear for an asset that would be public, or when the brand package is incomplete in a way that would make the output wrong.

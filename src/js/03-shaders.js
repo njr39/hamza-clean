@@ -7,8 +7,10 @@
         "vec4 mv=modelViewMatrix*vec4(p,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);vW=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*mv;}",
       fragmentShader:"uniform float uTime,uA;uniform vec3 uRim,uBody,uTint;varying vec3 vN;varying vec3 vV;varying vec3 vW;void main(){"+
         "float fr=pow(1.-clamp(abs(dot(vN,vV)),0.,1.),3.);float wv=.5+.5*sin(uTime*.55);vec3 rim=mix(uBody,uRim,wv);"+
-        "float spec=pow(max(dot(reflect(-vV,vN),normalize(vec3(-.4,.8,.45))),0.),40.);"+
-        "vec3 c=uTint*.05+rim*fr*.75+vec3(.85,.93,1.)*spec*.35;float a=(.045+fr*.42+spec*.25)*uA;gl_FragColor=vec4(c,a);}"});
+        "vec3 rv=reflect(-vV,vN);float spec=pow(max(dot(rv,normalize(vec3(-.4,.8,.45))),0.),40.);"+
+        "float g1=smoothstep(.9965,.9990,dot(rv,normalize(vec3(.12,.93,.35))));float g2=smoothstep(.9955,.9985,dot(rv,normalize(vec3(-.62,-.55,.56))));float gl=(g1+g2*.8)*uA;"+   /* WS 21 Nov 2026, IMG_3616: two hard specular glints per shell */
+        "float edge=pow(1.-clamp(abs(dot(vN,vV)),0.,1.),2.2);"+
+        "vec3 c=uTint*.03+rim*(fr*.8+edge*.35)+vec3(.85,.93,1.)*spec*.2+vec3(.95,.98,1.)*gl*1.6;float a=(.03+fr*.5+edge*.12+spec*.12)*uA+gl*.9;gl_FragColor=vec4(c,clamp(a,0.,1.));}"});
     glassMats.push(m);return m;
   }
   function goldRim(r,rot){var pts=[];for(var i=0;i<=96;i++){var a=i/96*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r,0));}

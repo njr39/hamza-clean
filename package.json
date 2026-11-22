@@ -7,6 +7,7 @@
     "stub": "CEREBRO_STUB=1 node brain.mjs",
     "test": "node test.mjs",
     "test:grok": "node test-grok-agent.mjs",
+    "test:grok-brain": "node test-grok-brain.mjs",
     "test:eea": "npm run build && node test-eea.mjs",
     "share": "CEREBRO_SHARE=1 node brain.mjs",
     "online": "CEREBRO_ONLINE=1 node brain.mjs",

@@ -24,9 +24,17 @@
   function hzStorePut(l){try{var cut=Date.now()-HZDAY;l=l.filter(function(x){return x&&x.id&&Date.parse(x.at)>cut;}).slice(-300);localStorage.setItem(HZKEY,JSON.stringify(l));}catch(e){}}
   function hzKeep(m){var l=hzStoreAll();if(l.some(function(x){return x.id===m.id;}))return;l.push(m);hzStorePut(l);}
   function hzClock(at){var d=at?new Date(at):new Date();if(isNaN(d.getTime()))d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);}
-  // v1.5 Tarek, 21 Nov 2026: the name is همزة, never حمزة -- fixed in every line before it is drawn or kept
-  function hzName(x){return String(x==null?"":x).replace(/حمزة/g,"همزة").replace(/حمزه/g,"همزه");}
+  // v1.5 Tarek, 21 Nov 2026: the name is always written همزة. The other spelling (with the letter haa, U+062D) is written here only as
+  // escape codes, so this file never contains it, and it is replaced in every line before the line is drawn or kept.
+  function hzName(x){return String(x==null?"":x).replace(/\u062D\u0645\u0632\u0629/g,"همزة").replace(/\u062D\u0645\u0632\u0647/g,"همزه");}
   function hzAddLine(who,text,final,o){var t=$("hztx");o=o||{};text=hzName(text);
+    if(HZ.state!=="off"&&!o.hist&&!o.restore){
+      if(!final)return null;
+      var callId=o.id||hzNewId(),callAt=o.at||new Date().toISOString();
+      HZSEEN[callId]=1;HZRID[who+"|"+text]={id:callId,at:callAt,t:Date.now()};
+      if(who==="call")HZRID.call=HZRID[who+"|"+text];
+      return callId;
+    }
     if(who==="hamza"&&!final){if(!hzTent){hzTent=document.createElement("div");hzTent.className="ln hamza tent";hzTent.innerHTML="<b>"+L("HAMZA","همزة")+"</b><span></span>";t.append(hzTent);}hzTent.querySelector("span").textContent=text;hzScroll();return null;}
     var id=o.id||hzNewId(),at=o.at||new Date().toISOString();
     if(HZSEEN[id])return id;HZSEEN[id]=1;
@@ -42,23 +50,26 @@
     while(t.children.length>300)t.firstChild.remove();if(!o.hist)t.scrollTop=t.scrollHeight;return id;}
   // lines from the Mac's 24-hour history (sent when this screen connects): only the ones not already on screen are added, in time order
   function hzHistoryMerge(lines){var cut=Date.now()-HZDAY,n=0;(lines||[]).slice().sort(function(a,b){return Date.parse(a.at)-Date.parse(b.at);}).forEach(function(l){
-      if(!l||!l.id||HZSEEN[l.id]||!(Date.parse(l.at)>cut))return;hzAddLine(l.who,l.who==="call"?String(l.text).toUpperCase():l.text,true,{id:l.id,at:l.at,hist:true});n++;});
+      if(!l||l.voice||!l.id||HZSEEN[l.id]||!(Date.parse(l.at)>cut))return;hzAddLine(l.who,l.who==="call"?String(l.text).toUpperCase():l.text,true,{id:l.id,at:l.at,hist:true});n++;});
     if(n){var t=$("hztx");t.scrollTop=t.scrollHeight;}return n;}
   function hzAct(text){var d=document.createElement("div");d.className="act";d.textContent=text;$("hztx").append(d);hzScroll();}
   // v1.4 kept as a fallback for an older brain that does not echo ids: our own echo is recognised by its text for a few seconds
-  var HZECHO={};
+  var HZECHO={},HZPENDING=[];
+  function hzRelayFlush(){while(HZPENDING.length&&ws&&ws.readyState===1){try{ws.send(JSON.stringify(HZPENDING[0]));HZPENDING.shift();}catch(e){toast(L("Conversation history is waiting for the connection.","سجل المحادثة مستني الاتصال."));return;}}}
   function hzIsEcho(who,text){try{var k=who+"|"+text,t=HZECHO[k];if(t&&Date.now()-t<8000){delete HZECHO[k];return true;}}catch(e){}return false;}
   // the line we just drew keeps its id when it goes to the brain, so the echo (and the Mac's history) carry the same id
   function hzRelay(who,text,final){text=hzName(text);var r=HZRID[who+"|"+text]||(who==="call"?HZRID.call:null),id,at;
     if(r&&Date.now()-r.t<8000){id=r.id;at=r.at;}else{id=hzNewId();at=new Date().toISOString();}
     HZSEEN[id]=1;try{HZECHO[who+"|"+text]=Date.now();}catch(e){}
-    if(ws&&ws.readyState===1)try{ws.send(JSON.stringify({type:"hamza_line",who:who,text:text,final:final!==false,id:id,at:at}));}catch(e){}}
+    HZPENDING.push({type:"hamza_line",who:who,text:text,final:final!==false,id:id,at:at,voice:HZ.state!=="off"});
+    if((!ws||ws.readyState!==1)&&HZPENDING.length===1)toast(L("Conversation history will sync when the connection returns.","سجل المحادثة هيتزامن لما الاتصال يرجع."));
+    hzRelayFlush();}
   // the last 24 hours, drawn at once from this browser before the brain even answers
   (function(){try{var cut=Date.now()-HZDAY,l=hzStoreAll().filter(function(x){return x&&x.id&&Date.parse(x.at)>cut;}).sort(function(a,b){return Date.parse(a.at)-Date.parse(b.at);});
     l.forEach(function(x){hzAddLine(x.who,x.text,true,{id:x.id,at:x.at,restore:true,hist:true});});hzStorePut(l);var t=$("hztx");t.scrollTop=t.scrollHeight;}catch(e){}})();
   // v1.25 Hamza's widget: opened from the Hamza button in the dock. On a phone or iPad portrait it is a sheet, one sheet at a time.
   function hzIsSheet(){return innerWidth<=640||(innerWidth<=1100&&innerHeight>innerWidth);}
-  function hzShow(on){var w=$("hzw");w.classList.toggle("show",!!on);document.body.classList.toggle("hzopen",!!on);
+  function hzShow(on){if(on&&HZ.state!=="off")return;var w=$("hzw");w.classList.toggle("show",!!on);document.body.classList.toggle("hzopen",!!on);
     if(on&&innerWidth<=768){
       try{var eh=$("envph");if(eh)eh.classList.remove("show");}catch(e){}
       try{var ehud=$("envhud");if(ehud)ehud.classList.remove("show");}catch(e){}
@@ -70,6 +81,14 @@
       try{Object.keys(MW).forEach(function(k){MW[k].sheetOpen=false;});mwLayout();}catch(e){}
       try{var l=$("hqlaunch");if(l)l.classList.remove("open");}catch(e){}
       try{$("more").classList.remove("open");$("top").classList.remove("menu","expanded");document.body.classList.remove("showlog");}catch(e){}}}
+  function stageDismissSurfaces(){
+    closeCard();if(mode==="tour")stopTour();
+    refsOpen(false);envPhaseClose();
+    if(typeof HQ!=="undefined"&&HQ.st)Object.keys(HQ.st).forEach(function(k){if(HQ.st[k].open)hqClose(k);});
+    if(typeof WSH!=="undefined"&&WSH.on){wsChatClose();wsK(false);WSH.bmin=true;wsBRender(true);}
+    if(window.WsMobile&&window.WsMobile.isOpen())window.WsMobile.close();
+    if(typeof WSEC!=="undefined"&&WSEC)WSEC.sel=null;
+  }
   $("hzx").onclick=function(){hzShow(false);};
 
   // --- mute ---
@@ -92,8 +111,8 @@
   var hzHandT=0;
   function screenOf(code){if(!GL_OK||!camera)return null;var v=new THREE.Vector3();
     if(code&&nodes[code]&&nodes[code].group)nodes[code].group.getWorldPosition(v);else if(coreGroup)coreGroup.getWorldPosition(v);else return null;
-    v.project(camera);if(v.z>1)return null;return {x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight};}
-  function hzHand(code,label){if(true){var p0=screenOf(code)||{x:innerWidth/2,y:innerHeight/2};hzHandAt(p0.x,p0.y,label,"point");if(code&&nodes[code]){ripple(code);packet(code,false);}return;}   // v1.26 Tarek's glove
+    v.project(camera);if(v.z>1)return null;var r=$("gl").getBoundingClientRect();return {x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height};}
+  function hzHand(code,label){if(true){var p0=screenOf(code)||{x:innerWidth/2,y:innerHeight/2};hzHandAt(p0.x,p0.y,label,"point",function(){return screenOf(code);});if(code&&nodes[code]){ripple(code);packet(code,false);}return;}   // v1.26 Tarek's glove
     var h=$("hzhand"),p=screenOf(code)||{x:innerWidth/2,y:innerHeight/2};
     if(!h.classList.contains("show")){var b=($("hzw").classList.contains("show")?$("hz"):$("hzopen")).getBoundingClientRect();h.style.transition="none";h.style.transform="translate("+(b.left)+"px,"+(b.top-40)+"px) rotate(-8deg)";h.offsetWidth;h.style.transition="";}
     // fingertip of the pointing render sits about 40% across, 4% down
@@ -104,12 +123,14 @@
   var ACT={status:"checking the status",list_waiting:"checking what waits for you",agents:"reading the team",give_task:"giving a task",ask_agent:"asking",roll_call:"calling the roll",
     prepare_approval:"preparing your approval",confirm_approval:"approving",send_back:"sending it back",propose_change:"proposing a change",prepare_change:"preparing the change",confirm_change:"making it live",round_up:"rounding up"};
   function onHamzaAct(e){var who=e.code&&nodes[e.code]?nodes[e.code].agent.name:"";var lab=(LANG==="ar"?(ACT_AR[e.tool]||e.tool):(ACT[e.tool]||e.tool))+(who?" · "+who:"");
-    hzAct(L("Hamza: ","همزة: ")+lab+(e.text?" — "+e.text:""));hzHand(e.code,lab);try{orbBump(ORB_READ[e.tool]?"read":"do",3200,lab);}catch(_){}if(e.code&&(e.tool==="give_task"||e.tool==="ask_agent")&&mode!=="tour"&&innerWidth>640)openCard(e.code,"focus");}
+    if(HZ.state==="off")hzAct(L("Hamza: ","همزة: ")+lab+(e.text?" — "+e.text:""));hzHand(e.code,lab);try{orbBump(ORB_READ[e.tool]?"read":"do",3200,lab);}catch(_){} }
 
   // --- Hamza can drive the stage (ElevenLabs client tool "stage_show") ---
   function findCode(q){q=String(q||"").trim().toLowerCase();if(!q)return null;var a=agents.find(function(x){return x.code.toLowerCase()===q||x.name.toLowerCase()===q||x.name.toLowerCase().indexOf(q)===0;});return a?a.code:null;}
   function stageShow(p){p=p||{};var act=String(p.action||""),code=findCode(p.agent);try{orbBump("move",2800,act.replace(/_/g," "));}catch(_){}
     if(act==="set_scene"||act==="scene"||act==="switch_scene"||p.scene)return (window.HamzaScene&&HamzaScene.say)?HamzaScene.say(p.scene||p.id||p.name||p.target||p.item):"The scene switcher is not loaded.";   // v1.47
+    if(act==="usage_card"||act==="usage")return window.__hamza.usageCard(p);
+    if(act==="env_ui"||act==="world_card")return wsecVoice(p);   // v1.51 (Wasla): voice reach for the world cards
     if(act==="focus_agent"){if(!code)return "No agent called "+p.agent;focus(code);hzHand(code,"showing "+nodes[code].agent.name);return "Showing "+nodes[code].agent.name+" on the stage.";}
     if(act==="close"){closeCard();goFree();$("dock").classList.add("off");try{mwFsClose();}catch(_){}try{Object.keys(HQ.st).forEach(function(k){hqClose(k);});}catch(_){}hzHand(null,"");return "Closed. The stage is clear.";}
     if(act==="widget"||act==="panel")return hamzaWidget(p.widget||p.panel,p.op,p.item);

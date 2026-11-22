@@ -42,7 +42,7 @@
       var bnRH=bnRouteHue(e,subs);
       // v1.5 Tarek, 21 Nov 2026: outer routes are atmospheric depth in frosted cobalt (#7DB4FF) / ice-cyan (#8CE6FF), never stark white. The EA Awards route was
       // violet (0xb79aff), which the locked palette bans: it keeps its own colour, now ice-cyan, so it still reads apart from the cobalt routes.
-      if(e.id==="eea-awards")bnRH={hue:0x8ce6ff,code:bnRH.code};
+      if(e.id==="eea-awards"||e.id==="eea-awards-sphere")bnRH={hue:0x8ce6ff,code:bnRH.code};
       else bnRH={hue:0x7db4ff,code:bnRH.code};   // #6CA8FF is "royal blue" to the palette gate (scripts/ui-guard.mjs); #7DB4FF is the same hue, just lighter   // v1.49 (Banna, 19 Nov 2026, Tarek's live prompt): routes share the Hamza filament except worlds with a declared palette
       routeMesh=bnFibreMesh(curve,.06,bnRH.hue);bnTetherState(routeMesh.material,"idle",bnRH.hue);routeMesh.material.uniforms.uCount.value=2;routeMesh.material.uniforms.uDim.value=.7;
       routeMesh.material.uniforms.uPulseColor.value.setHex(0x8ce6ff);routeMesh.material.uniforms.uGain.value=1.15;routeMesh.material.uniforms.uCap.value=.78;routeMesh.userData.bnSp={p:new THREE.Vector3(),v:new THREE.Vector3(),e:new THREE.Vector3(),ev:new THREE.Vector3()};

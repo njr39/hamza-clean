@@ -33,7 +33,14 @@ function envExtras(e) {
   const id = String(e.id || "").replace(/[^a-z0-9-]/gi, ""); if (!id) return e;
   const out = { ...e }, js = path.join(ENV_DIR, id + ".js"), wf = path.join(ENV_DIR, id + ".workflow.json");
   try { if (existsSync(js)) out.scene = `vendor/env/${id}.js?v=${Math.round(statSync(js).mtimeMs)}`; } catch {}
-  try { if (existsSync(wf)) { const j = JSON.parse(readFileSync(wf, "utf8")); const steps = Array.isArray(j) ? j : j.steps; if (!Array.isArray(j) && j.orchestrator) { out.orchestrator = clip(j.orchestrator, 8); out.orchestratorNote = clip(j.orchestrator_note || "", 400); } if (Array.isArray(steps)) out.workflow = steps.slice(0, 16).map((s) => typeof s === "string" ? { title: clip(s, 80) } : { title: clip(s.title || s.name || "", 80), detail: clip(s.detail || s.does || "", 200), agent: clip(s.agent || "", 40), code: /^[A-Z]{2}$/.test(String(s.code || "")) ? s.code : null, gate: s.gate === "approval" ? "approval" : null }); } } catch {}
+  try { if (existsSync(wf)) { const j = JSON.parse(readFileSync(wf, "utf8")); const steps = Array.isArray(j) ? j : j.steps; if (!Array.isArray(j) && j.orchestrator) { out.orchestrator = clip(j.orchestrator, 8); out.orchestratorNote = clip(j.orchestrator_note || "", 400); } if (Array.isArray(steps)) out.workflow = steps.slice(0, 16).map((s) => typeof s === "string" ? { title: clip(s, 80) } : { title: clip(s.title || s.name || "", 80), detail: clip(s.detail || s.does || "", 200), agent: clip(s.agent || "", 40), code: /^[A-Z]{2}$/.test(String(s.code || "")) ? s.code : null, gate: s.gate === "approval" ? "approval" : null });
+    // v1.5 21 Nov 2026: a world can carry its phases, procedures and scoped alias agents (UNMADE Sphere): the brain serves them to Hamza
+    if (!Array.isArray(j)) { if (Array.isArray(j.phases)) out.phases = j.phases.slice(0, 8).map((x) => clip(x, 40));
+      if (Array.isArray(j.procedures)) out.procedures = j.procedures.slice(0, 12).map((pr) => ({ number: pr.number, name: clip(pr.name, 60), steps: (pr.steps || []).slice(0, 8).map((x) => clip(x, 220)) }));
+      // v1.7 21 Nov 2026: asset clearance status and the role-map note reach Hamza, so he never claims a portrait or model that is not cleared (EEA Awards Sphere)
+      if (j.assets && typeof j.assets === "object") out.assets = Object.fromEntries(Object.entries(j.assets).slice(0, 8).map(([k, v]) => [clip(k, 40), clip(v, 220)]));
+      if (j.agent_map_note) out.agentMapNote = clip(j.agent_map_note, 400);
+      if (Array.isArray(j.aliases)) out.aliases = j.aliases.slice(0, 40).map((a) => ({ code: clip(a.code, 4), name: clip(a.name, 40), alias_of: clip(a.alias_of || a.code, 4), role: clip(a.role, 200), steps: (a.steps || []).slice(0, 16) })); } } } catch {}
   return out;
 }
 export function loadWorld() {
@@ -332,7 +339,7 @@ export function makeHamza(ctx) {
       const n = Math.max(0, Number(part) || 0), size = 12000; const chunk = prd.text.slice(n * size, (n + 1) * size);
       return { name: prd.name, handed_to_karsa: prd.handed, part: n, parts: Math.ceil(prd.text.length / size), text: chunk }; },
     list_waiting: () => ({ waiting: waitingList(), changes: [...proposals.values()].filter((p) => p.status === "waiting").map((p) => ({ id: p.id, title: p.title, plan: p.plan || "being prepared" })) }),
-    agents: () => ({ agents: ctx.roster.agents.map((a) => `${a.code} ${a.name}: ${a.role}`), subagents: loadWorld().subagents.map((s) => `${s.code} ${s.name} (from ${s.parent}${s.env ? `, ${s.env}` : ""}): ${clip(s.role, 100)}`), environments: loadWorld().environments.map((e) => `${e.name} (${e.shape}, ${e.palette})`), skin: loadWorld().skin }),
+    agents: () => ({ agents: ctx.roster.agents.map((a) => `${a.code} ${a.name}: ${a.role}`), subagents: loadWorld().subagents.map((s) => `${s.code} ${s.name} (from ${s.parent}${s.env ? `, ${s.env}` : ""}): ${clip(s.role, 100)}`), environments: loadWorld().environments.map((e) => `${e.name} [${e.id}] (${e.shape || "sphere"}, ${e.palette})${e.workflow ? `, ${e.workflow.length} steps` : ""}${e.procedures ? `, ${e.procedures.length} procedures` : ""}${e.aliases ? `, ${e.aliases.length} alias agents scoped here` : ""}`), skin: loadWorld().skin }),
     give_task: ({ task, agent, email_to, client, project, _channel }) => {
       task = String(task || "").trim(); if (!task) return { error: "The task is empty" };
       const wa = _channel === "whatsapp"; if (wa) task += "\nSent by Tarek on WhatsApp.";
@@ -340,6 +347,11 @@ export function makeHamza(ctx) {
       if (client) task += `\nClient: ${client}`; if (email_to) task += `\nEmail to: ${[].concat(email_to).join(", ")}`;
       const sub = agent ? subBy(agent) : null, a = agent ? (sub ? ctx.roster.agents.find((x) => x.code === sub.parent) : agentBy(agent)) : null;
       if (agent && !a) return { error: `No agent called ${agent}. Ask for the agents list.` };
+      // v1.6 Tarek, 21 Nov 2026: "give it to Karsa" is a brief, never a Karsa -> Grandy worker job. As a worker Karsa only wrote a plan
+      // nobody started (the three-environment build at 09:10 and 09:20). As a brief he plans, his dispatch tool starts the agents,
+      // and if he only writes the plan the brain starts it from his lines.
+      if (a && a.code === "KR" && !sub) { ctx.logHamza?.(`Hamza gave Karsa this brief: ${task}`); ctx.runBrief({ task, project: project || null, client: client || null });
+        return { started: "brief", say: "Karsa has it as a brief: he plans it and the agents he picks start right away, with Grandy auditing at the end." }; }
       const prd = ctx.intake && ctx.intake.current();
       if (!a && prd && !prd.handed) {
         // the attached PRD goes to Karsa with Tarek's answers from the call
@@ -399,6 +411,11 @@ export function makeHamza(ctx) {
       const sub = agent ? subBy(agent) : null, a = agent ? (sub ? ctx.roster.agents.find((x) => x.code === sub.parent) : agentBy(agent)) : null;
       if (!a) return { error: `No agent called ${agent}. Ask for the agents list.` };
       const summary = String(task_summary || "").trim(); if (!summary) return { error: "Say what the task is, in one or two sentences." };
+      if (a.code === "KR" && !sub) {   // v1.6 a job for Karsa is a brief: he plans and dispatches (see give_task)
+        const L = (k, xs) => { xs = [].concat(xs || []).filter(Boolean); return xs.length ? `\n${k}:\n` + xs.map((x) => `- ${x}`).join("\n") : ""; };
+        const brief = summary + L("Done criteria", done_criteria) + L("Locked elements (do not change)", locked_elements) + L("Labelled assumptions", assumptions);
+        ctx.logHamza?.(`Hamza gave Karsa this brief (with a contract record): ${brief}`); ctx.runBrief({ task: brief });
+        return { started: "brief", say: "Karsa has it as a brief with the contract record: he plans it and dispatches the agents right away; Grandy audits at the end." }; }
       const doneList = [].concat(done_criteria || []).filter(Boolean), lockedList = [].concat(locked_elements || []).filter(Boolean), assumeList = [].concat(assumptions || []).filter(Boolean);
       if (!doneList.length) return { error: "Done criteria are required -- Grandy sends this back without them. Say what counts as finished, as one or more exact, checkable lines." };
       if (!lockedList.length) return { error: "Locked elements are required -- say what must NOT change (palette, fonts, the four master spheres, the approval rule, etc.)." };
