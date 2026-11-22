@@ -1,13 +1,14 @@
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync, readdirSync, readFileSync, rmSync, existsSync } from "node:fs";
 import WebSocket from "ws";
+import { protectReceipts } from "./test-safe.mjs";
 
 const PORT = 8798, DIR = "/tmp/fake-drive";
 rmSync(DIR, { recursive: true, force: true }); mkdirSync(DIR, { recursive: true });
 writeFileSync(`${DIR}/HAMZA brief.txt`, "HAMZA brief: intent to reviewable system package.");
 writeFileSync(`${DIR}/HAMZA financial model.txt`, "Base case figures live here.");
 writeFileSync(`${DIR}/Other notes.txt`, "Unrelated.");
-rmSync("receipts", { recursive: true, force: true });
+protectReceipts();   // 22 Nov 2026: never delete the real receipts (see test-safe.mjs)
 
 const brain = spawn("node", ["brain.mjs"], { env: { ...process.env, CEREBRO_STUB: "1", PORT: String(PORT), CEREBRO_DRIVE_STUB_DIR: DIR } });
 const results = [];

@@ -3,6 +3,7 @@ import { spawn, execSync } from "node:child_process";
 import { mkdirSync, writeFileSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync } from "node:fs";
 import path from "node:path";
 import WebSocket from "ws";
+import { protectReceipts } from "./test-safe.mjs";
 import { findDriveRoot } from "./drive-local.mjs";
 
 const PORT = 8796, HOME = "/tmp/fake-home", ROOT = `${HOME}/Library/CloudStorage/GoogleDrive-39@nojara.com`;
@@ -23,7 +24,7 @@ writeFileSync(`${MY}/Wonder brief.pdf`, "%PDF-1.4 fake");
 
 const snapshot = () => execSync(`cd "${ROOT}" && find . -type f -o -type l | sort | xargs -I{} sh -c 'echo {}; cat "{}" 2>/dev/null | md5sum'`).toString();
 const before = snapshot();
-rmSync("receipts", { recursive: true, force: true });
+protectReceipts();   // 22 Nov 2026: never delete the real receipts (see test-safe.mjs)
 
 const results = [];
 const check = (n, ok) => { results.push(!!ok); console.log(`${ok ? "PASS" : "FAIL"}  ${n}`); };
