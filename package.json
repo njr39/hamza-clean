@@ -20,6 +20,7 @@
     "gcal-setup": "node gcal-setup.mjs",
     "whatsapp-owner": "node whatsapp-owner.mjs",
     "ui-guard": "node scripts/ui-guard.mjs all",
+    "copy-guard": "node scripts/copy-guard.mjs",
     "whatsapp-guest": "node whatsapp-guest.mjs",
     "access-codes": "node scripts/access-codes.mjs"
   },
