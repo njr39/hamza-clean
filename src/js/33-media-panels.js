@@ -81,8 +81,8 @@
   function mpChips(){var l=document.getElementById("mpl");if(!l)return;MPDEF.forEach(function(d){var b=l.querySelector('[data-p="'+d.id+'"]'),p=MP[d.id];if(!b||!p)return;
     b.classList.toggle("on",p.open);b.classList.toggle("top",p.open&&MP.__top===d.id);b.setAttribute("aria-pressed",p.open?"true":"false");});
     var n=MPDEF.filter(function(d){return MP[d.id]&&MP[d.id].open;}).length,c=l.querySelector(".mplt em");if(c)c.textContent=n?String(n):"";}
-  function mpLauncher(){var l=document.createElement("div");l.id="mpl";l.setAttribute("role","group");l.setAttribute("aria-label","Media Panels");
-    l.innerHTML='<button type="button" class="mplt" aria-expanded="false" aria-haspopup="true">'+mpSvg(MPIC.grid)+'<span>Media Panels</span><em></em></button><div class="mplc" role="group"></div>';
+  function mpLauncher(){var l=document.createElement("div");l.id="mpl";l.setAttribute("role","group");l.setAttribute("aria-label","Channels");
+    l.innerHTML='<button type="button" class="mplt" aria-expanded="false" aria-haspopup="true">'+mpSvg(MPIC.grid)+'<span>Channels</span><em></em></button><div class="mplc" role="group"></div>';
     var c=l.querySelector(".mplc");MPDEF.forEach(function(d){var b=document.createElement("button");b.type="button";b.setAttribute("data-p",d.id);b.textContent=d.ch;
       b.title=L("Open, raise or hide ","افتح أو قدّم أو اخفي ")+d.ch;
       b.onclick=function(){mpBuzz();var p=MP[d.id];if(!p)return;if(!p.open)mpOpen(d.id,true);else if(MP.__top!==d.id)mpFront(p);else mpOpen(d.id,false);};c.append(b);});
