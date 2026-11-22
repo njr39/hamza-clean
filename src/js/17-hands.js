@@ -55,7 +55,7 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     if(!gloves)return; if(!HANDS&&!handList.length&&hst.cx==null&&!hst.hold&&!hst.p)return;
     var hs=handList||[];gloves.draw([],handVideo,T);$("handsb").classList.toggle("track",hs.length>0);var cur=$("hcursor");
     if(!hs.length){cur.style.display="none";endPinch(false);hst.hold=null;hst.cx=null;hst.raw=null;hst.palm=[];gest("");return;}
-    cancelCameraWarp("hand-gesture");quietT=0;interactT=0;document.body.classList.remove("quiet");if(mode==="tour")stopTour();
+    cancelCameraWarp("hand-gesture");try{srUser();}catch(_){}quietT=0;interactT=0;document.body.classList.remove("quiet");if(mode==="tour")stopTour();
     var A=hs[0],raw=A.g.name;if(hst.p&&A.g.pinch<.48&&raw!=="open")raw="pinch";var name=stab[0].push(raw,NOW),c=gloves.toScreen(A.g.cursor),rigTip=typeof bnGloveTip==="function"&&bnGloveTip(0);if(rigTip)c=rigTip;else if(CRB){var tp0=CRB.tip(0);if(tp0)c=tp0;}if(name!==hst.last){hst.last=name;hst.since=NOW;}
     var sm=rigTip?c:handSmooth(hst.cx==null?null:{x:hst.cx,y:hst.cy},c,hst.raw);hst.raw={x:c.x,y:c.y};hst.cx=sm.x;hst.cy=sm.y;var x=hst.cx,y=hst.cy;
     cur.style.display="block";cur.style.left=x+"px";cur.style.top=y+"px";cur.classList.toggle("pinch",name==="pinch");

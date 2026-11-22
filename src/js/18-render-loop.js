@@ -28,10 +28,10 @@
     if(fn&&fn.group){
       var P=new THREE.Vector3();fn.group.getWorldPosition(P);var d=P.clone().normalize(),up=new THREE.Vector3(0,1,0),
           rt=new THREE.Vector3().crossVectors(d,up);if(rt.lengthSq()<.01)rt.set(1,0,0);rt.normalize();
-      var dist=mode==="tour"?(narrow?17:20):(narrow?16:13);want.copy(P).addScaledVector(d,dist).addScaledVector(up,mode==="tour"?3.2:(narrow?4:2.2));
+      var dist=(mode==="tour"?(narrow?17:20):(narrow?16:13))*(mode==="focus"?SR_FZ:1);want.copy(P).addScaledVector(d,dist).addScaledVector(up,mode==="tour"?3.2:(narrow?4:2.2));
       look.copy(P);if(narrow)look.addScaledVector(up,-5.2);else look.addScaledVector(rt,mode==="tour"?-3.1:-4.6);
     }else if(fc==="KR"){
-      var r0=baseRadius()*.62;want.set(r0*Math.sin(1.15)*Math.cos(cam.tTheta),r0*Math.cos(1.15),r0*Math.sin(1.15)*Math.sin(cam.tTheta));
+      var r0=baseRadius()*.62*(mode==="focus"?SR_FZ:1);want.set(r0*Math.sin(1.15)*Math.cos(cam.tTheta),r0*Math.cos(1.15),r0*Math.sin(1.15)*Math.sin(cam.tTheta));
       if(narrow)look.set(0,-2.4,0);else{var rt2=new THREE.Vector3().crossVectors(want.clone().normalize(),new THREE.Vector3(0,1,0)).normalize();look.copy(rt2).multiplyScalar(-3.2);}
     }else{
       want.set(cam.tRadius*Math.sin(cam.tPhi)*Math.cos(cam.tTheta),cam.tRadius*Math.cos(cam.tPhi),cam.tRadius*Math.sin(cam.tPhi)*Math.sin(cam.tTheta));
@@ -49,7 +49,7 @@
     if(mode!=="free"&&!REDUCED){camLook.x+=Math.sin(T*.61)*.012;camLook.y+=Math.sin(T*.83+1.3)*.01;}   // handheld drift
     var FM=null;try{FM=envFilmApply(Math.min(real,.1));}catch(_){FM=null;}
     if(FM){camPos.copy(FM.pos);camLook.copy(FM.look);["x","y","z"].forEach(function(k){camVel[k]=0;lookVel[k]=0;});}   // v1.27 an environment's camera film
-    camera.position.copy(camPos);camera.lookAt(camLook);if(HZROLL)camera.rotateZ(HZROLL);if(FM&&FM.roll)camera.rotateZ(FM.roll);camera.updateMatrixWorld();   // v1.26 Hamza's dutch angle
+    camera.position.copy(camPos);camera.lookAt(camLook);try{srFrame(want,look,warpActive,FM);}catch(_){}if(HZROLL)camera.rotateZ(HZROLL);if(FM&&FM.roll)camera.rotateZ(FM.roll);camera.updateMatrixWorld();   // v1.26 Hamza's dutch angle
     // lens: wide when free, normal on focus, long lens on the tour
     var tf=(FM&&FM.fov)||HZLENS||(mode==="tour"&&tourPhase!=="overview"?19:mode==="focus"?30:46);/* v1.26 a lens Hamza chose holds */tf+=cameraWarpFovEnvelope*CAMERA_WARP_FOV_BOOST;if(Math.abs(camera.fov-tf)>.01){camera.fov+=(tf-camera.fov)*Math.min(1,real*1.6);camera.updateProjectionMatrix();}
     updateCameraWarpTelemetry(real);

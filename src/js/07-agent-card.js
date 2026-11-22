@@ -80,7 +80,7 @@
     var m=new THREE.Mesh(new THREE.RingGeometry(.6,.68,48),new THREE.MeshBasicMaterial({color:COL.core,transparent:true,opacity:.9,side:THREE.DoubleSide}));
     n.group.getWorldPosition(m.position);m.lookAt(camera.position);scene.add(m);ripples.push({m:m,t:0});
   }
-  function focus(code){ if(mode==="tour")stopTour(); openCard(code,"focus"); warpToAgent(code,false); }
+  function focus(code){ if(mode==="tour")stopTour(); if(focusCode!==code)SR_FZ=1; openCard(code,"focus"); warpToAgent(code,false); }
   function startTour(){
     if(REDUCED||tourStarted)return;
     tourOrder=Object.keys(nodes).filter(function(k){return k!=="KR"&&nodes[k]&&nodes[k].group;});
