@@ -390,7 +390,7 @@ async function publicApi(req, res, url, route) {
 }
 const STATIC_TYPES = { ".otf": "font/otf", ".woff2": "font/woff2", ".ttf": "font/ttf", ".pdf": "application/pdf", ".png": "image/png", ".webp": "image/webp", ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css; charset=utf-8", ".mjs": "text/javascript", ".wasm": "application/wasm",
                        ".task": "application/octet-stream", ".txt": "text/plain; charset=utf-8", ".map": "application/json", ".mp4": "video/mp4",
-                       ".json": "application/json", ".glb": "model/gltf-binary", ".gltf": "model/gltf+json", ".bin": "application/octet-stream", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+                       ".json": "application/json", ".glb": "model/gltf-binary", ".gltf": "model/gltf+json", ".bin": "application/octet-stream", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif",
                        ".svg": "image/svg+xml", ".stl": "model/stl", ".obj": "text/plain; charset=utf-8", ".mtl": "text/plain; charset=utf-8", ".hdr": "application/octet-stream", ".ktx2": "image/ktx2" };
 const HERE = realpathSync(".");
 function staticResponse(url) {

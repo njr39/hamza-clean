@@ -315,6 +315,14 @@ html body .mw .mwh .tt b[dir="rtl"]{font-family:"GE","Vonca",sans-serif;letter-s
 #envph .pr .tx{flex:1;min-width:0}#envph .pr b{display:block;font-size:13px}#envph .pr small{display:block;color:var(--hz-dim);font-size:11px;margin:2px 0 6px}
 #envph .pr p{margin:0 0 8px;font-size:12px;line-height:1.45;color:var(--hz-text)}
 #envph .hqbtn{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--hz-cobalt);background:rgba(58,111,176,.28);color:#fff;font:inherit;font-size:12px;cursor:pointer}
+#envph .envrefs,#envph .envquestions{margin:10px 0;padding:10px;border:1px solid var(--hz-line);border-radius:12px}
+#envph .envrefs summary,#envph .envquestions summary{cursor:pointer;line-height:1.4}
+#envph .envrefs p,#envph .envquestions p,#envph .envquestions li{font-size:12px;line-height:1.5;color:var(--hz-dim)}
+#envph .envquestions ol{padding-inline-start:24px}
+#envph .envworkflowlabel{margin:8px 0;color:var(--hz-dim);font-size:12px}
+#envph .envrefgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
+#envph .envrefgrid a{min-width:0;color:var(--hz-text);font-size:11px;overflow-wrap:anywhere}
+#envph .envrefgrid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
 @media (max-width:640px){#envph.mw{right:16px;left:16px;width:auto;top:auto;bottom:var(--sheet-bottom,calc(68px + var(--hz-safe-bottom)));max-height:min(46dvh,var(--sheet-max,46dvh))}}
 /* v1.26 the HAMZA wordmark sits lower so it clears notches, browser bars and the Wix header on every screen */
 html.look-glass body #brand,html body #brand{top:calc(max(env(safe-area-inset-top),0px) + 26px)!important}

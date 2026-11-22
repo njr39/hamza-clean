@@ -116,8 +116,51 @@
     st.textContent=cp?(cp.done+" / "+cp.total+L(" done"," خلص")+(cur?" · "+cur.name+(cur.state==="asking"?L(" needs you"," محتاجك"):L(" working"," شغال")):"")):L("No brief running here yet","مفيش brief شغال هنا لسه");
     if(fill){fill.style.width=pct+"%";bar.setAttribute("aria-valuenow",pct);bar.classList.toggle("ask",!!cur&&cur.state==="asking");}}
   setInterval(function(){try{envHudTick();}catch(_){}},1000);
-  function envPhaseClose(){var el=$("envph");if(el)el.classList.remove("show");}
+  var ENVREFREQ=0;
+  var UNMADE_QUESTIONS=[
+    ["What do you already have?","ما المتوفر لديك بالفعل؟"],
+    ["What are we creating this campaign for?","ما العلامة أو المنتج الذي ننشئ هذه الحملة له؟"],
+    ["What should this campaign achieve?","ما الذي يجب أن تحققه هذه الحملة؟"],
+    ["Who should this speak to?","من الجمهور الذي يجب أن تخاطبه؟"],
+    ["What should people understand or remember?","ما الذي تريد أن يفهمه الناس أو يتذكروه؟"],
+    ["What kind of campaign world should we build?","ما نوع العالم الذي تريد بناءه للحملة؟"],
+    ["Which creative energy feels right?","ما الطابع الإبداعي المناسب؟"],
+    ["How should the story be told?","كيف ينبغي أن تُروى القصة؟"],
+    ["How should the film look and move?","كيف ينبغي أن يبدو الفيلم ويتحرك؟"],
+    ["Choose the visual feel.","اختر الإحساس البصري."],
+    ["What should appear in the world?","ما الذي ينبغي أن يظهر في العالم؟"],
+    ["Who should appear in the campaign?","من ينبغي أن يظهر في الحملة؟"],
+    ["How should the people feel visually?","كيف تريد أن يبدو الأشخاص بصرياً؟"],
+    ["What environment should the campaign live in?","ما البيئة المناسبة للحملة؟"],
+    ["Choose your brand look.","اختر الشكل البصري لعلامتك."],
+    ["What do you want to receive?","ما المخرجات التي تريد استلامها؟"],
+    ["When do you need the first concept?","متى تحتاج إلى التصور الأول؟"]
+  ];
+  function envPhaseClose(){ENVREFREQ++;var el=$("envph");if(el)el.classList.remove("show");}
+  function envReferences(el,en,nums,request){
+    if(!((en.id==="unmade"&&nums.indexOf(6)>=0)||(en.id==="elgenerator"&&nums.indexOf(5)>=0)))return;
+    var box=document.createElement("details");box.className="envrefs";
+    var sum=document.createElement("summary");sum.textContent=L("Reference library · unreviewed candidates","مكتبة المراجع · مرشحات غير مراجعة");box.append(sum);
+    var content=document.createElement("div");box.append(content);el.querySelector(".mwbody").append(box);
+    var loaded=false;
+    box.addEventListener("toggle",function(){if(!box.open||loaded)return;loaded=true;content.textContent=L("Loading references…","جارٍ تحميل المراجع…");
+      fetch(BASE+"/vendor/env/unmade-images.manifest.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(data){
+        if(request!==ENVREFREQ)return;
+        if(!data||!Array.isArray(data.assets))throw new Error("Invalid manifest");
+        var matches=data.assets.filter(function(a){return Array.isArray(a.targets)&&a.targets.some(function(t){return t.environment===en.id&&nums.indexOf(t.step)>=0;});});
+        content.textContent="";var note=document.createElement("p");note.textContent=L("Candidates only; not approved or assigned to a creative use.","مرشحات فقط؛ لم تُعتمد أو تُخصص لاستخدام إبداعي.");content.append(note);
+        if(!matches.length){note.textContent=L("No references are mapped to this node.","لا توجد مراجع مرتبطة بهذه العقدة.");return;}
+        var grid=document.createElement("div");grid.className="envrefgrid";content.append(grid);
+        matches.forEach(function(a){if(typeof a.url!=="string"||a.url.indexOf("/vendor/env/unmade-images/")!==0)return;
+          var link=document.createElement("a");link.href=BASE+a.url;link.target="_blank";link.rel="noopener noreferrer";
+          var img=document.createElement("img");img.loading="lazy";img.alt="";
+          var label=document.createElement("span");label.textContent=a.label||a.filename;img.onerror=function(){img.remove();label.textContent=a.filename+" · "+L("unavailable; run the library sync","غير متاحة؛ شغّل مزامنة المكتبة");};img.src=BASE+a.url;link.append(img,label);grid.append(link);
+        });
+      }).catch(function(err){if(request!==ENVREFREQ)return;loaded=false;content.textContent=L("Reference library unavailable: ","مكتبة المراجع غير متاحة: ")+err.message;});
+    });
+  }
   function envPhaseOpen(en,ph){var el=envEl("envph","mw hq"),cp=ENVCP[en.id||en.name],wf=en.workflow||[],m=ph.meta||{};
+    var refRequest=++ENVREFREQ;
     var word={done:L("Done","خلص"),working:L("Working","شغال"),asking:L("Needs you","محتاجك"),stopped:L("Stopped","وقف"),next:L("Next","الجاي")};
     var rows=ph.nums.map(function(n){var w=wf[n-1]||{},s=cp&&cp.steps?cp.steps[n-1]:null,state=s?s.state:"next";
       return '<div class="pr k-'+state+'"><div class="th">'+(s&&s.thumb?'<img alt="" src="'+hqE(withT(BASE+s.thumb))+'">':'<i>'+n+'</i>')+'</div><div class="tx"><b>'+hqE(w.title||("Step "+n))+'</b><small>'+hqE((w.agent?w.agent+" · ":"")+word[state])+'</small>'+
@@ -128,6 +171,13 @@
     el.querySelector(".tt b").textContent=m.title||en.name;el.querySelector(".sub").textContent=en.name+" · "+pct+"%";
     el.querySelector(".x").onclick=envPhaseClose;
     el.querySelectorAll(".op").forEach(function(b){b.onclick=function(){hqOpen("viewer",{file:{name:(m.title||"output")+".pdf",url:b.getAttribute("data-pdf")},project:(cp&&cp.project)||en.name},"tarek");};});
+    if(en.id==="elgenerator"&&ph.nums.length===1){var n=ph.nums[0],stage=n===1?L("Raw input & brief","المدخلات الأولية والموجز"):n===2?L("Structured synthesis","الخلاصة المنظمة"):n>=3&&n<=8?L("Node reference mapping","ربط المراجع بالعقد"):L("Generation & review","الإنتاج والمراجعة");
+      var label=document.createElement("p");label.className="envworkflowlabel";label.textContent=L("39 OS workflow: ","مسار 39 OS: ")+stage;el.querySelector(".mwbody").insertBefore(label,el.querySelector(".envrows"));}
+    if(en.id==="unmade"&&ph.nums.indexOf(2)>=0){var q=document.createElement("details");q.className="envquestions";
+      var qs=document.createElement("summary");qs.textContent=L("17 intake questions · draft","أسئلة البداية الـ١٧ · مسودة");q.append(qs);
+      var qnote=document.createElement("p");qnote.textContent=L("Atlas wording; not yet compared with the SOP. Arabic is a proposed translation. Answers are not collected here.","نص الأطلس لم يُقارن بعد بإجراءات العمل. الترجمة العربية مقترحة. لا تُجمع الإجابات هنا.");q.append(qnote);
+      var list=document.createElement("ol");UNMADE_QUESTIONS.forEach(function(item,i){var li=document.createElement("li");li.textContent="UB"+String(i).padStart(2,"0")+" · "+L(item[0],item[1]);list.append(li);});q.append(list);el.querySelector(".mwbody").append(q);}
+    envReferences(el,en,ph.nums,refRequest);
     el.classList.add("show");}
   try{Object.assign(window.__hamza,{envPickAt:envPickAt,envPicked:envPicked,envPhaseOpen:function(id,n){var en=hzEnvList().find(function(x){return (x.id||x.name)===id;});if(en)envPhaseOpen(en,{nums:[].concat(n),meta:{}});},orbLeave:function(){hzOrbLeave();},playFilm:function(){return HZORB?envFilmStart(HZORB.id):false;},filmOn:function(){return !!ENVFILM;},envScreen:function(){return hzEnvList().map(function(e){var v=e.g.getWorldPosition(new THREE.Vector3());v.y+=.5;v.project(camera);return {name:e.name,x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight,z:v.z};});},filmSeek:function(t){if(ENVFILM)ENVFILM.t=+t||0;return !!ENVFILM;}});}catch(_){}
   // Hamza opens a phase by its step number or its name: envPhaseCmd("UNMADE", "storyboard") or ("UNMADE", 5)

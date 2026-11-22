@@ -18,6 +18,7 @@
 !/contracts/
 !/knowledge/
 knowledge/library/
+/vendor/env/unmade-images/
 node_modules/
 .env
 .env.*
