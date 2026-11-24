@@ -798,7 +798,7 @@ const MIZAN = createSolverService({ receiptDir: "receipts", log: (m) => console.
 const mizanGate = (req) => mizanAccess({ enabled: mizanFlags().enabled, noGate: noGateOpen(), scope: partnerOf(req) ? "partner" : "owner", url: (req.url || "").split("?")[0] });
 const KARSA_TOOL_NAME = `mcp__karsa__${DISPATCH_TOOL}`;
 let KARSA_TURN = 0;   // one number per direct chat message to Karsa: a read-back and its approval can never share one
-const KOPS = makeKarsaOps({ hamza: { call: (t, a) => (HAMZA && HAMZA.call ? HAMZA.call(t, a) : { error: "Hamza's stage tools are not running on this brain." }) }, sendMail: sendOwnerMail, noGate: () => noGateOpen(), log: (m) => appendHamzaLog(m) });
+const KOPS = makeKarsaOps({ hamza: { call: (t, a) => (HAMZA && HAMZA.call ? HAMZA.call(t, a) : { error: "Hamza's stage tools are not running on this brain." }) }, sendMail: sendOwnerMail, noGate: () => noGateOpen(), send: (e) => send(e), log: (m) => appendHamzaLog(m) });
 const KARSA_OPS_PREFIX = "mcp__karsaops__";
 function karsaOpsServer(state) {
   const z = zodLib, one = ([t, d]) => { const opt = t.endsWith("?"); let f = z.string().describe(d); return opt ? f.optional() : f; };

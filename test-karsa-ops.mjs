@@ -11,7 +11,8 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : (fail++, console.log
 const sent = [], roster = { agents: [{ code: "KR", name: "Karsa", role: "planner" }, { code: "BN", name: "Banna", role: "builder" }] };
 const hamza = makeHamza({ roster, runTask: async () => ({ output: "plan: a quiet studio floor" }), runBrief() {}, runRollCall() {}, decide() {}, held: new Map(), send: (e) => sent.push(e), STUB: true, contractDir: tmp, recipientsFromBrief: () => [], deliverablesRoot: path.join(tmp, "d") });
 let gate = false; const logs = [];
-const ops = makeKarsaOps({ hamza, sendMail: mail.sendOwnerMail, noGate: () => gate, log: (m) => logs.push(m) });
+const stageEv = [];
+const ops = makeKarsaOps({ hamza, sendMail: mail.sendOwnerMail, noGate: () => gate, send: (e) => stageEv.push(e), log: (m) => logs.push(m) });
 const turn1 = { directChat: true, turn: 1, task: "make me a studio environment" }, turn2 = { directChat: true, turn: 2, task: "ok approve it" };
 
 ok(KARSA_OPS_NAMES.includes("stage_widget") && KARSA_OPS_NAMES.includes("email_owner"), "tool names");
@@ -41,6 +42,15 @@ c = await ops.run("confirm_change", { readback_id: rb3.readback_id, owner_words:
 // only the allowed Hamza tools
 r = await hamza.call("give_task", { task: "x", agent: "BN" }); ok(r.error, "Karsa cannot call give_task through this door");
 r = await hamza.call("confirm_approval", { readback_id: "1", owner_words: "approve" }); ok(r.error, "deliverable approvals stay out of reach");
+// stage_show: the same camera and tour actions Hamza has
+r = await ops.run("stage_show", { action: "camera", op: "orbit_left", amount: "45" }, turn1);
+ok(r.ok && stageEv.some((e) => e.type === "karsa_stage_show" && e.p.action === "camera" && e.p.op === "orbit_left" && e.p.amount === "45"), "camera move reaches the stage");
+r = await ops.run("stage_show", { action: "fly_to", target: "UNMADE" }, turn1); ok(r.ok && stageEv.some((e) => e.p && e.p.action === "fly_to" && e.p.target === "UNMADE"), "fly_to reaches the stage");
+r = await ops.run("stage_show", { action: "tour", op: "start" }, turn1); ok(r.ok, "tour start sent");
+r = await ops.run("stage_show", { action: "rm -rf /" }, turn1); ok(r.error, "a malformed action is refused");
+r = await ops.run("stage_show", {}, turn1); ok(r.error, "an empty action is refused");
+r = await ops.run("stage_show", { action: "camera", op: "zoom_in" }, { directChat: false, turn: 1 }); ok(r.error, "stage_show refused outside a direct chat");
+gate = true; r = await ops.run("stage_show", { action: "camera", op: "zoom_in" }, turn1); ok(r.error, "stage_show refused in open no-gate mode"); gate = false;
 // email
 r = await ops.run("email_owner", { subject: "Plan ready", body: "The studio floor plan is ready." }, turn1);
 ok(r.ok && r.to === "me@nojara.com" && /\[Karsa\] Plan ready/.test(r.subject), "email goes to the owner: " + JSON.stringify(r));

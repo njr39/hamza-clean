@@ -129,9 +129,10 @@ export function createSolverService(opts = {}) {
 
   async function probe(force = false) {
     if (versions && !force) return versions;
-    const r = await spawnWorker({ op: "probe" }, 20000, "probe-" + randomBytes(3).toString("hex"), "system");
-    versions = r.ok ? { available: true, ortools: r.ortools, highs: r.highs, python: r.python } : { available: false, error: r.error || "unavailable" };
-    return versions;
+    const r = await spawnWorker({ op: "probe" }, Number(process.env.MIZAN_PROBE_MS || 90000), "probe-" + randomBytes(3).toString("hex"), "system");
+    const v = r.ok ? { available: true, ortools: r.ortools, highs: r.highs, python: r.python } : { available: false, error: r.error || "unavailable" };
+    if (v.available) versions = v;   // a failed probe is not remembered, so the next status check tries again
+    return v;
   }
 
   function writeReceipt(rec) {
