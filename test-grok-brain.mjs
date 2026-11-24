@@ -41,7 +41,7 @@ await new Promise((r) => xai.listen(XPORT, "127.0.0.1", r));
 
 const env = { ...process.env, PORT: String(PORT), CEREBRO_DELIVERABLES: DELIV, CEREBRO_WORK: WORK, XAI_API_KEY: "test-key",
   CEREBRO_GROK_BASE_URL: `http://127.0.0.1:${XPORT}/v1`, CEREBRO_GROK_MODEL: "grok-test" };
-delete env.CEREBRO_STUB; delete env.CEREBRO_AI;
+delete env.CEREBRO_STUB; env.CEREBRO_AI = "grok";   // Claude is the default engine again since 23 Nov; this test is about the Grok path
 const brain = spawn("node", ["brain.mjs"], { env }); let log = "";
 brain.stdout.on("data", (d) => log += d); brain.stderr.on("data", (d) => log += d);
 const stop = () => { try { brain.kill("SIGKILL"); } catch {} xai.close(); rmSync(DELIV, { recursive: true, force: true }); rmSync(WORK, { recursive: true, force: true }); };
