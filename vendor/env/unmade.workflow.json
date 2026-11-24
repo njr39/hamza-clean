@@ -1,6 +1,8 @@
 {
   "orchestrator": "EG",
   "orchestrator_note": "El Generator orchestrates UNMADE and owns every output: he runs first, briefs each role, and signs off the final delivery. Generation follows his rulebook; nothing that spends credits runs before Tarek approves.",
+  "linked_workflows": ["elgenerator"],
+  "linked_note": "UNMADE also shows El Generator's 14 production steps as a second set of cards, read from elgenerator.workflow.json (25 Nov 2026, Tarek).",
   "steps": [
     {
       "title": "Arrival and Profile",
