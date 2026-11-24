@@ -19,6 +19,7 @@ import { computeStats, contractSummary } from "./stats.mjs";
 import { portfolioRoot, listMedia, mediaResponse, listProjects, insights, listChannels, channelsSignature } from "./media.mjs";
 import { makeMediaCache } from "./mediacache.mjs";
 import { DELIVERABLES_ROOT } from "./deliverables.mjs";
+import { makeAgentVoice } from "./agent-voice.mjs";   // 24 Nov 2026 talking avatars: each agent speaks its replies in its own voice
 import { buildDeck, buildStepPdf, COMPOSER_PROMPT } from "./deck.mjs";
 import { resolveOutputs, publishFiles, makeLiveDocs, KNOWLEDGE_DIR } from "./outputs.mjs";
 import { recipientsFromBrief, cleanRecipients, sendDeckMail, sendOwnerMail } from "./mail.mjs";
@@ -146,6 +147,7 @@ const MCACHE = PORTFOLIO ? makeMediaCache({ root: PORTFOLIO, onReady: () => push
 // Hamza HQ, the ElevenLabs voice agent the stage talks to. Its key lives in .cerebro-voice-key (npm run voice-key), readable only by you.
 const HAMZA_AGENT_ID = process.env.HAMZA_AGENT_ID || "agent_7201m53ed3kred6ba17rvzmyv9q4";
 const VOICE_KEY_FILE = process.env.CEREBRO_VOICE_KEY_FILE || ".cerebro-voice-key";
+const AGENT_VOICE = makeAgentVoice({ root: DELIVERABLES_ROOT, roster, keyFn: () => (existsSync(VOICE_KEY_FILE) ? readFileSync(VOICE_KEY_FILE, "utf8").trim() : (process.env.ELEVENLABS_API_KEY || "")), log: (m) => console.log(m) });
 // The stage is served from this folder at http://localhost:PORT so the browser allows the camera.
 // Only these files and the vendor folder are served, read-only.
 const STATIC_FILES = new Set(["/stage.html", "/dist/stage.css", "/dist/stage.js", "/dist/boot.js", "/dist/build-id.js", "/hamza-live.html", "/glove-lab.html", "/glove3d.js", "/avatars.js", "/assets/bg-reel.mp4", "/assets/fonts/JaapokkiSubtract-Regular.otf", "/assets/fonts/ArabicModern-Bold.otf", "/assets/fonts/JetBrainsMono-Regular.ttf", "/assets/fonts/Inter-Variable-latin.woff2", "/assets/fonts/Inter-Variable-latin-ext.woff2", "/assets/fonts/Cairo-Arabic-400.woff2", "/assets/fonts/Cairo-Arabic-600.woff2", "/assets/fonts/Cairo-Arabic-700.woff2",
@@ -424,7 +426,7 @@ function handle(req, res) {
     res.setHeader("Content-Security-Policy", `frame-ancestors ${FRAME_ANCESTORS}`);
     res.setHeader("Referrer-Policy", "no-referrer"); res.setHeader("X-Content-Type-Options", "nosniff");
   } else res.setHeader("Content-Security-Policy", "frame-ancestors 'self'");
-  const POSTS = req.method === "POST" && (url === "/api/access" || url === "/api/access/leave" || url === "/api/public/plan" || url === "/api/stt");
+  const POSTS = req.method === "POST" && (url === "/api/access" || url === "/api/access/leave" || url === "/api/public/plan" || url === "/api/stt" || url === "/api/tts");
   if (req.method !== "GET" && req.method !== "HEAD" && !POSTS) { res.writeHead(405); return res.end(); }
   if (!originOk(req)) { res.writeHead(403); return res.end("Not allowed from another site"); }
   if (url === "/api/access" || url === "/api/access/leave") {
@@ -488,6 +490,7 @@ function handle(req, res) {
       .catch((e) => { console.log("Hamza voice: " + e.message); send(502, { error: e.message }); });
     return;
   }
+  if (url === "/api/tts") return AGENT_VOICE.handle(req, res);   // the talking avatars: an agent's reply in its own voice (agent-voice.mjs)
   if (url === "/api/stt") {
     // Mic dictation fallback: the page posts a short recording, the key stays on this Mac, ElevenLabs Scribe returns the text.
     const send = (code, obj) => { res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(obj)); };
