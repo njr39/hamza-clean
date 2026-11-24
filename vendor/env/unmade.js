@@ -4,7 +4,7 @@
    Logo: the real wordmark PNG at the Arrival gate (vendor/env/unmade-logo.png). Fallback: text card, no invented logo.
    Reduced motion: the flow packet stays still. Not run or tested by Banna. */
 HAMZA_ENV(function (ctx) {
-  var T = ctx.THREE, root = new T.Group(), R = 4.7;
+  var T = ctx.THREE, root = new T.Group(), R = 3.75;
   ctx.group.add(root);
   var CYAN = 0x5ee1ff, ICE = 0xb4ddff, COBALT = 0x3a6fb0, AMBER = 0xffb454, RED = 0xff7d86;
   var geos = [], mats = [], stations = [], cards = [], pulse = [];
@@ -13,7 +13,7 @@ HAMZA_ENV(function (ctx) {
   function lineMat(c, o) { var m = new T.LineBasicMaterial({ color: c, transparent: true, opacity: o == null ? 1 : o }); mats.push(m); return m; }
   function geo(g) { geos.push(g); return g; }
   // v1.5 (Banna, 21 Nov 2026): seven stations at EVEN screen spacing (1.25 units in x) on a circle of radius R, the arc opening toward the viewer. The old equal-angle arc bunched the end stations (0.5 apart in x from the front) so their cards overlapped.
-  function pos(a) { var x = ((180 - a) / 30 - 3) * 1.45; return new T.Vector3(x, 0, -Math.sqrt(R * R - x * x)); }
+  function pos(a) { var x = ((180 - a) / 30 - 3) * 1.15; return new T.Vector3(x, 0, -Math.sqrt(Math.max(0.25, R * R - x * x))); }
   function wire(g, c, o) { var l = new T.LineSegments(geo(new T.EdgesGeometry(g)), lineMat(c, o)); geos.push(g); return l; }
 
   var floor = new T.Mesh(geo(new T.RingGeometry(3.7, 4.25, 64, 1, 0, Math.PI)), mat(COBALT, 0.16));
@@ -77,13 +77,14 @@ HAMZA_ENV(function (ctx) {
 
   var pts = [];
   zones.forEach(function (z) {
-    var p = pos(z.a); pts.push(p.clone().setY(0.05));
-    var plinth = new T.Mesh(geo(new T.BoxGeometry(0.9, 0.12, 0.9)), pmat(COBALT, 0.5, 0.25, 0.7)); plinth.castShadow = true;
+    var p = pos(z.a); z.col = [0x5ee1ff,0x3a6fb0,0x89cff0,0xff8e79,0x4fb3d9,0xe6f6ff,0x5dd8bf][zones.indexOf(z)]; pts.push(p.clone().setY(0.05));
+    var plinth = new T.Mesh(geo(new T.BoxGeometry(0.9, 0.12, 0.9)), pmat(z.col, 0.5, 0.25, 0.7)); plinth.castShadow = true;
     plinth.position.copy(p); plinth.rotation.y = -z.a * Math.PI / 180 + Math.PI / 2; root.add(plinth);
     z.plinth = plinth; z.p = p; z.p0 = p.clone(); z.objs = []; z.i = zones.indexOf(z); z.rot = plinth.rotation.y;
-    var outline = wire(new T.BoxGeometry(0.9, 0.12, 0.9), ICE, 0.7); outline.position.copy(p); outline.rotation.copy(plinth.rotation); root.add(outline); z.outline = outline;
+    var outline = wire(new T.BoxGeometry(0.9, 0.12, 0.9), z.col, 0.9); outline.position.copy(p); outline.rotation.copy(plinth.rotation); root.add(outline); z.outline = outline;
     var c = ctx.card(z.t, z.d, { kicker: 'STATION 0' + (zones.indexOf(z) + 1), w: 1.2, h: 0.57 });
-    c.position.set(p.x * 1.0, 1.55, p.z * 1.0); root.add(c); cards.push(c); bezel(c, 1.2, 0.57); z.card = c;
+    c.position.set(p.x * 1.0, 1.55, p.z * 1.0); c.scale.setScalar(0.92); root.add(c);
+    var pad = new T.Mesh(geo(new T.CircleGeometry(0.62, 40)), mat(z.col, 0.28)); pad.rotation.x = -Math.PI / 2; pad.position.set(p.x, 0.012, p.z); root.add(pad); att(z, pad); cards.push(c); bezel(c, 1.2, 0.57); z.card = c;
     att(z, plinth); att(z, outline); att(z, c);
     if (z.s.length === 1 && z.t !== 'Foundation') stations.push({ z: z, items: [plinth] });
     if (ctx.phase) { var meta = { title: z.t, detail: z.d }; ctx.phase(plinth, z.s.map(function (i) { return i + 1; }), meta); ctx.phase(c, z.s.map(function (i) { return i + 1; }), meta); }
@@ -302,8 +303,9 @@ HAMZA_ENV(function (ctx) {
       bnLayout(dt, t); bnTethers();
       zones.forEach(function (z) {
         var s = stateOf(z), c = COL[s] || ICE;
-        z.plinth.material.color.setHex(s === 'next' || !COL[s] ? COBALT : c);
-        z.plinth.material.emissive.setHex(s === 'next' || !COL[s] ? COBALT : c).multiplyScalar(s === 'working' ? 0.7 : s === 'done' ? 0.4 : s === 'asking' ? 0.5 : 0.08);   // emissive so the bloom lifts the active stations only
+        var base = (s === 'asking' || s === 'stopped') ? c : z.col;
+        z.plinth.material.color.setHex(base);
+        z.plinth.material.emissive.setHex(base).multiplyScalar(s === 'working' ? 0.7 : s === 'done' ? 0.4 : s === 'asking' ? 0.5 : 0.08);   // emissive so the bloom lifts the active stations only
         if (z.card && z.card.userData.edgeMat) z.card.userData.edgeMat.opacity = (s === 'working' || s === 'asking') ? 1 : 0.3;
         z.plinth.material.opacity = s === 'done' ? 0.8 : s === 'working' ? (still ? 0.7 : 0.55 + 0.3 * Math.sin(t * 3)) : 0.45;
       });

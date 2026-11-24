@@ -24,6 +24,7 @@
       if(hadMedia!==JSON.stringify(e.media.map(function(m){return m.url+m.modified}))||!galleryItems.length)buildGallery();try{mwOverview(e.channels);}catch(_){}try{mpOverview(e.channels);}catch(_){}}
     if(e.type==="world")applyWorld(e.world);
     if(e.type==="stage_widget")try{hamzaWidget(e.widget,e.op,e.item);}catch(_){}
+    if(e.type==="karsa_stage_show")try{window.__hamza.stageShow(e.p||{});}catch(_){}   // Karsa drives the stage with the very same function Hamza's stage_show tool runs
     try{hqEvent(e);}catch(_){}try{hzPreview(e);}catch(_){}
     if(e.type==="hamza_inbox")try{hzInboxLine(e.item);}catch(_){}
     if(/^whatsapp_/.test(e.type))try{hzWhatsapp(e);}catch(_){}

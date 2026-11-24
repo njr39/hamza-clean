@@ -4,8 +4,8 @@
      Read-only over the stage: nothing here changes a 3D model, a camera, or an approval. The state is the agents' own (ENVCP / stepState), polled each second.
      Voice: stageShow action "env_ui" (ops select, enter, leave, next, prev, close) so the ElevenLabs layer drives it. Gesture: every control is a real button,
      so the hand pinch-click in 17-hands.js presses it; thumbs and fist behaviour are untouched. No WebGL: cards dock in a column and the tether is hidden. */
-  var WSEC={ids:["hamza-film-studio","wonderlab","young-and-human","eea-awards-sphere"],layer:null,svg:null,cards:{},sel:null,step:0,last:{},v:GL_OK?new THREE.Vector3():null,t:0};
-  var WSEC_N={"hamza-film-studio":["Film Studio","ستوديو الأفلام"],"wonderlab":["Wonderlab","وندرلاب"],"young-and-human":["Young and Human","يانج آند هيومن"],"eea-awards-sphere":["EEA Awards","جوائز EEA"]};
+  var WSEC={ids:["hamza-film-studio","wonderlab","young-and-human","eea-awards-sphere","showcase-arc"],layer:null,svg:null,cards:{},sel:null,step:0,last:{},v:GL_OK?new THREE.Vector3():null,t:0};
+  var WSEC_N={"hamza-film-studio":["Film Studio","ستوديو الأفلام"],"wonderlab":["Wonderlab","وندرلاب"],"young-and-human":["Young and Human","يانج آند هيومن"],"eea-awards-sphere":["EEA Awards","جوائز EEA"],"showcase-arc":["Arc Showcase","عرض القوس"]};
   var WSEC_B={on:{},ph:["T-2 preview","Stations","Brief to workflow"]};
   function wsecEsc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   function wsecEnv(id){return (window.__envList||[]).filter(function(e){return e.id===id;})[0]||null;}
@@ -18,6 +18,7 @@
   function wsecMount(){if(WSEC.layer||!document.body)return;var l=document.createElement("div");l.id="wsec";l.setAttribute("aria-live","polite");
     l.innerHTML='<svg id="wsecT" aria-hidden="true"></svg><div id="wsecR" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><span></span></div>';
     ["pointerdown","pointerup","mousedown","mouseup","touchstart","touchend","wheel","dblclick","contextmenu"].forEach(function(t){l.addEventListener(t,function(ev){ev.stopPropagation();},{passive:true});});
+    var chip=document.createElement("button");chip.type="button";chip.id="wsecChip";chip.setAttribute("data-op","select");l.append(chip);chip.onclick=function(ev){ev.stopPropagation();try{userInput();}catch(_){}wsecOp("showcase-arc","select");};
     document.body.append(l);WSEC.layer=l;WSEC.svg=l.querySelector("#wsecT");}
   function wsecCard(id){var c=WSEC.cards[id];if(c)return c;c=document.createElement("section");c.className="wsec-card";c.setAttribute("data-env",id);c.setAttribute("role","group");
     c.innerHTML='<header><b></b><em class="stp"></em></header><div class="mx"></div><div class="ph"></div><ol class="wf"></ol><div class="ct"></div>';
@@ -81,6 +82,7 @@
       if(WSEC.sel===id&&GL_OK&&(front||full))selPt=[ax,ay,full];shown++;});
     if(selPt){var sz=selPt[2]?150:84;rt.style.cssText="display:block;width:"+sz+"px;height:"+sz+"px;transform:translate3d("+(selPt[0]-sz/2).toFixed(1)+"px,"+(selPt[1]-sz/2).toFixed(1)+"px,0)";rt.querySelector("span").textContent=wsecName(WSEC.sel);}
     else rt.style.display="none";
+    var ch=WSEC.layer.querySelector("#wsecChip"),has=!!wsecEnv("showcase-arc");ch.style.display=has&&!inId&&!WSEC.sel&&HZ.state==="off"?"":"none";if(has)ch.textContent=L("Select ","اختار ")+wsecName("showcase-arc");
     document.body.classList.toggle("wsec-in",!!inId);}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){requestAnimationFrame(wsecTick);});else requestAnimationFrame(wsecTick);
   /* voice and tools: the ElevenLabs layer reaches this through stageShow({action:"env_ui", op, env}) */

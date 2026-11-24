@@ -2267,3 +2267,7 @@ html body #acard .mzrow{display:grid;grid-template-columns:minmax(0,40%) minmax(
 html body #acard .mzn{font-size:12px;color:#eef4f7;overflow-wrap:anywhere}
 html body #acard .mzbar{position:relative;display:block;height:14px;border-radius:4px;background:rgba(180,221,255,.12)}
 html body #acard .mzblk{position:absolute;inset-block:0;border-radius:4px;background:#3a6fb0;outline:1px solid rgba(94,225,255,.5)}
+/* v1.52 (Wasla): Arc Showcase select chip, visionOS dark glass, cobalt/ice-cyan; honours reduced motion */
+#wsecChip{position:absolute;left:14px;bottom:92px;pointer-events:auto;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid rgba(180,221,255,.22);color:#eef4f7;font:600 13px "GE","Vonca",sans-serif;background:rgba(20,38,50,.88);backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 24px 60px rgba(0,0,0,.58),0 4px 16px rgba(0,0,0,.35);cursor:pointer}
+#wsecChip:hover,#wsecChip:focus-visible{border-color:#5ee1ff;outline:none}
+.wsec-card[data-env="showcase-arc"].sel{border-color:rgba(165,243,252,.6)}
