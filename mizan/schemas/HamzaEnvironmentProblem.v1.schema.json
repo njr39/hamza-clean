@@ -1,0 +1,301 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "HamzaEnvironmentProblem.v1",
+  "description": "Candidate layout optimization only; not a live world change or visual QA receipt.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "problem_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]*$"
+    },
+    "world_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]*$"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]*$"
+    },
+    "experience_goal": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 4000
+    },
+    "source_sop_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 512
+    },
+    "source_rasi_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 512
+    },
+    "asset_catalog_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{64}$"
+    },
+    "world_limits_mm": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "radius": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "min_station_spacing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "floor_clearance": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "radius",
+        "min_station_spacing"
+      ]
+    },
+    "device_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "target_device": {
+          "enum": [
+            "PHONE",
+            "TABLET",
+            "DESKTOP",
+            "MULTI"
+          ]
+        },
+        "max_stations": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "estimated_draw_call_cap": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "estimated_triangle_cap": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "min_text_px": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "target_device",
+        "max_stations",
+        "min_text_px"
+      ]
+    },
+    "stations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "station_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sop_step_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]*$"
+            }
+          },
+          "accountable_agent": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]*$"
+          },
+          "box_mm": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "width": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "depth": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "width",
+              "height",
+              "depth"
+            ]
+          },
+          "mandatory": {
+            "type": "boolean"
+          },
+          "asset_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 512
+            }
+          },
+          "interactions": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "TAP",
+                "DRAG",
+                "VOICE",
+                "GESTURE",
+                "FOCUS",
+                "VIEW"
+              ]
+            }
+          }
+        },
+        "required": [
+          "station_id",
+          "title",
+          "sop_step_ids",
+          "accountable_agent",
+          "box_mm",
+          "mandatory"
+        ]
+      }
+    },
+    "connections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]*$"
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]*$"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      }
+    },
+    "entry_station_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]*$"
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fov_degrees": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 120
+        },
+        "camera_clearance_mm": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "min_stop_distance_mm": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "fov_degrees",
+        "camera_clearance_mm"
+      ]
+    },
+    "solver_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "time_limit_ms": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 120000
+        },
+        "max_layouts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "time_limit_ms"
+      ]
+    },
+    "label": {
+      "enum": [
+        "SYNTHETIC",
+        "PROPOSED",
+        "VERIFIED_INPUT"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "problem_id",
+    "world_id",
+    "project_id",
+    "experience_goal",
+    "source_sop_ref",
+    "source_rasi_ref",
+    "asset_catalog_hash",
+    "world_limits_mm",
+    "device_budget",
+    "stations",
+    "connections",
+    "entry_station_id",
+    "camera",
+    "solver_limits",
+    "label"
+  ]
+}

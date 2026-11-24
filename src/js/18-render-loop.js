@@ -133,7 +133,7 @@
     if(window.Elastic){Elastic.step(dt);
       // The Core's sprung offset moves the whole network as one rigid body (Core, agents, their tethers, worlds, shell, gallery); nothing inside the Core changes.
       var kro=Elastic.offset("KR");if(kro){coreGroup.position.copy(kro);orbit.position.copy(kro);shell.position.copy(kro);gallery.position.copy(kro);if(envGroup)envGroup.position.copy(kro);}
-      (window.__envList||[]).forEach(function(en){var id="env:"+en.id;if(!Elastic.has(id))Elastic.addEnvironment(id,{home:en.home,tetherTo:[{id:"KR",k:40}]});Elastic.setHome(id,en.home);var eo=Elastic.offset(id);if(eo)en.g.position.copy(en.home).add(eo);});}   // v1.0 elastic: once per frame, after every node's home for THIS frame is set -- next frame reads the settled offsets
+      (window.__envList||[]).forEach(function(en){var id="env:"+en.id;if(!Elastic.has(id))Elastic.addEnvironment(id,{home:en.home,tetherTo:[{id:"KR",k:40}]});Elastic.setHome(id,en.home);var eo=Elastic.offset(id);if(eo)en.g.position.copy(en.home).add(eo);});try{bnRouteLockAll();}catch(_){}}   // v1.0 elastic: once per frame, after every node's home for THIS frame is set -- next frame reads the settled offsets
     for(var i=packets.length-1;i>=0;i--){var p=packets[i];p.t+=dt/p.dur;var u=p.inward?1-p.t:p.t;
       if(p.t>=1){orbit.remove(p.g);packets.splice(i,1);continue;}p.g.position.copy(p.curve.getPoint(Math.max(0,Math.min(1,u))));}
     for(var j=ripples.length-1;j>=0;j--){var r=ripples[j];r.t+=dt;r.m.scale.setScalar(1+r.t*3);r.m.material.opacity=Math.max(0,.9-r.t*1.4);

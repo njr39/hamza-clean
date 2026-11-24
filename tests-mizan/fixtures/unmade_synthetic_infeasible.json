@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "unmade_demo_infeasible_v1",
+  "project_id": "unmade_synthetic",
+  "world_id": "unmade",
+  "kb_snapshot_hash": "41fe9feb7258a58a8a219339ec523d7e52a7ef28649969f407fdea78a25b9d4c",
+  "currency_unit": "EGP_PIASTERS",
+  "data_classification": "SYNTHETIC",
+  "horizon": {
+    "start_iso": "2026-11-25T09:00:00+02:00",
+    "timezone": "Africa/Cairo",
+    "slot_minutes": 30,
+    "total_slots": 6
+  },
+  "resources": [
+    {
+      "resource_id": "crew_a",
+      "category": "CREW",
+      "rate_per_slot_minor": 10000,
+      "available_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "source_ref": "fixture://unmade-demo-v1",
+      "verification_state": "SYNTHETIC"
+    },
+    {
+      "resource_id": "studio_a",
+      "category": "STUDIO",
+      "rate_per_slot_minor": 20000,
+      "available_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "source_ref": "fixture://unmade-demo-v1",
+      "verification_state": "SYNTHETIC"
+    },
+    {
+      "resource_id": "edit_a",
+      "category": "CREW",
+      "rate_per_slot_minor": 15000,
+      "available_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "source_ref": "fixture://unmade-demo-v1",
+      "verification_state": "SYNTHETIC"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "shoot",
+      "duration_slots": 2,
+      "required_resources": [
+        "crew_a",
+        "studio_a"
+      ],
+      "predecessors": [],
+      "setup_group": "set_1",
+      "source_ref": "fixture://unmade-demo-v1",
+      "verification_state": "SYNTHETIC"
+    },
+    {
+      "task_id": "edit",
+      "duration_slots": 2,
+      "required_resources": [
+        "edit_a"
+      ],
+      "predecessors": [
+        "shoot"
+      ],
+      "setup_group": "post",
+      "source_ref": "fixture://unmade-demo-v1",
+      "verification_state": "SYNTHETIC"
+    }
+  ],
+  "constraints": {
+    "max_budget_minor": 80000,
+    "hard_deadline_slot": 4,
+    "no_overlap_enforcement": true
+  },
+  "objectives": {
+    "mode": "MIN_MAKESPAN"
+  },
+  "solver_limits": {
+    "time_limit_ms": 10000,
+    "random_seed": 7,
+    "max_solutions": 3,
+    "num_workers": 1
+  },
+  "meta": {
+    "requested_by": "MZ",
+    "synthetic_note": "SYNTHETIC toy data; never represent as supplier rates or real client work."
+  },
+  "previous_problem_hash": "4b8ea5bd0a5871b5e5260cc484d725f2b9d058b3344e1a429db4f11f23e08fe7",
+  "change_reason": "Synthetic budget reduced from 100000 to 80000 minor units; tasks/resources unchanged."
+}

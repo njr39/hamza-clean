@@ -4,7 +4,7 @@
    Logo: the real wordmark PNG at the Arrival gate (vendor/env/unmade-logo.png). Fallback: text card, no invented logo.
    Reduced motion: the flow packet stays still. Not run or tested by Banna. */
 HAMZA_ENV(function (ctx) {
-  var T = ctx.THREE, root = new T.Group(), R = 4.2;
+  var T = ctx.THREE, root = new T.Group(), R = 4.7;
   ctx.group.add(root);
   var CYAN = 0x5ee1ff, ICE = 0xb4ddff, COBALT = 0x3a6fb0, AMBER = 0xffb454, RED = 0xff7d86;
   var geos = [], mats = [], stations = [], cards = [], pulse = [];
@@ -13,7 +13,7 @@ HAMZA_ENV(function (ctx) {
   function lineMat(c, o) { var m = new T.LineBasicMaterial({ color: c, transparent: true, opacity: o == null ? 1 : o }); mats.push(m); return m; }
   function geo(g) { geos.push(g); return g; }
   // v1.5 (Banna, 21 Nov 2026): seven stations at EVEN screen spacing (1.25 units in x) on a circle of radius R, the arc opening toward the viewer. The old equal-angle arc bunched the end stations (0.5 apart in x from the front) so their cards overlapped.
-  function pos(a) { var x = ((180 - a) / 30 - 3) * 1.25; return new T.Vector3(x, 0, -Math.sqrt(R * R - x * x)); }
+  function pos(a) { var x = ((180 - a) / 30 - 3) * 1.45; return new T.Vector3(x, 0, -Math.sqrt(R * R - x * x)); }
   function wire(g, c, o) { var l = new T.LineSegments(geo(new T.EdgesGeometry(g)), lineMat(c, o)); geos.push(g); return l; }
 
   var floor = new T.Mesh(geo(new T.RingGeometry(3.7, 4.25, 64, 1, 0, Math.PI)), mat(COBALT, 0.16));
@@ -87,6 +87,24 @@ HAMZA_ENV(function (ctx) {
     att(z, plinth); att(z, outline); att(z, c);
     if (z.s.length === 1 && z.t !== 'Foundation') stations.push({ z: z, items: [plinth] });
     if (ctx.phase) { var meta = { title: z.t, detail: z.d }; ctx.phase(plinth, z.s.map(function (i) { return i + 1; }), meta); ctx.phase(c, z.s.map(function (i) { return i + 1; }), meta); }
+  });
+
+  // ---------- v1.62 (Wasla, 24 Nov 2026, Tarek): UNMADE example films play on every station card. portfolio/UNMADE Examples, transcoded to 640px muted loops in vendor/env/unmade-videos/s1..s7.mp4 (one per station, so seven decoders, not seventeen). The film sits in front of the card, the station name stays on a caption strip; if a file fails to load the original text card shows. ----------
+  var vids = [];
+  zones.forEach(function (z, zi) {
+    try {
+      var v = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous';
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.src = 'vendor/env/unmade-videos/s' + (zi + 1) + '.mp4';
+      var vt = new T.VideoTexture(v); vt.minFilter = T.LinearFilter; vt.magFilter = T.LinearFilter; vt.generateMipmaps = false;
+      var pl = new T.Mesh(new T.PlaneGeometry(1.2, 0.57 - 0.11), new T.MeshBasicMaterial({ map: vt, toneMapped: false, color: 0xe6e6e6 })); pl.position.set(0, 0.055, 0.012); pl.visible = false; z.card.add(pl);
+      var cc = document.createElement('canvas'); cc.width = 512; cc.height = 48; var x = cc.getContext('2d'); x.fillStyle = '#142632'; x.fillRect(0, 0, 512, 48); x.fillStyle = '#5ee1ff'; x.font = '600 22px Inter, sans-serif'; x.fillText('STATION 0' + (zi + 1), 12, 31); x.fillStyle = '#eef4f7'; x.font = '600 24px Inter, Cairo, sans-serif'; x.fillText(z.t, 150, 32);
+      var ct = new T.CanvasTexture(cc), cm = new T.Mesh(new T.PlaneGeometry(1.2, 0.11), new T.MeshBasicMaterial({ map: ct, toneMapped: false })); cm.position.set(0, -0.23, 0.012); cm.visible = false; z.card.add(cm);
+      var on = function () { var a = v.videoWidth / v.videoHeight, fa = 1.2 / 0.46; if (a > fa) { vt.repeat.x = fa / a; vt.offset.x = (1 - vt.repeat.x) / 2; } else { vt.repeat.y = a / fa; vt.offset.y = (1 - vt.repeat.y) / 2; } pl.visible = true; cm.visible = true; };
+      v.addEventListener('loadeddata', on);
+      var go = function () { var q = v.play(); if (q && q.catch) q.catch(function () {}); }; v.addEventListener('canplay', go); go();
+      if (ctx.phase) { var mt = { title: z.t, detail: z.d }; ctx.phase(pl, z.s.map(function (i) { return i + 1; }), mt); ctx.phase(cm, z.s.map(function (i) { return i + 1; }), mt); }
+      vids.push({ v: v, vt: vt, pl: pl, cm: cm, ct: ct });
+    } catch (e) { console.warn('UNMADE film ' + zi + ': ' + e.message); }
   });
 
   var fz = zones[1], fp = fz.p, pods = [];
@@ -190,7 +208,12 @@ HAMZA_ENV(function (ctx) {
     g.userData.dispose = function () { m.material.dispose(); if (tex && !tex._hzCached) tex.dispose(); cm.material.dispose(); ct.dispose(); };
     return g; }
   function imgTex(url) { if (texCache[url]) return texCache[url]; var t = texLoader.load(url); t._hzCached = true; t.minFilter = T.LinearFilter; texCache[url] = t; return t; }
-  var WORD = { done: 'Done', working: 'Working', asking: 'Needs Tarek', stopped: 'Stopped', next: 'Next' }, wallT = 9;
+  // ---------- v1.60 (Wasla, 24 Nov 2026, Tarek): LIBRARY IMAGES on every station. 54 frames from knowledge/library/UNMADE_IMAGE_LIB (640px web copies in vendor/env/unmade-images/web), dealt across the seven stations and rotating every 14 s. Real task output always wins; these fill the waiting frames. Labelled 'Library reference' (manifest state: unreviewed candidate), never presented as client work. ----------
+  var LIBIDS = 'LV-370c2c-0001,LV-370c2c-0002,LV-370c2c-0004,LV-370c2c-0008,LV-370c2c-0014,LV-370c2c-0037,LV-370c2c-0048,LV-370c2c-0074,LV-6ca33b-0004,LV-6ca33b-0105,LV-ad7cac-0086,LV-ad7cac-0087,LV-ad7cac-0088,LV-ad7cac-0097,LV-ad7cac-0102,LV-ad7cac-0117,LV-oF5e2E-0035,LV-oF5e2E-0044,LV-oF5e2E-0047,LV-oF5e2E-0086,LV-oF5e2E-0097,LV-oF5e2E-0098,LV-oF5e2E-0117,LV-oF5e2E-0121,LV-oF5e2E-0128,LV-oHkzk5-0006,LV-oHkzk5-0007,LV-oHkzk5-0008,LV-oHkzk5-0009,LV-oHkzk5-0010,LV-oHkzk5-0011,LV-oHkzk5-0020,LV-oHkzk5-0030,LV-oHkzk5-0034,LV-oHkzk5-0079,LV-oHkzk5-0085,LV-oHkzk5-0090,LV-oNQTah-0002,LV-oNQTah-0024,LV-oNQTah-0038,LV-p25VkZ-0001,LV-p25VkZ-0002,LV-p25VkZ-0014,LV-p25VkZ-0050,LV-p25VkZ-0051,LV-p25VkZ-0071,LV-p25VkZ-0085,LV-p25VkZ-0098,LV-p25VkZ-0108,LV-p6ZQbQ-0002,LV-p6ZQbQ-0005,LV-p6ZQbQ-0007,LV-p6ZQbQ-0010,LV-p6ZQbQ-0020'.split(','), LIBPOOL = zones.map(function (z, zi) { return LIBIDS.filter(function (x, k) { return k % zones.length === zi; }); }), libTick = 0;
+  function libTex(id) { var url = 'vendor/env/unmade-images/web/' + id + '.jpg'; if (texCache[url]) return texCache[url];
+    var t = texLoader.load(url, function (tx) { var a = tx.image.width / tx.image.height, fa = FW / FH; if (a > fa) { tx.repeat.x = fa / a; tx.offset.x = (1 - tx.repeat.x) / 2; } else { tx.repeat.y = a / fa; tx.offset.y = (1 - tx.repeat.y) / 2; } tx.needsUpdate = true; });
+    t._hzCached = true; t.minFilter = T.LinearFilter; texCache[url] = t; return t; }
+  var WORD = { done: 'Done', working: 'Working', asking: 'Needs Tarek', stopped: 'Stopped', next: 'Next' }, wallT = 9, libT = 0;
   function fillWalls() {
     var cp = ctx.checkpoint && ctx.checkpoint(), wf = ctx.env.workflow || [], Z = zones.length, plan = walls.map(function () { return []; });
     if (cp && cp.steps) {
@@ -198,18 +221,20 @@ HAMZA_ENV(function (ctx) {
       var S = cp.steps.length; cp.steps.forEach(function (st, i) { var zi = -1; if (S === wf.length) zones.forEach(function (z, k) { if (z.s.indexOf(i) >= 0) zi = k; }); /* v1.27 the 10-step run: each step's page hangs at its own station */ if (zi < 0) zi = Math.min(Z - 2, 1 + Math.floor(i * (Z - 2) / Math.max(1, S))); plan[zi].push({ kind: 'step', st: st }); });
       plan[Z - 1].push(cp.deck && cp.deck.thumb ? { kind: 'deck', cp: cp } : { kind: 'wait', title: zones[Z - 1].t, note: 'The client deck lands here' });
     }
-    walls.forEach(function (w, zi) { if (!plan[zi].length) plan[zi].push({ kind: 'wait', title: w.z.t, note: (wf[w.z.s[0]] && wf[w.z.s[0]].agent ? wf[w.z.s[0]].agent + ': ' : '') + 'waiting for output' }); });
+    walls.forEach(function (w, zi) { var pool = LIBPOOL[zi], need = 3 - plan[zi].length; if (!plan[zi].length && !pool.length) plan[zi].push({ kind: 'wait', title: w.z.t, note: (wf[w.z.s[0]] && wf[w.z.s[0]].agent ? wf[w.z.s[0]].agent + ': ' : '') + 'waiting for output' });
+      for (var q = 0; q < Math.min(3, need) && pool.length; q++) plan[zi].unshift({ kind: 'lib', id: pool[(libTick * 3 + q) % pool.length], title: w.z.t }); });
     walls.forEach(function (w, zi) {
-      var items = plan[zi].slice(-3), key = JSON.stringify(items.map(function (it) { return it.kind === 'step' ? [it.st.n, it.st.state, it.st.thumb] : it.kind === 'deck' ? it.cp.deck.thumb : it.kind === 'brief' ? it.cp.chainId : it.title; }));
+      var items = plan[zi].slice(-3), key = JSON.stringify(items.map(function (it) { return it.kind === 'step' ? [it.st.n, it.st.state, it.st.thumb, it.st.thumb ? 0 : libTick] : it.kind === 'deck' ? it.cp.deck.thumb : it.kind === 'brief' ? it.cp.chainId : it.kind === 'lib' ? it.id : it.title + libTick; }));
       if (key === w.key) return; w.key = key;
       w.items.forEach(function (g) { w.g.remove(g); g.userData.dispose(); }); w.items = [];
       items.forEach(function (it, k) { var tex, cap;
-        if (it.kind === 'step') { tex = it.st.thumb ? imgTex(ctx.media(it.st.thumb)) : paper([{ t: it.st.name, s: 40, b: 1, c: '#eef4f7' }, { t: WORD[it.st.state] || '', s: 26, c: '#9fb3c2' }, { t: it.st.headline || 'Working on it', s: 24, c: '#eef4f7' }], { bg: '#142632' });
+        if (it.kind === 'step') { var lp = LIBPOOL[walls.indexOf(w)] || []; tex = it.st.thumb ? imgTex(ctx.media(it.st.thumb)) : lp.length ? libTex(lp[(it.st.n * 5 + libTick) % lp.length]) : paper([{ t: it.st.name, s: 40, b: 1, c: '#eef4f7' }, { t: WORD[it.st.state] || '', s: 26, c: '#9fb3c2' }, { t: it.st.headline || 'Working on it', s: 24, c: '#eef4f7' }], { bg: '#142632' });   // v1.61: no thumb yet -> library image, status stays in the caption
           cap = String(it.st.n).padStart(2, '0') + ' ' + it.st.name + ' · ' + (WORD[it.st.state] || ''); }
         else if (it.kind === 'deck') { tex = imgTex(ctx.media(it.cp.deck.thumb)); cap = 'Client deck' + (it.cp.deck.pages ? ' · ' + it.cp.deck.pages + ' p' : ''); }
         else if (it.kind === 'brief') { tex = paper([{ t: 'BRIEF', s: 22, b: 1, c: '#D12128' }, { t: it.cp.project || 'UNMADE', s: 36, b: 1, gap: 18 }, { t: String(it.cp.task || '').replace(/^Client brief \(via Unmade intake\):\s*/i, '').slice(0, 900), s: 24 }]); cap = 'Input · the brief'; }
-        else { tex = paper([{ t: it.title, s: 36, b: 1, c: '#eef4f7' }, { t: it.note, s: 24, c: '#9fb3c2' }], { bg: '#1D1D1B' }); cap = it.title + ' · waiting'; }
-        var g = frameMesh(tex, cap); g.position.x = (k - (items.length - 1) / 2) * (FW + 0.08); w.g.add(g); w.items.push(g);
+        else if (it.kind === 'lib') { tex = libTex(it.id); cap = it.title + ' · library ' + it.id.replace(/^LV-/, '').slice(-11); }
+        else { var lq = LIBPOOL[walls.indexOf(w)] || []; if (lq.length) { tex = libTex(lq[libTick % lq.length]); cap = it.title + ' · waiting'; } else { tex = paper([{ t: it.title, s: 36, b: 1, c: '#eef4f7' }, { t: it.note, s: 24, c: '#9fb3c2' }], { bg: '#1D1D1B' }); cap = it.title + ' · waiting'; } }
+        var g = frameMesh(tex, cap); g.position.x = (k - (items.length - 1) / 2) * (FW + 0.28); w.g.add(g); w.items.push(g);
         if (ctx.phase) g.traverse(function (o) { if (o.isMesh) ctx.phase(o, w.z.s.map(function (i) { return i + 1; }), { title: w.z.t, detail: w.z.d }); }); });
     }); }
 
@@ -288,11 +313,12 @@ HAMZA_ENV(function (ctx) {
       cards.forEach(function (c) { c.getWorldPosition(wp); c.lookAt(cam); });
       if (logo) logo.lookAt(cam);
       if (holo) holo.update(dt, t);
+      libT += dt; if (libT > 14) { libT = 0; libTick++; wallT = 9; }
       wallT += dt; if (wallT > 1.5) { wallT = 0; try { fillWalls(); } catch (e) { console.warn('UNMADE frames: ' + e.message); } }
       walls.forEach(function (w) { w.g.getWorldPosition(wp); w.g.rotation.y = Math.atan2(cam.x - wp.x, cam.z - wp.z); });
     },
     dispose: function () {
-      holoGone = true; if (holo) { holo.dispose(); holo = null; }
+      holoGone = true; vids.forEach(function (o) { try { o.v.pause(); o.v.removeAttribute('src'); o.v.load(); o.vt.dispose(); o.pl.material.dispose(); o.pl.geometry.dispose(); o.cm.material.dispose(); o.cm.geometry.dispose(); o.ct.dispose(); } catch (e) {} }); if (holo) { holo.dispose(); holo = null; }
       walls.forEach(function (w) { w.items.forEach(function (g) { g.userData.dispose(); }); }); Object.keys(texCache).forEach(function (k) { texCache[k].dispose(); });
       disposed = true; if (logoTex) logoTex.dispose();
       fibres.forEach(function (f) { ctx.bnFibreDrop(f.core); ctx.bnFibreDrop(f.halo); }); shellMats.forEach(function (m) { ctx.bnShellDrop(m); });

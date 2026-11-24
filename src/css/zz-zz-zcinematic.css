@@ -3,7 +3,7 @@
    Flag for the Decision Card: the active top-button ring is gold (--cin-ring-gold), allowed by Tarek for top buttons ONLY.
    Amber stays reserved for "Waiting on 39" elsewhere. Everything else here is void, navy glass and cyan/ice. */
 :root{
-  --cin-void:#000; --cin-ground:#05090e;
+  --cin-void:#000; --cin-ground:#07111f;
   --cin-card:rgba(10,16,32,.92); --cin-line:rgba(180,221,255,.22);
   --cin-rim:#5ee1ff; --cin-rim2:#b4ddff; --cin-cobalt:#3a6fb0;
   --cin-ring-gold:#d49a2a; --cin-ring-gold-soft:rgba(212,154,42,.34); --cin-ring-fill:rgba(212,154,42,.10);
@@ -40,3 +40,18 @@ html body.hzon #hzw{display:none!important}
   html body #acard,html body #envph,html body #wsChat{max-height:min(38dvh,calc(100dvh - 180px))!important}
   html body #refs{top:calc(max(12px,env(safe-area-inset-top,0px)) + 94px)!important;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 60px)!important}
 }
+
+/* 24 Nov 2026 WS: bigger spacing between panels and cards for visibility. Edge gaps and stack gaps grow ~50%; tokens only, so every panel that reads --e / --ws-e / --band moves together. */
+:root{--e:32px;--band:96px;--ws-e:28px;--ws-bar:24px}
+@media (max-width:1100px){:root{--e:22px;--band:80px;--ws-e:22px;--ws-bar:20px}}
+@media (max-width:640px){:root{--e:14px;--band:64px;--ws-e:14px;--ws-bar:14px}}
+html.look-glass body #top{gap:16px!important}
+html.look-glass body #more{gap:14px!important}
+html.look-glass body #more .mrow{gap:12px!important}
+html.look-glass body #acard .kpis{gap:12px!important}
+html.look-glass body #acard .row2{gap:20px!important}
+html.look-glass body.wshud.carding .wdg#hzw:not(.moved){left:calc(var(--ws-e) + var(--side,300px) + 32px)!important}
+.hq .hqkpis,#hqlaunch .g,.hq .hqcols{gap:14px}
+.hq .hqrow,html body .mw.hq .hqrow{gap:14px}
+.hq .hqappr{margin-bottom:14px;gap:12px}
+.hq .hqcrew,.hq .hqtags,.hq .hqbtns{gap:10px}

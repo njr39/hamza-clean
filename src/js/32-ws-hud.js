@@ -98,6 +98,7 @@
     var D=wsEl("form","wsz");D.id="wsD";D.setAttribute("autocomplete","off");
     D.innerHTML='<div id="wsatt" role="menu"><button type="button" role="menuitem" data-a="file"><b></b><small></small></button><button type="button" role="menuitem" data-a="refs"><b></b><small></small></button></div><div id="wsmen" role="listbox"></div>'+
       '<button type="button" id="wsplus" aria-haspopup="menu" aria-expanded="false">'+wsSvg(WSIC.plus)+'</button><span id="wsslot"></span>'+
+      '<button type="button" id="wsmic" class="wsmic"></button><div id="wsvlive" role="status" aria-live="polite"></div>'+
       '<textarea id="wscmd" rows="1" enterkeyhint="send" autocapitalize="off" spellcheck="false"></textarea>'+
       '<button type="button" id="wskb" aria-haspopup="dialog" aria-expanded="false">'+wsSvg(WSIC.grid)+'<span></span><kbd></kbd></button>';
     b.append(D);$("wsslot").remove();var wsho=$("hzopen");if(wsho){wsho.classList.add("wsorb");b.append(wsho);}   /* 21 Nov 2026 WS: Hamza's orb is its own button beside the command bar, not a part of it */
@@ -118,6 +119,7 @@
     $("wsatt").querySelector('[data-a="file"]').onclick=function(ev){ev.stopPropagation();wsAttHide();userInput();wsFilePick();};
     $("wsatt").querySelector('[data-a="refs"]').onclick=function(ev){ev.stopPropagation();wsAttHide();wsKGo("refs");};
     var inp=$("wscmd");
+    setTimeout(function(){try{wsvMic($("wsmic"),inp);}catch(e){}},0);   // 23 Nov 2026 WS: dictation with a live level ring and transcript in the workspace command bar
     inp.addEventListener("keydown",function(e){e.stopPropagation();
       if($("wsmen").classList.contains("show")&&WSH.mlist.length){var n=WSH.mlist.length;
         if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();WSH.msel=(WSH.msel+(e.key==="ArrowDown"?1:n-1))%n;wsMention();return;}
@@ -167,8 +169,8 @@
     }
 
     b.classList.add("wshud");b.classList.add("wdk-on");WSH.on=true;WSH.why="";WSH.lang=LANG;
-    // Tarek's media stays visible at landing; the separate showreel remains closed.
-    try{["pfw","mdw"].forEach(function(k){var w=MW[k];if(w){if(w.big)mwBig(k,false);w.hidden=k!=="mdw";w.min=false;w.sheetOpen=k==="mdw";}});mwLayout();}catch(e){}
+    // v2.1: both docked media widgets start closed; the three corner media panels (33-media-panels.js) are the landing media.
+    try{["pfw","mdw"].forEach(function(k){var w=MW[k];if(w){if(w.big)mwBig(k,false);w.hidden=true;w.min=false;w.sheetOpen=false;}});mwLayout();}catch(e){}   // v2.1 (23 Nov 2026): the Tarek media panel in its corner replaces the docked Tarek widget at landing; the widget still opens from Panels
     // v1.35 a first paint that throws no longer costs the HUD its two timers: the next tick paints again
     try{wsText();wsRenderAll();}catch(e){try{console.warn("WS HUD first paint failed; the next tick repaints.",e);}catch(_){}}
     if(!WSH.timers){WSH.timers=true;setInterval(function(){try{wsTick();}catch(e){}},1000);setInterval(function(){try{wsAdopt();}catch(e){}},250);}
@@ -222,6 +224,7 @@
     try{wsOrbitSync();wsxMuteSync();wsxFullSync();wsxLegend();}catch(e){}   // v1.42, v1.47
     $("hzopen").title=L("Hamza: transcript and call (V to call)","همزة: المحادثة والمكالمة (V)");
   }
+  function wsCopyFb(t){try{var x=document.createElement("textarea");x.value=t;x.style.cssText="position:fixed;opacity:0;top:0;left:0";document.body.appendChild(x);x.select();document.execCommand("copy");x.remove();}catch(_){}}
   function wsRenderAll(){wsEnvRender();wsDockRender();wsBRender(true);if(WSH.open)wsChatRender(true);}
   function wsTick(){if(!WSH.on)return;
     if(WSH.lang!==LANG){WSH.lang=LANG;wsText();WSH.csig="";WSH.bsig="";WSH.chatSig="";}
@@ -249,7 +252,7 @@
       list.forEach(function(e){var p=wsEl("button","wsp");p.type="button";p.setAttribute("dir","auto");p.setAttribute("data-env",e.name);p.setAttribute("data-id",String(e.id||e.name));p.title=e.purpose||e.name;p.append(wsEl("span",null,e.name));box.append(p);});
       wsEnvPills().forEach(function(p){p.onclick=function(ev){ev.stopPropagation();wsFly(p.getAttribute("data-env"));};});}
     document.body.classList.toggle("wsxenv",list.length>0);   // v1.42: up to 900px the worlds hang on a second row; the CSS makes room only when there are any
-    wsEnvPills().forEach(function(p){var id=p.getAttribute("data-id")||"",on=id?id===cur:!cur;p.classList.toggle("on",on);p.setAttribute("aria-pressed",on?"true":"false");});wsEnvMenuRender();}
+    wsSigHud(cur);wsEnvPills().forEach(function(p){var id=p.getAttribute("data-id")||"",on=id?id===cur:!cur;p.classList.toggle("on",on);p.setAttribute("aria-pressed",on?"true":"false");});wsEnvMenuRender();}
   function wsFly(name){userInput();stageDismissSurfaces();var r="";
     try{if(!name){hzOrbLeave();closeCard();r=hzCamera("reset");}else r=hzFly(name);}catch(e){toast(L("Could not switch worlds: ","مقدرتش أغيّر العالم: ")+(e.message||e));}
     if(r&&/not running/i.test(r))toast(L("The 3D stage is not running on this screen, so there is nowhere to fly.","الـ 3D مش شغال على الشاشة دي."));
@@ -344,6 +347,8 @@
       else{var bad=m.how==="blocked",ob=wsEl("div","wsd"+(bad?" bad":""));
         ob.append(wsEl("em",null,(bad?L("BLOCKED","واقف"):m.how==="ask"?L("ASKED YOU","سألك"):wsName(code).toUpperCase())+(when?"  ·  "+when:"")));
         var full=wsTrim(m.t),od=wsEl("div","md");od.innerHTML=hqMd(full.slice(0,1400));ob.append(od);
+        (function(txt){var cp=wsEl("button","wscopy",L("Copy","نسخ"));cp.type="button";cp.title=L("Copy this reply","انسخ الرد");cp.onclick=function(ev){ev.stopPropagation();var done=function(){cp.textContent=L("Copied","اتنسخ");setTimeout(function(){cp.textContent=L("Copy","نسخ");},1400);};
+          try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){wsCopyFb(txt);done();});return;}}catch(_){}wsCopyFb(txt);done();};ob.append(cp);})(full);
         if(full.length>1400&&ix===hvis.length-1){var fb2=wsEl("button","wslk",L("Open the full output","افتح الناتج كله"));fb2.type="button";fb2.onclick=function(){var fl=(WSH.ag[code]&&WSH.ag[code].files)||[],pick=null,i;
           for(i=fl.length-1;i>=0;i--){if(/\.(md|html|txt|json)$/i.test(String(fl[i]))){pick=fl[i];break;}}
           if(!pick&&fl.length)pick=fl[fl.length-1];
@@ -600,7 +605,7 @@
     i=i<0?0:(i+dir+ks.length)%ks.length;try{wsKTab(ks[i]);}catch(e){return false;}return true;}
   function wsxParseAny(t){var codes=[];
     var rest=String(t||"").replace(/(^|[\s(،,])@([^\s@,،;:)]+)/g,function(all,pre,nm){nm=nm.replace(/[.!?؟]+$/,"");var q=nm.toLowerCase(),k=null;if(!q)return all;
-      if(/^(karsa|kr|كارسا)$/i.test(nm))k="KR";else{var a=agents.filter(function(x){return x.code.toLowerCase()===q||x.name.toLowerCase()===q;})[0];k=a?a.code:null;}
+      if(/^(karsa|kr|كارسا)$/i.test(nm))k="KR";else if(/^(solver|ميزان)$/i.test(nm)&&agents.some(function(x){return x.code==="MZ";}))k="MZ";else{var a=agents.filter(function(x){return x.code.toLowerCase()===q||x.name.toLowerCase()===q;})[0];k=a?a.code:null;}
       if(!k)return all;if(codes.indexOf(k)<0)codes.push(k);return all;});   // the name stays in the sentence, so the task still reads as it was written
     if(!codes.length)return null;
     return {codes:codes,bad:[],rest:rest.trim()};}

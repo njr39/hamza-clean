@@ -1,0 +1,152 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "make_in_egypt_synthetic_layout_v1",
+  "world_id": "make-in-egypt",
+  "project_id": "make_in_egypt_synthetic",
+  "experience_goal": "Explore five connected industrial stations; demo only and not an existing production world.",
+  "source_sop_ref": "fixture://make-in-egypt-draft-sop",
+  "source_rasi_ref": "fixture://make-in-egypt-draft-rasi",
+  "asset_catalog_hash": "adab98cbd81712de80596f8e2300b41107ddf858ecc2656426b570b4b137052b",
+  "world_limits_mm": {
+    "radius": 10000,
+    "min_station_spacing": 1000,
+    "floor_clearance": 0
+  },
+  "device_budget": {
+    "target_device": "MULTI",
+    "max_stations": 7,
+    "estimated_draw_call_cap": 120,
+    "estimated_triangle_cap": 200000,
+    "min_text_px": 16
+  },
+  "stations": [
+    {
+      "station_id": "arrival",
+      "title": "Arrival and scope",
+      "sop_step_ids": [
+        "sop-01"
+      ],
+      "accountable_agent": "KR",
+      "box_mm": {
+        "width": 1200,
+        "height": 2200,
+        "depth": 1000
+      },
+      "mandatory": true,
+      "asset_refs": [],
+      "interactions": [
+        "TAP",
+        "VIEW"
+      ]
+    },
+    {
+      "station_id": "supplier",
+      "title": "Supplier profile",
+      "sop_step_ids": [
+        "sop-02"
+      ],
+      "accountable_agent": "BL",
+      "box_mm": {
+        "width": 1200,
+        "height": 2200,
+        "depth": 1000
+      },
+      "mandatory": true,
+      "asset_refs": [],
+      "interactions": [
+        "TAP",
+        "VIEW"
+      ]
+    },
+    {
+      "station_id": "product",
+      "title": "Product catalog",
+      "sop_step_ids": [
+        "sop-03"
+      ],
+      "accountable_agent": "BL",
+      "box_mm": {
+        "width": 1200,
+        "height": 2200,
+        "depth": 1000
+      },
+      "mandatory": true,
+      "asset_refs": [],
+      "interactions": [
+        "TAP",
+        "VIEW"
+      ]
+    },
+    {
+      "station_id": "capacity",
+      "title": "Capacity and constraints",
+      "sop_step_ids": [
+        "sop-04"
+      ],
+      "accountable_agent": "MZ",
+      "box_mm": {
+        "width": 1200,
+        "height": 2200,
+        "depth": 1000
+      },
+      "mandatory": true,
+      "asset_refs": [],
+      "interactions": [
+        "TAP",
+        "VIEW"
+      ]
+    },
+    {
+      "station_id": "review",
+      "title": "Review and handoff",
+      "sop_step_ids": [
+        "sop-05"
+      ],
+      "accountable_agent": "GD",
+      "box_mm": {
+        "width": 1200,
+        "height": 2200,
+        "depth": 1000
+      },
+      "mandatory": true,
+      "asset_refs": [],
+      "interactions": [
+        "TAP",
+        "VIEW"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "arrival",
+      "to": "supplier",
+      "required": true
+    },
+    {
+      "from": "supplier",
+      "to": "product",
+      "required": true
+    },
+    {
+      "from": "product",
+      "to": "capacity",
+      "required": true
+    },
+    {
+      "from": "capacity",
+      "to": "review",
+      "required": true
+    }
+  ],
+  "entry_station_id": "arrival",
+  "camera": {
+    "fov_degrees": 55,
+    "camera_clearance_mm": 1400,
+    "min_stop_distance_mm": 1800
+  },
+  "solver_limits": {
+    "time_limit_ms": 10000,
+    "max_layouts": 3
+  },
+  "label": "SYNTHETIC"
+}

@@ -72,7 +72,7 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
         hst.scr=null;if(!hst.drag)try{hst.scr=typeof wsxScroller==="function"?wsxScroller(el):null;}catch(_){hst.scr=null;}}   // v1.39 (Wasla): a pinch that starts on a scrolling list drags that list
       hst.path=(hst.path||0)+Math.hypot(x-hst.lx,y-hst.ly);if(Math.hypot(x-hst.x0,y-hst.y0)>TAP_PX||hst.path>TAP_PX)hst.moved=true;
       if(NOW-hst.t0>350||hst.moved){
-        if(hst.drag){hst.drag.el.classList.add("grabbed");if(hst.drag.mp){mpPlace(hst.drag.mp,x-hst.drag.dx,y-hst.drag.dy);}else{hst.drag.el.style.translate="0px 0px";placePanel(hst.drag.el,x-hst.drag.dx,y-hst.drag.dy);}gest("move panel");}
+        if(hst.drag){hst.drag.el.classList.add("grabbed");if(hst.drag.mp){hst.drag.mp.corner=null;hst.drag.mp.el.classList.remove("fly");mpPlace(hst.drag.mp,x-hst.drag.dx,y-hst.drag.dy);}else{hst.drag.el.style.translate="0px 0px";placePanel(hst.drag.el,x-hst.drag.dx,y-hst.drag.dy);}gest("move panel");}
         else if(hst.scr){hst.scr.scrollTop-=(y-hst.ly);gest("scroll");}   // v1.39 (Wasla): pinch and drag scrolls the list under the hand, the sphere stays still
         else if(HZORB){try{envFilmStop();}catch(_){}HZORB.th+=bnDragD(x-hst.lx,.008);HZORB.ph=Math.min(1.5,Math.max(.12,HZORB.ph-bnDragD(y-hst.ly,.008)));gest("orbit "+HZORB.name);}   // v1.27 the hands orbit inside a world
         else{if(mode!=="free"){closeCard();goFree();}cam.tTheta+=bnDragD(x-hst.lx,.008);cam.tPhi=Math.min(2.7,Math.max(.35,cam.tPhi-bnDragD(y-hst.ly,.008)));gest("rotate");}}

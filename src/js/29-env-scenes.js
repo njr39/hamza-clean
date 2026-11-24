@@ -79,7 +79,7 @@
       bnShell:function(front){return glassShellMaterial(front);},bnShellDrop:function(m){var i=glassMats.indexOf(m);if(i>=0)glassMats.splice(i,1);try{m.dispose();}catch(_){}},
       bnFibre:function(curve,radius,hue){return bnFibreMesh(curve,radius,hue);},bnFibreState:function(m,st,hue){return bnTetherState(m,st,hue);},bnFibreDrop:function(mesh){return bnFibreDrop(mesh);}};
     envScript(e.scene,{"data-env":id}).then(function(){if(ENVLOAD[id]!==tag)return;var fn=ENVFN[id];if(!fn)throw new Error("The scene file did not call HAMZA_ENV");
-      return Promise.resolve(fn(ctx)).then(function(api){if(ENVLOAD[id]!==tag){try{api&&api.dispose&&api.dispose();}catch(_){}return;}ENVLIVE[id]=api||{};envSeed(e);});})
+      return Promise.resolve(fn(ctx)).then(function(api){if(ENVLOAD[id]!==tag){try{api&&api.dispose&&api.dispose();}catch(_){}return;}ENVLIVE[id]=api||{};envSeed(e);try{wsSigApply(g,id);}catch(_){}});})
       .catch(function(err){console.warn("Environment "+e.name+": "+err.message);try{toast(L("Environment ","البيئة ")+e.name+L(" could not load its scene: "," مااتحمّلتش: ")+err.message);}catch(_){}});}
   function envLiveIds(){return Object.keys(ENVLIVE).concat(Object.keys(ENVLOAD)).filter(function(k,i,a){return a.indexOf(k)===i;});}
   /* v1.27 an environment can carry a camera film (El Batron Talent): it plays once on arrival, any touch hands the camera back */

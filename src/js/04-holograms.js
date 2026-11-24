@@ -1,6 +1,6 @@
   /* ================= HOLOGRAMS: each agent projects the kind of work it makes ================= */
   var KIND={BL:"bars",DW:"bars",HS:"line",BI:"line",BN:"code",WS:"code",KT:"text",ZB:"text",AM:"text",EG:"frames",MU:"frames",
-            RS:"grid",HR:"wave",SM:"wave",GD:"check",DR:"tiles",MN:"tiles",FK:"idea"};
+            RS:"grid",HR:"wave",SM:"wave",GD:"check",DR:"tiles",MN:"tiles",FK:"idea",MZ:"grid"};
   function box(w,h,d,m){return new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);}
   function plane(w,h,m){return new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);}
   function frameLines(w,h,m){var g=new THREE.EdgesGeometry(new THREE.PlaneGeometry(w,h));return new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x5ee1ff,transparent:true,opacity:.8,blending:THREE.AdditiveBlending}));}

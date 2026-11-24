@@ -5,8 +5,9 @@
 export const DISPATCH_TOOL = "dispatch_agents";
 export const NEVER_DISPATCHED = new Set(["KR", "DR", "GD"]);   // Karsa does not dispatch himself, Driver is not a worker, Grandy is appended automatically
 export const MAX_JOBS = 5;                                     // runChain allows 6 agents; the sixth is Grandy
+import { resolveAgentKey } from "./mizan/core.mjs";   // extra spellings only: @Mizan / @Solver / MZ
 export const FIXED_LOCKED = [
-  "The 19 core agent definitions and their roles.",
+  "The core agent definitions and their roles (19 agents; 20 when the MIZAN candidate is enabled).",
   "The approval rule: no agent approves its own work or makes anything live without Tarek.",
 ];
 const clip = (s, n) => { s = String(s || ""); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
@@ -17,8 +18,9 @@ export function planDispatch(roster, input) {
   if (!raw.length) return { error: "No jobs given. Pass jobs: [{agent, task}] with at least one job." };
   const jobs = [], skipped = [], seen = new Set();
   for (const j of raw) {
-    const key = String((j && j.agent) || "").trim().toLowerCase();
-    const a = roster.agents.find((x) => x.code.toLowerCase() === key || x.name.toLowerCase() === key);
+    const key = String((j && j.agent) || "").trim().toLowerCase().replace(/^@/, "");
+    const alias = resolveAgentKey(key);   // additive: only MZ has aliases; every established name and code resolves exactly as before
+    const a = roster.agents.find((x) => x.code.toLowerCase() === key || x.name.toLowerCase() === key || (alias && x.code === alias));
     if (!a) { skipped.push({ agent: j && j.agent, why: "no such agent on the roster" }); continue; }
     if (NEVER_DISPATCHED.has(a.code)) { skipped.push({ agent: a.code, why: a.code === "GD" ? "Grandy audits automatically at the end" : "not a dispatch target" }); continue; }
     if (seen.has(a.code)) { skipped.push({ agent: a.code, why: "already in this dispatch" }); continue; }

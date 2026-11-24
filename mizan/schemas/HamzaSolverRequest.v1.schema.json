@@ -1,0 +1,460 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "HamzaSolverRequest.v1",
+  "description": "Private canonical input for an audited HAMZA/MIZAN decision-intelligence run; no public API permission implied.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "problem_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]*$"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]*$"
+    },
+    "world_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]*$"
+    },
+    "kb_snapshot_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{64}$"
+    },
+    "currency_unit": {
+      "enum": [
+        "EGP_PIASTERS",
+        "USD_CENTS",
+        "SAR_HALALAS"
+      ]
+    },
+    "data_classification": {
+      "enum": [
+        "REAL_VERIFIED",
+        "PROVISIONAL",
+        "SYNTHETIC"
+      ]
+    },
+    "horizon": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start_iso": {
+          "type": "string",
+          "minLength": 19
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 3
+        },
+        "slot_minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440
+        },
+        "total_slots": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        }
+      },
+      "required": [
+        "start_iso",
+        "timezone",
+        "slot_minutes",
+        "total_slots"
+      ]
+    },
+    "resources": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "resource_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]*$"
+          },
+          "category": {
+            "enum": [
+              "CREW",
+              "STUDIO",
+              "EQUIPMENT",
+              "AI_COMPUTE",
+              "PRODUCTION_LINE",
+              "VENUE",
+              "OTHER"
+            ]
+          },
+          "rate_per_slot_minor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fixed_cost_minor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "capacity_units": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "setup_changeover_slots": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "available_slots": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "source_ref": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 512
+          },
+          "verification_state": {
+            "enum": [
+              "VERIFIED",
+              "ASSUMED",
+              "SYNTHETIC",
+              "MISSING",
+              "CONFLICT"
+            ]
+          },
+          "skills": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "resource_id",
+          "category",
+          "rate_per_slot_minor",
+          "available_slots",
+          "source_ref",
+          "verification_state"
+        ]
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]*$"
+          },
+          "duration_slots": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "fixed_cost_minor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "setup_group": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "required_resources": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]*$"
+            }
+          },
+          "eligible_resource_sets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "resource_ids": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]*$"
+                  }
+                },
+                "min_count": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "demand_units": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "resource_ids",
+                "min_count"
+              ]
+            }
+          },
+          "predecessors": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]*$"
+            }
+          },
+          "earliest_start_slot": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "latest_end_slot": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "mandatory": {
+            "type": "boolean"
+          },
+          "source_ref": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 512
+          },
+          "verification_state": {
+            "enum": [
+              "VERIFIED",
+              "ASSUMED",
+              "SYNTHETIC",
+              "MISSING",
+              "CONFLICT"
+            ]
+          },
+          "deliverable_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]*$"
+          },
+          "creative_route_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]*$"
+          }
+        },
+        "required": [
+          "task_id",
+          "duration_slots",
+          "required_resources",
+          "predecessors",
+          "source_ref",
+          "verification_state"
+        ]
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_budget_minor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hard_deadline_slot": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "no_overlap_enforcement": {
+          "type": "boolean"
+        },
+        "revenue_minor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "min_gross_margin_bps": {
+          "type": "integer",
+          "minimum": -1000000,
+          "maximum": 10000
+        },
+        "hard_rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "constraint_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]*$"
+              },
+              "kind": {
+                "enum": [
+                  "PRECEDENCE",
+                  "CAPACITY",
+                  "RESOURCE_ELIGIBILITY",
+                  "TIME_WINDOW",
+                  "BUDGET",
+                  "OTHER"
+                ]
+              },
+              "source_ref": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 512
+              }
+            },
+            "required": [
+              "constraint_id",
+              "kind",
+              "source_ref"
+            ]
+          }
+        }
+      },
+      "required": [
+        "max_budget_minor",
+        "hard_deadline_slot",
+        "no_overlap_enforcement"
+      ]
+    },
+    "objectives": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "MIN_COST",
+            "MIN_MAKESPAN",
+            "MIN_CHANGEOVERS",
+            "MAX_MARGIN",
+            "BALANCED"
+          ]
+        },
+        "weights_bps": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cost": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "makespan": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "changeovers": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "required": [
+        "mode"
+      ]
+    },
+    "solver_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "time_limit_ms": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 120000
+        },
+        "random_seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_solutions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "num_workers": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        }
+      },
+      "required": [
+        "time_limit_ms"
+      ]
+    },
+    "previous_problem_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{64}$"
+    },
+    "change_reason": {
+      "type": "string",
+      "maxLength": 1200
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requested_by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_./:-]*$"
+        },
+        "requested_at": {
+          "type": "string"
+        },
+        "synthetic_note": {
+          "type": "string",
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "requested_by"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "problem_id",
+    "project_id",
+    "kb_snapshot_hash",
+    "currency_unit",
+    "data_classification",
+    "horizon",
+    "resources",
+    "tasks",
+    "constraints",
+    "objectives",
+    "solver_limits"
+  ]
+}

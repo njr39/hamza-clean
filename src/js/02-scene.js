@@ -1,7 +1,7 @@
   /* ================= SCENE ================= */
   var renderer,scene,camera,coreGroup,shell,orbit,gallery,raycaster,mouse,composer=null,bloom=null,bokeh=null,lens=null,flare=null,sky=null,pickables=[],packets=[],ripples=[],holoMats=[],flowMats=[];
   var REDUCED_FX=/[?&]lite=1/.test(location.search);
-  var BN_VOID=0x05090e;   // v1.37 SR-03: THE void colour, one value in one place (locked stage token --hz-stage, flag F3). The clear colour, the fog, the reel tint and the sky dome all read it.
+  var BN_VOID=0x07111f;   // v1.37 SR-03: THE void colour, one value in one place (locked stage token --hz-stage, flag F3). The clear colour, the fog, the reel tint and the sky dome all read it.
   // v1.40, 18 Nov 2026, Banna (Tarek's live prompt): the media-kit reel behind the sphere is OFF by default. It was the one thing that made the
   // background differ by view: the reel at .58 on the core view, and inside a world the same plane dimmed to 0, which painted the centre of
   // the frame pure black over the sky dome. With it off, every view shows the one sky dome built from BN_VOID. stage.html?reel=1 brings it back.

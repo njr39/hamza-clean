@@ -17,6 +17,8 @@
 !/vendor/
 !/contracts/
 !/knowledge/
+!/mizan/
+!/tests-mizan/
 knowledge/library/
 /vendor/env/unmade-images/
 node_modules/
@@ -36,3 +38,5 @@ node_modules/
 *.MOV
 *.mp4
 *.MP4
+__pycache__/
+*.pyc
