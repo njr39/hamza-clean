@@ -2271,3 +2271,30 @@ html body #acard .mzblk{position:absolute;inset-block:0;border-radius:4px;backgr
 #wsecChip{position:absolute;left:14px;bottom:92px;pointer-events:auto;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid rgba(180,221,255,.22);color:#eef4f7;font:600 13px "GE","Vonca",sans-serif;background:rgba(20,38,50,.88);backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 24px 60px rgba(0,0,0,.58),0 4px 16px rgba(0,0,0,.35);cursor:pointer}
 #wsecChip:hover,#wsecChip:focus-visible{border-color:#5ee1ff;outline:none}
 .wsec-card[data-env="showcase-arc"].sel{border-color:rgba(165,243,252,.6)}
+
+/* 24 Nov 2026 talking avatars in the agent direct chats (53-agent-avatar.js): hologram, caption, three buttons; history folds behind Transcript */
+#wsChat .wsavt{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 12px 10px;border-bottom:1px solid var(--hz-line2)}
+#wsChat .wsavt canvas{display:block;width:100%;height:clamp(78px,13dvh,128px)}
+#wsChat.avmode{max-height:min(74dvh,640px)}
+#wsChat .wscf{flex:0 0 auto}
+#wsChat .wsavt .cap{margin:0;width:100%;min-height:2.8em;max-height:5.6em;overflow-y:auto;text-align:center;font-size:13.5px;line-height:1.4;color:var(--hz-text);overflow-wrap:anywhere}
+#wsChat .wsavt .cap[dir=rtl]{font-family:"GE","Vonca",sans-serif}
+#wsChat .wsavt .avb{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#wsChat .wsavt .avb button{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--hz-line);background:var(--hz-in);color:var(--hz-ice);font-family:var(--hz-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+#wsChat .wsavt .avb button[aria-pressed=true]{border-color:rgba(94,225,255,.55);color:#5ee1ff}
+#wsChat .wsavt .avb button:focus-visible{outline:2px solid #5ee1ff;outline-offset:2px}
+#wsChat.avmode .wscb>.wsme,#wsChat.avmode .wscb>.wsd:not(.ask),#wsChat.avmode .wscb>.wsk,#wsChat.avmode .wscb>.wschips,#wsChat.avmode .wscb>.wsup,#wsChat.avmode .wscb>.wslk,#wsChat.avmode .wscb>.wsempty{display:none}
+#wsChat.avmode .wscb{min-height:0;padding-top:6px;padding-bottom:6px}
+@media (max-width:768px){#wsChat .wsavt canvas{height:clamp(72px,11dvh,104px)}#wsChat .wsavt .cap{font-size:13px;max-height:4.2em}}
+@media (prefers-reduced-motion:reduce){#wsChat .wsavt canvas{height:96px}}
+/* talking avatars on phones: the phone rule makes every chat button a 44px circle and caps the chat at 45dvh; the avatar's pills and its taller panel win here */
+html body #wsChat .wsavt .avb button{width:auto!important;min-width:0!important;height:36px!important;min-height:36px!important;padding:0 12px;border-radius:999px}
+@media (max-width:768px){
+  /* phones keep panels short so the stage stays visible (38dvh); in avatar view the chat may take 46dvh, and the avatar sits in one compact row */
+  html body #wsChat.avmode,html body.wschat #wsChat.avmode{max-height:46dvh!important}
+  html body #wsChat .wsavt{display:grid;grid-template-columns:64px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:10px;row-gap:6px;padding:6px 10px 8px}
+  html body #wsChat .wsavt canvas{grid-row:1;grid-column:1;width:64px;height:64px}
+  html body #wsChat .wsavt .cap{grid-row:1;grid-column:2;text-align:start;min-height:0;max-height:4.2em;font-size:13px}
+  html body #wsChat .wsavt .avb{grid-row:2;grid-column:1 / -1;justify-content:flex-start}
+  html body #wsChat .wsavt .avb button{height:32px!important;min-height:32px!important;padding:0 10px;font-size:10.5px}
+}

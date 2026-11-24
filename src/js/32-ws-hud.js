@@ -269,9 +269,9 @@
     if(t==="start"&&e.code){a=wsAg(e.code);a.state="working";a.since=e.since||Date.now();a.end=0;a.task=e.task||"";a.peek="";a.out="";a.q="";a.files=[];a.receipt="";a.chain=e.chainId||"";a.roll=roll;}
     if(t==="working"&&e.code){a=wsAg(e.code);if(a.state!=="working"&&a.state!=="asking"){a.state="working";a.since=Date.now();a.end=0;}if(e.peek)a.peek=String(e.peek);}
     if(t==="file"&&e.code&&e.path){a=wsAg(e.code);if(a.files.indexOf(e.path)<0)a.files.push(e.path);}
-    if(t==="done"&&e.code){a=wsAg(e.code);a.state="done";a.end=Date.now();a.out=String(e.output||"");a.receipt=e.receipt||"";a.q="";wsHAdd(e.code,"ag",a.out,"done",{rc:a.receipt});wsEyes(e.code,a);if(!a.roll)wsPop(e.code);}
-    if(t==="blocked"&&e.code){a=wsAg(e.code);a.state="blocked";a.end=Date.now();a.out=String(e.message||"");wsHAdd(e.code,"ag",a.out,"blocked");wsLocal({kind:"blocked",code:e.code,text:a.out,at:Date.now()});if(!a.roll)wsPop(e.code);}
-    if(t==="question"&&e.code){a=wsAg(e.code);a.state="asking";a.end=0;a.q=String(e.question||"");wsHAdd(e.code,"ag",a.q,"ask");wsPop(e.code);}
+    if(t==="done"&&e.code){a=wsAg(e.code);a.state="done";a.end=Date.now();a.out=String(e.output||"");a.receipt=e.receipt||"";a.q="";wsHAdd(e.code,"ag",a.out,"done",{rc:a.receipt});try{avOnReply(e.code,a.out,"done");}catch(_){}wsEyes(e.code,a);if(!a.roll)wsPop(e.code);}
+    if(t==="blocked"&&e.code){a=wsAg(e.code);a.state="blocked";a.end=Date.now();a.out=String(e.message||"");wsHAdd(e.code,"ag",a.out,"blocked");try{avOnReply(e.code,a.out,"blocked");}catch(_){}wsLocal({kind:"blocked",code:e.code,text:a.out,at:Date.now()});if(!a.roll)wsPop(e.code);}
+    if(t==="question"&&e.code){a=wsAg(e.code);a.state="asking";a.end=0;a.q=String(e.question||"");wsHAdd(e.code,"ag",a.q,"ask");try{avOnReply(e.code,a.q,"ask");}catch(_){}wsPop(e.code);}
     if(t==="answered"&&e.code){a=wsAg(e.code);if(a.state==="asking"){a.state="answered";a.end=Date.now();}a.q="";}
     if(t==="hold"&&e.chainId){ch=WSH.chains[e.chainId];if(ch){ch.hold=true;var last=null;ch.codes.forEach(function(c){if(WSH.ag[c]&&WSH.ag[c].state==="done")last=c;});if(last){WSH.ag[last].state="hold";WSH.ag[last].end=0;wsPop(last);}}}
     if((t==="approved"||t==="sent_back"||t==="chain_stopped")&&e.chainId){delete WSH.busy[e.chainId];ch=WSH.chains[e.chainId];
@@ -299,7 +299,7 @@
     var st=it.steps||[],dn=st.filter(function(s){return s.state==="done";}),last=dn[dn.length-1]||st[st.length-1];return last?(findCode(last.name)||""):"";}
   function wsItemFor(code){var hit=null;(RW.items||[]).forEach(function(it){if(!hit&&wsOwner(it)===code)hit=it;});return hit;}
   function wsChatOpen(code){if(!code||!$("wsChat"))return;wsAg(code).badge=false;WSH.open=code;WSH.chatSig="";wsChatRender(true);$("wsChat").classList.add("show");document.body.classList.add("wschat");wsDockRender();}
-  function wsChatClose(){WSH.open=null;var c=$("wsChat");if(c)c.classList.remove("show");document.body.classList.remove("wschat");wsDockRender();}
+  function wsChatClose(){try{avStop();}catch(_){}WSH.open=null;var c=$("wsChat");if(c)c.classList.remove("show");document.body.classList.remove("wschat");wsDockRender();}
   // auto-pop: a finished step, a blocker, a question or a hold opens that agent's chat; it never interrupts Tarek while he types
   function wsPop(code){wsAg(code).badge=true;wsDockRender();}
   function wsChatRender(force){var box=$("wsChat"),code=WSH.open;if(!box||!code)return;var a=wsAg(code),it=wsItemFor(code),st=a.state,g=it?(it.gate||{}):{},q=g.kind==="question";
@@ -313,6 +313,7 @@
       try{var wsf=box.querySelector(".wscf");wsvMic(wsf.querySelector(".wsmic"),wsf.querySelector("textarea"));var wsat=wsvAttach(wsf.querySelector(".wsatb"),"agent:"+code,wsf.querySelector(".wsachip"));wsvTextarea(wsf.querySelector("textarea"),wsf,function(file){wsat.add(file);});wsf.querySelector(".wsachip button").setAttribute("aria-label",L("Remove the file","شيل الملف"));}catch(e){}
       box.querySelector(".wscf textarea").addEventListener("keydown",function(e){e.stopPropagation();if(e.key==="Escape")this.blur();});}
     var av=box.querySelector(".wsch .wsav");av.className="wsav sm s-"+st;av.querySelector("b").textContent=code;
+    try{avChatRendered(box,code);}catch(_){}   // 24 Nov talking avatar (53-agent-avatar.js)
     box.querySelector(".tt b").textContent=wsName(code);
     box.querySelector(".tt small").textContent=[wsRole(code),L(WSST[st][0],WSST[st][1]),st==="idle"?"":wsTime(a)].filter(Boolean).join("  ·  ");
     box.setAttribute("aria-label",L("Chat with ","شات مع ")+wsName(code));
