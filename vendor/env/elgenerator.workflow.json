@@ -12,7 +12,7 @@
   "steps": [
     {
       "title": "The brief",
-      "detail": "Seventeen easy questions, answered or marked “not sure yet”. We never fill in an answer for you.",
+      "detail": "Gather the raw brief and available materials. Answer the 17 intake questions or mark them not sure yet; do not invent missing answers.",
       "agent": "Account Manager, Bilal",
       "code": "AM",
       "phase": "The idea",
@@ -20,7 +20,7 @@
     },
     {
       "title": "What we understood",
-      "detail": "One page in plain words: what you told us, what we know, and what we still need to find out. Gate: Is this right? Approve to start the concepts, or tell us what to fix.",
+      "detail": "Synthesize the brief into what you said, what is supported and what remains open. Review this version before concepts begin.",
       "agent": "Bilal, Katib",
       "code": "BL",
       "phase": "The idea",
@@ -42,7 +42,7 @@
     },
     {
       "title": "Storyboard",
-      "detail": "One still image per shot, in order, with the framing, lens and camera move written under each.",
+      "detail": "Map selected references to shots, then prepare a storyboard with framing, lens and camera movement for each shot.",
       "agent": "Fakir, El Generator",
       "code": "FK",
       "phase": "Pre-production",
@@ -52,7 +52,7 @@
     },
     {
       "title": "Cast and locations",
-      "detail": "The faces, places, wardrobe and product. Each photo has one job: a face stays that face, a product keeps its exact shape, and the logo is always your original file.",
+      "detail": "Review candidate references for faces, places, wardrobe and product. Assign each reference a clear role; use the original logo file.",
       "agent": "Mansy, Musa, Driver",
       "code": "MN",
       "phase": "Pre-production",
@@ -62,7 +62,7 @@
     },
     {
       "title": "The look",
-      "detail": "Light, lens, colour and texture, chosen once and kept the same in every shot.",
+      "detail": "Map references for light, lens, colour and texture to the intended shots; keep approved choices consistent.",
       "agent": "El Generator, Rasma",
       "code": "EG",
       "phase": "Pre-production",
@@ -72,7 +72,7 @@
     },
     {
       "title": "PPM",
-      "detail": "The pre-production meeting book in ten parts: strategy, story, storyboard, cast, locations, art, wardrobe, camera, deliverables, timeline and approvals. Gate: Approve the PPM to start the shoot. Chang",
+      "detail": "Prepare the pre-production meeting book and flag missing material. Approval of the PPM is required before the shoot.",
       "agent": "Rasma, Hesab, DAWWAR, Billion, Katib",
       "code": "RS",
       "phase": "Pre-production",
@@ -95,7 +95,7 @@
     },
     {
       "title": "Shooting",
-      "detail": "Each shot made as its own video.",
+      "detail": "Generate each shot as its own video using the approved production plan and selected references.",
       "agent": "El Generator, Musa, Banna",
       "code": "EG",
       "phase": "The shoot",

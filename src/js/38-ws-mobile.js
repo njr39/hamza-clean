@@ -7,7 +7,7 @@
      Reach by API: WsMobile.open("scenes"|"worlds"|"gestures"|"media"), WsMobile.close(). Nothing here approves, sends or publishes.
      Browser-smoke-tested; physical-device validation is still required. */
   var WSM={mq:null,sheet:null,menu:null,tab:"",open:false,panels:{},tabs:{},home:{},t0:0,y0:0,lastSig:"",guideDismissed:false,
-    list:[["scenes","Scenes","المشاهد"],["worlds","Worlds","العوالم"],["gestures","Gestures","الإيماءات"],["media","Media Panels","الميديا"]]};
+    list:[["scenes","Scenes","المشاهد"],["worlds","Worlds","العوالم"],["gestures","Gestures","الإيماءات"],["media","Channels","القنوات"]]};
   function wsmIsMobile(){return WSM.mq?WSM.mq.matches:innerWidth<=768;}
   function wsmGuideSync(){if(!wsmIsMobile()||WSM.guideDismissed)return;var seen=false;try{seen=localStorage.getItem("cerebro.mobile.guide.v1")==="1";}catch(e){}
     if(!seen)document.body.classList.add("wsguide");}

@@ -280,8 +280,8 @@
     #hzm{padding:6px 10px;min-height:34px}#hzhand{width:70px}
   }
   /* ===== v1.10 LOOK: GLASS — liquid-glass UI from CRB_NJR_26 (tokens: glass #142632, text #F2F6F8, rim #B4DDFF, cobalt #3a6fb0, gold #b4ddff) ===== */
-  html.look-glass{--bg:#05090e;--line:rgba(180,221,255,.22);--text:#f2f6f8;--dim:#bdcbd3;--cyan:#b4ddff;--done:#3a6fb0;--work:#ffb454;--bad:#ff5666}
-  html.look-glass body{background:#05090e}
+  html.look-glass{--bg:#07111f;--line:rgba(180,221,255,.22);--text:#f2f6f8;--dim:#bdcbd3;--cyan:#b4ddff;--done:#3a6fb0;--work:#ffb454;--bad:#ff5666}
+  html.look-glass body{background:#07111f}
   html.look-glass .panel,html.look-glass .wdg,html.look-glass #top,html.look-glass #hold,html.look-glass #acard,html.look-glass #dock,html.look-glass #more,html.look-glass #toast{
     background:rgba(20,38,50,.78)!important;border:1px solid rgba(180,221,255,.22)!important;
     -webkit-backdrop-filter:blur(20px) saturate(1.18);backdrop-filter:blur(20px) saturate(1.18);

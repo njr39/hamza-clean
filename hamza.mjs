@@ -2,6 +2,7 @@
 // POST /hamza/<tool> with JSON, header X-Hamza-Key. Every call leaves receipts/HAMZA-*.json.
 // Approvals and live changes (environments, sub-agents, skins, upgrades) only run when Tarek's own words
 // contain "approve" and they follow a read-back made less than 2 minutes earlier. This is checked here, in code.
+import { resolveAgentKey } from "./mizan/core.mjs";
 import { readFileSync, writeFileSync, existsSync, appendFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import path from "node:path";
@@ -58,7 +59,8 @@ export function makeHamza(ctx) {
   const working = new Map(), blocked = [], pending = new Map(), proposals = new Map();
   const log = (rec) => { try { writeFileSync(`receipts/HAMZA-${Date.now()}-${randomBytes(2).toString("hex")}.json`, JSON.stringify({ at: new Date().toISOString(), ...rec }, null, 2)); } catch {} };
   const agentBy = (q) => { const s = String(q || "").trim().toLowerCase(); if (!s) return null;
-    return ctx.roster.agents.find((a) => a.code.toLowerCase() === s || a.name.toLowerCase() === s || a.name.toLowerCase().startsWith(s)) || null; };
+    const al = resolveAgentKey(s);   // @Mizan / @Solver resolve to MZ; everything else is looked up exactly as before
+    return ctx.roster.agents.find((a) => a.code.toLowerCase() === s || a.name.toLowerCase() === s || (al && a.code === al) || a.name.toLowerCase().startsWith(s)) || null; };
   const subBy = (q) => { const s = slug(q); return loadWorld().subagents.find((x) => x.code.toLowerCase() === String(q || "").toLowerCase() || slug(x.name) === s) || null; };
 
   // Hamza listens to the same events as the stage
@@ -510,7 +512,15 @@ export function makeHamza(ctx) {
     try { const out = await fn(args || {}); const { _channel, _conv, ...shown } = args; log({ tool, channel: _channel, args: shown, result: out }); return done(200, out); }
     catch (e) { log({ tool, args, error: String(e) }); return done(500, { error: "Hamza tool failed: " + String(e.message || e) }); }
   }
-  return { handler, onEvent, enabled: !!KEY, tools: Object.keys(TOOLS), crew };
+  // In-process door for Karsa's chat (brain.mjs / karsa-ops.mjs). Same tool table, same checks, same receipts; only these tools, never the approvals of deliverables.
+  const KARSA_ENV_TOOLS = new Set(["stage_widget", "stage_state", "agents", "list_waiting", "propose_change", "prepare_change", "confirm_change"]);
+  async function call(tool, args) {
+    if (!KARSA_ENV_TOOLS.has(tool)) return { error: `Karsa may not use ${tool} here.` };
+    const a = { ...(args || {}), _channel: "stage_karsa" };
+    try { const out = await TOOLS[tool](a); const { _channel, ...shown } = a; log({ tool, via: "karsa_chat", args: shown, result: out }); return out; }
+    catch (e) { log({ tool, via: "karsa_chat", error: String(e) }); return { error: "Tool failed: " + String(e.message || e) }; }
+  }
+  return { handler, onEvent, enabled: !!KEY, tools: Object.keys(TOOLS), crew, call, karsaEnvTools: [...KARSA_ENV_TOOLS] };
 }
 const AGENT_NAME = (ctx, code) => (ctx.roster.agents.find((a) => a.code === code) || {}).name || code;
 export const HAMZA_PALETTES = PALETTES;

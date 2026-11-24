@@ -21,9 +21,13 @@ import { makeMediaCache } from "./mediacache.mjs";
 import { DELIVERABLES_ROOT } from "./deliverables.mjs";
 import { buildDeck, buildStepPdf, COMPOSER_PROMPT } from "./deck.mjs";
 import { resolveOutputs, publishFiles, makeLiveDocs, KNOWLEDGE_DIR } from "./outputs.mjs";
-import { recipientsFromBrief, cleanRecipients, sendDeckMail } from "./mail.mjs";
+import { recipientsFromBrief, cleanRecipients, sendDeckMail, sendOwnerMail } from "./mail.mjs";
+import { makeKarsaOps, KARSA_OPS, KARSA_OPS_NAMES, opsAccess } from "./karsa-ops.mjs";   // Karsa in the chat: stage + environments like Hamza, and email to Tarek only
 import { makeHamza, loadWorld } from "./hamza.mjs";
 import { makeDispatcher, DISPATCH_TOOL } from "./dispatch.mjs";   // 21 Nov 2026 Karsa direct dispatch
+import { flags as mizanFlags, mizanAccess, resolveAgentKey } from "./mizan/core.mjs";   // MIZAN (candidate): owner-only decision-intelligence agent, every flag defaults OFF
+import { createSolverService } from "./mizan/solver.mjs";
+import { buildMizanServer, mizanCanUse, guardClaims, MZ_ALLOWED } from "./mizan/tools.mjs";
 import { makeScout } from "./scout.mjs";
 import { makeRegister } from "./register.mjs";
 import { makeChannels, OWNER_FILE } from "./channels.mjs";
@@ -31,9 +35,9 @@ import { makeGcal } from "./gcal.mjs";
 import { makeCodeBook, matchCode, trustDevice, deviceTrusted, OWNER_ROUTE, DEVICE_MS, DEVICES_FILE } from "./access.mjs";
 
 // v2.0 (22 Nov 2026) the agents run on Grok (xAI) through grok-agent.mjs. Key: `npm run grok-key` (saved in .cerebro-grok-key).
-// CEREBRO_AI=claude switches back to the old Claude engine for the cutover week only; that path and its token are removed after.
-const AI_ENGINE = (process.env.CEREBRO_AI || "grok").toLowerCase() === "claude" ? "claude" : "grok";
-// Claude sign-in (cutover week only, CEREBRO_AI=claude): the long-life token saved by `npm run claude-token`.
+// 23 Nov 2026 (evening): default switched back to Claude because the Grok account hit its spending limit (402). CEREBRO_AI=grok still selects Grok.
+const AI_ENGINE = (process.env.CEREBRO_AI || "claude").toLowerCase() === "grok" ? "grok" : "claude";
+// Claude sign-in (the default engine again): the long-life token saved by `npm run claude-token`.
 const CLAUDE_TOKEN_FILE = process.env.CEREBRO_CLAUDE_TOKEN_FILE || ".cerebro-claude-token";
 if (AI_ENGINE === "claude" && !process.env.CLAUDE_CODE_OAUTH_TOKEN && existsSync(CLAUDE_TOKEN_FILE)) {
   const t = readFileSync(CLAUDE_TOKEN_FILE, "utf8").trim();
@@ -45,6 +49,7 @@ const PORT = Number(process.env.PORT || 8787);
 let HAMZA = null;   // Hamza HQ door, set up once the brain is ready
 let SCOUT = null;
 const roster = JSON.parse(readFileSync("roster.json", "utf8"));
+if (!mizanFlags().enabled) roster.agents = roster.agents.filter((a) => a.code !== "MZ");   // MIZAN off: the roster, hello, stats, dispatch and menus are exactly the 19 they were
 mkdirSync("receipts", { recursive: true });
 
 const CONTRACT_DIR = process.env.CEREBRO_CONTRACTS || "contracts";
@@ -193,6 +198,8 @@ function sessionOk(req) {
 // This is his explicit choice and it is one file: delete it (npm run access-codes -- gate-on) and the key is asked for again.
 const NOGATE_FILE = process.env.HAMZA_NOGATE_FILE || ".hamza-no-gate";
 const noGate = () => { try { return existsSync(NOGATE_FILE); } catch { return false; } };
+// MIZAN and Karsa's stage/email tools: no-gate matters only while the online door is actually open in this process (it opens the online door to anyone). Started with `npm start` the brain is local only, so the file alone exposes nothing.
+const noGateOpen = () => noGate() && ONLINE;
 const authed = (req) => isLocal(req) || ((req.cerebroOnline ? ONLINE : SHARE) && (sessionOk(req) || (!!req.cerebroOnline && noGate())));
 // A web page from another site must not be able to drive the brain through the browser.
 const originOk = (req) => { const o = req.headers.origin; if (!o || o === "null" || o.startsWith("file:")) return !req.cerebroOnline || !o || o === "null"; try { return new URL(o).host === req.headers.host; } catch { return false; } };
@@ -373,7 +380,7 @@ async function publicApi(req, res, url, route) {
   const what = url.slice(12);
   if (what === "route") { let info = {}; try { info = (JSON.parse(readFileSync(ROUTES_FILE, "utf8")) || {})[route] || {}; } catch {}
     return jsonOut(res, 200, { route: route || OWNER_ROUTE, name: String(info.name || route || OWNER_ROUTE).slice(0, 60), welcome: String(info.welcome || "Welcome to HAMZA.").slice(0, 200), label: EXAMPLE_LABEL, voice: guideAgent(), open: route === "guest" }); }
-  if (what === "roster") return jsonOut(res, 200, { label: EXAMPLE_LABEL, agents: roster.agents.map((a) => ({ code: a.code, name: a.name, role: a.role, delivers: String(a.contract || "").split(/(?<=\.)\s/)[0] })) });
+  if (what === "roster") return jsonOut(res, 200, { label: EXAMPLE_LABEL, agents: roster.agents.filter((a) => a.code !== "MZ").map((a) => ({ code: a.code, name: a.name, role: a.role, delivers: String(a.contract || "").split(/(?<=\.)\s/)[0] })) });
   if (what === "examples") return jsonOut(res, 200, { label: EXAMPLE_LABEL, steps: exampleFiles() });
   if (what.startsWith("examples/")) {
     let parts; try { parts = what.slice(9).split("/").map(decodeURIComponent); } catch { parts = []; }
@@ -390,7 +397,7 @@ async function publicApi(req, res, url, route) {
 }
 const STATIC_TYPES = { ".otf": "font/otf", ".woff2": "font/woff2", ".ttf": "font/ttf", ".pdf": "application/pdf", ".png": "image/png", ".webp": "image/webp", ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css; charset=utf-8", ".mjs": "text/javascript", ".wasm": "application/wasm",
                        ".task": "application/octet-stream", ".txt": "text/plain; charset=utf-8", ".map": "application/json", ".mp4": "video/mp4",
-                       ".json": "application/json", ".glb": "model/gltf-binary", ".gltf": "model/gltf+json", ".bin": "application/octet-stream", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+                       ".json": "application/json", ".glb": "model/gltf-binary", ".gltf": "model/gltf+json", ".bin": "application/octet-stream", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif",
                        ".svg": "image/svg+xml", ".stl": "model/stl", ".obj": "text/plain; charset=utf-8", ".mtl": "text/plain; charset=utf-8", ".hdr": "application/octet-stream", ".ktx2": "image/ktx2" };
 const HERE = realpathSync(".");
 function staticResponse(url) {
@@ -417,7 +424,7 @@ function handle(req, res) {
     res.setHeader("Content-Security-Policy", `frame-ancestors ${FRAME_ANCESTORS}`);
     res.setHeader("Referrer-Policy", "no-referrer"); res.setHeader("X-Content-Type-Options", "nosniff");
   } else res.setHeader("Content-Security-Policy", "frame-ancestors 'self'");
-  const POSTS = req.method === "POST" && (url === "/api/access" || url === "/api/access/leave" || url === "/api/public/plan");
+  const POSTS = req.method === "POST" && (url === "/api/access" || url === "/api/access/leave" || url === "/api/public/plan" || url === "/api/stt");
   if (req.method !== "GET" && req.method !== "HEAD" && !POSTS) { res.writeHead(405); return res.end(); }
   if (!originOk(req)) { res.writeHead(403); return res.end("Not allowed from another site"); }
   if (url === "/api/access" || url === "/api/access/leave") {
@@ -439,6 +446,12 @@ function handle(req, res) {
     res.writeHead(r.status, r.headers || {}); return res.end(r.body || "");
   }
   if ((url.startsWith("/media/") || url.startsWith("/api/") || url.startsWith("/deck/")) && !authed(req)) { res.writeHead(401); return res.end("Access code needed"); }
+  if (url.startsWith("/api/mizan/")) {   // MIZAN read-only routes: owner only, flag-gated, denied in no-gate mode, never for partner/public
+    const g = mizanGate(req);
+    if (!g.ok) { res.writeHead(g.status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify({ error: g.why })); }
+    if (req.method !== "GET") { res.writeHead(405); return res.end(); }
+    return void mizanApi(req, res, url.slice(11)).catch(() => { try { res.writeHead(500); res.end(); } catch {} });
+  }
   if (url.startsWith("/deck/")) {
     // /deck/<project folder>/HAMZA-<name>.pdf|.html  (decks only, inside the deliverables folder)
     let parts; try { parts = decodeURIComponent(url).split("/").filter(Boolean); } catch { parts = []; }
@@ -475,12 +488,46 @@ function handle(req, res) {
       .catch((e) => { console.log("Hamza voice: " + e.message); send(502, { error: e.message }); });
     return;
   }
+  if (url === "/api/stt") {
+    // Mic dictation fallback: the page posts a short recording, the key stays on this Mac, ElevenLabs Scribe returns the text.
+    const send = (code, obj) => { res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(obj)); };
+    if (req.method !== "POST") return send(405, { error: "POST a recording to this address." });
+    const key = existsSync(VOICE_KEY_FILE) ? readFileSync(VOICE_KEY_FILE, "utf8").trim() : (process.env.ELEVENLABS_API_KEY || "");
+    if (!key) return send(503, { error: "The speech key is not set on the Mac. Run npm run voice-key, then restart the brain." });
+    const chunks = []; let n = 0, dead = false;
+    req.on("data", (c) => { n += c.length; if (n > 25 * 1024 * 1024) { dead = true; send(413, { error: "Recording is too long (over 25 MB)." }); req.destroy(); } else chunks.push(c); });
+    req.on("end", async () => {
+      if (dead) return;
+      if (n < 800) return send(400, { error: "The recording was empty. Hold the mic a little longer and speak." });
+      try {
+        const mime = String(req.headers["content-type"] || "audio/webm").split(";")[0];
+        const fd = new FormData();
+        fd.append("model_id", "scribe_v1"); fd.append("tag_audio_events", "false");
+        const lang = String(req.headers["x-stt-lang"] || ""); if (/^[a-z]{2,3}$/.test(lang)) fd.append("language_code", lang);
+        fd.append("file", new Blob([Buffer.concat(chunks)], { type: mime }), "mic." + (mime.includes("mp4") ? "m4a" : mime.includes("ogg") ? "ogg" : mime.includes("wav") ? "wav" : "webm"));
+        const r = await fetch("https://api.elevenlabs.io/v1/speech-to-text", { method: "POST", headers: { "xi-api-key": key }, body: fd, signal: AbortSignal.timeout(45000) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) { console.log("STT: ElevenLabs " + r.status); return send(502, { error: r.status === 401 || r.status === 403 ? "ElevenLabs refused the key for speech to text. Run npm run voice-key again." : "ElevenLabs could not transcribe it (" + r.status + ")." }); }
+        send(200, { text: String(j.text || "").trim() });
+      } catch (e) { console.log("STT: " + e.message); send(502, { error: "Transcription failed: " + e.message }); }
+    });
+    return;
+  }
   if (url.startsWith("/api/reg/")) return regApi(req, res, url.slice(9));
   if (url.startsWith("/dfile/") || url.startsWith("/wfile/")) return fileResponse(req, res, url);
   if (url === "/api/overview") { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(overviewEvent())); }
   res.writeHead(404); res.end("Not found");
 }
 // v1.23 read-only data for the stage panels (projects, board, calendar, morning brief, crew)
+async function mizanApi(req, res, what) {
+  const out = (code, obj) => { res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(obj)); };
+  const q = new URL(req.url, "http://x").searchParams, f = mizanFlags();
+  if (what === "status") { const v = f.solver ? await MIZAN.probe() : { available: false, note: "solver flag off" };
+    const recent = [...(MIZAN._store.get("owner") || new Map()).values()].slice(-10).reverse().map((r) => ({ receipt_id: r.receipt.receipt_id, tool: r.receipt.tool, status: r.receipt.status, problem_id: r.receipt.problem_id, at: r.receipt.at, source_state: r.receipt.source_state }));
+    return out(200, { enabled: f.enabled, solver: f.solver, stage_visible: f.stageVisible, engine: v, queue: MIZAN.active, recent, read_only: true }); }
+  if (what === "receipt") { const r = MIZAN.recall("owner", String(q.get("id") || "")); return r ? out(200, { receipt: r.receipt, response: r.response }) : out(404, { error: "No such receipt for this session" }); }
+  return out(404, { error: "No such MIZAN route" });
+}
 function regApi(req, res, what) {
   const q = new URL(req.url, "http://x").searchParams, out = (code, obj) => { res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(obj)); };
   try {
@@ -747,7 +794,19 @@ function appendHamzaLog(entry) {
 
 // 21 Nov 2026 Karsa direct dispatch: one in-process tool, only for Karsa. dispatchState is per Karsa run (see runBrief).
 const karsaDispatch = makeDispatcher({ roster, runChain: (a) => runChain(a), send, log: (m) => appendHamzaLog(m) });
+const MIZAN = createSolverService({ receiptDir: "receipts", log: (m) => console.log(m) });   // private; used only by the MZ agent run and the owner-only /api/mizan/* routes
+const mizanGate = (req) => mizanAccess({ enabled: mizanFlags().enabled, noGate: noGateOpen(), scope: partnerOf(req) ? "partner" : "owner", url: (req.url || "").split("?")[0] });
 const KARSA_TOOL_NAME = `mcp__karsa__${DISPATCH_TOOL}`;
+let KARSA_TURN = 0;   // one number per direct chat message to Karsa: a read-back and its approval can never share one
+const KOPS = makeKarsaOps({ hamza: { call: (t, a) => (HAMZA && HAMZA.call ? HAMZA.call(t, a) : { error: "Hamza's stage tools are not running on this brain." }) }, sendMail: sendOwnerMail, noGate: () => noGateOpen(), log: (m) => appendHamzaLog(m) });
+const KARSA_OPS_PREFIX = "mcp__karsaops__";
+function karsaOpsServer(state) {
+  const z = zodLib, one = ([t, d]) => { const opt = t.endsWith("?"); let f = z.string().describe(d); return opt ? f.optional() : f; };
+  return createSdkMcpServer({ name: "karsaops", version: "1.0.0", tools: KARSA_OPS.map((def) => sdkTool(def.name, def.about,
+    !z ? { type: "object", required: Object.entries(def.args).filter(([, v]) => !v[0].endsWith("?")).map(([k]) => k), properties: Object.fromEntries(Object.entries(def.args).map(([k, v]) => [k, { type: "string", description: v[1] }])) }
+       : Object.fromEntries(Object.entries(def.args).map(([k, v]) => [k, one(v)])),
+    async (args) => { const out = await KOPS.run(def.name, args, state); send({ type: "working", agent: "Karsa", code: "KR", step: def.name, peek: def.name === "email_owner" ? "Emailing Tarek" : `Stage: ${def.name.replace(/_/g, " ")}` }); return { content: [{ type: "text", text: JSON.stringify(out) }], isError: !!(out && out.error) }; })) });
+}
 const KARSA_DISPATCH_ON = !STUB;
 // v2.0 the dispatch tool's inputs, as plain JSON Schema for Grok (the same fields as the zod version used by the Claude engine)
 const DISPATCH_JSON_SCHEMA = { type: "object", required: ["jobs"], properties: {
@@ -764,7 +823,9 @@ function karsaServer(state) {
     async (args) => { const out = karsaDispatch(args, state, "KR"); return { content: [{ type: "text", text: JSON.stringify(out) }], isError: !!out.error }; })] });
 }
 
+const MZ_RULES = `\n\nYOUR TOOLS (MIZAN, enforced server-side): ${[...MZ_ALLOWED].join(", ")}. You have no Bash, Write, Edit, file, web or process tool. Every number, status, conflict and layout you report must come from a tool result that carries a receipt_id; quote that receipt_id. If a tool is unavailable or returns INPUT_INCOMPLETE / UNVERIFIED_CONFLICT / SOLVER_UNAVAILABLE / UNKNOWN, say exactly that and do not estimate a replacement. You are advisory: you cannot approve, spend, publish or change any world.`;
 async function think(agent, task, dispatchState = null) {
+  if (agent.code === "MZ") { const g = mizanAccess({ enabled: mizanFlags().enabled, noGate: noGateOpen(), scope: "owner" }); if (!g.ok) return `MIZAN is not available: ${g.why}. Nothing was computed.`; }   // checked before anything else, stub or not
   if (agent.code === "DR") {
     const req = parseDriverTask(task);
     if (!req) return `Driver only retrieves from Google Drive. Send  FIND: part of a file name,  READ: file id or a Drive link,  LIST: folder id,  or  COPY: file or folder id (copies it into the workspace). The shared library: ${LIB.map((f) => f.name + (f.abs ? "" : " (not synced yet)")).join(", ") || "none set"}.  For a zip, READ: zip id lists it and READ: zip id!inner file reads one file inside. I cannot rename, move, edit, share or delete anything.`;
@@ -792,11 +853,16 @@ async function think(agent, task, dispatchState = null) {
   const snap = BUILDERS.has(agent.code) ? buildSnapshot(agent.code) : null;   // v1.26 Banna / Wasla: everything they may change, saved first   // v1.26 the live Google Docs this agent depends on, at most two minutes old
   const libReady = LIB.some((f) => f.abs);
   // v1.25 every agent can read the shared Drive library and write its copies into the workspace
-  const fileTools = libReady ? [...new Set([...baseTools, "Read", "Glob", "Grep", "Write"])] : baseTools;
-  const web = WEB_AGENTS.has(agent.code) ? ["WebSearch", "WebFetch"] : [];
-  const tools = [...fileTools, ...web];
+  const fileTools = agent.code === "MZ" ? [] : libReady ? [...new Set([...baseTools, "Read", "Glob", "Grep", "Write"])] : baseTools;
+  const isMZ = agent.code === "MZ";
+  const web = !isMZ && WEB_AGENTS.has(agent.code) ? ["WebSearch", "WebFetch"] : [];
+  const tools = isMZ ? [] : [...fileTools, ...web];   // MZ: never any built-in tool; the Drive-library file-tool fallback above cannot reach him
+  const mzRun = isMZ ? { tenant: "owner", receipts: [] } : null;
+  const mzAccess = () => mizanAccess({ enabled: mizanFlags().enabled, noGate: noGateOpen(), scope: "owner" });
+
   const hasBash = tools.includes("Bash");
-  const karsaTool = agent.code === "KR" && !!createSdkMcpServer && !!dispatchState;   // only in a planning run that owns a dispatch state
+  const karsaTool = agent.code === "KR" && !!createSdkMcpServer && !!dispatchState;
+  const karsaOps = karsaTool && !!sdkTool && !!dispatchState.directChat && opsAccess({ noGate: noGateOpen(), directChat: true }).ok;   // checked here and again on every call   // only in a planning run that owns a dispatch state
   const pastMemoryFull = readMemory(agent.code);
   const memoryPrompt = pastMemoryFull
     ? `\n\nYOUR TASK HISTORY SINCE DAY ONE (for continuity -- re-check the actual files/state before relying on any of this, it can go stale). Showing the most recent part; the complete file, going back to day one, is readable in full at ${memoryPath(agent.code)}:\n${recentWindow(pastMemoryFull)}`
@@ -812,14 +878,21 @@ async function think(agent, task, dispatchState = null) {
       ? `You can run code and use the terminal (Bash) without restriction -- builds, node, git, installs, anything a shell can do -- to build, test and verify your own work. This access is unrestricted, so be careful: never run a destructive or irreversible command outside your working roots, and never deploy or publish externally without Tarek's sign-off. `
       : `You cannot run code or use the terminal. `) +
     `When you finish, name the files you wrote, every command you ran and its result, and anything you did not test.` +
-    (karsaTool ? `\n\nDIRECT DISPATCH: you have the tool ${KARSA_TOOL_NAME}. When your plan names agents, call it once, in the same turn, with every job (agent code, exact assignment, done criteria, locked elements) in working order. It starts them at once; Grandy is added to audit. Do not stop at a written plan and do not ask Tarek first. If a job comes back skipped, fix it and call again only for the skipped ones.` : "");
+    (karsaOps ? `\n\nSTAGE, ENVIRONMENTS AND EMAIL (Tarek is talking to you directly): you can run the stage like Hamza does with ${KARSA_OPS_NAMES.map((n) => KARSA_OPS_PREFIX + n).join(", ")}. A new environment, sub-agent, skin or upgrade goes: propose_change, then prepare_change (read it back to Tarek), then STOP and ask him to say approve. Only after his NEXT message contains the word approve do you call confirm_change; the brain checks his words, you cannot supply them, and a read-back and an approval in one message is refused. email_owner sends a plain-text note to Tarek's own address only. Say honestly if a tool answers with an error.` : "") + (karsaTool ? `\n\nDIRECT DISPATCH: you have the tool ${KARSA_TOOL_NAME}. When your plan names agents, call it once, in the same turn, with every job (agent code, exact assignment, done criteria, locked elements) in working order. It starts them at once; Grandy is added to audit. Do not stop at a written plan and do not ask Tarek first. If a job comes back skipped, fix it and call again only for the skipped ones.` : "");
   for await (const m of query({
     prompt: task,
     options: {
-      systemPrompt: instructionsFor(agent) + "\n\n" + reach + libraryPrompt(LIB) + LIVE.promptFor(agent.code) + (BUILDERS.has(agent.code) ? BUILD_RULES : "") + memoryPrompt + hamzaPrompt,
-      ...(karsaTool ? { mcpServers: { karsa: karsaServer(dispatchState) } } : {}),
+      systemPrompt: instructionsFor(agent) + "\n\n" + reach + libraryPrompt(LIB) + LIVE.promptFor(agent.code) + (BUILDERS.has(agent.code) ? BUILD_RULES : "") + memoryPrompt + hamzaPrompt + (isMZ ? MZ_RULES : ""),
+      ...(karsaTool ? { mcpServers: { karsa: karsaServer(dispatchState), ...(karsaOps ? { karsaops: karsaOpsServer(dispatchState) } : {}) } } : {}),
+      ...(isMZ && createSdkMcpServer ? { mcpServers: { mizan: buildMizanServer({ createSdkMcpServer, sdkTool, svc: MIZAN, run: mzRun, zod: zodLib, access: mzAccess }) } } : {}),
       tools, settingSources: [], cwd: WORK_ROOT, maxTurns: tools.length ? (HIGH_TURN_AGENTS.has(agent.code) ? 100 : 40) : 6,
       canUseTool: async (toolName, input) => {
+        if (isMZ) {   // MZ: exactly the six solver tools and nothing else, checked server-side on every call
+          if (!mizanCanUse(toolName) || !mzAccess().ok) { send({ type: "file_denied", agent: agent.name, code: agent.code, tool: toolName, message: "MIZAN may only call its own solver tools" }); return { behavior: "deny", message: "MIZAN may only call its own solver tools." }; }
+          send({ type: "working", agent: agent.name, code: agent.code, step: "compute", peek: `Computing: ${toolName.replace(/^mcp__mizan__/, "")}` });
+          return { behavior: "allow", updatedInput: input };
+        }
+        if (karsaOps && toolName.startsWith(KARSA_OPS_PREFIX) && KARSA_OPS_NAMES.includes(toolName.slice(KARSA_OPS_PREFIX.length))) return { behavior: "allow", updatedInput: input };
         if (karsaTool && toolName === KARSA_TOOL_NAME) { send({ type: "working", agent: agent.name, code: agent.code, step: "dispatch", peek: `Dispatching: ${(Array.isArray(input?.jobs) ? input.jobs.map((j) => j.agent).join(", ") : "")}` }); return { behavior: "allow", updatedInput: input }; }
         if (toolName === "WebSearch" || toolName === "WebFetch") {
           send({ type: "working", agent: agent.name, code: agent.code, step: toolName === "WebSearch" ? "search" : "open", peek: toolName === "WebSearch" ? `Searching: ${String(input?.query || "").slice(0, 140)}` : `Opening: ${String(input?.url || "").slice(0, 140)}` });
@@ -850,6 +923,7 @@ async function think(agent, task, dispatchState = null) {
   console.log(`[think] ${agent.code} tools=${tools.join(",") || "none"} tool_calls=${toolUses} chars=${String(text).length}`);
   if (!String(text).trim()) text = `${agent.name} finished without a written answer. Nothing was invented. Ask again with a narrower question, or check the Live panel for the searches that ran.`;
   if (snap) text += buildCheck(agent, snap);
+  if (isMZ) text = guardClaims(text, mzRun);   // no OPTIMAL / FEASIBLE / INFEASIBLE claim without a solver receipt from this run
   appendMemory(agent.code, task, text);
   return text;
 }
@@ -894,7 +968,7 @@ async function runTask({ agentCode, task, receiver = "Grandy", chainId = null, s
   const t0 = Date.now();
   try {
     if (STUB) send({ type: "working", agent: agent.name, code: agent.code });
-    const text = await think(agent, task, dispatchState || (agentCode === "KR" && !chainId ? { task, started: null } : null));
+    const text = await think(agent, task, dispatchState || (agentCode === "KR" && !chainId ? { task, started: null, directChat: true, turn: ++KARSA_TURN } : null));
     const receipt = {
       receipt_id: `${agent.code}-${Date.now()}`,
       sender: agent.name,
@@ -1375,7 +1449,7 @@ function hamzaText(msg) {
 }
 function onConnection(socket) {
   socket.send(JSON.stringify({ type: "hello", stub: STUB,
-    agents: roster.agents.map((a) => ({ code: a.code, name: a.name, role: a.role, contract: !!loadContract(a), tools: !!a.tools?.length, ...contractSummary(loadContract(a)) })) }));
+    agents: roster.agents.filter((a) => a.code !== "MZ" || !noGateOpen()).map((a) => ({ code: a.code, name: a.name, role: a.role, contract: !!loadContract(a), tools: !!a.tools?.length, ...contractSummary(loadContract(a)) })) }));
   socket.send(JSON.stringify({ at: new Date().toISOString(), ...statsEvent() }));
   socket.send(JSON.stringify({ at: new Date().toISOString(), ...overviewEvent() }));
   socket.send(JSON.stringify({ at: new Date().toISOString(), type: "world", world: loadWorld() }));

@@ -1,6 +1,6 @@
 {
   "rules": [
-    "FOUNDER VELOCITY RULE (18 Nov 2026): the operating philosophy for creative/design work is build-first, review-after, not pre-execution hold. A locked spec conflict (palette, material, layout, which direction) is built on a local/preview copy, rendered, and surfaced as a flag on the post-build Decision Card for Tarek to Approve or Send back \u2014 it is never a reason to stop before building or to ask an A/B question first. This does not touch rule 3 (no spend, publish or external contact) or missing/unreadable inputs: those still stop the job before work starts.",
+    "FOUNDER VELOCITY RULE (18 Nov 2026): the operating philosophy for creative/design work is build-first, review-after, not pre-execution hold. A locked spec conflict (palette, material, layout, which direction) is built on a local/preview copy, rendered, and surfaced as a flag on the post-build Decision Card for Tarek to Approve or Send back — it is never a reason to stop before building or to ask an A/B question first. This does not touch rule 3 (no spend, publish or external contact) or missing/unreadable inputs: those still stop the job before work starts.",
     "Only Tarek approves.",
     "Every handoff produces a receipt.",
     "No agent spends, publishes or contacts anyone externally.",
@@ -159,6 +159,13 @@
       "role": "Investment banking: valuation, term sheets, investor and pitch material",
       "contract": "Prepares capital analysis and pitch material as facts and options for Tarek, not advice. No invented traction or figures. Nothing leaves the team; only Tarek decides.",
       "file": "19-Billion.txt"
+    },
+    {
+      "code": "MZ",
+      "name": "Mizan",
+      "role": "Deterministic decision intelligence, creative feasibility and spatial environment optimization",
+      "contract": "Turns validated constraints into verified feasibility results through private solver tools (OR-Tools CP-SAT), never invents numbers, and hands environment plans to Banna and Wasla; advisory only, Tarek approves every commitment.",
+      "file": "20-Mizan.txt"
     }
   ]
 }

@@ -28,7 +28,7 @@
     mwRail().append(el);   // Phase 0: both panels live in one fixed viewport rail, never inside the Workspace
     ["wheel","touchstart","touchmove","pointerdown","pointermove","pointerup","mousedown"].forEach(function(ev){el.addEventListener(ev,function(e){e.stopPropagation();},{passive:true});});   // never reach the 3D canvas
     var st=(lsGet("cerebro.mw")||{})[id]||{};
-    var w=MW[id]={id:id,el:el,items:[],i:0,sig:"",hidden:id==="mdw"?false:(st.p0?!!st.hidden:true),min:id==="mdw"?false:(st.p0?!!st.min:false),moved:false,x:null,y:null,paused:false,hover:false,t:null,t0:0,ms:d.ms,sheet:false,autoMin:false,audioUnlocked:false};
+    var w=MW[id]={id:id,el:el,items:[],i:0,sig:"",hidden:st.p21?!!st.hidden:true   /* v2.1: the Tarek media panel (33-media-panels.js) replaces the docked Tarek widget; it stays available from Panels */,min:id==="mdw"?false:(st.p0?!!st.min:false),moved:false,x:null,y:null,paused:false,hover:false,t:null,t0:0,ms:d.ms,sheet:false,autoMin:false,audioUnlocked:false};
     el.querySelector(".mn").onclick=function(){mwMin(id,!w.min);};
     el.querySelector(".ex").onclick=function(){mwBig(id,!w.big);};
     el.querySelector(".x").onclick=function(){mwShow(id,false);};
@@ -53,7 +53,7 @@
     h.addEventListener("dblclick",function(e){if(e.target.closest("button"))return;w.moved=false;w.x=w.y=null;mwSave();mwLayout();});}
   function mwPlace(w,x,y){var r=w.el.getBoundingClientRect();x=Math.max(4,Math.min(innerWidth-Math.min(r.width,140),x));y=Math.max(4,Math.min(innerHeight-48,y));
     w.x=x;w.y=y;w.el.style.left=x+"px";w.el.style.top=y+"px";}
-  function mwSave(){var o={};Object.keys(MW).forEach(function(id){var w=MW[id];o[id]={p0:1,hidden:w.hidden,min:w.min,x:null,y:null};});lsSet("cerebro.mw",o);}
+  function mwSave(){var o={};Object.keys(MW).forEach(function(id){var w=MW[id];o[id]={p0:1,p21:1,hidden:w.hidden,min:w.min,x:null,y:null};});lsSet("cerebro.mw",o);}
 
   /* ---------- content ---------- */
   function mwOverview(ch){ch=ch||{};Object.keys(MWDEF).forEach(function(id){var w=MW[id]||mwBuild(id),c=ch[MWDEF[id].ch]||{items:[],missing:true};

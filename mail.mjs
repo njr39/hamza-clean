@@ -74,3 +74,29 @@ export async function sendDeckMail({ to, deck, pages, pdfFile, htmlFile }) {
     return { ok: false, reason: "Sending failed: " + m.slice(0, 160) + hint };
   }
 }
+
+// ---------- Karsa -> Tarek: a plain-text note to the owner's own address, and nobody else ----------
+// The recipient is fixed in code (ownerEmail()); Karsa cannot choose or add one. No attachments. Ten a hour, each one receipted.
+const OWNER_MAIL_TIMES = [];
+export const OWNER_MAIL_PER_HOUR = 10;
+export async function sendOwnerMail({ subject, body, from = "Karsa" }) {
+  const sub = String(subject || "").replace(/[\r\n]+/g, " ").trim().slice(0, 120), text = String(body || "").trim().slice(0, 8000);
+  if (!sub || !text) return { ok: false, reason: "An email needs a subject and a body." };
+  const now = Date.now(); while (OWNER_MAIL_TIMES.length && now - OWNER_MAIL_TIMES[0] > 3600e3) OWNER_MAIL_TIMES.shift();
+  if (OWNER_MAIL_TIMES.length >= OWNER_MAIL_PER_HOUR) return { ok: false, reason: `That is ${OWNER_MAIL_PER_HOUR} emails in the last hour. Try again later.` };
+  const cfg = loadMailConfig();
+  if (!cfg && !process.env.CEREBRO_MAIL_TEST) return { ok: false, reason: "Email is not set up yet. In Terminal run: npm run mail-setup" };
+  let nodemailer;
+  try { nodemailer = (await import("nodemailer")).default; } catch { return { ok: false, reason: "The email part is missing (nodemailer)." }; }
+  const transport = process.env.CEREBRO_MAIL_TEST ? nodemailer.createTransport({ jsonTransport: true })
+    : nodemailer.createTransport({ host: cfg.host, port: Number(cfg.port), secure: Number(cfg.port) === 465, auth: { user: cfg.user, pass: cfg.pass } });
+  const to = ownerEmail();
+  try {
+    const info = await transport.sendMail({ from: { name: `${from} · HAMZA`, address: (cfg && (cfg.from || cfg.user)) || DEFAULT_OWNER }, to, subject: `[${from}] ${sub}`, text: `${text}\n\n-- ${from}, HAMZA · NOJARA (sent at Tarek's request)` });
+    OWNER_MAIL_TIMES.push(now);
+    return { ok: true, to, subject: `[${from}] ${sub}`, id: info.messageId, preview: process.env.CEREBRO_MAIL_TEST ? info.message : undefined };
+  } catch (e) {
+    const m = String(e && e.message || e);
+    return { ok: false, reason: "Sending failed: " + m.slice(0, 160) + (/535|auth|Invalid login|Username and Password/i.test(m) ? " The app password was refused. Run npm run mail-setup again." : "") };
+  }
+}

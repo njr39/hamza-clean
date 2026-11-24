@@ -7,16 +7,16 @@
   function applyWorld(w){
     if(!w)return;var pal=PAL[w.skin]||PAL.atrium;
     document.documentElement.style.setProperty("--cyan",pal[0]);
-    if(GL_OK&&coreGroup&&coreGroup.userData.mat)coreGroup.userData.mat.uniforms.uColor.value.set(pal[0]);
+    if(GL_OK&&coreGroup&&coreGroup.userData.mat)coreGroup.userData.mat.uniforms.uColor.value.set(wsSigOf("sphere").core);   // v1.52 WS: the Core takes the SPHERE amber
     if(!GL_OK)return;
-    bnRoutes.forEach(function(r){if(r.userData.bnGlow){bnFibreDrop(r.userData.bnGlow);r.userData.bnGlow=null;}bnFibreDrop(r);});bnRoutes=[];   // v1.49 (Wasla): the glow halo layer is dropped with its route   // v1.37: the old routes' shaders stop ticking when the world is rebuilt
+    (bnRoutes.wsFlows||[]).forEach(function(m){bnFibreDrop(m);});bnRoutes.forEach(function(r){if(r.userData.bnGlow){bnFibreDrop(r.userData.bnGlow);r.userData.bnGlow=null;}bnFibreDrop(r);});bnRoutes=[];   // v1.49 (Wasla): the glow halo layer is dropped with its route   // v1.37: the old routes' shaders stop ticking when the world is rebuilt
     if(envGroup){scene.remove(envGroup);var og=envGroup;beads=beads.filter(function(b){var p=b.m.parent;while(p&&p!==og)p=p.parent;return !p;});}envGroup=new THREE.Group();scene.add(envGroup);envSpin=[];
     var envList=[];window.__envList=envList;
     try{envLiveIds().forEach(function(k){if(!(w.environments||[]).some(function(e){return (e.id||e.name)===k&&e.scene;}))envDrop(k);});}catch(_){}
     var envN=(w.environments||[]).length,envRad=(w.environments||[]).some(function(e){return e.scene;})?44:27;
     var subs=w.subagents||[];WORLD_EXT=12.2;var prevIds=window.__envIds||null,nowIds=new Set();
     (w.environments||[]).forEach(function(e,i){
-      var c=PAL[e.palette]||PAL.jade,col=new THREE.Color(c[0]),pos=envPos(i,envN,envRad);var g=new THREE.Group();g.position.copy(pos);g.userData.envId=e.id||e.name;g.userData.envName=e.name||e.id;envGroup.add(g);nowIds.add(e.id||e.name);var isNew=prevIds&&!prevIds.has(e.id||e.name),bStart=beads.length,routeMesh=null;
+      var c=wsSigPal(e)||PAL[e.palette]||PAL.jade,col=new THREE.Color(c[0]),pos=envPos(i,envN,envRad);var g=new THREE.Group();g.position.copy(pos);g.userData.envId=e.id||e.name;g.userData.envName=e.name||e.id;envGroup.add(g);nowIds.add(e.id||e.name);var isNew=prevIds&&!prevIds.has(e.id||e.name),bStart=beads.length,routeMesh=null;
       WORLD_EXT=Math.max(WORLD_EXT,envRad+(GLASS?9:7));
       var hasScene=!!e.scene;
       if(!hasScene)g.add(new THREE.Mesh(new THREE.SphereGeometry(1.3,32,32),new THREE.MeshBasicMaterial({color:col})));
@@ -43,18 +43,19 @@
       // v1.5 Tarek, 21 Nov 2026: outer routes are atmospheric depth in frosted cobalt (#7DB4FF) / ice-cyan (#8CE6FF), never stark white. The EA Awards route was
       // violet (0xb79aff), which the locked palette bans: it keeps its own colour, now ice-cyan, so it still reads apart from the cobalt routes.
       if(e.id==="eea-awards"||e.id==="eea-awards-sphere")bnRH={hue:0x8ce6ff,code:bnRH.code};
-      else bnRH={hue:0x7db4ff,code:bnRH.code};   // #6CA8FF is "royal blue" to the palette gate (scripts/ui-guard.mjs); #7DB4FF is the same hue, just lighter   // v1.49 (Banna, 19 Nov 2026, Tarek's live prompt): routes share the Hamza filament except worlds with a declared palette
+      else bnRH={hue:0x7db4ff,code:bnRH.code};var wsSg=wsSigOf(e.id||e.name);if(wsSg)bnRH={hue:wsSigHex(wsSg.core),code:bnRH.code};   // #6CA8FF is "royal blue" to the palette gate (scripts/ui-guard.mjs); #7DB4FF is the same hue, just lighter   // v1.49 (Banna, 19 Nov 2026, Tarek's live prompt): routes share the Hamza filament except worlds with a declared palette
       routeMesh=bnFibreMesh(curve,.06,bnRH.hue);bnTetherState(routeMesh.material,"idle",bnRH.hue);routeMesh.material.uniforms.uCount.value=2;routeMesh.material.uniforms.uDim.value=.7;
-      routeMesh.material.uniforms.uPulseColor.value.setHex(0x8ce6ff);routeMesh.material.uniforms.uGain.value=1.15;routeMesh.material.uniforms.uCap.value=.78;routeMesh.userData.bnSp={p:new THREE.Vector3(),v:new THREE.Vector3(),e:new THREE.Vector3(),ev:new THREE.Vector3()};
+      routeMesh.material.uniforms.uPulseColor.value.setHex(wsSg?wsSigHex(wsSg.rim):0x8ce6ff);if(wsSg)wsSigTether(routeMesh,wsSg);routeMesh.material.uniforms.uGain.value=1.15;routeMesh.material.uniforms.uCap.value=.78;routeMesh.userData.bnSp={p:new THREE.Vector3(),v:new THREE.Vector3(),e:new THREE.Vector3(),ev:new THREE.Vector3()};
       // v1.49 (Wasla, 19 Nov 2026, Tarek's zero-stop order): a wide, faint #B4DDFF additive halo rides on the same curve and the same uniforms as the core filament (synced in bnRouteElastic), so the bloom pass has a soft glow to lift.
-      var bnGl=bnFibreMesh(curve,.2,0x7db4ff);bnGl.material.uniforms.uGain.value=.6;bnGl.material.uniforms.uCap.value=.5;bnGl.userData.noPick=true;bnGl.frustumCulled=false;routeMesh.userData.bnGlow=bnGl;routeMesh.userData.bnSh=sh;envGroup.add(bnGl);
-      routeMesh.userData.bnEnv=e.id||e.name;routeMesh.userData.bnHue=bnRH.hue;routeMesh.userData.bnAgent=bnRH.code;routeMesh.userData.bnState="idle";bnRoutes.push(routeMesh);envGroup.add(routeMesh);
+      var bnGl=bnFibreMesh(curve,.2,wsSg?wsSigHex(wsSg.core):0x7db4ff);bnGl.material.uniforms.uGain.value=.6;bnGl.material.uniforms.uCap.value=.5;bnGl.userData.noPick=true;bnGl.frustumCulled=false;routeMesh.userData.bnGlow=bnGl;routeMesh.userData.bnSh=sh;envGroup.add(bnGl);
+      routeMesh.userData.bnEnv=e.id||e.name;routeMesh.userData.bnG=g;routeMesh.userData.bnEnd=pos.clone();routeMesh.userData.bnHue=bnRH.hue;routeMesh.userData.bnAgent=bnRH.code;routeMesh.userData.bnState="idle";bnRoutes.push(routeMesh);envGroup.add(routeMesh);
       // sub-agents living in this environment
       var mine=subs.filter(function(x){return x.env===e.id;});
       mine.forEach(function(sa,j){var a=j/Math.max(1,mine.length)*6.283,n=new THREE.Group();n.position.set(Math.cos(a)*4.2,Math.sin(a*2)*.8,Math.sin(a)*4.2);
         n.add(new THREE.Mesh(new THREE.OctahedronGeometry(.42,0),new THREE.MeshBasicMaterial({color:col})));var l=labelSprite(sa.name,sa.parent);l.position.set(0,1,0);l.scale.multiplyScalar(.75);n.add(l);g.add(n);n.userData.sub=true;});
       if(isNew)envBuildStart({name:e.name,g:g,route:routeMesh,label:lab,subs:g.children.filter(function(x){return x.userData&&x.userData.sub;}),beads:beads.slice(bStart)});
     });
+    wsSigBuildFlows(envList,envGroup,bnRoutes.wsFlows=(bnRoutes.wsFlows||[]));try{wsSigHud(HZORB?String(HZORB.id||HZORB.name):"");}catch(_){}
     if(innerWidth<=768&&!cameraTouched)cam.tRadius=initialRadius();else if(innerWidth>768)cam.tRadius=Math.max(cam.tRadius,baseRadius());window.__envIds=nowIds;
   }
   // v1.40, 18 Nov 2026, Banna: which agent a world's route belongs to. Candidates in order: the world's own agent, owner or lead field, the
@@ -74,16 +75,24 @@
   // under-damped, so it overshoots and recoils. A scene change (hamza-scene) kicks it with an impulse. Reduced motion: no sway. Display only.
   var BNEL={t:0,tg:new THREE.Vector3(),z:new THREE.Vector3()};
   try{window.addEventListener("hamza-scene",function(){bnRoutes.forEach(function(r){var s=r.userData.bnSp;if(s)s.v.add(new THREE.Vector3(1.4,-8,2.6));});});}catch(_){}
+  // v1.53 (Wasla, 24 Nov 2026, Tarek): THE TETHER NEVER LAGS THE WORLD. The far tip is hard-locked every frame to where the world's group really is
+  // (its home plus its elastic offset plus the cluster's own drift), so at any speed the tether stays joined and moves in sync. Only the mid-section keeps its spring bow.
+  var BNLK=new THREE.Vector3();
+  function bnRouteLock(r){var u=r.material.uniforms,g=r.userData.bnG,en=r.userData.bnEnd;if(!u||!u.uEndOffset||!g||!en)return;
+    BNLK.copy(g.position).sub(en);var sh=r.userData.bnSh,ho=sh&&sh.userData&&sh.userData.hzHubOff;if(ho)BNLK.add(ho);
+    u.uEndOffset.value.copy(BNLK);var s=r.userData.bnSp;if(s&&s.e)s.e.copy(BNLK);
+    var bg=r.userData.bnGlow;if(bg&&bg.material.uniforms.uEndOffset)bg.material.uniforms.uEndOffset.value.copy(BNLK);}
+  function bnRouteLockAll(){for(var i=0;i<bnRoutes.length;i++)bnRouteLock(bnRoutes[i]);}
   function bnRouteElastic(){var now=performance.now(),dt=Math.min(.05,Math.max(.001,(now-(BNEL.t||now))/1000));BNEL.t=now;var SW=window.__sw;
     BNEL.tg.set(0,0,0);if(SW&&SW.v)BNEL.tg.copy(SW.v).multiplyScalar(-.06).clampLength(0,2.4);
     for(var i=0;i<bnRoutes.length;i++){var r=bnRoutes[i],s=r.userData.bnSp,u=r.material.uniforms;if(!s||!u||!u.uSway)continue;
       var bnHo=r.userData.bnSh&&r.userData.bnSh.userData&&r.userData.bnSh.userData.hzHubOff;   // v1.49 (Wasla): how far the UNMADE cluster's centre has moved from its studio spot (unmade.js)
-      if(REDUCED){u.uSway.value.set(0,0,0);if(bnHo&&u.uEndOffset)u.uEndOffset.value.copy(bnHo);}
+      if(REDUCED){u.uSway.value.set(0,0,0);bnRouteLock(r);}
       else{
         s.v.addScaledVector(BNEL.tg.clone().sub(s.p),dt*58);s.v.multiplyScalar(Math.exp(-dt*3.6));s.v.clampLength(0,22);s.p.addScaledVector(s.v,dt);s.p.clampLength(0,3.4);   // stiffness 58, damping 3.6: under-damped, so it recoils
         u.uSway.value.copy(s.p);
         // the far end is its own damped spring chasing the cluster: when the layout morphs the tip lags, overshoots and recoils (stretch), the middle follows through pow(uv.x,1.35) in the shader
-        if(s.e&&u.uEndOffset){s.ev.addScaledVector((bnHo||BNEL.z).clone().sub(s.e),dt*34);s.ev.multiplyScalar(Math.exp(-dt*4.2));s.ev.clampLength(0,30);s.e.addScaledVector(s.ev,dt);u.uEndOffset.value.copy(s.e);}}
+        bnRouteLock(r);}
       var bnG=r.userData.bnGlow;if(bnG){var gu=bnG.material.uniforms;gu.uSway.value.copy(u.uSway.value);gu.uEndOffset.value.copy(u.uEndOffset.value);gu.uState.value=u.uState.value;gu.uSpeed.value=u.uSpeed.value;gu.uCount.value=u.uCount.value;gu.uPulse.value=u.uPulse.value;gu.uDir.value=u.uDir.value;gu.uPhase.value=u.uPhase.value;gu.uDim.value=u.uDim.value*.28;bnG.geometry.setDrawRange(r.geometry.drawRange.start,r.geometry.drawRange.count);}}}
   function bnRouteTick(){try{bnRouteElastic();}catch(_){}for(var i=0;i<bnRoutes.length;i++){var r=bnRoutes[i],s=ENVSTEPS[r.userData.bnEnv]||[],st=s.indexOf("asking")>=0?"hold":s.indexOf("working")>=0?"working":"idle";
       if(st===r.userData.bnState)continue;r.userData.bnState=st;bnTetherState(r.material,st,r.userData.bnHue);

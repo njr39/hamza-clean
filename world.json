@@ -7,7 +7,14 @@
    "palette": "ice",
    "shape": "lattice",
    "purpose": "A new environment wired to the main Hamza sphere, dedicated to UNMADE's workflow: the step-by-step campaign generation process (the business model NOJARA runs). Design must be spatial and tactile, with haptic feedback, and mobile-first (layout built for phones first, not scaled down from desktop). Built in Three.js WebGL as one continuous environment: a single unbroken camera movement, no cuts, one continuous scene the camera moves through back and forth.",
-   "created": "2026-11-16T21:55:28.158Z"
+   "created": "2026-11-16T21:55:28.158Z",
+   "chroma": {
+    "core": "#FF5A36",
+    "rim": "#FF9E80",
+    "fog": "#160B08",
+    "tether": "segmented SOP dashes",
+    "source": "WS chroma directive 23 Nov 2026; mirrored in src/js/52-ws-chroma.js"
+   }
   },
   {
    "id": "elbatron-talent",
@@ -24,7 +31,14 @@
    "palette": "ice",
    "labelY": 4.9,
    "purpose": "The UNMADE production workflow as one glass sphere: 14 production steps on an internal spiral through four phases (the idea, pre-production, the shoot, the edit), dependency flows between steps, five approval gates, and the knotted core filament (Karsa routes). The 19 core agents appear here as aliases scoped to this world. Built from the local UNMADE-Sphere reference under the master spatial contract: a separate world with its own slot and tether to Core.",
-   "created": "2026-11-21T06:39:40.503Z"
+   "created": "2026-11-21T06:39:40.503Z",
+   "chroma": {
+    "core": "#10B981",
+    "rim": "#6EE7B7",
+    "fog": "#061510",
+    "tether": "particle stream",
+    "source": "WS chroma directive 23 Nov 2026; mirrored in src/js/52-ws-chroma.js"
+   }
   },
   {
    "id": "hamza-film-studio",
@@ -33,7 +47,14 @@
    "labelY": 4.6,
    "noGlow": true,
    "purpose": "HAMZA Film Studio: pick a capture frame, choose and open an asset, light and grade it, record a pitch take. The recording itself runs in the reference app; here it is a simulated stage.",
-   "created": "2026-11-21T09:00:00.000Z"
+   "created": "2026-11-21T09:00:00.000Z",
+   "chroma": {
+    "core": "#E11D48",
+    "rim": "#FDA4AF",
+    "fog": "#17070C",
+    "tether": "volumetric ribbon, chromatic edge",
+    "source": "WS chroma directive 23 Nov 2026; mirrored in src/js/52-ws-chroma.js"
+   }
   },
   {
    "id": "wonderlab",
@@ -42,7 +63,14 @@
    "labelY": 4.6,
    "noGlow": true,
    "purpose": "Wonderlab: a child learning world with a Wonder orb, three worlds and a guardian-gated Parent Space. Voice is opt-in; sound and haptics have a guardian switch.",
-   "created": "2026-11-21T09:00:00.000Z"
+   "created": "2026-11-21T09:00:00.000Z",
+   "chroma": {
+    "core": "#A855F7",
+    "rim": "#D8B4FE",
+    "fog": "#11081A",
+    "tether": "braided helix, violet to magenta",
+    "source": "WS chroma directive 23 Nov 2026; mirrored in src/js/52-ws-chroma.js"
+   }
   },
   {
    "id": "young-and-human",
@@ -51,7 +79,14 @@
    "labelY": 4.6,
    "noGlow": true,
    "purpose": "Young and Human: a Gen-Z multi-tainment creative block party, five verticals around a Talent OS seal, aligned to Cairo Design Week.",
-   "created": "2026-11-21T09:00:00.000Z"
+   "created": "2026-11-21T09:00:00.000Z",
+   "chroma": {
+    "core": "#F97316",
+    "rim": "#FDBA74",
+    "fog": "#180E06",
+    "tether": "wave pulse, ripple hubs",
+    "source": "WS chroma directive 23 Nov 2026; mirrored in src/js/52-ws-chroma.js"
+   }
   },
   {
    "id": "eea-awards-sphere",
@@ -61,8 +96,26 @@
    "labelY": 4.6,
    "noGlow": true,
    "purpose": "EEA, Egypt's Entrepreneur Awards: '48 Hours to Doors', a private simulated T−2 prototype. A glass sphere with a real-time reflective trophy (CubeCamera) at its centre and three orbiting stations: Founder's Vision (neutral unless a cleared portrait exists), Awards Landscape (verified context only) and Build a Brief (a fictional 30-second brief becomes owner, draft, approver, next step). HAMZA is the product; the awards are the example. No capture, sending, endorsement or investment claim. One tether to Core.",
-   "created": "2026-11-21T10:00:00.000Z"
+   "created": "2026-11-21T10:00:00.000Z",
+   "chroma": {
+    "core": "#EAB308",
+    "rim": "#FEF08A",
+    "fog": "#12110C",
+    "tether": "crystalline filament; platinum #F8FAFC",
+    "source": "WS chroma directive 23 Nov 2026; mirrored in src/js/52-ws-chroma.js"
+   }
   }
  ],
- "subagents": []
+ "subagents": [],
+ "chroma": {
+  "sphere": {
+   "core": "#F59E0B",
+   "rim": "#FDE68A",
+   "fog": "#141008",
+   "tether": "dual-core beam, gate pulse"
+  },
+  "locked": [
+   "elbatron-talent"
+  ]
+ }
 }

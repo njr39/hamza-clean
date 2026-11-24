@@ -3,7 +3,7 @@
   function setState(code,state,text){
     var n=nodes[code];if(!n)return;n.state=state;if(text!==undefined)n.out=text;srMirror();
     if(n.card){n.card.className="card "+state;n.card.style.borderColor=(state==="hold"||state==="asking"||state==="waiting")?"#ffb454":"";n.card.setAttribute("data-state",state);}   // v1.38: the no-WebGL cards show waiting on Tarek in amber too
-    if(n.core&&coreGroup){coreGroup.userData.mat.uniforms.uHot.value=state==="working"?1:0;coreGroup.userData.mat.uniforms.uColor.value.setHex(state==="blocked"?0xff7d86:COL.core);}   // v1.39: COL.bad never existed, so a blocked Karsa core went black; it is the stage red
+    if(n.core&&coreGroup){coreGroup.userData.mat.uniforms.uHot.value=state==="working"?1:0;coreGroup.userData.mat.uniforms.uColor.value.setHex(state==="blocked"?0xff7d86:wsSigHex(wsSigOf("sphere").core));}   // v1.39: COL.bad never existed, so a blocked Karsa core went black; it is the stage red
     // v1.37 SR-02, 18 Nov 2026, Banna: the node keeps its own hue in every state. The heart, the glass body and the shell rim stay in the
     // agent's hue; the halo and the ring carry the state (working cyan, done ice, hold amber, blocked red, idle and queued the hue itself, dimmer).
     // Before this, any state but idle replaced the hue with a state colour, and an agent with no hue fell to 0x24406e, a grey navy.

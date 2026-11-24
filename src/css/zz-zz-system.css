@@ -315,6 +315,13 @@ html body .mw .mwh .tt b[dir="rtl"]{font-family:"GE","Vonca",sans-serif;letter-s
 #envph .pr .tx{flex:1;min-width:0}#envph .pr b{display:block;font-size:13px}#envph .pr small{display:block;color:var(--hz-dim);font-size:11px;margin:2px 0 6px}
 #envph .pr p{margin:0 0 8px;font-size:12px;line-height:1.45;color:var(--hz-text)}
 #envph .hqbtn{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--hz-cobalt);background:rgba(58,111,176,.28);color:#fff;font:inherit;font-size:12px;cursor:pointer}
+#envph .envrefs,#envph .envquestions{margin:10px 0;padding:10px;border:1px solid var(--hz-line);border-radius:12px}
+#envph .envrefs summary,#envph .envquestions summary{cursor:pointer;line-height:1.4}
+#envph .envrefs p,#envph .envquestions p,#envph .envquestions li{font-size:12px;line-height:1.5;color:var(--hz-dim)}
+#envph .envquestions ol{padding-inline-start:24px}
+#envph .envrefgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
+#envph .envrefgrid a{min-width:0;color:var(--hz-text);font-size:11px;overflow-wrap:anywhere}
+#envph .envrefgrid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
 @media (max-width:640px){#envph.mw{right:16px;left:16px;width:auto;top:auto;bottom:var(--sheet-bottom,calc(68px + var(--hz-safe-bottom)));max-height:min(46dvh,var(--sheet-max,46dvh))}}
 /* v1.26 the HAMZA wordmark sits lower so it clears notches, browser bars and the Wix header on every screen */
 html.look-glass body #brand,html body #brand{top:calc(max(env(safe-area-inset-top),0px) + 26px)!important}
@@ -1285,6 +1292,10 @@ html body.wshud #wsA #wsxmute:focus-visible,html body.wshud #wsA #handsb:focus-v
 #mpl.open{transform:none!important}
 #mpl .mplc{position:fixed!important;left:16px!important;bottom:76px!important;display:flex!important;flex-direction:column!important;gap:12px!important;width:300px!important;max-height:calc(100dvh - 188px)!important;overflow-y:auto!important;transition:opacity .32s cubic-bezier(.22,1,.36,1),transform .32s cubic-bezier(.22,1,.36,1)!important}
 #mpl:not(.open) .mplc{opacity:0!important;transform:translateX(-316px)!important;pointer-events:none!important}
+/* Keep the launcher above the call and command bar; its menu grows upward. */
+@media (min-width:769px){
+  html body #mpl{display:none!important}
+}
 .mp{left:16px!important;top:96px!important;width:300px!important;max-width:300px!important;border:1px solid rgba(120,200,255,.14)!important;border-radius:12px!important;background:rgba(5,9,14,.88)!important;-webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important;box-shadow:0 20px 60px rgba(0,0,0,.42)!important;animation-duration:.32s!important}
 .mp.on{display:flex!important}
 .mp+.mp.on{margin-top:12px!important}
@@ -1559,9 +1570,9 @@ html body.wshud #wsA #wsxfull:focus-visible{outline:2px solid var(--hz-cyan);out
   html body.wshud #wsmSheet #glegend span{color:#E6F6FF;white-space:normal;overflow-wrap:anywhere}
   html body.wshud #wsmSheet #glegend #glx{display:none}
   /* panel: Media Panels launcher chips */
-  html body.wshud #wsmSheet #mpl{display:block!important;position:static!important;z-index:auto}
+  html body.wshud #wsmSheet #mpl{display:block!important;position:static!important;z-index:auto;width:auto!important;max-width:none!important;transform:none!important;pointer-events:auto!important}
   html body.wshud #wsmSheet #mpl .mplt{display:none!important}
-  html body.wshud #wsmSheet #mpl .mplc{display:flex!important;flex-direction:row;flex-wrap:wrap;gap:8px}
+  html body.wshud #wsmSheet #mpl .mplc,html body.wshud #wsmSheet #mpl:not(.open) .mplc{position:static!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:8px!important;width:auto!important;max-height:none!important;overflow:visible!important;opacity:1!important;transform:none!important;visibility:visible!important;pointer-events:auto!important}
   /* the five media panels: frameless at rest, never wider than the viewport (position is clamped by mpPlace) */
   html body .mp{max-width:calc(100vw - 16px)!important}
 }
@@ -2184,3 +2195,75 @@ body.wshud #hzopen.wsorb.call.talk .hzcap{color:var(--hz-amber)}
 #wsilCoach.show{display:block}
 #wsilCoach .wsilc{position:absolute;color:#b4ddff;border-color:rgba(94,225,255,.35)}
 @media (prefers-reduced-motion:reduce){#wsilTip{transition:none}}
+
+/* v2.1 MEDIA PANELS IN CORNERS (Wasla, 23 Nov 2026): position and width now come from 33-media-panels.js (inline, important), one panel per corner.
+   Here: no stacking margin, the glide when Hamza moves a panel, the size change, and the "tap for sound" hint while the browser still blocks audio. */
+html body .mp,html body .mp+.mp.on{margin:0!important;right:auto!important;bottom:auto!important;transition:width .28s cubic-bezier(.22,1,.36,1),max-width .28s cubic-bezier(.22,1,.36,1)}
+html body .mp.fly{transition:left .62s cubic-bezier(.22,1,.36,1),top .62s cubic-bezier(.22,1,.36,1),width .28s cubic-bezier(.22,1,.36,1),max-width .28s cubic-bezier(.22,1,.36,1)}
+html body .mp.grab{transition:none}
+html body .mp.sndwait::after{content:"Tap anywhere for sound";position:absolute;left:8px;bottom:36px;z-index:3;padding:5px 9px;border-radius:999px;pointer-events:none;
+  background:rgba(20,38,50,.88);border:1px solid rgba(180,221,255,.22);color:#eef4f7;font:600 10.5px/1 "Vonca","GE",system-ui,sans-serif;letter-spacing:.01em}
+html[lang=ar] body .mp.sndwait::after,html[dir=rtl] body .mp.sndwait::after{content:"دوس في أي مكان عشان الصوت";font-family:"GE","Vonca",sans-serif}
+@media (prefers-reduced-motion:reduce){html body .mp,html body .mp.fly{transition:none}}
+html body .mp.away{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity .2s ease,visibility 0s linear .2s}
+
+/* ===== v1.52 WS CHROMA (Tarek, 23 Nov 2026): each world pill carries its own signature; El Batron has no --pc, so it keeps the legacy cyan-blue =====
+   The colours arrive as --pc / --pr (set per pill by wsSigHud in src/js/52-ws-chroma.js) and --ws-env-core / --ws-env-rim / --ws-env-fog on the page. */
+#wsA .wsp.wspc{border-color:color-mix(in srgb,var(--pc) 34%,transparent)}
+#wsA .wsp.wspc em{color:var(--pr)}
+#wsA .wsp.wspc:hover{border-color:color-mix(in srgb,var(--pc) 70%,transparent);background:color-mix(in srgb,var(--pc) 14%,rgba(20,38,50,.92))}
+#wsA .wsp.wspc.on{color:var(--hz-text);border-color:color-mix(in srgb,var(--pc) 78%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px color-mix(in srgb,var(--pc) 28%,transparent),0 0 18px color-mix(in srgb,var(--pc) 26%,transparent)}
+#wsA .wsp.wspc.on::before{background:var(--pc)}
+#wsenvmenu .wsenvoption.on{border-color:color-mix(in srgb,var(--ws-env-core,var(--hz-cyan)) 70%,transparent)}
+body[data-ws-env] .hzreticle,body[data-ws-env] [class*="reticle"]{--ws-ret:var(--ws-env-rim)}
+
+/* 23 Nov 2026 WS: mic fix. Level ring (--lv, set live from the microphone) on every dictation button; mic in the workspace command bar; live transcript line above it. Cobalt/ice/cyan only. */
+#hzf button.mic.rec,.wsz .wscf .wsmic.rec,#wsD #wsmic.rec{box-shadow:0 0 0 calc(2px + 10px*var(--lv,0)) rgba(94,225,255,calc(.22 + .5*var(--lv,0)))}
+#hzf button.mic.rec.hear,.wsz .wscf .wsmic.rec.hear,#wsD #wsmic.rec.hear{animation:none}
+#wsD #wsmic{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;border-radius:50%;border:1px solid var(--hz-line);background:var(--hz-in);color:var(--hz-ice);transition:background .18s ease,border-color .18s ease,color .18s ease}
+#wsD #wsmic svg{width:18px;height:18px}
+#wsD #wsmic:hover{border-color:rgba(94,225,255,.6);color:var(--hz-text)}
+#wsD #wsmic:focus-visible{outline:2px solid #9cc6ff;outline-offset:2px}
+#wsD #wsmic.rec{background:var(--hz-cyan);border-color:var(--hz-cyan);color:#05121a}
+#wsD #wsmic.na{opacity:.45}
+#wsD #wsmic::after{content:"";position:absolute;inset:-6px}
+#wsvlive{display:none;position:absolute;left:8px;right:8px;bottom:calc(100% + 8px);max-height:96px;overflow:auto;padding:8px 14px;border-radius:16px;border:1px solid var(--hz-line);background:rgba(20,38,50,.92);backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);color:var(--hz-text);font-size:14px;line-height:1.4;pointer-events:none;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+#wsvlive.on{display:block}
+#wsvlive:empty::before{content:"Listening…";color:var(--hz-dim)}
+html[dir="rtl"] #wsvlive:empty::before{content:"بيسمعك…"}
+@media (max-width:768px){#wsD #wsmic{flex-basis:32px;width:32px;height:32px}}
+@media (prefers-reduced-motion:reduce){#hzf button.mic.rec,.wsz .wscf .wsmic.rec,#wsD #wsmic.rec{box-shadow:none}#wsD #wsmic{transition:none}}
+
+/* 23 Nov 2026 WS: mic states on every dictation button (chat box, agent DMs, workspace bar). data-mic = idle | rec | busy | done | err.
+   rec = cyan pulse + timer badge (above); busy = spinner; done = ice tick; err = readable line + retry (tap again). Cobalt / ice-cyan only; amber is not used. */
+#hzf button.mic,.wsz .wscf .wsmic,#wsD #wsmic{position:relative}
+#hzf button.mic[data-mic="rec"]::after,.wsz .wscf .wsmic[data-mic="rec"]::after,#wsD #wsmic[data-mic="rec"]::after{content:attr(data-t);position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);padding:1px 7px;border-radius:10px;font:600 11px/1.5 "JetBrains Mono",ui-monospace,monospace;color:var(--hz-ice);background:rgba(20,38,50,.92);border:1px solid var(--hz-line);pointer-events:none;inset:auto;white-space:nowrap}
+#hzf button.mic[data-mic="busy"],.wsz .wscf .wsmic[data-mic="busy"],#wsD #wsmic[data-mic="busy"]{color:transparent!important;pointer-events:none;border-color:rgba(58,111,176,.7)}
+#hzf button.mic[data-mic="busy"] svg,.wsz .wscf .wsmic[data-mic="busy"] svg,#wsD #wsmic[data-mic="busy"] svg{opacity:0}
+#hzf button.mic[data-mic="busy"]::before,.wsz .wscf .wsmic[data-mic="busy"]::before,#wsD #wsmic[data-mic="busy"]::before{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid rgba(180,221,255,.25);border-top-color:var(--hz-cyan);animation:wsvspin .8s linear infinite}
+#hzf button.mic[data-mic="done"],.wsz .wscf .wsmic[data-mic="done"],#wsD #wsmic[data-mic="done"]{border-color:var(--hz-ice);color:var(--hz-ice);box-shadow:0 0 0 3px rgba(180,221,255,.28);transition:box-shadow .4s ease}
+#hzf button.mic[data-mic="err"],.wsz .wscf .wsmic[data-mic="err"],#wsD #wsmic[data-mic="err"]{border-color:#ff7d86;color:#ff7d86;box-shadow:0 0 0 3px rgba(255,125,134,.22)}
+#wsvlive.err{color:#ff7d86;border-color:rgba(255,125,134,.5)}
+@keyframes wsvspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#hzf button.mic[data-mic="busy"]::before,.wsz .wscf .wsmic[data-mic="busy"]::before,#wsD #wsmic[data-mic="busy"]::before{animation-duration:2.4s}}
+
+/* 24 Nov 2026 WS: agent DM copy button, selectable text, and a chat widget that fits its text (height grows with content up to the cap; width fits the longest line) */
+html body #wsChat{width:fit-content;min-width:min(300px,calc(100vw - 32px));max-width:min(560px,calc(100vw - 32px));height:auto}
+html body #wsChat .wscb{flex:0 1 auto;min-height:0}
+html body #wsChat .wsd,html body #wsChat .wsme,html body #wsChat .wsd .md,html body #wsChat .wsme span{-webkit-user-select:text;user-select:text;cursor:text}
+html body #wsChat .wsd{position:relative}
+html body #wsChat button.wscopy{align-self:flex-end;margin-top:4px;min-height:26px;padding:0 10px;border-radius:999px;border:1px solid rgba(180,221,255,.22);background:rgba(94,225,255,.08);color:#B4DDFF;font:500 10.5px/14px "JetBrains Mono",monospace;letter-spacing:.06em;cursor:pointer}
+html body #wsChat button.wscopy:hover{background:rgba(94,225,255,.18);color:#5EE1FF}
+@media (max-width:760px){html body #wsChat{width:auto;max-width:none}}
+
+/* MIZAN read-only card (candidate). Locked tokens only: surface glass, ice #b4ddff, cyan #5ee1ff, cobalt #3a6fb0, amber #ffb454, red #ff7d86. */
+html body #acard .mzsec{margin-block-start:12px}
+html body #acard .mzline{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:12px;line-height:1.5;color:#9fb3c2;overflow-wrap:anywhere;margin-block:4px}
+html body #acard .mzline.mz-ok{color:#5ee1ff}
+html body #acard .mzline.mz-warn{color:#ffb454}
+html body #acard .mzline.mz-bad{color:#ff7d86}
+html body #acard .mzgrid{display:grid;gap:6px;margin-block:8px}
+html body #acard .mzrow{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:8px;align-items:center}
+html body #acard .mzn{font-size:12px;color:#eef4f7;overflow-wrap:anywhere}
+html body #acard .mzbar{position:relative;display:block;height:14px;border-radius:4px;background:rgba(180,221,255,.12)}
+html body #acard .mzblk{position:absolute;inset-block:0;border-radius:4px;background:#3a6fb0;outline:1px solid rgba(94,225,255,.5)}
