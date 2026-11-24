@@ -12,7 +12,9 @@ function scan(dir) {
     return entry.isDirectory() ? scan(p) : entry.isFile() && ext.has(path.extname(p).toLowerCase()) ? [path.relative(source, p).split(path.sep).join("/")] : [];
   });
 }
-assert.deepEqual(manifest.assets.map((a) => a.sourcePath).sort(), scan(source).sort(), "every image must be in the manifest");
+const haveLib = existsSync(source) && existsSync(root);   // knowledge/library/ and the synced copies are not in git: on a fresh clone only the manifest and workflows are checked
+if (!haveLib) console.log(`(no ${source} here: the image files are not compared, only the manifest and the two workflows)`);
+if (haveLib) assert.deepEqual(manifest.assets.map((a) => a.sourcePath).sort(), scan(source).sort(), "every image must be in the manifest");
 assert.equal(new Set(manifest.assets.map((a) => a.id)).size, manifest.assets.length);
 for (const a of manifest.assets) {
   assert.equal(a.role, "candidate reference");
@@ -22,6 +24,7 @@ for (const a of manifest.assets) {
   assert.deepEqual(a.targets, [{ environment: "unmade", step: 6 }, { environment: "elgenerator", step: 5 }]);
   const expected = "/vendor/env/unmade-images/" + a.sourcePath.split("/").map(encodeURIComponent).join("/");
   assert.equal(a.url, expected);
+  if (!haveLib) continue;
   const output = path.resolve(root, a.sourcePath);
   assert.ok(output.startsWith(root + path.sep) && existsSync(output), `missing synced asset: ${a.sourcePath}`);
   assert.deepEqual(readFileSync(output), readFileSync(path.join(source, a.sourcePath)), `out-of-date asset: ${a.sourcePath}`);
@@ -31,4 +34,4 @@ const generator = JSON.parse(readFileSync("vendor/env/elgenerator.workflow.json"
 assert.match(unmade.steps[5].title, /Cast/);
 assert.match(generator.steps[4].title, /Cast/);
 assert.deepEqual(generator.steps.flatMap((step, i) => step.gate ? [i + 1] : []), [2, 3, 7, 10, 14]);
-console.log(`Verified ${manifest.assets.length} synced candidates and both node targets.`);
+console.log(`Verified ${manifest.assets.length} ${haveLib ? "synced candidates" : "manifest entries (files not here)"} and both node targets.`);
