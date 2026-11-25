@@ -102,7 +102,7 @@ function doPost(e) {
     if (b.action === 'doc') {
       const d = DocumentApp.openById(String(b.id || ''));
       let text = '';
-      try { const tabs = d.getTabs(); text = tabs.map(function (t) { const dt = t.asDocumentTab(); return (tabs.length > 1 ? '## ' + t.getTitle() + '\n' : '') + dt.getBody().getText(); }).join('\n\n'); }
+      try { const tabs = d.getTabs(); text = tabs.map(function (t) { const dt = t.asDocumentTab(); return (tabs.length > 1 ? '## ' + t.getTitle() + '\\n' : '') + dt.getBody().getText(); }).join('\\n\\n'); }
       catch (x) { text = d.getBody().getText(); }
       return out_({ ok: true, title: d.getName(), text: text, url: d.getUrl() });
     }
