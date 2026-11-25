@@ -6359,6 +6359,75 @@ addEventListener("keydown",function(e){if(WORLD&&e.key==="Backspace"&&!/^(INPUT|
  b.onclick=function(){exitWorld();};c.parentNode.insertBefore(b,c);})();
 var STAGEX={agents:sxAgents,globes:sxGlobes,enter:enterWorld,exit:exitWorld,get world(){return WORLD?{id:WORLD.id,name:WORLD.name,p:WORLD.p,loading:WORLD.loading,api:!!WORLD.api}:null;},globeAt:globeAt};
 
+/* ---------- Build menu (Tarek, 25 Nov 2026: "a menu to select every asset and component in the build") ----------
+   A checklist of everything on the stage: the Core, the six pitch nodes, the 20 agents, the four worlds, the two towers and their ten screens,
+   the gloves and the hand light. A tick shows the item, no tick hides it; a hidden item cannot be grabbed either. The choices are kept in this
+   browser (localStorage, best effort: a private window starts with everything shown). */
+var BM_KEY="pitchStudio.build.v1",BM={hide:{}};
+try{var bmSaved=JSON.parse(localStorage.getItem(BM_KEY)||"null");if(bmSaved&&bmSaved.hide)BM.hide=bmSaved.hide;}catch(_){}
+function bmSave(){try{localStorage.setItem(BM_KEY,JSON.stringify({hide:BM.hide}));}catch(_){}}
+function bmOn(k){return !BM.hide[k];}
+function bmFx(v){OPT.fx=v?1:0;var b=$("bFx");if(b){b.classList.toggle("on",!!v);b.setAttribute("aria-pressed",String(!!v));}}   // the same as the Hand FX button
+function bmTowerName(q){return (q.def&&q.def.side<0)?"Left tower":"Right tower";}
+function bmTowerKey(q){return "tower:"+((q.def&&q.def.side<0)?"L":"R");}
+function bmSections(){return [
+ {id:"core",title:"Core",items:[{k:"core",label:"The Core"}]},
+ {id:"nodes",title:"Pitch nodes",items:nodes.map(function(n){return {k:"node:"+n.name,label:n.name};})},
+ {id:"agents",title:"Agents",items:sxAgents.map(function(a){return {k:"agent:"+a.code,label:a.name,dot:hexCss(a.hue)};})},
+ {id:"worlds",title:"Worlds",items:sxGlobes.map(function(g){return {k:"world:"+g.w.id,label:g.w.name,dot:g.pal[1]};})},
+ {id:"towers",title:"Towers and screens",items:[].concat.apply([],TWS.map(function(q){var side=bmTowerKey(q).slice(6);
+   return [{k:bmTowerKey(q),label:bmTowerName(q)}].concat(q.screens.map(function(sc){return {k:"screen:"+side+":"+sc.k,label:(sc.def&&sc.def.t)||sc.k,sub:true};}));}))},
+ {id:"hands",title:"Hands",items:[{k:"gloves",label:"Gloves"},{k:"handfx",label:"Hand light",live:function(){return !!OPT.fx;}}]}];}
+
+/* apply: every frame, after the parts have set their own visibility */
+function bmApply(){
+ coreGroup.visible=bmOn("core");
+ nodes.forEach(function(n){var v=bmOn("node:"+n.name);n.g.visible=v;n.wire.visible=v;if(!v&&n.held){n.held=false;n.target=null;}});
+ sxAgents.forEach(function(a){var v=bmOn("agent:"+a.code);a.g.visible=v;a.wire.visible=v;});
+ sxGlobes.forEach(function(g){var v=bmOn("world:"+g.w.id);g.g.visible=v;g.wire.visible=v;});
+ OPT.glove=bmOn("gloves");}
+function bmApplyTowers(){TWS.forEach(function(q){var side=bmTowerKey(q).slice(6);if(!bmOn(bmTowerKey(q)))q.g.visible=false;
+  q.screens.forEach(function(sc){var p=sc.mesh&&sc.mesh.parent;if(p&&p!==q.g)p.visible=bmOn("screen:"+side+":"+sc.k);else if(sc.mesh)sc.mesh.visible=bmOn("screen:"+side+":"+sc.k);});});}
+var bmDraw=drawNodes;drawNodes=function(dt){bmDraw(dt);bmApply();};
+var bmTowersFrame=towersFrame;towersFrame=function(dt,t){bmTowersFrame(dt,t);bmApplyTowers();};
+/* a hidden item cannot be grabbed */
+var bmPick=pick;
+pick=function(px,py){var r=bmPick(px,py);if(r&&r.node!=null&&!bmOn("node:"+nodes[r.node].name)){var c=corePx();return bmOn("core")&&Math.hypot(c.x-px,c.y-py)<reachPx()?{asm:true}:null;}
+ if(r&&r.tower!=null&&!bmOn(bmTowerKey(TWS[r.tower])))return null;if(r&&r.asm&&!bmOn("core"))return null;return r;};
+var bmTowerAt=towerAt;towerAt=function(x,y){var i=bmTowerAt(x,y);return i>=0&&!bmOn(bmTowerKey(TWS[i]))?-1:i;};
+var bmGlobeAt=globeAt;globeAt=function(x,y){var i=bmGlobeAt(x,y);return i>=0&&!bmOn("world:"+sxGlobes[i].w.id)?-1:i;};
+
+/* the panel */
+(function(){var css=document.createElement("style");css.textContent=
+ "#bm{position:fixed;right:max(16px,env(safe-area-inset-right));top:calc(max(14px,var(--hz-safe-top)) + 104px);z-index:60;width:min(360px,calc(100vw - 32px));max-height:calc(100dvh - 118px - max(150px,calc(var(--hz-safe-bottom) + 140px)));"+
+ "display:none;flex-direction:column;border-radius:22px;overflow:hidden}#bm.open{display:flex}"+
+ "#bm header{display:flex;align-items:center;gap:8px;padding:12px 12px 10px 18px;border-bottom:1px solid var(--hz-line2)}#bm header b{font:600 15px/1 Vonca,sans-serif;flex:1}"+
+ "#bm header button{min-height:36px;padding:0 14px;font-size:12px}#bm .bd{overflow:auto;padding:6px 10px 12px;-webkit-overflow-scrolling:touch}"+
+ "#bm section{border-bottom:1px solid var(--hz-line2);padding:8px 0}#bm section:last-child{border-bottom:0}"+
+ "#bm h4{display:flex;align-items:center;gap:6px;margin:0;padding:4px 6px;font:600 12px/1.2 var(--hz-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--hz-ice)}"+
+ "#bm h4 span{flex:1}#bm h4 em{font-style:normal;color:var(--hz-dim);margin-right:4px}#bm h4 button{min-height:30px;padding:0 10px;font-size:11px}"+
+ "#bm label{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 8px;border-radius:12px;cursor:pointer;font-size:14px}#bm label:hover{background:var(--hz-in)}"+
+ "#bm label.sub{padding-left:30px;font-size:13px;color:var(--hz-dim)}#bm input{width:18px;height:18px;accent-color:var(--hz-cyan);margin:0}"+
+ "#bm i{width:9px;height:9px;border-radius:50%;flex:none}";document.head.append(css);
+ var p=document.createElement("div");p.id="bm";p.className="glass";p.setAttribute("role","dialog");p.setAttribute("aria-label","Build: show or hide each part");
+ p.innerHTML='<header><b>Build</b><button type="button" data-all="1">Show all</button><button type="button" id="bmX" aria-label="Close the Build menu">Close</button></header><div class="bd"></div>';
+ document.body.append(p);var bd=p.querySelector(".bd");
+ function render(){bd.innerHTML="";bmSections().forEach(function(sec){var s=document.createElement("section"),on=sec.items.filter(function(it){return it.live?it.live():bmOn(it.k);}).length;
+   var h=document.createElement("h4");h.innerHTML="<span></span><em>"+on+"/"+sec.items.length+"</em>";h.firstChild.textContent=sec.title;
+   if(sec.items.length>1){["All","None"].forEach(function(w){var b=document.createElement("button");b.type="button";b.textContent=w;b.onclick=function(){sec.items.forEach(function(it){set(it.k,w==="All");});render();};h.append(b);});}
+   s.append(h);sec.items.forEach(function(it){var l=document.createElement("label");if(it.sub)l.className="sub";var c=document.createElement("input");c.type="checkbox";c.checked=it.live?it.live():bmOn(it.k);
+    c.onchange=function(){set(it.k,c.checked);render();};l.append(c);if(it.dot){var d=document.createElement("i");d.style.background=it.dot;l.append(d);}l.append(document.createTextNode(it.label));s.append(l);});
+   bd.append(s);});}
+ function set(k,v){if(k==="handfx")bmFx(v);if(v)delete BM.hide[k];else BM.hide[k]=1;bmSave();}
+ p.querySelector("[data-all]").onclick=function(){Object.keys(BM.hide).forEach(function(k){set(k,true);});bmFx(true);render();};
+ function open(v){p.classList.toggle("open",v);btn.setAttribute("aria-pressed",String(v));btn.classList.toggle("on",v);if(v)render();}
+ var btn=document.createElement("button");btn.id="bBuild";btn.type="button";btn.setAttribute("aria-pressed","false");btn.title="Show or hide each part: the Core, nodes, agents, worlds, towers, screens, gloves.";btn.textContent="Build";
+ var bar=$("spx"),rec=$("bRec");if(bar){if(rec)bar.insertBefore(btn,rec);else bar.append(btn);}
+ btn.onclick=function(){open(!p.classList.contains("open"));};$("bmX").onclick=function(){open(false);};
+ addEventListener("keydown",function(e){if(e.key==="Escape"&&p.classList.contains("open")){e.stopImmediatePropagation();open(false);}},true);
+ if(BM.hide.handfx)bmFx(false);   // a hand light hidden last time stays off
+ window.__bm={open:open,render:render,set:function(k,v){set(k,v);render();},state:BM};})();
+
 addEventListener("pagehide",function(){stopHands();});
 window.__ironoj={S:S,nodes:nodes,get ws(){return ws;},get mode(){return mode;},boot:boot,stop:stop,setSpread:setSpread,call:call,RIG:RIG,lens:lens,bloom:bloom,OPT:OPT,get camVideo(){return camVideo;},get pair(){return pair;},get handT(){return handT;},get camera(){return camera;},get hands(){return hands;},
  towers:{light:towerLight,setVisible:function(v){towersOn=!!v;},get on(){return towersOn;},at:towerAt,list:TWS,setMedia:twSetMedia,clearMedia:twClearKey,resetOne:function(i){var q=TWS[i];q.off.x=q.off.y=0;q.mul=1;q.yawAdd=0;}},
