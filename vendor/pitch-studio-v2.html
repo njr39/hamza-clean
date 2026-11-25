@@ -6131,8 +6131,18 @@ function startHands(){return new Promise(function(ok,no){
  if(!window.CerebroHands||!CerebroHands.startTracker)return no(new Error("The hand tracker did not load."));
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return no(new Error("Open this page over https or on localhost to use the camera."));
  var settled=false;tracker=CerebroHands.startTracker({onStatus:function(s){if(settled)return;errEl.textContent=s;if(/^Hands on/.test(s)){settled=true;ok();}else if(/^Hands off/.test(s)){settled=true;no(new Error(s.replace(/^Hands off:?\s*/,"")||"The camera did not start."));}},
-  onHands:function(hs,video){hands=hs||[];handsAt=performance.now();if(video)camAttach(video);}});});}
-function stopHands(){if(tracker){try{tracker.stop();}catch(_){}tracker=null;}hands=[];camVideo=null;if(camTex){camTex.dispose();camTex=null;camPlane.material.map=null;camPlane.material.needsUpdate=true;}}
+  onHands:function(hs,video){var nw=performance.now();hands=holdHands(hs||[],nw);handsAt=nw;if(video)camAttach(video);}});});}
+/* 25 Nov 2026 (iPhone recording: a glove flashed off and on, and a pinched node was dropped, when the model missed a hand for one frame):
+   a hand that is missing from one result keeps its last pose for up to HOLD_MS (about 3 frames), then goes. The held copy is skipped when its
+   wrist sits on a hand that is in the result, so a hand whose left/right label flips for a frame never gets a second glove. */
+var HOLD_MS=120,heldH={};
+function holdHands(hs,now){var out=hs.slice(),key=function(d,i){var l=String(d.handed||"").toLowerCase();return l==="left"||l==="right"?l:"h"+i;};
+ hs.forEach(function(d,i){heldH[key(d,i)]={d:d,at:now};});
+ Object.keys(heldH).forEach(function(k){var h=heldH[k];if(now-h.at>HOLD_MS){delete heldH[k];return;}if(h.at===now)return;
+  var w=h.d.landmarks&&h.d.landmarks[0];if(!w)return;if(out.some(function(o){var q=o.landmarks&&o.landmarks[0];return q&&Math.hypot(q.x-w.x,q.y-w.y)<.15;}))return;
+  if(out.length<2)out.push(h.d);});
+ return out;}
+function stopHands(){heldH={};if(tracker){try{tracker.stop();}catch(_){}tracker=null;}hands=[];camVideo=null;if(camTex){camTex.dispose();camTex=null;camPlane.material.map=null;camPlane.material.needsUpdate=true;}}
 function camMsg(m){return /dynamically imported|Failed to fetch|wasm|hand_landmarker/i.test(m)?"The hand model could not load. Check the internet connection and try again.":/NotAllowed|denied|Permission/i.test(m)?"Camera permission was declined. Allow it in the browser, or try with touch.":/NotFound|Requested device/i.test(m)?"No camera found. Connect one, or try with touch.":/NotReadable|in use/i.test(m)?"The camera is busy. Close the other camera app and try again.":m||"Could not start. Check the camera and try again.";}
 var booting=false;
 function boot(kind,file){if(booting)return;booting=true;errEl.textContent=kind==="preview"?"":"Opening the camera…";
