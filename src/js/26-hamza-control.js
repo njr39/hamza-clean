@@ -17,7 +17,7 @@
   function hzNow(){interactT=0;}
   function worldOf(code){var v=new THREE.Vector3();if(code==="KR"||!nodes[code]||!nodes[code].group){if(coreGroup)coreGroup.getWorldPosition(v);return v;}nodes[code].group.getWorldPosition(v);return v;}
   function hzCamFrame(P,dist,lift){cancelCameraWarp("camera-frame");var d=P.clone();if(d.lengthSq()<.01)d.set(0,.15,1);d.normalize();var up=new THREE.Vector3(0,1,0);
-    HZCAM={want:P.clone().addScaledVector(d,dist||18).addScaledVector(up,lift==null?3:lift),look:P.clone()};if(mode!=="free"){closeCard();mode="free";focusCode=null;}hzNow();warpCameraToPose(HZCAM.want,HZCAM.look,{label:"Camera frame"});}
+    var C={want:P.clone().addScaledVector(d,dist||18).addScaledVector(up,lift==null?3:lift),look:P.clone()};if(mode!=="free"){closeCard();mode="free";focusCode=null;}HZCAM=C;hzNow();warpCameraToPose(C.want,C.look,{label:"Camera frame"});}   /* 25 Nov 2026: closeCard() cleared HZCAM before it was read ("reading want" of null) when a card was open */
   function hzEnvList(){return window.__envList||[];}
   // v1.5 21 Nov 2026: "UNMADE Sphere" used to land on "UNMADE" (the first name found inside the words). Now: exact name or id, then a prefix, then the LONGEST name inside the words.
   function hzFindEnv(q){q=String(q||"").toLowerCase().trim();if(!q)return null;var L=hzEnvList(),nm=function(e){return String(e.name||"").toLowerCase();},id=function(e){return String(e.id||"").toLowerCase();};
@@ -223,6 +223,24 @@
     if(HZTOUR.stops&&HZTOUR.stops.eea)return "EEA tour stop "+(HZTOUR.i+1)+" of "+HZTOUR.stops.length+": "+s.t+". "+s.say+" Say it to the guest in one or two lines in their language (Masri if Arabic), as a sharp Egyptian producer. Never claim endorsement, investment or a launch date. "+hzTourWait();
     return "Tour stop "+(HZTOUR.i+1)+" of "+HZTOUR.stops.length+": "+s.t+". "+s.say+" Say this to Tarek in one or two Masri lines, then call tour next when he is ready (or tour stop).";}
 
+  /* 25 Nov 2026 (39): typing "tour" anywhere (the dock, Hamza's chat, any agent's chat) plays Hamza's own tour at once and keeps going
+     stop after stop, with Hamza's narration in Hamza's chat. It ends on "stop", Esc, or a touch on the stage. Nothing is sent to an agent. */
+  var HZAUTO={on:false,t:null,first:false};
+  var HZ_TOUR_RE=/^(@\S+\s+)?(please\s+)?((take|give|show)\s+(me|us)\s+(on|in|for|around)?\s*(a|the)?\s*tour|tour|start\s+(the\s+)?tour|(a|the)\s+tour|walk\s+me\s+through(\s+the\s+stage)?|show\s+me\s+around)\s*(please)?[.!]?$/i,
+      HZ_TOUR_AR=/^(@\S+\s+)?(عايز\s+|عاوز\s+|خدني\s+|خدنا\s+|اعملي\s+|اعملنا\s+)?(جول[ةه]|لفّ?ة|لفّ?ني|فرّ?جني)(\s.{0,24})?$/;
+  function hzIsTourAsk(t){t=String(t||"").trim();return t.length>0&&t.length<=60&&(HZ_TOUR_RE.test(t)||HZ_TOUR_AR.test(t));}
+  function hzIsTourStop(t){return HZAUTO.on&&/^(@\S+\s+)?(stop|stop the tour|end( the)? tour|وقف|بس|خلاص|كفاية)[.!]?$/i.test(String(t||"").trim());}
+  function hzAutoStop(why){if(!HZAUTO.on)return;HZAUTO.on=false;clearTimeout(HZAUTO.t);try{hzTour("stop");}catch(_){}if(why)try{hzAddLine("hamza",why);}catch(_){}}
+  function hzAutoStep(){if(!HZAUTO.on)return;try{hzTour(HZAUTO.first?"start":"next");}catch(e){hzAutoStop(L("The tour stopped: ","الجولة وقفت: ")+(e&&e.message||e));return;}HZAUTO.first=false;
+    var s=HZTOUR.stops&&HZTOUR.stops[HZTOUR.i];if(!s){HZAUTO.on=false;try{hzAddLine("hamza",L("That was the whole stage.","ده كان الستيدج كله."));}catch(_){}return;}
+    try{if(innerWidth>640)hzShow(true);hzAddLine("hamza",s.t+" — "+s.say);}catch(_){}
+    HZAUTO.t=setTimeout(hzAutoStep,s.k==="fly"?7000:5500);}
+  function hzAutoTour(){if(HZAUTO.on){HZAUTO.on=false;clearTimeout(HZAUTO.t);}HZAUTO.on=true;HZAUTO.first=true;hzAutoStep();}
+  document.addEventListener("pointerdown",function(e){if(HZAUTO.on&&e.target&&e.target.id==="gl")hzAutoStop(L("Tour stopped. The stage is yours.","الجولة وقفت. الستيدج معاك."));},true);
+  document.addEventListener("keydown",function(e){if(HZAUTO.on&&e.key==="Escape")hzAutoStop(L("Tour stopped.","الجولة وقفت."));},true);
+  /* one entry for every chat box: returns true when the text was a tour start or stop and has been handled here */
+  function hzTourTyped(t){t=String(t||"").trim();if(hzIsTourStop(t)){try{hzAddLine("you",t,true);}catch(_){}hzAutoStop(L("Tour stopped.","الجولة وقفت."));return true;}
+    if(hzIsTourAsk(t)){try{if(innerWidth>640)hzShow(true);hzAddLine("you",t,true);}catch(_){}hzAutoTour();return true;}return false;}
   // ---------- press, scroll, point on anything visible ----------
   var HZ_NEVER=/\b(approve|approved|confirm|send back|sendback|send|email|mail|delete|remove|publish|pay|logout|sign out)\b|وافق|اعتمد|ابعت|ارسل|إرسال|احذف|امسح/i;
   function hzVisible(el){if(!el||!el.getBoundingClientRect)return false;var r=el.getBoundingClientRect();if(r.width<4||r.height<4||r.bottom<0||r.right<0||r.top>innerHeight||r.left>innerWidth)return false;

@@ -53,6 +53,7 @@
     if(a){if(ws&&ws.readyState===1)send({type:"hamza_text",text:t,attachment:{name:a.name,type:a.type,data:a.data,text:a.text}});}   // the file is saved on the Mac for Hamza
     var fileCtx=a?"Tarek attached a file on the stage: \""+a.name+"\""+(a.text?". Its text starts:\n"+a.text.slice(0,3500)+(a.text.length>3500?"\n[more in the inbox tool]":""):" (no readable text: an image or design file). It is saved on the Mac in deliverables/_inbox.")+"\nUse it as the source for facts; do not invent beyond it.":"";
     // 1. a clear stage command runs now
+    if(t&&!a){try{if(hzTourTyped(t))return;}catch(_){}}   // 25 Nov 2026: tour starts and stops at once
     if(t&&!a){var done=null;try{done=hzLocal(t);}catch(e){done=null;}
       if(done&&!/^Unknown/.test(done)){hzAct(L("Stage: ","الشاشة: ")+done);var live=HZ.conv||HZT.conv;
         if(live)try{live.sendContextualUpdate("STAGE: Tarek typed \""+t+"\" and the stage already did it: "+done+" Do not repeat it; just carry on.");}catch(e){}

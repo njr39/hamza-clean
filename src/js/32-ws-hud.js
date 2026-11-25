@@ -392,6 +392,7 @@
     if(!cb.firstChild)cb.append(wsEl("p","wsempty",L("Nothing from ","مفيش حاجة من ")+wsName(code)+L(" on this screen yet. Write below to start."," على الشاشة دي لسه. اكتب تحت عشان تبدأ.")));
     cb.scrollTop=cb.scrollHeight;}
   function wsChatSend(ev){ev.preventDefault();var code=WSH.open,box=$("wsChat");if(!code||!box)return;var inp=box.querySelector(".wscf textarea"),t=inp.value.trim();if(!t&&!WSV.pend["agent:"+code])return;
+    try{if(t&&hzTourTyped(t)){inp.value="";return;}}catch(_){}   // 25 Nov 2026: tour typed to any agent runs Hamza's tour at once
     if(!wsOnline()){wsOff();return;}
     var att=wsvTake("agent:"+code);if(att===false)return;wsvMicStop();   // a file still being read waits; the mic stops on send
     if(att){send({type:"hamza_text",text:t?"For "+wsName(code)+": "+t:"For "+wsName(code)+": file attached",attachment:{name:att.name,type:att.type,data:att.data,text:att.text}});t=wsvTaskText(t,att);}   // the file is saved on the Mac, and its words go to the agent
@@ -535,6 +536,7 @@
   function wsBarGrow(){var t=$("wscmd"),d=$("wsD");if(!t||!d)return;t.style.setProperty("height","auto","important");var mx=Math.max(96,Math.round(innerHeight*.3)),h=Math.min(t.scrollHeight,mx),multi=h>t.clientHeight+2||t.value.indexOf("\n")>=0||h>44;
     t.style.setProperty("height",h+"px","important");t.style.overflowY=t.scrollHeight>mx?"auto":"hidden";d.classList.toggle("wsgrow",multi&&h>44);if(!t.value){t.style.removeProperty("height");d.classList.remove("wsgrow");}}
   function wsCmdSubmit(){var inp=$("wscmd"),t=inp.value.trim();setTimeout(wsBarGrow,0);if(!t)return;wsMentionHide();userInput();
+    try{if(hzTourTyped(t)){inp.value="";return;}}catch(_){}   // 25 Nov 2026: typing tour runs Hamza's tour at once
     try{var wsc=window.HamzaScene&&HamzaScene.parse(t);if(wsc){inp.value="";HamzaScene.set(wsc);return;}}catch(_){}   // v1.47: typed scene commands
     var p=wsCmdParse(t);
     if(!p){inp.value="";try{hzSubmit(t);}catch(e){toast(L("Hamza did not take that: ","همزة ما استلمش: ")+(e&&e.message||e));}return;}
