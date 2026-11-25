@@ -1319,6 +1319,11 @@ async function runBriefInner({ task, project = null, client = null, onChain = nu
   if (!task || !String(task).trim()) return send({ type: "error", message: "Empty task" });
   const karsa = roster.agents.find((a) => a.code === "KR");
   if (!karsa) return send({ type: "error", message: "No agent KR" });
+  // 25 Nov 2026 (R1 rehearsal): a request to Karsa that only asks for a tour or a camera move is Karsa's own direct chat, where his
+  // stage_show tool lives. It is not planned out to Banna, Wasla and Grandy (they have no stage tools and only reported that the tour did not run).
+  { const t = String(task || ""), tourAsk = /\b(tour|fly\s*to|orbit|take me (to|in|around|on)|show me around|walk me)\b/i.test(t) || /(جول[ةه]|ودّ?يني|لفّ?ني|فرّ?جني)/.test(t),
+      workAsk = /\b(build|make|fix|design|change|create|write|render)\b/i.test(t) || /(ابني|اعمل|صلّ?ح|غيّ?ر|اكتب)/.test(t);
+    if (tourAsk && !workAsk) return runTask({ agentCode: "KR", task: t, receiver: "Hamza" }); }
   const briefId = `BR-${Date.now()}`;
   send({ type: "brief_start", briefId, task, project, client });
   // v1.27 a brief that belongs to an environment whose every step names an agent runs that workflow exactly: same steps,
