@@ -217,8 +217,8 @@
     // S4 rigged hands (36-bn-rig-hands.js): one skinned mesh draws the hand; the primitives and the particle skin stay hidden. ?hands=glove turns it off.
     var RIGD=false;try{RIGD=typeof rigHandsDraw==="function"&&rigHandsDraw(S,V);}catch(_){RIGD=false;}
     var hid0=function(m){m.visible=false;};
-    if(RIGD){S.bones.forEach(hid0);S.joints.forEach(hid0);S.tips.forEach(hid0);S.wrist.visible=false;S.palm.visible=false;if(S.sk&&S.sk.pts)S.sk.pts.visible=false;S.rigHid=true;var nrm=S.tmp.set(0,0,1);}
-    else{if(S.rigHid){S.rigHid=false;if(typeof rigHandsHide==="function")rigHandsHide(S);S.joints.forEach(function(m){m.visible=true;});S.tips.forEach(function(m){m.visible=true;});S.wrist.visible=true;S.palm.visible=true;if(S.sk&&S.sk.pts)S.sk.pts.visible=true;}
+    if(RIGD){S.bones.forEach(hid0);S.joints.forEach(hid0);S.tips.forEach(hid0);S.wrist.visible=false;S.palm.visible=false;if(S.sk)["pts","jpts","hpts"].forEach(function(n){if(S.sk[n])S.sk[n].visible=false;});S.rigHid=true;var nrm=S.tmp.set(0,0,1);}
+    else{if(S.rigHid){S.rigHid=false;if(typeof rigHandsHide==="function")rigHandsHide(S);S.joints.forEach(function(m){m.visible=true;});S.tips.forEach(function(m){m.visible=true;});S.wrist.visible=true;S.palm.visible=true;if(S.sk)["pts","jpts","hpts"].forEach(function(n){if(S.sk[n])S.sk[n].visible=true;});}
     BNG_DRAW.forEach(function(d,i){var m=S.bones[i],a=V[d[0]],b=V[d[1]],dir=S.tmp.copy(b).sub(a),len=dir.length();if(len<1e-5){m.visible=false;return;}m.visible=true;
       S.q.setFromUnitVectors(B.Y,dir.multiplyScalar(1/len));m.quaternion.copy(S.q);m.position.copy(a).add(b).multiplyScalar(.5);m.scale.set(L*visualScale,len*1.03,L*visualScale);});
     BNG_JOINTS.forEach(function(d,i){var m=S.joints[i];m.position.copy(V[d[0]]);m.scale.set(d[1]*L*visualScale,d[1]*L*.86*visualScale,d[1]*L*.94*visualScale);});

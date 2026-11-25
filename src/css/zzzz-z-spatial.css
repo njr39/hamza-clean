@@ -10,14 +10,13 @@
 @media (prefers-reduced-transparency:reduce){:root{--hz-surface:rgba(20,38,50,.97)}}
 
 /* one shared perspective for every slab */
-html.sa3d{perspective:1600px;perspective-origin:50% 45%}
+/* tilt removed 25 Nov 2026: a perspective on the page root and a per-frame rotate made the top bar flicker and broke menu layering */
 
 /* depth slabs: panels, cards, sheets, the Hamza widget, station cards, the review queue (media players stay full bleed) */
 html.sa3d body .mw.hq,html.sa3d body #acard,html.sa3d body #hzw,html.sa3d body #envph,html.sa3d body .panel,html.sa3d body #rvq .rvc,
 html.sa3d body #more,html.sa3d body #hqlaunch,html.sa3d body #wsChat{
   box-shadow:var(--sa-bevel)!important;
-  rotate:var(--sa-rot);transform-style:flat;backface-visibility:hidden;
-  transition:rotate .12s linear,box-shadow .25s ease;
+  transition:box-shadow .25s ease;
 }
 /* the specular edge follows the scene light: the top highlight slides with --sa-sx / --sa-sy (set by 60-spatial-ui.js) */
 

@@ -1,0 +1,33 @@
+/* ================= REBUILD DIRECTIVE FIXES, PART 1 (25 Nov 2026, 39). Loads last. =================
+   Camera: no picture of the room, ever. Layering: menus always above panels. Dragged surfaces keep their place. */
+
+/* S4: the camera runs headless. Only a 40px status orb with one word (Live / Tracking). No video element exists. */
+#uipip{position:fixed!important;right:16px!important;left:auto!important;top:calc(env(safe-area-inset-top,0px) + 112px)!important;bottom:auto!important;width:auto!important;height:40px!important;display:none;align-items:center;gap:8px;padding:0 14px 0 6px!important;border-radius:999px!important;overflow:visible!important;
+  background:rgba(20,38,50,.88)!important;border:1px solid rgba(180,221,255,.22)!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);z-index:58;pointer-events:none}
+#uipip.on{display:flex!important}
+#uipip video,#uipip .mn{display:none!important}
+#uipip .orb{display:block!important;position:static!important;width:28px!important;height:28px!important;border-radius:50%!important;background:radial-gradient(circle at 35% 30%,#b4ddff,#3a6fb0 60%,#142632)!important;box-shadow:0 0 0 1px rgba(180,221,255,.4),0 0 14px rgba(94,225,255,.45)}
+#uipip.trk .orb{background:radial-gradient(circle at 35% 30%,#eef4f7,#5ee1ff 60%,#142632)!important;animation:rfOrb 1.6s ease-in-out infinite}
+#uipip .lb{font:500 13px/1 Vonca,GE,sans-serif;color:#eef4f7;white-space:nowrap}
+@keyframes rfOrb{50%{box-shadow:0 0 0 1px rgba(94,225,255,.7),0 0 22px rgba(94,225,255,.75)}}
+html body #hcam,html body video#hamza-gesture-video{opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important}
+@media (prefers-reduced-motion:reduce){#uipip.trk .orb{animation:none}}
+
+/* layering: any open menu or dropdown sits above every panel and card; nothing opens behind */
+html body.wshud #wsA:has(.more-open),html body.wshud #hzTopBar:has(.more-open){z-index:90!important}
+html body.wshud #wsD:has(#wsmen.show),html body.wshud #wsD:has(#wsatt.show){z-index:90!important}
+html body #wsmen.show,html body #wsatt.show{z-index:91!important}
+html body #more.open,html body #hqlaunch.open{z-index:92!important}
+html body #wsKs{z-index:88!important}
+html body #wsKt{z-index:89!important}
+html body #wsenv.show,html body #wsenv.open{z-index:91!important}
+/* the panel in use comes to the front of the other panels */
+html body .mw.hq.front,html body .grabbed{z-index:56!important}
+
+/* dragged surfaces stay where they were put */
+html body .rfmoved{right:auto!important;bottom:auto!important;transform:none!important;translate:none!important;margin:0!important}
+html body .grabbed{cursor:grabbing!important;transition:none!important}
+html body :is(#envph .mwh,#hzw #hzwh,#envhud .eh,#acard,.mw.hq .mwh){cursor:grab}
+
+/* top bar: no hover growth on the bar itself (it read as shifting during camera moves) */
+html.sa3d body.wshud #wsA :is(button,.wsp):hover,html.sa3d body.wshud #hzTopBar :is(button,.wsp):hover{scale:1!important;translate:none!important}

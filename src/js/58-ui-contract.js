@@ -117,11 +117,10 @@
 
   /* S4 webcam view: while camera mode is on, a glass squircle shows the same camera stream the hand tracker already uses (no second camera request).
      The corner button folds it into a 40px status orb; tapping the orb opens it again. */
-  (function(){var pip=null,min=false;
-    function uiPip(){var src=document.getElementById("hamza-gesture-video"),hb=document.getElementById("handsb"),on=!!(src&&src.srcObject&&hb&&hb.getAttribute("aria-pressed")==="true");
+  /* 25 Nov 2026 (39, rebuild directive 3): the camera runs headless. No video of the room is ever drawn; only this 40px status orb with one word. */
+  (function(){var pip=null;
+    function uiPip(){var hb=document.getElementById("handsb"),on=!!(hb&&hb.getAttribute("aria-pressed")==="true");
       if(!on){if(pip)pip.classList.remove("on");return;}
-      if(!pip){pip=document.createElement("div");pip.id="uipip";pip.innerHTML='<video muted playsinline autoplay></video><button type="button" class="mn"></button><i class="orb" aria-hidden="true"></i>';
-        pip.querySelector(".mn").onclick=function(){min=!min;uiPaint();};pip.querySelector(".orb").onclick=function(){min=false;uiPaint();};document.body.append(pip);}
-      var v=pip.querySelector("video");if(v.srcObject!==src.srcObject){v.srcObject=src.srcObject;try{v.play();}catch(_){}}pip.classList.add("on");uiPaint();}
-    function uiPaint(){if(!pip)return;pip.classList.toggle("min",min);var b=pip.querySelector(".mn");b.textContent=min?"":"–";b.setAttribute("aria-label",min?L("Show camera","اظهر الكاميرا"):L("Fold camera","صغّر الكاميرا"));}
-    setInterval(function(){try{uiPip();}catch(_){}},700);})();
+      if(!pip){pip=document.createElement("div");pip.id="uipip";pip.setAttribute("role","status");pip.innerHTML='<i class="orb" aria-hidden="true"></i><span class="lb"></span>';document.body.append(pip);}
+      var tr=hb.classList.contains("track");pip.classList.add("on");pip.classList.toggle("trk",tr);pip.querySelector(".lb").textContent=tr?L("Tracking","شايف إيدك"):L("Live","شغّالة");}
+    setInterval(function(){try{uiPip();}catch(_){}},500);})();

@@ -42,7 +42,7 @@
       out+='<path class="sat" d="M'+p.x.toFixed(1)+' '+p.y.toFixed(1)+' Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+ex.toFixed(1)+' '+ey.toFixed(1)+'" style="opacity:'+(.85*k).toFixed(2)+'"/>'+
         '<circle class="sad" cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="4"/><circle class="sad e" cx="'+ex.toFixed(1)+'" cy="'+ey.toFixed(1)+'" r="3"/>';});
     var g=s.querySelector("g.sag");if(!g){g=document.createElementNS("http://www.w3.org/2000/svg","g");g.setAttribute("class","sag");s.appendChild(g);}g.innerHTML=out;return any;}
-  function sauLoop(){if(SAU.raf)return;(function f(){sauTilt();var any=false;try{any=sauDraw();}catch(_){}SAU.raf=requestAnimationFrame(f);})();}
+  function sauLoop(){if(SAU.raf)return;(function f(){/* tilt removed 25 Nov 2026 */var any=false;try{any=sauDraw();}catch(_){}SAU.raf=requestAnimationFrame(f);})();}
   // owners: an agent card from its agent, a station card from its world, a Hamza panel from the core
   if(typeof openCard==="function"){var sauOC=openCard;openCard=function(code,m){var r=sauOC(code,m);try{if(nodes[code])sauAnchor($("acard"),function(){return nodes[code]&&(nodes[code].group||coreGroup);},"agent:"+code);}catch(_){}return r;};}
   if(typeof envPhaseOpen==="function"){var sauEP=envPhaseOpen;envPhaseOpen=function(en,ph){var r=sauEP(en,ph);try{var el=$("envph");if(el&&en&&en.g)sauAnchor(el,function(){return en.g;},"env:"+(en.id||en.name));}catch(_){}return r;};}
