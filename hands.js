@@ -46,6 +46,11 @@
 
   /* ---------------- tracker ---------------- */
   var MODEL_REMOTE = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+  /* 25 Nov 2026 (camera over the online door: "TypeError: Failed to fetch", "stopped at: wasm"): the door sent about 75 KB/s, so the two big files took
+     2-3 minutes and a dropped connection killed the start. The engine and the model now come first from public servers that hold byte-identical copies
+     (checked by sha256 on 25 Nov: jsDelivr's npm @mediapipe/tasks-vision at the version in vendor/mediapipe/README.txt, and Google's model address),
+     in under a second; this Mac is the fallback. A download that drops is tried once more before the start fails. */
+  var MP_VERSION = "0.10.21", MP_CDN = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + MP_VERSION + "/wasm/";
   api.startTracker = function (opts) {
     opts = opts || {};
     var video = document.createElement("video"); video.playsInline = true; video.muted = true; video.autoplay = true;
@@ -62,14 +67,32 @@
     function fail(step, e) { var er = new Error(step + " failed: " + msg(e)); er.step = step; return er; }
     function within(p, ms, what) { return new Promise(function (res, rej) { var t = setTimeout(function () { rej(new Error("no answer after " + Math.round(ms / 1000) + " s (" + what + ")")); }, ms); p.then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); }); }); }
     // Download a file with progress and a stall timer (no bytes for 25 s = fail with the numbers), kept in the Cache API so the next start needs no download.
-    async function getBytes(url, label, step, size0) {
+    function hostOf(url) { try { return /^https?:/.test(url) && url.indexOf(location.host) < 0 ? new URL(url).host : "this site"; } catch (e) { return "this site"; } }
+    // urls: the sources in order (public copy first, then this Mac). A saved copy under any of them is used first. Each source is tried once;
+    // the sources that failed with a dropped or stalled connection (not an HTTP error such as 404) are tried once more. The error names every try.
+    async function getBytes(urls, label, step, size0) {
+      urls = [].concat(urls);
       var cc = null; try { if (window.caches) cc = await caches.open("hamza-hands-v1"); } catch (e) {}
-      try { if (cc) { var hit = await cc.match(url); if (hit) { var hb = new Uint8Array(await hit.arrayBuffer()); if (hb.length > 1000) { say(label + " (saved copy)", step); return hb; } } } } catch (e) {}
+      for (var ui = 0; ui < urls.length; ui++) { try { if (cc) { var hit = await cc.match(urls[ui]); if (hit) { var hb = new Uint8Array(await hit.arrayBuffer()); if (hb.length > 1000) { say(label + " (saved copy)", step); return hb; } } } } catch (e) {} }
+      var tries = [], again = [];
+      for (var ti = 0; ti < urls.length; ti++) {
+        if (ti > 0) say(label + " (second source)", step);
+        try { var b = await getOne(urls[ti], label, step, size0, cc); state.source = state.source || {}; state.source[step] = hostOf(urls[ti]); return b; }
+        catch (e) { if (!state.running) throw e; tries.push(hostOf(urls[ti]) + ": " + msg(e)); if (!e.http) again.push(urls[ti]); }
+      }
+      for (var ri = 0; ri < again.length; ri++) {
+        say(label + " (trying again)", step);
+        try { var b2 = await getOne(again[ri], label, step, size0, cc); state.source = state.source || {}; state.source[step] = hostOf(again[ri]) + " (second try)"; return b2; }
+        catch (e) { if (!state.running) throw e; tries.push(hostOf(again[ri]) + " again: " + msg(e)); }
+      }
+      throw new Error(tries.join("; "));
+    }
+    async function getOne(url, label, step, size0, cc) {
       var ac = new AbortController(), stall = null, got = 0, total = size0;
       function arm() { clearTimeout(stall); stall = setTimeout(function () { ac.abort(); }, 25000); }
       arm();
       try {
-        var resp = await fetch(url, { signal: ac.signal }); if (!resp.ok) throw new Error("HTTP " + resp.status + " from " + (/^https?:/.test(url) && url.indexOf(location.host) < 0 ? new URL(url).host : "this site"));
+        var resp = await fetch(url, { signal: ac.signal }); if (!resp.ok) { var he = new Error("HTTP " + resp.status + " from " + hostOf(url)); he.http = resp.status; throw he; }
         total = +resp.headers.get("X-Raw-Length") || +resp.headers.get("Content-Length") || size0;
         var chunks = [], tm = 0;
         if (resp.body && resp.body.getReader) { var rd = resp.body.getReader();
@@ -101,17 +124,18 @@
         try {
           vision = await within(import("./vendor/mediapipe/vision_bundle.mjs"), 40000, "vision_bundle.mjs");
           files = await within(vision.FilesetResolver.forVisionTasks("./vendor/mediapipe/wasm"), 40000, "wasm files");
-          var ldr = await getBytes(files.wasmLoaderPath, "Step 3 of 5: loading the hand engine", "wasm (hand engine)", 204284);
-          var wsm = await getBytes(files.wasmBinaryPath, "Step 3 of 5: downloading the hand engine", "wasm (hand engine)", 9574032);
+          var pub = function (p) { return [MP_CDN + String(p).split("/").pop(), p]; };   // the same file name on the public server, then this Mac
+          var ldr = await getBytes(pub(files.wasmLoaderPath), "Step 3 of 5: loading the hand engine", "wasm (hand engine)", 204284);
+          var wsm = await getBytes(pub(files.wasmBinaryPath), "Step 3 of 5: downloading the hand engine", "wasm (hand engine)", 9574032);
           files = { wasmLoaderPath: URL.createObjectURL(new Blob([ldr], { type: "text/javascript" })), wasmBinaryPath: URL.createObjectURL(new Blob([wsm], { type: "application/wasm" })) };
         } catch (e) { throw fail("wasm (hand engine)", e); }
         // STEP 4 model: downloaded here, with progress, then handed to the engine as a buffer
-        // The model (Google's MediaPipe hand_landmarker, float16 v1, Apache License 2.0) is served from this Mac so a visit downloads it from here, once (the brain sends it with a one-year cache header).
-        // If the file is missing, the Google address is the fallback. The file is not in git (.gitignore *.task); it is fetched from MODEL_REMOTE once into vendor/models/.
-        var url = MODEL_REMOTE, locals = ["./vendor/models/hand_landmarker.task", "./vendor/mediapipe/hand_landmarker.task"];
-        for (var li = 0; li < locals.length; li++) { try { var h = await fetch(locals[li], { method: "HEAD" }); if (h.ok) { url = locals[li]; break; } } catch (e) {} }
+        // The model (Google's MediaPipe hand_landmarker, float16 v1, Apache License 2.0). This Mac's copy in vendor/models/ (not in git, .gitignore *.task;
+        // the brain sends it with a one-year cache header) is the fallback when the public address cannot be reached.
+        // 25 Nov 2026: the public address first, then this Mac's copy (vendor/models, or vendor/mediapipe); a missing local copy is a quick 404 and is skipped.
+        var modelUrls = [MODEL_REMOTE, "./vendor/models/hand_landmarker.task", "./vendor/mediapipe/hand_landmarker.task"];
         say("Step 4 of 5: downloading the hand model", "model download");
-        var buf; try { buf = await getBytes(url, "Step 4 of 5: downloading the hand model", "model download", 7819105); } catch (e) { throw fail("model download", e); }
+        var buf; try { buf = await getBytes(modelUrls, "Step 4 of 5: downloading the hand model", "model download", 7819105); } catch (e) { throw fail("model download", e); }
         // STEP 5 init. iPhone and iPad start on the CPU and fall back to the GPU; other devices the other way round. Each try has its own timeout and its own error in the report.
         var lmOpts = function (d) { return { baseOptions: { modelAssetBuffer: buf, delegate: d }, runningMode: "VIDEO", numHands: 2,
           minHandDetectionConfidence: 0.7, minHandPresenceConfidence: 0.7, minTrackingConfidence: 0.5 }; };

@@ -14,9 +14,12 @@
   function bnmHandReady(){var st=$("hstat");if(st){st.textContent="";st.style.display="none";}if(bnmWatchT){clearTimeout(bnmWatchT);bnmWatchT=0;}}
   /* 25 Nov 2026: the old watchdog fired after a flat 15 s, which a first start over the funnel (9.5 MB engine + 7.8 MB model) can exceed while everything is still loading, and it never said which step was slow.
      Now it polls: it gives up only when the tracker has made no progress for 30 s (or 150 s in all), and the message names the step it stopped at. hands.js reports the step and progress itself. */
+  /* 25 Nov 2026 (Windows Chrome over the online door: "stopped at: wasm (hand engine)" while the engine was still arriving, then the real error under it):
+     there is no limit on the total time any more, only on time without progress: 30 s during the downloads, 75 s while the model starts (Step 5 has no
+     progress of its own and its two tries take up to 65 s). When the tracker has already reported its own error, that line stays: it says more. */
   function bnmHandWatch(){if(bnmWatchT)clearTimeout(bnmWatchT);var t0=Date.now();
-    (function tick(){bnmWatchT=setTimeout(function(){bnmWatchT=0;if(bnmFirst||!HANDS)return;
-      var idle=Date.now()-(HANDS.progressAt||t0);if(idle<30000&&Date.now()-t0<150000){tick();return;}
+    (function tick(){bnmWatchT=setTimeout(function(){bnmWatchT=0;if(bnmFirst||!HANDS||HANDS.error)return;
+      var idle=Date.now()-(HANDS.progressAt||t0),lim=/model init|first detect/.test(HANDS.step||"")?75000:30000;if(idle<lim){tick();return;}
       var st=$("hstat"),step=HANDS.step||"unknown";if(st){st.style.display="block";st.textContent=L("The camera or hand model did not start. It stopped at: "+step+". Tap Camera to try again.","الكاميرا أو موديل اليد مابدأوش. وقفت عند: "+step+". دوس على الكاميرا تاني.");}try{bnmHap("error");}catch(e){}},1000);})();}
 
   /* ---------- mobile sheet ---------- */
