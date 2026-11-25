@@ -9,6 +9,7 @@
     "test:grok": "node test-grok-agent.mjs",
     "test:grok-brain": "node test-grok-brain.mjs",
     "test:eea": "npm run build && node test-eea.mjs",
+    "test:camera": "npm run build && node test-camera-sources.mjs",
     "share": "CEREBRO_SHARE=1 node brain.mjs",
     "online": "CEREBRO_ONLINE=1 node brain.mjs",
     "new-key": "node -e \"require('fs').existsSync('.cerebro-key')&&require('fs').renameSync('.cerebro-key','.cerebro-key.old');console.log('Old key retired. Run npm run online to get a new one.')\"",
