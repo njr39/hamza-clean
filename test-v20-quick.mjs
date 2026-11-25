@@ -17,11 +17,12 @@ const cards = read("src/js/47-ws-env-cards.js");
 ok(!/window\.HZORB/.test(cards), "47-ws-env-cards.js never reads window.HZORB");
 ok(/id=id\|\|WSEC\.sel\|\|\(HZORB&&HZORB\.id\)/.test(cards), "a card op with no world named uses the world you are in");
 
-// 2.6 tapping a station opens its step, in the three worlds that only drew cards
-for (const w of ["hamza-film-studio", "wonderlab", "young-and-human"]) {
-  const s = read(`vendor/env/${w}.js`);
-  ok(/if \(ctx\.phase\) \[card, dot\]\.forEach\(function \(o\) \{ ctx\.phase\(o, \[n\]/.test(s), `${w}: every station is a phase (ctx.phase per station)`);
-}
+// 2.6 the three worlds whose stations got ctx.phase (Film Studio, Wonderlab, Young and Human) were removed by Tarek on 25 Nov 2026,
+// together with Elgenerator and Arc Showcase: none is registered and their scene files are gone (El Generator's workflow file stays, UNMADE shows it)
+const worldIds = JSON.parse(read("world.json")).environments.map((e) => e.id);
+for (const w of ["elgenerator", "hamza-film-studio", "wonderlab", "young-and-human", "showcase-arc"])
+  ok(!worldIds.includes(w) && !existsSync(`vendor/env/${w}.js`), `${w}: removed (not in world.json, no scene file)`);
+ok(existsSync("vendor/env/elgenerator.workflow.json"), "El Generator's workflow file stays, for its cards in UNMADE");
 
 // 2.6 El Generator workflow: the note matches the gates, step 14 names agents
 const eg = JSON.parse(read("vendor/env/elgenerator.workflow.json"));

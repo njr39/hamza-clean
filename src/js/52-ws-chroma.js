@@ -3,13 +3,9 @@
      Function declarations only (hoisted), so 16-world.js can call them before this file's turn in the join order.
      Palette note: Tarek's live prompt asks for gold, emerald, violet and magenta. The locked palette bans them; per the Founder Velocity Rule they are built and
      flagged on the Decision Card (scripts/ui-guard.mjs runs flag-only). To revert any world, delete its row here. */
-  function wsSigTable(){return {
+  function wsSigTable(){return {   // 25 Nov 2026 the rows for the five removed worlds are gone (Elgenerator, Film Studio, Wonderlab, Young and Human; Arc Showcase had none)
     "sphere":{name:"SPHERE Core",core:"#F59E0B",rim:"#FDE68A",fog:"#141008",style:1,alt:"#FDE68A",tether:"dual-core beam, gate pulse"},
     "unmade":{name:"UNMADE",core:"#FF5A36",rim:"#FF9E80",fog:"#160B08",style:2,alt:"#FF9E80",tether:"segmented SOP dashes"},
-    "elgenerator":{name:"Elgenerator",core:"#10B981",rim:"#6EE7B7",fog:"#061510",style:3,alt:"#6EE7B7",tether:"particle stream"},
-    "hamza-film-studio":{name:"HAMZA Film Studio",core:"#E11D48",rim:"#FDA4AF",fog:"#17070C",style:4,alt:"#FDA4AF",tether:"volumetric ribbon, chromatic edge"},
-    "wonderlab":{name:"Wonderlab",core:"#A855F7",rim:"#D8B4FE",fog:"#11081A",style:5,alt:"#D946EF",tether:"braided helix, violet to magenta"},
-    "young-and-human":{name:"Young and Human",core:"#F97316",rim:"#FDBA74",fog:"#180E06",style:6,alt:"#FDBA74",tether:"wave pulse, ripple hubs"},
     "eea-awards-sphere":{name:"EEA Awards",core:"#EAB308",rim:"#FEF08A",fog:"#12110C",style:7,alt:"#F8FAFC",tether:"crystalline filament",plat:"#F8FAFC"}
   };}
   function wsSigOf(id){id=String(id||"");if(id==="eea-awards")id="eea-awards-sphere";if(id==="elbatron-talent"||id==="el-batron"||id==="elbatron")return null;var t=wsSigTable();return t[id]||null;}

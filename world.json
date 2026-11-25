@@ -26,69 +26,6 @@
       "created": "2026-11-17T08:10:00.000Z"
     },
     {
-      "id": "elgenerator",
-      "name": "Elgenerator",
-      "palette": "ice",
-      "labelY": 4.9,
-      "purpose": "The UNMADE production workflow as one glass sphere: 14 production steps on an internal spiral through four phases (the idea, pre-production, the shoot, the edit), dependency flows between steps, five approval gates, and the knotted core filament (Karsa routes). The 19 core agents appear here as aliases scoped to this world. Built from the local UNMADE-Sphere reference under the master spatial contract: a separate world with its own slot and tether to Core.",
-      "created": "2026-11-21T06:39:40.503Z",
-      "chroma": {
-        "core": "#10B981",
-        "rim": "#6EE7B7",
-        "fog": "#061510",
-        "tether": "particle stream",
-        "source": "WS chroma directive 23 Nov 2026; mirrored in src/js/52-ws-chroma.js"
-      }
-    },
-    {
-      "id": "hamza-film-studio",
-      "name": "HAMZA Film Studio",
-      "palette": "ice",
-      "labelY": 4.6,
-      "noGlow": true,
-      "purpose": "HAMZA Film Studio: pick a capture frame, choose and open an asset, light and grade it, record a pitch take. The recording itself runs in the reference app; here it is a simulated stage.",
-      "created": "2026-11-21T09:00:00.000Z",
-      "chroma": {
-        "core": "#E11D48",
-        "rim": "#FDA4AF",
-        "fog": "#17070C",
-        "tether": "volumetric ribbon, chromatic edge",
-        "source": "WS chroma directive 23 Nov 2026; mirrored in src/js/52-ws-chroma.js"
-      }
-    },
-    {
-      "id": "wonderlab",
-      "name": "Wonderlab",
-      "palette": "ice",
-      "labelY": 4.6,
-      "noGlow": true,
-      "purpose": "Wonderlab: a child learning world with a Wonder orb, three worlds and a guardian-gated Parent Space. Voice is opt-in; sound and haptics have a guardian switch.",
-      "created": "2026-11-21T09:00:00.000Z",
-      "chroma": {
-        "core": "#A855F7",
-        "rim": "#D8B4FE",
-        "fog": "#11081A",
-        "tether": "braided helix, violet to magenta",
-        "source": "WS chroma directive 23 Nov 2026; mirrored in src/js/52-ws-chroma.js"
-      }
-    },
-    {
-      "id": "young-and-human",
-      "name": "Young and Human",
-      "palette": "ice",
-      "labelY": 4.6,
-      "noGlow": true,
-      "purpose": "Young and Human: a Gen-Z multi-tainment creative block party, five verticals around a Talent OS seal, aligned to Cairo Design Week.",
-      "created": "2026-11-21T09:00:00.000Z",
-      "chroma": {
-        "core": "#F97316",
-        "rim": "#FDBA74",
-        "fog": "#180E06",
-        "tether": "wave pulse, ripple hubs",
-        "source": "WS chroma directive 23 Nov 2026; mirrored in src/js/52-ws-chroma.js"
-      }
-    },
-    {
       "id": "eea-awards-sphere",
       "name": "EEA Awards",
       "palette": "ice",
@@ -103,21 +40,6 @@
         "fog": "#12110C",
         "tether": "crystalline filament; platinum #F8FAFC",
         "source": "WS chroma directive 23 Nov 2026; mirrored in src/js/52-ws-chroma.js"
-      }
-    },
-    {
-      "id": "showcase-arc",
-      "name": "Arc Showcase",
-      "palette": "ice",
-      "labelY": 4.7,
-      "purpose": "A showcase world inspired by the UNMADE environment screenshot Nida sent: a glass shell, a lit disc with a central pedestal, light beams out to an arc of ten poster stations, one per workflow step. Own slot and spring tether to Core.",
-      "created": "2026-11-24T08:00:00.000Z",
-      "chroma": {
-        "core": "#0EA5C9",
-        "rim": "#A5F3FC",
-        "fog": "#050B18",
-        "tether": "teal light beam pulse; #A5F3FC",
-        "source": "BN build 24 Nov 2026 for Nida"
       }
     },
     {
