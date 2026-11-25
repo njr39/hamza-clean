@@ -55,24 +55,54 @@
     video.id = "hamza-gesture-video"; video.setAttribute("aria-hidden", "true");
     video.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.001;pointer-events:none;z-index:-1";
     try { (document.body || document.documentElement).appendChild(video); } catch (e) {}
-    var state = { running: true, video: video, hands: [], error: null, status: "starting" };
-    function say(s) { state.status = s; if (opts.onStatus) opts.onStatus(s); }
+    var state = { running: true, video: video, hands: [], error: null, status: "starting", step: "camera", progressAt: Date.now() };
+    // 25 Nov 2026 (iPad: "The camera or hand model did not start" with no clue why): every step is named, reports progress, and a failure says which step failed.
+    function say(s, step) { state.status = s; if (step) state.step = step; state.progressAt = Date.now(); if (opts.onStatus) opts.onStatus(s); }
+    function msg(e) { return (e && e.name && e.name !== "Error" ? e.name + ": " : "") + String(e && e.message || e); }
+    function fail(step, e) { var er = new Error(step + " failed: " + msg(e)); er.step = step; return er; }
+    function within(p, ms, what) { return new Promise(function (res, rej) { var t = setTimeout(function () { rej(new Error("no answer after " + Math.round(ms / 1000) + " s (" + what + ")")); }, ms); p.then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); }); }); }
+    var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && (navigator.maxTouchPoints || 0) > 1);
     (async function () {
       try {
-        say("Asking for the camera");
-        var stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: "user" }, audio: false });
-        video.srcObject = stream; await video.play(); state.stream = stream;
-        say("Loading the hand model");
-        var vision = await import("./vendor/mediapipe/vision_bundle.mjs");
-        var files = await vision.FilesetResolver.forVisionTasks("./vendor/mediapipe/wasm");
-        var local = "./vendor/mediapipe/hand_landmarker.task", model = MODEL_REMOTE;
-        try { var h = await fetch(local, { method: "HEAD" }); if (h.ok) model = local; } catch (e) {}
-        var lmOpts = function (d) { return { baseOptions: { modelAssetPath: model, delegate: d }, runningMode: "VIDEO", numHands: 2,
+        // STEP 1 camera: getUserMedia, called inside the tap
+        say("Step 1 of 5: asking for the camera", "camera (getUserMedia)");
+        var stream; try { stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: "user" }, audio: false }); } catch (e) { throw fail("camera (getUserMedia)", e); }
+        state.stream = stream;
+        // STEP 2 video: play() may be refused on iOS, so it is not fatal; what matters is that frames arrive (videoWidth > 0) before the first detect
+        say("Step 2 of 5: starting the camera picture", "video (play, first frame)");
+        video.srcObject = stream; try { await video.play(); } catch (pe) { state.playError = msg(pe); }
+        var vt0 = Date.now(); while (state.running && !(video.videoWidth > 0 && video.readyState >= 2) && Date.now() - vt0 < 10000) { await new Promise(function (r) { setTimeout(r, 100); }); if (video.paused) { try { await video.play(); } catch (e2) {} } }
+        if (!state.running) return;
+        if (!(video.videoWidth > 0)) throw fail("video (no frames from the camera)", new Error("the camera is on but sent no picture" + (state.playError ? "; play() said " + state.playError : "")));
+        // STEP 3 wasm: the hand engine, served from this site (about 9.5 MB, application/wasm)
+        say("Step 3 of 5: loading the hand engine", "wasm (hand engine)");
+        var vision, files;
+        try { vision = await within(import("./vendor/mediapipe/vision_bundle.mjs"), 40000, "vision_bundle.mjs"); files = await within(vision.FilesetResolver.forVisionTasks("./vendor/mediapipe/wasm"), 40000, "wasm files"); } catch (e) { throw fail("wasm (hand engine)", e); }
+        // STEP 4 model: downloaded here, with progress, so a slow link shows numbers instead of silence; the bytes then go straight to the engine
+        var local = "./vendor/mediapipe/hand_landmarker.task", url = MODEL_REMOTE;
+        try { var h = await fetch(local, { method: "HEAD" }); if (h.ok) url = local; } catch (e) {}
+        say("Step 4 of 5: downloading the hand model", "model download");
+        var buf;
+        try {
+          var resp = await fetch(url); if (!resp.ok) throw new Error("HTTP " + resp.status + " from " + (url === local ? "this site" : "storage.googleapis.com"));
+          var total = +resp.headers.get("Content-Length") || 7819105, got = 0, chunks = [];
+          if (resp.body && resp.body.getReader) { var rd = resp.body.getReader(), tm = Date.now();
+            for (;;) { var c = await rd.read(); if (c.done) break; chunks.push(c.value); got += c.value.length; if (Date.now() - tm > 400) { tm = Date.now(); say("Step 4 of 5: downloading the hand model " + (got / 1048576).toFixed(1) + " of " + (total / 1048576).toFixed(1) + " MB", "model download"); } if (!state.running) return; }
+            buf = new Uint8Array(got); var o = 0; chunks.forEach(function (k) { buf.set(k, o); o += k.length; });
+          } else buf = new Uint8Array(await resp.arrayBuffer());
+        } catch (e) { throw fail("model download", e); }
+        // STEP 5 init: iPhone and iPad start on the CPU (the GPU path hangs or fails there); other devices try the GPU first and fall back
+        say("Step 5 of 5: starting the hand model", "model init");
+        var lmOpts = function (d) { return { baseOptions: { modelAssetBuffer: buf, delegate: d }, runningMode: "VIDEO", numHands: 2,
           minHandDetectionConfidence: 0.7, minHandPresenceConfidence: 0.7, minTrackingConfidence: 0.5 }; };
-        // v1.25 some iPads refuse the GPU path inside a web page: fall back to the CPU instead of failing silently
-        var lm; try { lm = await vision.HandLandmarker.createFromOptions(files, lmOpts("GPU")); }
-        catch (e) { say("Starting the hand model without the GPU"); lm = await vision.HandLandmarker.createFromOptions(files, lmOpts("CPU")); }
-        say("Hands on: show your hand to the camera");
+        var lm, order = IOS ? ["CPU"] : ["GPU", "CPU"], lastErr = null;
+        for (var di = 0; di < order.length && !lm; di++) {
+          try { lm = await within(vision.HandLandmarker.createFromOptions(files, lmOpts(order[di])), 45000, order[di] + " delegate"); }
+          catch (e) { lastErr = e; if (di + 1 < order.length) say("Step 5 of 5: starting the hand model without the GPU", "model init"); }
+        }
+        if (!lm) throw fail("model init", lastErr);
+        state.delegate = order[di - 1];
+        say("Hands on: show your hand to the camera", "ready");
         /* v1.19 fixes from the 16 Nov screen recording:
            1) the model sometimes detects the same physical hand twice, so a phantom
               second glove appeared: overlapping detections are merged (keep the
@@ -95,7 +125,10 @@
           if (!state.running) return;
           if (video.currentTime !== last && video.readyState >= 2) {
             last = video.currentTime;
-            var tNow = performance.now(), r = lm.detectForVideo(video, tNow);
+            var tNow = performance.now(), r;
+            try { r = lm.detectForVideo(video, tNow); state.detectErrors = 0; }
+            catch (de) { state.detectErrors = (state.detectErrors || 0) + 1; if (state.detectErrors >= 3 || !state.firstDetect) { state.error = "first detect failed: " + msg(de); state.step = "first detect"; state.running = false; say("Hands off: " + state.error, "first detect"); return; } requestAnimationFrame(loop); return; }
+            state.firstDetect = true;
             var dets = (r.landmarks || []).map(function (L, i) {
               var hh = r.handedness && r.handedness[i] && r.handedness[i][0];
               return { landmarks: L, world: r.worldLandmarks && r.worldLandmarks[i], handed: hh ? hh.categoryName : "Hand", score: hh ? (hh.score || 0) : 0 };
@@ -123,7 +156,7 @@
           }
           requestAnimationFrame(loop);
         })();
-      } catch (e) { state.error = String(e && e.message || e); say("Hands off: " + state.error); }
+      } catch (e) { state.error = String(e && e.message || e); state.running = false; try { if (state.stream) state.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e3) {} say("Hands off: " + state.error, e && e.step); }
     })();
     state.stop = function () { state.running = false; if (state.stream) state.stream.getTracks().forEach(function (t) { t.stop(); }); state.hands = []; try { video.srcObject = null; video.remove(); } catch (e) {} say("Hands off"); };
     return state;

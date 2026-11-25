@@ -12,7 +12,12 @@
 
   /* ---------- hand status ---------- */
   function bnmHandReady(){var st=$("hstat");if(st){st.textContent="";st.style.display="none";}if(bnmWatchT){clearTimeout(bnmWatchT);bnmWatchT=0;}}
-  function bnmHandWatch(){if(bnmWatchT)clearTimeout(bnmWatchT);bnmWatchT=setTimeout(function(){bnmWatchT=0;if(bnmFirst||!HANDS)return;var st=$("hstat");if(st){st.style.display="block";st.textContent=L("The camera or hand model did not start. Tap Camera to try again.","الكاميرا أو موديل اليد مابدأوش. دوس على الكاميرا تاني.");}try{bnmHap("error");}catch(e){}},15000);}
+  /* 25 Nov 2026: the old watchdog fired after a flat 15 s, which a first start over the funnel (9.5 MB engine + 7.8 MB model) can exceed while everything is still loading, and it never said which step was slow.
+     Now it polls: it gives up only when the tracker has made no progress for 30 s (or 150 s in all), and the message names the step it stopped at. hands.js reports the step and progress itself. */
+  function bnmHandWatch(){if(bnmWatchT)clearTimeout(bnmWatchT);var t0=Date.now();
+    (function tick(){bnmWatchT=setTimeout(function(){bnmWatchT=0;if(bnmFirst||!HANDS)return;
+      var idle=Date.now()-(HANDS.progressAt||t0);if(idle<30000&&Date.now()-t0<150000){tick();return;}
+      var st=$("hstat"),step=HANDS.step||"unknown";if(st){st.style.display="block";st.textContent=L("The camera or hand model did not start. It stopped at: "+step+". Tap Camera to try again.","الكاميرا أو موديل اليد مابدأوش. وقفت عند: "+step+". دوس على الكاميرا تاني.");}try{bnmHap("error");}catch(e){}},1000);})();}
 
   /* ---------- mobile sheet ---------- */
   var BNM_CSS="@media (max-width:768px){"+
