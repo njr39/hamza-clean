@@ -91,13 +91,50 @@
       else if(o.type==="media"){var f=document.createElement("input");f.type="file";f.accept="image/*";var pv=document.createElement("img");pv.alt="";pv.style.display="none";var ap=document.createElement("button");ap.type="button";ap.textContent=wseT("Apply preview","طبّق المعاينة");ap.disabled=true;var url="";
         f.onchange=function(){var fl=f.files&&f.files[0];if(!fl)return;var rd=new FileReader();rd.onload=function(){url=rd.result;pv.src=url;pv.style.display="block";ap.disabled=false;};rd.readAsDataURL(fl);};ap.onclick=function(){wseApply(o.id,url);ap.disabled=true;};w.append(f,pv,ap);}
       bd.append(w);});
-    d.querySelector(".sug").textContent=hit.ids.indexOf("accentColour")>=0?"Suggestion: accent is a placeholder. Brand hex is not supplied yet (open item, Tarek).":"Suggestion: the logo slot stays empty until Tarek supplies the file.";
-    d.querySelector(".bar").onclick=function(e){var a=e.target.getAttribute&&e.target.getAttribute("data-a");if(a==="close")d.classList.remove("on");else if(a==="undo"){var p=WSE.undo.pop();if(!p)return;wseApply(p.k,p.v,false);wseOpenSync();}};
+    d.querySelector(".sug").textContent=wseSug(id,hit)||(hit.ids.indexOf("accentColour")>=0?"Suggestion: accent is a placeholder. Brand hex is not supplied yet (open item, Tarek).":"Suggestion: the logo slot stays empty until Tarek supplies the file.");
+    d.querySelector(".bar").onclick=function(e){var a=e.target.getAttribute&&e.target.getAttribute("data-a");if(a==="close"){d.classList.remove("on");wseRetOff();}else if(a==="undo"){var p=WSE.undo.pop();if(!p)return;wseApply(p.k,p.v,false);wseOpenSync();}};
     var bs=d.querySelectorAll(".bar button");bs[0].textContent=wseT("Undo","تراجع");bs[1].textContent=wseT("Done","تم");bs[2].textContent=wseT("Lock (needs 39)","قفل (يحتاج ٣٩)");bs[2].title=wseT("Saving to the settings file is not built yet. Only 39 can lock.","الحفظ في ملف الإعدادات لم يُبنَ بعد. ٣٩ فقط يقفل.");
-    d.classList.add("on");wseChg();}).catch(function(){});}
+    d.classList.add("on");wseRetOn(window.__hamza&&window.__hamza.envHitObj);wseChg();}).catch(function(){});}
   function wseOpenSync(){var d=WSE.el;if(!d)return;d.querySelectorAll(".f").forEach(function(w){var k=w.getAttribute("data-k"),i=w.querySelector("input");if(i&&i.type==="text")i.value=WSE.vals[k];if(i&&(i.type==="range"))i.value=WSE.vals[k];if(i&&i.type==="checkbox")i.checked=!!WSE.vals[k];});wseChg();}
   (function(){var cv=document.getElementById("gl");if(!cv)return;cv.addEventListener("dblclick",function(e){try{canvasPointer(e.clientX,e.clientY);raycaster.setFromCamera(mouse,camera);var h=window.__hamza.envEditHit(raycaster);if(h)wseOpen(h);}catch(_){}});})();
-  addEventListener("keydown",function(e){if(e.key==="Escape"&&WSE.el)WSE.el.classList.remove("on");});
+
+  /* v1.97 WS: export-lane tweaks. Per-object suggestions, a corner-bracket reticle that follows the double-clicked 3D object, and a voice/gesture entry point.
+     Gesture: a pinch tap already clicks real DOM buttons (17-hands.js), so every control here is reachable; Lock is disabled and stays on 39's own click.
+     Voice: window.__hamza.wseVoice("undo" | "close" | "reset") is the hook for the ElevenLabs layer; no recogniser is attached to it yet. */
+  function wseSug(env,hit){var i=hit.ids||[];
+    if(env==="banban-budget-desk"){
+      if(i.indexOf("founderName")>=0||i.indexOf("founderMedia")>=0)return wseT("Name and title are as printed on the About page. The portrait is not verified as that person; keep the label \"per about page\".","الاسم والمسمى زي المكتوب في About. الصورة مش متأكدة إنها للشخص، سيب عبارة \"حسب صفحة About\".");
+      if(i.indexOf("currency")>=0||i.indexOf("totalBudget")>=0)return wseT("EGP is a placeholder until Banban confirms its currency. Figures are simulated, not Banban data.","EGP مؤقتة لحد ما بانبان تأكد العملة. الأرقام محاكاة مش بيانات بانبان.");
+      if(i.indexOf("logoMedia")>=0)return wseT("Use the logo exactly as supplied, transparent background. Replace only with Banban's own file.","استخدم اللوجو زي ما اتورد، خلفية شفافة. بدّله بملف بانبان بس.");
+      if(i.indexOf("brandName")>=0)return wseT("Brand wordmark and tagline come from the site header. Site fonts are not licensed, so the stage font shows.","اسم البراند والشعار من هيدر الموقع. خطوط الموقع مش مرخصة فبيظهر خط المسرح.");
+      if(i.indexOf("columnScale")>=0)return wseT("Column height is illustrative. Line-item approval stays with Tarek and cannot be set here.","ارتفاع العمود توضيحي. اعتماد البنود عند طارق ومش بيتغير من هنا.");
+      return wseT("The accent follows the site red. The panel keeps the stage glass.","اللون المميز من أحمر الموقع. اللوحة بتحافظ على زجاج المسرح.");}
+    if(env==="digisay"){
+      if(i.indexOf("clientName")>=0)return wseT("Identity is unconfirmed: this Ahmed Abbas is not yet confirmed as the DigiSay founder. Keep \"(unconfirmed)\" until Tarek says so.","الهوية غير مؤكدة: لم يتأكد أن أحمد عباس هو مؤسس DigiSay. أبقِ \"غير مؤكد\" حتى يقرر طارق.");
+      if(i.indexOf("pulseLabel")>=0)return wseT("Pulse is simulated and runs only to the last completed step. No client figures go on this card.","النبضة محاكاة وتصل لآخر خطوة مكتملة فقط. لا أرقام عميل على البطاقة.");
+      if(i.indexOf("ringScale")>=0)return wseT("Ring order follows the workflow file. Size is illustrative; step state is live from the agents.","ترتيب الحلقات من ملف سير العمل. الحجم توضيحي وحالة الخطوة حيّة من الوكلاء.");
+      if(i.indexOf("pulseSpeed")>=0)return wseT("Spine pulse speed. Cobalt #2F6BFF is a placeholder, not the client's brand colour; check the rendered hue.","سرعة نبضة العمود. الكوبالت #2F6BFF مؤقت وليس لون العميل؛ افحص اللون بعد العرض.");
+      return wseT("Floor reflection and grain are scene materials only. No logo or brand hex has been supplied yet.","انعكاس الأرضية والحبيبات خامات مشهد فقط. لم يصل لوجو ولا ألوان البراند بعد.");}
+    if(env!=="export-lane")return "";
+    if(i.indexOf("containerLabel")>=0)return wseT("Container opening is locked. Only 39 opens gate 6. You can edit the marking text.","فتح الحاوية مقفل. ٣٩ فقط يفتح البوابة ٦. تقدر تعدّل نص العلامة.");
+    if(i.indexOf("exporterName")>=0)return wseT("Name and pair are simulated. Real exporter and product pair are open items for Fakir and Karsa.","الاسم والزوج تجريبيان. المصدّر الحقيقي والمنتج بند مفتوح عند فكير وكارسا.");
+    if(i.indexOf("gateScale")>=0)return wseT("Vermilion is a scene material only. Gate state is live from the agents and cannot be set here.","الفيرميليون خامة مشهد فقط. حالة البوابة حيّة من الوكلاء ولا تتغير هنا.");
+    return wseT("Lane flow only runs up to the last completed gate.","حركة المسار تصل فقط لآخر بوابة مكتملة.");}
+  var WSR={el:null,obj:null,raf:0,box:null};
+  function wseRetOff(){WSR.obj=null;cancelAnimationFrame(WSR.raf);if(WSR.el)WSR.el.classList.remove("on");}
+  function wseRetOn(o){if(!o||typeof THREE==="undefined")return;WSR.obj=o;WSR.box=new THREE.Box3();
+    if(!WSR.el){var r=document.createElement("div");r.id="ws95ret";r.setAttribute("aria-hidden","true");r.innerHTML="<i></i><i></i><i></i><i></i>";document.body.append(r);WSR.el=r;}
+    WSR.el.classList.add("on");cancelAnimationFrame(WSR.raf);
+    (function f(){if(!WSR.obj||!WSR.el)return;try{WSR.box.setFromObject(WSR.obj);var c=document.getElementById("gl").getBoundingClientRect(),mn=1e9,mx=1e9,Mn=-1e9,My=-1e9,b=WSR.box,v=new THREE.Vector3(),k;
+      for(k=0;k<8;k++){v.set(k&1?b.max.x:b.min.x,k&2?b.max.y:b.min.y,k&4?b.max.z:b.min.z).project(camera);var x=c.left+(v.x*.5+.5)*c.width,y=c.top+(-v.y*.5+.5)*c.height;mn=Math.min(mn,x);Mn=Math.max(Mn,x);mx=Math.min(mx,y);My=Math.max(My,y);}
+      var s=WSR.el.style;s.left=(mn-8)+"px";s.top=(mx-8)+"px";s.width=(Mn-mn+16)+"px";s.height=(My-mx+16)+"px";}catch(_){}
+      WSR.raf=requestAnimationFrame(f);})();}
+  try{window.__hamza=window.__hamza||{};window.__hamza.wseVoice=function(t){t=String(t||"").toLowerCase();if(!WSE.el||!WSE.el.classList.contains("on"))return false;
+    if(/undo|تراجع/.test(t)){var p=WSE.undo.pop();if(p){wseApply(p.k,p.v,false);wseOpenSync();}return true;}
+    if(/reset|ارجع/.test(t)){Object.keys(WSE.orig).forEach(function(k){wseApply(k,WSE.orig[k]);});wseOpenSync();return true;}
+    if(/close|done|تم|اقفل/.test(t)){WSE.el.classList.remove("on");wseRetOff();return true;}
+    return false;};}catch(_){}
+  addEventListener("keydown",function(e){if(e.key==="Escape"&&WSE.el){WSE.el.classList.remove("on");wseRetOff();}});
   addEventListener("keydown",function(e){if(e.key==="Escape"&&WS95.tw&&WS95.tw.classList.contains("on"))ws95CloseTw();});
   // handles like @bn get isolated LTR in the mention list and chat
   function ws95Handles(){document.querySelectorAll("#wsmen b,#wsmen small,#wsChat .hd b").forEach(function(n){n.classList.add("ws95-num");});}

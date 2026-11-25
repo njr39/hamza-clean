@@ -91,6 +91,144 @@
    "type": "toggle",
    "label": "Eased push-in on load",
    "default": true
+  },
+  {
+   "id": "stepMedia1",
+   "type": "media",
+   "label": "Step 1 media (thumbnail, click plays the film)",
+   "default": "vendor/env/banban/work/2226670024.jpg"
+  },
+  {
+   "id": "stepMedia2",
+   "type": "media",
+   "label": "Step 2 media (thumbnail, click plays the film)",
+   "default": "vendor/env/banban/work/2226669960.jpg"
+  },
+  {
+   "id": "stepMedia3",
+   "type": "media",
+   "label": "Step 3 media (thumbnail, click plays the film)",
+   "default": "vendor/env/banban/work/2220234685.jpg"
+  },
+  {
+   "id": "stepMedia4",
+   "type": "media",
+   "label": "Step 4 media (thumbnail, click plays the film)",
+   "default": "vendor/env/banban/work/2213517835.jpg"
+  },
+  {
+   "id": "stepMedia5",
+   "type": "media",
+   "label": "Step 5 media (thumbnail, click plays the film)",
+   "default": "vendor/env/banban/work/2213517843.jpg"
+  },
+  {
+   "id": "stepMedia6",
+   "type": "media",
+   "label": "Step 6 media (thumbnail, click plays the film)",
+   "default": "vendor/env/banban/work/2213517809.jpg"
+  },
+  {
+   "id": "stepMedia7",
+   "type": "media",
+   "label": "Step 7 media (thumbnail, click plays the film)",
+   "default": "vendor/env/banban/work/2213517704.jpg"
+  },
+  {
+   "id": "stepMedia8",
+   "type": "media",
+   "label": "Step 8 media (thumbnail, click plays the film)",
+   "default": "vendor/env/banban/work/2213517709.jpg"
+  },
+  {
+   "id": "stepMedia9",
+   "type": "media",
+   "label": "Step 9 media (thumbnail, click plays the film)",
+   "default": "vendor/env/banban/work/2213517920.jpg"
+  },
+  {
+   "id": "stepMedia10",
+   "type": "media",
+   "label": "Step 10 media (thumbnail, click plays the film)",
+   "default": "vendor/env/banban/work/2209559840.jpg"
+  },
+  {
+   "id": "bandMedia1",
+   "type": "media",
+   "label": "Band 1 media (thumbnail, click plays the film)",
+   "default": "vendor/env/banban/work/2209590658.jpg"
+  },
+  {
+   "id": "bandMedia2",
+   "type": "media",
+   "label": "Band 2 media (thumbnail, click plays the film)",
+   "default": "vendor/env/banban/work/2209590113.jpg"
+  },
+  {
+   "id": "bandMedia3",
+   "type": "media",
+   "label": "Band 3 media (thumbnail, click plays the film)",
+   "default": "vendor/env/banban/work/2209531003.jpg"
+  },
+  {
+   "id": "bandMedia4",
+   "type": "media",
+   "label": "Band 4 media (thumbnail, click plays the film)",
+   "default": "vendor/env/banban/work/2209530963.jpg"
+  },
+  {
+   "id": "bandMedia5",
+   "type": "media",
+   "label": "Band 5 media (thumbnail, click plays the film)",
+   "default": "vendor/env/banban/work/2209581519.jpg"
+  },
+  {
+   "id": "founderMedia",
+   "type": "media",
+   "label": "Founder portrait (as on the site About page; identity to be confirmed by 39)",
+   "default": "vendor/env/banban/founder.jpg"
+  },
+  {
+   "id": "craftsMedia",
+   "type": "media",
+   "label": "Crafts image",
+   "default": "vendor/env/banban/crafts.jpg"
+  },
+  {
+   "id": "offerMedia",
+   "type": "media",
+   "label": "Offer image",
+   "default": "vendor/env/banban/offer.jpg"
+  },
+  {
+   "id": "clientsMedia",
+   "type": "media",
+   "label": "Clients strip",
+   "default": "vendor/env/banban/clients.png"
+  },
+  {
+   "id": "filmMedia",
+   "type": "media",
+   "label": "Showreel still (plays Aroya Summer Campaign)",
+   "default": "vendor/env/banban-hero.jpg"
+  },
+  {
+   "id": "willysMedia",
+   "type": "media",
+   "label": "Willy's Cola thumbnail",
+   "default": "vendor/env/banban/work/1982186129.jpg"
+  },
+  {
+   "id": "barnsMedia",
+   "type": "media",
+   "label": "Barn's thumbnail",
+   "default": "vendor/env/banban/work/2017759959.jpg"
+  },
+  {
+   "id": "aroyaMedia",
+   "type": "media",
+   "label": "Aroya thumbnail",
+   "default": "vendor/env/banban/work/1982160476.jpg"
   }
  ]
 }

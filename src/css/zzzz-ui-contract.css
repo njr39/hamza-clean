@@ -74,3 +74,5 @@ html body.wsfs-imm #wsChat,html body.wsfs-imm #wsKs,html body.wsfs-imm #wsKt,htm
 html body.wsfs-imm #wsfsexit{display:block;position:fixed;z-index:99999;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);min-height:44px;padding:0 20px;border-radius:22px;
   background:rgba(20,38,50,.94);color:#eef4f7;border:1px solid rgba(180,221,255,.22);font:500 14px Vonca,GE,sans-serif;backdrop-filter:blur(20px) saturate(145%);cursor:pointer}
 html body.wsfs-imm #wsfsexit:focus-visible{outline:2px solid #5ee1ff;outline-offset:2px}
+/* v1.48 Wasla: language toggle meets the 44px touch target on touch screens */
+@media (pointer:coarse){html body #langb button{min-width:44px;min-height:44px}}

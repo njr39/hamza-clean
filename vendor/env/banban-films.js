@@ -109,14 +109,57 @@ HAMZA_ENV(function (ctx) {
     card.position.set(Math.cos(a) * R, .3 + (i % 2) * .2, Math.sin(a) * R * .58 - 1.0); root.add(card); card.userData.hzEdit = { env: "banban-films", ids: ["accentColour", "camRig"] }; st.push({ card: card, state: state, s: s, n: n });
   });
 
+  // ---- MEDIA PANELS (WS, 25 Nov 2026): every panel carries real BANBAN media. Images are local copies in vendor/env/banban (site images) and vendor/env/banban/work (Vimeo thumbnails
+  // as published on banbanfilms.com/work). Video ids are the player ids printed on each work page. Paths come from settings (stepMedia1.., bandMedia1.., founderMedia, ...), so double-click replaces them.
+  var W_ = "vendor/env/banban/work/", B_ = "vendor/env/banban/", SITE = "https://www.banbanfilms.com/work/";
+  var VID = { fb: ["1247054072", "Football Copy, Lion, 2026", "lion-football-copy", "2226670024"], cl: ["1247054073", "Classroom Copy, Lion, 2026", "lion-classroom-copy", "2226669960"],
+    b2: ["1242078630", "2B, 2026", "2b-omar-areba-x-2b-ft-waleed-el-moghazy", "2220234685"], of: ["1236896964", "Office Copy, Coffee Break, 2025", "coffee-break-office-copy", "2213517835"],
+    lr: ["1236896956", "Living Room Copy, Coffee Break, 2025", "coffee-break-living-room-copy", "2213517843"], hd: ["1236891443", "Hardees KSA, 2025", "hardees-ksa", "2213517809"],
+    bd: ["1236891442", "Bedroom Copy, Coffee Break, 2025", "coffee-break-bedroom-copy", "2213517704"], jm: ["1236891441", "JMC, 2025", "jmc", "2213517709"],
+    md: ["1236891440", "Madeem, 2025", "madeem", "2213517920"], nk: ["1233774559", "El Nakheel, Al Omniyat, Iraq", "el-nakheel", "2209559840"],
+    jw: ["1233774558", "Jiwar", "jiwar", "2209590658"], tl: ["1233774560", "Jazz Night with Tul8te", "tul8te-live-session", "2209590113"],
+    rl: ["1233766192", "Remas Land", "remas-land", "2209531003"], rj: ["1233766185", "Remas Land, Jannat", "remas-land-jannat", "2209530963"],
+    tr: ["1233774557", "Check It's Easy, Tru", "tru-check-its-easy", "2209581519"], ar: ["1056417039", "Summer Campaign, Aroya", "aroya-summer-campaign", "1982160476"],
+    wl: ["1056435127", "Willy's Cola, Willy's Kitchen", "willys-cola", "1982186129"], bn: ["1086069277", "Everyone's Favorite, No Debate, Barn's", "barns-everyones-favorite", "2017759959"] };
+  var STEPV = ["fb", "cl", "b2", "of", "lr", "hd", "bd", "jm", "md", "nk"], BANDV = ["jw", "tl", "rl", "rj", "tr"];
+  var mp = [], mpByKey = {};
+  function vthumb(k) { return W_ + VID[k][3] + ".jpg"; }
+  function playOf(k) { var v = VID[k]; return v ? { vimeo: v[0], title: v[1], link: SITE + v[2], thumb: vthumb(k) } : null; }
+  function fallbackTex(label) { var c = document.createElement("canvas"); c.width = 512; c.height = 288; var x = c.getContext("2d"); x.fillStyle = "#142632"; x.fillRect(0, 0, 512, 288); x.strokeStyle = "rgba(180,221,255,.5)"; x.strokeRect(2, 2, 508, 284);
+    x.fillStyle = "#eef4f7"; x.font = "600 30px sans-serif"; x.fillText(String(label || "BANBAN").slice(0, 28), 24, 150); return new T.CanvasTexture(c); }
+  function coverFit(tx, w, h) { var im = tx.image; if (!im || !im.width) return; var ia = im.width / im.height, pa = w / h; tx.repeat.set(1, 1); tx.offset.set(0, 0);
+    if (ia > pa) { tx.repeat.x = pa / ia; tx.offset.x = (1 - tx.repeat.x) / 2; } else { tx.repeat.y = ia / pa; tx.offset.y = (1 - tx.repeat.y) / 2; } }
+  // a media panel: glass slab + image + caption, tagged for double-click (settings key) and for click / pinch playback (play)
+  function mediaPanel(key, def, cap, w, h, pos, vk) {
+    var g = ctx.glass(fallbackTex(cap), cap, { w: w, h: h }), page = g.children[0], rec = { key: key, g: g, page: page, w: w, h: h, tex: null, play: vk ? playOf(vk) : null, url: def };
+    g.position.set(pos[0], pos[1], pos[2]); root.add(g);
+    g.userData.hzEdit = { env: "banban-films", ids: [key], play: rec.play, caption: cap };
+    mp.push(rec); mpByKey[key] = rec; setPanel(rec, def); return rec; }
+  function setPanel(rec, url) { rec.url = url; if (!url) return; new T.TextureLoader().load(ctx.media ? ctx.media(String(url)) : String(url), function (tx) { if (gone) { tx.dispose(); return; }
+      tx.minFilter = T.LinearFilter; coverFit(tx, rec.w, rec.h); if (rec.tex) rec.tex.dispose(); rec.tex = tx; rec.page.material.map = tx; rec.page.material.needsUpdate = true; }, undefined, function () {}); }
+  // step thumbnails above each workflow card, band thumbnails above each slab label
+  st.forEach(function (x, i) { var vk = STEPV[i % STEPV.length], p = x.card.position; mediaPanel("stepMedia" + (i + 1), vthumb(vk), x.n + "  " + VID[vk][1], 1.15, .647, [p.x, p.y + .98, p.z - .02], vk); });
+  slabs.forEach(function (sl, i) { var vk = BANDV[i], p = sl.lab.position; mediaPanel("bandMedia" + (i + 1), vthumb(vk), VID[vk][1], .9, .506, [p.x, p.y + .34, p.z - .02], vk); sl.mp = mpByKey["bandMedia" + (i + 1)]; });
+  // flanks: owner portrait, showreel, site images, extra films
+  mediaPanel("founderMedia", B_ + "founder.jpg", "Saleh Nojara, founder (site)", .8, 1.0, [-4.0, -1.3, .1]);
+  mediaPanel("craftsMedia", B_ + "crafts.jpg", "Crafts", 1.2, .8, [-4.0, .1, -.5]);
+  mediaPanel("offerMedia", B_ + "offer.jpg", "What we offer", 1.2, .675, [-4.0, 1.3, -.9]);
+  mediaPanel("clientsMedia", B_ + "clients.png", "Clients", 1.3, .4, [-4.0, 2.4, -1.2]);
+  mediaPanel("filmMedia", "vendor/env/banban-hero.jpg", "Showreel: Aroya Summer", 1.5, .844, [4.0, -1.3, .1], "ar");
+  mediaPanel("willysMedia", vthumb("wl"), VID.wl[1], 1.2, .675, [4.0, -.05, -.5], "wl");
+  mediaPanel("barnsMedia", vthumb("bn"), VID.bn[1], 1.2, .675, [4.0, 1.15, -.9], "bn");
+  mediaPanel("aroyaMedia", vthumb("ar"), VID.ar[1], 1.2, .675, [4.0, 2.35, -1.2], "ar");
+  window.__hzBanbanMedia = { list: function () { return mp.map(function (r) { return r.play ? { key: r.key, title: r.play.title, vimeo: r.play.vimeo, link: r.play.link, thumb: r.play.thumb } : null; }).filter(Boolean); }, env: "banban-films" };
+
   function applyAll() {
     uA.value.set(String(cfg.accentColour)); uI.value.set(String(cfg.inkColour)); uG.value = +cfg.grain || 0; uH.value = +cfg.haze; key.intensity = +cfg.keyIntensity; lamp.color.set(String(cfg.accentColour));
-    slabs.forEach(function (s) { s.m.scale.y = s.h * (+cfg.slabHeightScale || 1); s.m.position.y = -1.45 + s.m.scale.y / 2; s.lab.position.y = -1.45 + s.m.scale.y + .45; });
+    slabs.forEach(function (s) { s.m.scale.y = s.h * (+cfg.slabHeightScale || 1); s.m.position.y = -1.45 + s.m.scale.y / 2; s.lab.position.y = -1.45 + s.m.scale.y + .45; if (s.mp) s.mp.g.position.y = s.lab.position.y + .34; });
     if (brand.userData.repaint) brand.userData.repaint(String(cfg.brandName), String(cfg.tagline), { kicker: "BANBAN FILMS  CAIRO  RIYADH  DUBAI", kickColor: String(cfg.accentColour), w: 1.9, h: .62 });
   }
   try { if (ctx.settings) ctx.settings().then(function (c) { if (gone || !c) return; var lg = cfg.logoMedia, bg = cfg.backdropMedia; for (var k in cfg) if (c[k] !== undefined) cfg[k] = c[k];
+    mp.forEach(function (r) { if (c[r.key] && c[r.key] !== r.url) setPanel(r, c[r.key]); });
     applyAll(); if (cfg.logoMedia !== lg) setLogo(cfg.logoMedia); if (cfg.backdropMedia !== bg) setBackdrop(cfg.backdropMedia); }); } catch (e) {}
-  if (ctx.onSetting) ctx.onSetting(function (k, v) { if (gone) return; cfg[k] = v; if (k === "logoMedia") { setLogo(v); return; } if (k === "backdropMedia") { setBackdrop(v); return; } applyAll(); });
+  if (ctx.onSetting) ctx.onSetting(function (k, v) { if (gone) return; cfg[k] = v; if (k === "logoMedia") { setLogo(v); return; } if (k === "backdropMedia") { setBackdrop(v); return; } if (mpByKey[k]) { setPanel(mpByKey[k], v); return; } applyAll(); });
 
   // authored camera rig: eased push-in on the group (never resets the main camera)
   var rig = null;
@@ -140,7 +183,7 @@ HAMZA_ENV(function (ctx) {
     return { pos: root.localToWorld(fp.clone()), look: root.localToWorld(fl.clone()), fov: lensFov(a[3] + (b[3] - a[3]) * e), roll: a[4] + (b[4] - a[4]) * e };
   }
   // post: the stage composer owns bloom, depth of field and grain; the scene steers it through grade (stage caps it: grain, bloom only)
-  var grade = { warm: 0, contrast: 1, sat: 1, lift: 0, grain: .008, vig: 1, bloom: .7 };
+  var grade = { warm: 0, contrast: 1, sat: 1, lift: 0, grain: .008, vig: 1, bloom: .3 };
 
   var poll = 0;
   return {
@@ -148,7 +191,7 @@ HAMZA_ENV(function (ctx) {
     update: function (dt, t) {
       poll += dt; uT.value = t; key.intensity = (+cfg.keyIntensity || 1.6) + Math.sin(t * 1.3) * .12; lamp.intensity = 1.2 + Math.sin(t * 1.6) * .25;
       logoEcho.position.x = .04 + Math.sin(t * .8) * .03; logoMain.lookAt(ctx.camera.position); logoEcho.quaternion.copy(logoMain.quaternion);
-      brand.lookAt(ctx.camera.position); slabs.forEach(function (s) { s.lab.lookAt(ctx.camera.position); }); st.forEach(function (x) { x.card.lookAt(ctx.camera.position); });
+      brand.lookAt(ctx.camera.position); mp.forEach(function (r) { r.g.lookAt(ctx.camera.position); }); slabs.forEach(function (s) { s.lab.lookAt(ctx.camera.position); }); st.forEach(function (x) { x.card.lookAt(ctx.camera.position); });
       if (poll > 1) { poll = 0; st.forEach(function (x) { var ns = ctx.stepState(x.n); if (ns !== x.state) { x.state = ns;
         x.card.userData.repaint(x.s.title || ("Step " + x.n), x.s.detail || "", { kicker: x.n + "  " + WORD[ns], kickColor: COL[ns], w: 1.15, h: 1.35 }); } }); }
     },
@@ -157,6 +200,7 @@ HAMZA_ENV(function (ctx) {
       st.forEach(function (x) { x.card.geometry.dispose(); x.card.material.map.dispose(); x.card.material.dispose(); });
       slabs.forEach(function (x) { x.lab.geometry.dispose(); x.lab.material.map.dispose(); x.lab.material.dispose(); });
       brand.geometry.dispose(); brand.material.map.dispose(); brand.material.dispose();
+      mp.forEach(function (r) { if (r.tex) r.tex.dispose(); try { r.g.userData.dispose(); } catch (_) {} root.remove(r.g); }); delete window.__hzBanbanMedia;
       if (scrTex) scrTex.dispose(); if (logoTex) logoTex.dispose();
       kill.forEach(function (k) { try { k.dispose(); } catch (_) {} });
     }

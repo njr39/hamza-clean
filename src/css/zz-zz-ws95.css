@@ -71,3 +71,13 @@ body.ws95-one-flip #acard,body.ws95-one-flip #dock,body.ws95-one-flip #refs{tran
 #ws95env .chg{font-family:"JetBrains Mono",ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
 #ws95env button:focus-visible,#ws95env input:focus-visible{outline:2px solid #5ee1ff;outline-offset:2px}
 @media (max-width:640px){#ws95env{right:12px;left:12px;width:auto;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);max-height:72vh}}
+/* v1.97 WS: corner-bracket reticle on the double-clicked 3D object (cyan, motion respects reduced-motion) */
+#ws95ret{position:fixed;z-index:59;pointer-events:none;display:none}
+#ws95ret.on{display:block}
+#ws95ret i{position:absolute;width:14px;height:14px;border:2px solid #5ee1ff;filter:drop-shadow(0 0 4px rgba(94,225,255,.5))}
+#ws95ret i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
+#ws95ret i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+#ws95ret i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
+#ws95ret i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+@media (prefers-reduced-motion:no-preference){#ws95ret.on{animation:ws95retb 2.4s ease-in-out infinite}}
+@keyframes ws95retb{50%{opacity:.6}}

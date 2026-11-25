@@ -1,0 +1,8 @@
+{"steps":[
+{"title":"Pick the area","detail":"Choose the region of the globe to inspect; the scan lens follows it.","agent":"KR"},
+{"title":"Request tiles","detail":"A quadtree over six cube faces asks only for tiles the view needs.","agent":"BN"},
+{"title":"Refine by distance","detail":"Tiles split near the lens and the camera, and merge again when they leave.","agent":"BN"},
+{"title":"Add atmosphere","detail":"Rayleigh and Mie scattering through a shell around the planet.","agent":"BN"},
+{"title":"Light and grade","detail":"Sun sweep, cloud layer and a cobalt graticule on the night side.","agent":"WS"},
+{"title":"Review","detail":"Check tile count, level reached and the palette gate.","agent":"QA"}
+]}

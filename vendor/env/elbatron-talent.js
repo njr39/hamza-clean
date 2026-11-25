@@ -1,9 +1,6 @@
-/* EL BATRON TALENT environment (17 Nov 2026). The building is the concrete grain silo of the reference Tarek chose
-   (Marwan Pablo, "Ghaba"): a forest of square columns, a great pier under crossed beams, a broken roof, a crown of arched
-   windows over Cairo at golden hour, and a back hall cut by white light shafts. Architecture and camera rhythm only:
-   no frame of the video is used. Scene grade is warm on purpose (Tarek, 17 Nov: "1-A"); the stage interface keeps its palette.
-   Lighting is baked into vertex colours and additive shafts, so nothing here lights the rest of the stage and phones stay smooth.
-   The camera film (31 s, five beats, one continuous take: the cut at 0:20 became a drop through the roof hatch) plays on arrival. */
+/* EL BATRON TALENT environment. Rebuild 2 (25 Nov 2026, 39): the concrete silo is removed. What stays: the seven stations on glass pucks,
+   their cards, the clip wall, the live work frames and the camera film. The world is an obsidian glass floor with a fading cobalt/ice grid.
+   Custom GLSL: floor grid, station light columns. Camera film: 31 s glide across the stations. */
 HAMZA_ENV(function (ctx) {
   var T = ctx.THREE, root = new T.Group(); ctx.group.add(root);
   var geos = [], mats = [], disposed = false;
@@ -11,95 +8,22 @@ HAMZA_ENV(function (ctx) {
   var still = false; try { still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e0) {}
   var CYAN = 0x5ee1ff, AMBER = 0xffb454, RED = 0xff7d86, ICE = 0xb4ddff;
 
-  // ---------- baked light ----------
+  // ---------- rebuild 2 (25 Nov 2026, 39): the grey concrete silo is gone ----------
+  // No columns, beams, roofs, walls or stone texture. The world is an obsidian glass floor with a cobalt/ice grid that fades to the
+  // void, and each station stands on a translucent glass disc with a rim ring that takes the workflow colour.
   var C = function (h) { return new T.Color(h); };
-  var CONCRETE = C(0x8a8378), SAND = C(0x6e6455), STEEL = C(0x2c2a27), WARM = C(0xe8c08a), COOL = C(0xa9b6c2), SKYWARM = C(0xf0d3a4);
-  var Lfront = new T.Vector3(0.3, 0.85, 0.45).normalize(), Lsun = new T.Vector3(-0.55, 0.42, -0.72).normalize(), Lback = new T.Vector3(-0.45, 0.85, 0.25).normalize();
-  var tmpC = new T.Color(), nv = new T.Vector3();
-  function smooth(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
-  function bake(g, base) {
-    var p = g.attributes.position, n = g.attributes.normal, col = new Float32Array(p.count * 3);
-    for (var i = 0; i < p.count; i++) {
-      var x = p.getX(i), y = p.getY(i), z = p.getZ(i); nv.set(n.getX(i), n.getY(i), n.getZ(i));
-      var k, tint;
-      if (y > 8.3) { k = 0.55 + 0.55 * Math.max(0, nv.dot(Lsun)) + 0.1 * Math.max(0, nv.y); tint = SKYWARM; tmpC.copy(base).lerp(tint, 0.35); }   // the crown: golden hour
-      else if (z > 0) { var h = smooth(0, 8, y), hh = h * h; k = 0.07 + 0.55 * hh + 0.45 * Math.max(0, nv.dot(Lfront)) * hh; tmpC.copy(base).lerp(WARM, 0.45 * hh); }   // forest hall: dark floor, warm light high up
-      else { var h2 = smooth(0, 8, y); k = 0.09 + 0.26 * h2 * h2 + 0.3 * Math.max(0, nv.dot(Lback)) * (0.3 + 0.7 * h2); tmpC.copy(base).lerp(COOL, 0.4); }   // cathedral: cool, darker, lit by the shafts
-      var edge = 1 - 0.25 * smooth(5, 8.5, Math.max(Math.abs(x) * 1.3, Math.abs(z)));   // darker toward the walls
-      tmpC.multiplyScalar(k * edge); col[i * 3] = tmpC.r; col[i * 3 + 1] = tmpC.g; col[i * 3 + 2] = tmpC.b;
-    }
-    g.setAttribute('color', new T.BufferAttribute(col, 3)); return g;
-  }
-  var M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), S1 = new T.Vector3(1, 1, 1);
-  var parts = { concrete: [], steel: [], sand: [] };
-  function put(kind, g, x, y, z, rx, ry, rz) { E.set(rx || 0, ry || 0, rz || 0); Q.setFromEuler(E); M.compose(new T.Vector3(x, y, z), Q, S1); g.applyMatrix4(M); parts[kind].push(bake(g, kind === 'steel' ? STEEL : kind === 'sand' ? SAND : CONCRETE)); }
-  function box(kind, w, h, d, x, y, z, ry) { put(kind, new T.BoxGeometry(w, h, d), x, y, z, 0, ry || 0, 0); }
-  function merge(list) {
-    var vn = 0, inn = 0; list.forEach(function (g) { vn += g.attributes.position.count; inn += g.index ? g.index.count : g.attributes.position.count; });
-    var P = new Float32Array(vn * 3), Cc = new Float32Array(vn * 3), Nn = new Float32Array(vn * 3), I = new Uint32Array(inn), ov = 0, oi = 0;
-    list.forEach(function (g) { P.set(g.attributes.position.array, ov * 3); Cc.set(g.attributes.color.array, ov * 3); Nn.set(g.attributes.normal.array, ov * 3);
-      var idx = g.index ? g.index.array : null, n = idx ? idx.length : g.attributes.position.count; for (var k = 0; k < n; k++) I[oi + k] = (idx ? idx[k] : k) + ov;
-      ov += g.attributes.position.count; oi += n; g.dispose(); });
-    var m = new T.BufferGeometry(); m.setAttribute('position', new T.BufferAttribute(P, 3)); m.setAttribute('color', new T.BufferAttribute(Cc, 3)); m.setAttribute('normal', new T.BufferAttribute(Nn, 3)); m.setIndex(new T.BufferAttribute(I, 1)); m.computeBoundingSphere(); return own(m);
-  }
-
-  // ---------- the building (12 m x 16 m, 8 m to the roof) ----------
-  var H = 8, COLS_X = [-5, -3, -1, 1, 3, 5], COLS_Z = [-7, -5, -3, -1, 1, 3, 5, 7];
-  put('sand', new T.PlaneGeometry(14, 18, 14, 18), 0, 0, 0, -Math.PI / 2, 0, 0);
-  COLS_X.forEach(function (x) { COLS_Z.forEach(function (z) { if (Math.abs(x) === 1 && (z === 1 || z === -1)) return; box('concrete', 0.55, H, 0.55, x, H / 2, z); }); });   // the forest
-  box('concrete', 2.4, H - 0.6, 2.4, 0, (H - 0.6) / 2, 1.2);   // the great pier
-  // deep beams under the front roof, and the X crossing over the pier
-  COLS_Z.filter(function (z) { return z >= 0; }).forEach(function (z) { box('concrete', 12, 0.6, 0.4, 0, H - 0.6, z); });
-  COLS_X.forEach(function (x) { box('concrete', 0.4, 0.6, 8, x, H - 0.6, 4); });
-  [[1, 1], [1, -1]].forEach(function (s) { box('concrete', 10, 0.75, 0.55, 0, H - 0.7, 1.2, Math.atan2(s[1] * 6, s[0] * 7.2)); });
-  // the broken front roof: 2 m tiles with openings (one in front of the pier, which the camera rises through)
-  var OPEN = { '1,3': 1, '-3,1': 1, '3,5': 1, '-5,7': 1, '5,1': 1, '-1,7': 1 };
-  for (var tx = -5; tx <= 5; tx += 2) for (var tz = 1; tz <= 7; tz += 2) { if (OPEN[tx + ',' + tz]) continue; box('concrete', 2, 0.4, 2, tx, H + 0.2, tz); }
-  // chipped edge of the slab at the opening the camera passes
-  for (var ch = 0; ch < 7; ch++) box('concrete', 0.28, 0.25 + (ch % 3) * 0.12, 0.3, 0.1 + ch * 0.28, H + 0.45, 2.05);
-  // the back roof: a steel grid, open to the sky, solid only in places
-  for (var gz = -8; gz <= 0; gz += 1) box('steel', 12, 0.18, 0.12, 0, H + 0.1, gz);
-  for (var gx = -6; gx <= 6; gx += 2) box('steel', 0.14, 0.3, 8, gx, H + 0.05, -4);
-  [[-4, -6.5], [2, -2.5], [4, -7], [-2, -4.5]].forEach(function (pl) { box('concrete', 2, 0.3, 1, pl[0], H + 0.25, pl[1]); });
-  // walls: ruined bays, tall dark slots
-  [-6.6, 6.6].forEach(function (wx) { for (var wz = -7; wz <= 7; wz += 2) if ((wz + 7) % 4 === 0) box('concrete', 0.35, H, 1.6, wx, H / 2, wz); });
-  for (var bx = -5; bx <= 5; bx += 2) box('concrete', 1.5, H, 0.35, bx, H / 2, -8.4);
-  // the crown: a round deck on the roof, an 18-arch steel window ring, silo caps, the hatch
-  var CC = new T.Vector3(0, H + 0.4, -0.4), CR = 3.2, HATCH = new T.Vector3(0.4, H + 0.4, -2.5);
-  var deckShape = new T.Shape(); deckShape.absarc(0, 0, CR + 0.15, 0, Math.PI * 2, false);
-  var hole = new T.Path(), hx = HATCH.x - CC.x, hy = -(HATCH.z - CC.z); hole.absarc(hx, hy, 0.48, 0, Math.PI * 2, true); deckShape.holes.push(hole);
-  put('concrete', new T.ShapeGeometry(deckShape, 40), CC.x, CC.y, CC.z, -Math.PI / 2, 0, 0);
-  put('concrete', new T.CylinderGeometry(CR + 0.15, CR + 0.15, 0.4, 48, 1, true), CC.x, CC.y - 0.2, CC.z);
-  var NA = 18, ARCH_H = 2.1;
-  for (var a = 0; a < NA; a++) {
-    var ang = a / NA * Math.PI * 2, ang2 = (a + 0.5) / NA * Math.PI * 2, px = CC.x + CR * Math.cos(ang), pz = CC.z + CR * Math.sin(ang);
-    box('steel', 0.07, ARCH_H, 0.07, px, CC.y + ARCH_H / 2, pz);
-    var rArc = CR * Math.sin(Math.PI / NA);
-    put('steel', new T.TorusGeometry(rArc, 0.035, 5, 14, Math.PI), CC.x + CR * Math.cos(ang2) * Math.cos(Math.PI / NA), CC.y + ARCH_H, CC.z + CR * Math.sin(ang2) * Math.cos(Math.PI / NA), 0, Math.PI / 2 - ang2, 0);
-  }
-  [0.55, 1.05, 1.55].forEach(function (ry) { put('steel', new T.TorusGeometry(CR, 0.022, 4, 72), CC.x, CC.y + ry, CC.z, Math.PI / 2, 0, 0); });
-  put('steel', new T.TorusGeometry(CR - 0.35, 0.025, 4, 64), CC.x, CC.y + 0.85, CC.z, Math.PI / 2, 0, 0);   // the inner railing
-  put('concrete', new T.CylinderGeometry(0.75, 0.8, 0.55, 24), -1.3, CC.y + 0.27, 0.4);
-  put('concrete', new T.CylinderGeometry(0.62, 0.62, 0.6, 24, 1, true), HATCH.x, HATCH.y + 0.3, HATCH.z);   // the open silo cap over the hatch
-  put('steel', new T.TorusGeometry(0.62, 0.04, 5, 24), HATCH.x, HATCH.y + 0.6, HATCH.z, Math.PI / 2, 0, 0);
-  box('steel', 0.04, 1.3, 0.04, HATCH.x + 0.35, HATCH.y + 0.9, HATCH.z + 0.25); box('steel', 0.04, 1.3, 0.04, HATCH.x - 0.35, HATCH.y + 0.9, HATCH.z + 0.25);
-  box('steel', 0.74, 0.04, 0.04, HATCH.x, HATCH.y + 1.5, HATCH.z + 0.25);
-  var NOISE = 'float hz(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }' +
-    'float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hz(i), hz(i + vec2(1.0, 0.0)), f.x), mix(hz(i + vec2(0.0, 1.0)), hz(i + vec2(1.0, 1.0)), f.x), f.y); }' +
-    'float fbm(vec2 p){ return 0.55 * vn(p) + 0.3 * vn(p * 2.3 + 7.1) + 0.15 * vn(p * 5.7 + 3.3); }';
-  var matV = own(new T.ShaderMaterial({ vertexColors: true, side: T.DoubleSide, uniforms: { uFog: { value: C(0x14110e) }, uFar: { value: 19.0 }, uTex: { value: null }, uHas: { value: 0 } },
-    vertexShader: 'varying vec3 vC; varying vec3 vP; varying vec3 vN; varying float vD; void main(){ vC = color; vP = position; vN = normal; vec4 mv = modelViewMatrix * vec4(position, 1.0); vD = -mv.z; gl_Position = projectionMatrix * mv; }',
-    fragmentShader: 'uniform vec3 uFog; uniform float uFar; uniform sampler2D uTex; uniform float uHas; varying vec3 vC; varying vec3 vP; varying vec3 vN; varying float vD;' + NOISE +
-      'void main(){ vec3 n = abs(normalize(vN)); vec2 q = n.y > 0.6 ? vP.xz : (n.x > n.z ? vP.zy : vP.xy);' +
-      ' float grain = fbm(q * 3.1); float stain = fbm(vec2((vP.x + vP.z) * 1.7, vP.y * 0.32)); float chip = smoothstep(0.62, 0.7, fbm(q * 9.0));' +
-      ' vec3 c = vC * (0.7 + 0.55 * grain) * (0.78 + 0.4 * stain) * (1.0 - 0.18 * chip);' +
-      ' if (uHas > 0.5) { vec3 tx = texture2D(uTex, q * 0.23).rgb; c *= mix(1.0, dot(tx, vec3(0.299, 0.587, 0.114)) * 1.75, 0.8); }' +
-      ' if (n.y < 0.6) c *= 0.5 + 0.5 * smoothstep(0.0, 1.4, vP.y);' +
-      ' c = mix(c, uFog, smoothstep(3.0, uFar, vD) * (vP.y > 8.3 ? 0.25 : 0.8));' +
-      ' gl_FragColor = vec4(c, 1.0); }' }));
-  Object.keys(parts).forEach(function (k) { if (parts[k].length) root.add(new T.Mesh(merge(parts[k]), matV)); });
-  // real CC0 concrete from Poly Haven when scripts/get-textures.mjs has fetched it; until then the procedural grain carries it
-  var concTex = null; try { new T.TextureLoader().load('vendor/env/tex/concrete.jpg', function (tx) { if (disposed) { tx.dispose(); return; } concTex = tx; tx.wrapS = tx.wrapT = T.RepeatWrapping; matV.uniforms.uTex.value = tx; matV.uniforms.uHas.value = 1; }, undefined, function () {}); } catch (et) {}
+  var H = 8, CC = new T.Vector3(0, 1.2, -0.4), rnd = (function (s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; })(39);
+  var floorMat = own(new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide,
+    uniforms: { uT: { value: 0 }, uCob: { value: C(0x3a6fb0) }, uIce: { value: C(0xb4ddff) }, uBase: { value: C(0x05090e) } },
+    vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform float uT; uniform vec3 uCob; uniform vec3 uIce; uniform vec3 uBase; varying vec2 vP;' +
+      'void main(){ float r = length(vP); vec2 g = abs(fract(vP * 0.5) - 0.5); float line = 1.0 - smoothstep(0.0, 0.03, min(g.x, g.y));' +
+      ' float ring = 1.0 - smoothstep(0.0, 0.035, abs(fract(r * 0.25) - 0.5) * 2.0 - 0.0);' +
+      ' float fade = 1.0 - smoothstep(4.0, 11.0, r); float pulse = 0.5 + 0.5 * sin(r * 0.9 - uT * 0.8);' +
+      ' vec3 c = uBase + uCob * line * 0.28 * fade + uIce * line * 0.10 * fade * pulse;' +
+      ' float a = (0.82 * fade + 0.12) ; gl_FragColor = vec4(c, a * fade + 0.0); }' }));
+  var floorM = new T.Mesh(own(new T.CircleGeometry(12, 96)), floorMat); floorM.rotation.x = -Math.PI / 2; floorM.userData.noPick = true; root.add(floorM);
+  var concTex = null, matV = { uniforms: {} };
 
   // ---------- sky and Cairo, only near the building ----------
   var outside = new T.Group(); root.add(outside);
@@ -128,12 +52,10 @@ HAMZA_ENV(function (ctx) {
     shafts.push(s); return s;
   }
   // the cathedral's shafts through the steel grid (cool white), and a few warm ones through the broken front roof
-  [[-4, -1.2], [-2, -2.6], [0, -1.6], [-4.5, -4], [-1, -5.2], [1.5, -3.6], [-3, -6.4], [3.2, -1.4]].forEach(function (p, i) { shaft(new T.Vector3(p[0], H + 0.1, p[1]), 0.6 + (i % 3) * 0.3, 0xe8eff5, 0.55); });
-  [[1, 3], [-3, 1], [3, 5], [-1, 7]].forEach(function (p) { shaft(new T.Vector3(p[0] - 0.4, H, p[1]), 0.9, 0xffd49a, 0.22); });
   var NDUST = still ? 0 : 520, dPos = new Float32Array(NDUST * 3), dGeo = own(new T.BufferGeometry());
-  for (var di = 0; di < NDUST; di++) { dPos[di * 3] = -6 + rnd() * 12; dPos[di * 3 + 1] = rnd() * 7.5; dPos[di * 3 + 2] = -8 + rnd() * 9; }
+  for (var di = 0; di < NDUST; di++) { dPos[di * 3] = -6 + rnd() * 12; dPos[di * 3 + 1] = rnd() * 3.6; dPos[di * 3 + 2] = -8 + rnd() * 9; }
   dGeo.setAttribute('position', new T.BufferAttribute(dPos, 3));
-  var dust = new T.Points(dGeo, own(new T.PointsMaterial({ color: 0xdfe6ee, size: 0.03, transparent: true, opacity: 0.55, depthWrite: false, blending: T.AdditiveBlending }))); root.add(dust);
+  var dust = new T.Points(dGeo, own(new T.PointsMaterial({ color: 0xb4ddff, size: 0.03, transparent: true, opacity: 0.55, depthWrite: false, blending: T.AdditiveBlending }))); root.add(dust);
 
   // ---------- El Batron's stations ----------
   var wf = ctx.env.workflow || [];
@@ -141,15 +63,19 @@ HAMZA_ENV(function (ctx) {
     { t: 'Conversation', d: 'Story, 10-year goal', p: new T.Vector3(-4, 0, 6) },
     { t: 'Diagnosis', d: 'State, blocker', p: new T.Vector3(2, 0, 4) },
     { t: 'Strategy + DNA', d: 'The touchstone', p: new T.Vector3(0, 0, 3.1) },
-    { t: 'Image + concepts', d: 'On the crown', p: new T.Vector3(-1.7, H + 0.42, -1.3) },
+    { t: 'Image + concepts', d: 'On the crown', p: new T.Vector3(-1.7, 0, -1.3) },
     { t: 'Representation', d: 'Contact, rights', p: new T.Vector3(-4, 0, -4) },
     { t: 'Growth + deals', d: 'Collabs, labels', p: new T.Vector3(4, 0, -4) },
     { t: 'Regional stage', d: 'Phase 1', p: new T.Vector3(0, 0, -6.7) }
   ];
   var COL = { done: CYAN, working: CYAN, asking: AMBER, stopped: RED, next: ICE }, cards = [];
   ST.forEach(function (s, i) {
-    var slab = new T.Mesh(own(new T.BoxGeometry(1.3, 0.08, 1.3)), own(new T.MeshBasicMaterial({ color: 0x3a3631 }))); slab.position.copy(s.p).setY(s.p.y + 0.04); root.add(slab);
-    var edgeM = own(new T.LineBasicMaterial({ color: ICE, transparent: true, opacity: 0.5 })), edge = new T.LineSegments(own(new T.EdgesGeometry(own(new T.BoxGeometry(1.3, 0.08, 1.3)))), edgeM);
+    // WS 25 Nov 2026 (39's rebuild directive): the grey block under each station is a clear glass puck with an ice rim
+    var slab = new T.Mesh(own(new T.CylinderGeometry(0.66, 0.66, 0.03, 56)), own(new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uBase: { value: C(0x142632) }, uRim: { value: C(0xb4ddff) }, uCy: { value: C(0x5ee1ff) } },   // BN 25 Nov 2026: custom GLSL glass puck, #142632 body, ice #b4ddff Fresnel rim, cyan lift on the top face
+      vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'uniform vec3 uBase; uniform vec3 uRim; uniform vec3 uCy; varying vec3 vN; varying vec3 vV; void main(){ vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; float nv = clamp(dot(n, normalize(vV)), 0.0, 1.0); float fr = pow(1.0 - nv, 2.4); float top = smoothstep(0.7, 1.0, n.y);' +
+        ' vec3 c = uBase * (0.8 + 0.4 * nv) + uRim * fr * 0.95 + uCy * top * 0.10; gl_FragColor = vec4(c, clamp(0.34 + 0.6 * fr + top * 0.1, 0.0, 0.92)); }' }))); slab.position.copy(s.p).setY(s.p.y + 0.02); root.add(slab);
+    var edgeM = own(new T.LineBasicMaterial({ color: ICE, transparent: true, opacity: 0.5 })), edge = new T.LineSegments(own(new T.EdgesGeometry(own(new T.CylinderGeometry(0.66, 0.66, 0.03, 56)))), edgeM);
     edge.position.copy(slab.position); root.add(edge); s.edge = edgeM;
     var c = ctx.card(s.t, s.d, { kicker: 'EL BATRON', w: 1.3, h: 0.62 }); c.position.copy(s.p).setY(s.p.y + 2.45); root.add(c); cards.push(c);
     if (s.p.y < 1) s.light = shaft(s.p.clone().addScaledVector(D, -(H + 0.1) / -D.y).setY(H + 0.1), 0.7, 0xf3f6fa, 0.0, i);   // each station has its own shaft: the light finds the work
@@ -204,20 +130,14 @@ HAMZA_ENV(function (ctx) {
 
   // ---------- the camera film: five beats, one continuous take ----------
   var V = function (x, y, z) { return new T.Vector3(x, y, z); };
-  var KEYS = [   // t, camera, look, lens (mm), roll
-    [0, V(0, 1.15, 7.6), V(0, 1.7, 3), 26, 0],                 // forest of pillars: low push between the columns
-    [5, V(0, 1.45, 4.1), V(0, 3.6, 2.4), 28, 0],               // the great pier fills the frame
-    [8.5, V(0.25, 4.6, 3.5), V(0, 8.2, 1.3), 28, 0.1],         // rising, tilting up into the X of the beams
-    [11, V(0.8, 7.6, 3.3), V(0.4, 9.8, 2.2), 28, 0.05],         // the broken edge of the roof, rising through the opening
-    [12.3, V(0.9, 9.6, 3.7), V(-0.8, 9.8, 0.4), 30, 0],        // out above the roof, beside the crown
-    [13.6, V(1.1, 9.6, 2.1), V(-1.8, 9.7, -1.6), 32, 0],       // stepping in between the arches
-    [16.5, V(1.6, 9.2, 0.5), V(-2.6, 9.8, -1.6), 35, 0],       // arches and Cairo at golden hour, slow orbit right
-    [19.3, V(0.9, 9.75, -1.6), V(0.4, 8.5, -2.5), 35, 0],      // over the hatch, looking down
-    [20.5, V(0.42, 9.3, -2.45), V(0.4, 6.5, -2.6), 32, 0],     // straight above the hatch
-    [21.9, V(0.4, 7.4, -2.55), V(0.2, 3.5, -3.4), 30, 0],      // the drop through the hatch (the cut in the video, made continuous)
-    [23.7, V(0.1, 3.8, -2.9), V(-1.6, 1.4, -5.0), 28, 0],      // into the cathedral of light
-    [27, V(-4.0, 1.7, -2.2), V(-0.8, 1.3, -6.0), 28, 0],       // trucking behind the columns
-    [31, V(0, 1.5, -4.4), V(0, 1.4, -6.9), 30, 0]              // push in to the stage
+  var KEYS = [   // t, camera, look, lens (mm), roll. Rebuild 2: no building, a slow glide across the seven glass stations
+    [0, V(0, 2.4, 10.5), V(0, 0.9, 3), 28, 0],
+    [5, V(-3.2, 1.9, 7.2), V(-1, 0.9, 2.5), 28, 0],
+    [10, V(3.6, 2.2, 3.0), V(0, 1.0, -1.5), 30, 0],
+    [15, V(5.2, 2.6, -2.2), V(0, 1.0, -3), 30, 0],
+    [20, V(-4.6, 2.5, -1.2), V(0, 1.0, -4.4), 30, 0],
+    [26, V(0, 2.1, 0.5), V(0, 1.2, -6.4), 30, 0],
+    [31, V(0, 1.7, -3.0), V(0, 1.3, -6.7), 32, 0]
   ];
   var camCurve = new T.CatmullRomCurve3(KEYS.map(function (k) { return k[1]; })), lookCurve = new T.CatmullRomCurve3(KEYS.map(function (k) { return k[2]; }));
   var FILM = KEYS[KEYS.length - 1][0], fp = new T.Vector3(), fl = new T.Vector3();
@@ -236,11 +156,11 @@ HAMZA_ENV(function (ctx) {
   function stateOf(i) { return ctx.stepState(i + 1); }
   return {
     film: { duration: FILM, at: filmAt },
-    grade: { warm: 0.75, contrast: 1.2, sat: 0.9, lift: -0.02, grain: 0.06, vig: 1.3, bloom: 0.6 },
-    focusY: 4,
+    grade: { warm: 0.0, contrast: 1.1, sat: 0.95, lift: -0.02, grain: 0.04, vig: 1.0, bloom: 0.28 },
+    focusY: 1.2,
     update: function (dt, t) {
       ctx.camera.getWorldPosition(camW); camL.copy(camW); root.worldToLocal(camL);
-      outside.visible = camL.distanceTo(CC) < 26; cityG.visible = camL.y > H - 0.6;   // Cairo only from the roof; below, the slots glow with the sky
+      floorMat.uniforms.uT.value = t; outside.visible = camL.distanceTo(CC) < 26; cityG.visible = false;   // Cairo only from the roof; below, the slots glow with the sky
       shafts.forEach(function (s) {
         cw.copy(camL).sub(s.mid); side.crossVectors(D, cw).normalize(); nrm.crossVectors(side, D).normalize();
         basis.makeBasis(side.clone().multiplyScalar(s.w), D.clone().multiplyScalar(-s.len), nrm); basis.setPosition(s.mid); s.m.matrix.copy(basis);
@@ -250,7 +170,7 @@ HAMZA_ENV(function (ctx) {
           s.m.material.uniforms.uOp.value += (want - s.m.material.uniforms.uOp.value) * Math.min(1, dt * 2); s.pool.material.uniforms.uOp.value = s.m.material.uniforms.uOp.value * 1.8;
           s.pool.material.uniforms.uC.value.setHex(st === 'asking' ? AMBER : 0xf3f6fa); s.m.material.uniforms.uC.value.setHex(st === 'asking' ? AMBER : 0xf3f6fa); }
       });
-      if (NDUST) { var a = dGeo.attributes.position.array; for (var i = 0; i < NDUST; i++) { a[i * 3 + 1] += dt * (0.04 + (i % 7) * 0.006); a[i * 3] += Math.sin(t * 0.3 + i) * dt * 0.02; if (a[i * 3 + 1] > 7.6) a[i * 3 + 1] = 0.05; } dGeo.attributes.position.needsUpdate = true; }
+      if (NDUST) { var a = dGeo.attributes.position.array; for (var i = 0; i < NDUST; i++) { a[i * 3 + 1] += dt * (0.04 + (i % 7) * 0.006); a[i * 3] += Math.sin(t * 0.3 + i) * dt * 0.02; if (a[i * 3 + 1] > 3.7) a[i * 3 + 1] = 0.05; } dGeo.attributes.position.needsUpdate = true; }
       ST.forEach(function (s, i) { var st = stateOf(i); s.edge.color.setHex(COL[st] || ICE); s.edge.opacity = st === 'next' ? 0.35 : 0.9; });
       var filming = false; try { filming = !!(window.__hamza && window.__hamza.filmOn && window.__hamza.filmOn()); } catch (e1) {}
       cards.forEach(function (c) { c.visible = !filming; c.lookAt(camW); }); sign.visible = !filming; clipCards.forEach(function (c) { c.visible = !filming; }); sign.lookAt(camW);   // the film runs clean, like the reference
@@ -259,7 +179,7 @@ HAMZA_ENV(function (ctx) {
     },
     dispose: function () {
       disposed = true; walls.forEach(function (w) { w.items.forEach(function (g) { g.userData.dispose(); }); }); Object.keys(texCache).forEach(function (k) { texCache[k].dispose(); });
-      city.forEach(function (tx) { tx.dispose(); }); winT.dispose(); if (concTex) concTex.dispose();
+      city.forEach(function (tx) { tx.dispose(); }); winT.dispose();
       ctx.group.remove(root);
       root.traverse(function (o) { if (o.material && o.material.map) o.material.map.dispose(); if (o.material && o.material.dispose && mats.indexOf(o.material) < 0) o.material.dispose(); if (o.geometry && geos.indexOf(o.geometry) < 0) o.geometry.dispose(); });
       geos.forEach(function (g) { g.dispose(); }); mats.forEach(function (m) { m.dispose(); });

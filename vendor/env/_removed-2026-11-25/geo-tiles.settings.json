@@ -1,0 +1,9 @@
+{"id":"geo-tiles","label":"Geo Tiles Globe","note":"Overrides read through ctx.settings(). Draft until 39 presses Lock.","objects":[
+{"id":"atmosphere","type":"toggle","label":"Atmosphere","default":true},
+{"id":"atmoColour","type":"colour","label":"Sky colour","default":"#5ee1ff","palette":["#5ee1ff","#b4ddff","#2f7bff"]},
+{"id":"atmoStrength","type":"number","label":"Atmosphere strength","default":1.2,"min":0,"max":3,"step":0.05},
+{"id":"sunAngle","type":"number","label":"Sun angle (deg)","default":35,"min":-180,"max":180,"step":1},
+{"id":"tileDetail","type":"number","label":"Tile detail (max depth)","default":4,"min":1,"max":5,"step":1},
+{"id":"showTileEdges","type":"toggle","label":"Show tile edges","default":true},
+{"id":"spin","type":"number","label":"Spin speed","default":0.05,"min":0,"max":0.5,"step":0.01}
+]}

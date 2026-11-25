@@ -1,5 +1,5 @@
   /* ================= WORLD: environments, sub-agents and skin made through Hamza ================= */
-  var PAL={atrium:["#5ee1ff","#ffb454"],ember:["#ff8a3d","#ff5a64"],ice:["#dff6ff","#5ee1ff"],gold:["#ffd27a","#b8862e"],mono:["#eaf0ff","#8d9ab5"],jade:["#59f0a0","#2fa37a"],ocean:["#4f9dff","#223C73"],eea:["#b79aff","#ffc4ab"]};
+  var PAL={atrium:["#5ee1ff","#ffb454"],ember:["#ff8a3d","#ff5a64"],ice:["#dff6ff","#5ee1ff"],gold:["#ffd27a","#b8862e"],mono:["#eaf0ff","#8d9ab5"],jade:["#59f0a0","#2fa37a"],ocean:["#4f9dff","#223C73"],eea:["#b79aff","#ffc4ab"],export:["#ff5c2e","#ffe3d6"]};
   var WORLD_EXT=12.2,envGroup=null,envSpin=[],bnRoutes=[];
   // Even radial slots (21 Nov 2026): n worlds sit on ONE ring around the Core, 360/n degrees apart, first slot behind the Core (never between the camera and it).
   // Before this the slots were two stacked columns, so a third world landed on the same side and line as the first.

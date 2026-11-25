@@ -4,7 +4,8 @@
    Logo: the real wordmark PNG at the Arrival gate (vendor/env/unmade-logo.png). Fallback: text card, no invented logo.
    Reduced motion: the flow packet stays still. Not run or tested by Banna. */
 HAMZA_ENV(function (ctx) {
-  var T = ctx.THREE, root = new T.Group(), R = 3.75;
+  var T = ctx.THREE, root = new T.Group(), R = 5.4, SC = 1.2;
+  root.scale.setScalar(SC);   // Tarek 25 Nov 2026: Studio bigger (R 5.4, root x1.2) with identical station spacing (equal angle, 2.8 chord)
   ctx.group.add(root);
   var CYAN = 0x5ee1ff, ICE = 0xb4ddff, COBALT = 0x3a6fb0, AMBER = 0xffb454, RED = 0xff7d86;
   var geos = [], mats = [], stations = [], cards = [], pulse = [];
@@ -12,47 +13,48 @@ HAMZA_ENV(function (ctx) {
   function mat(c, o) { var m = new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o == null ? 1 : o }); mats.push(m); return m; }
   function lineMat(c, o) { var m = new T.LineBasicMaterial({ color: c, transparent: true, opacity: o == null ? 1 : o }); mats.push(m); return m; }
   function geo(g) { geos.push(g); return g; }
+  /* WS 25 Nov 2026 realism pass: real CC0 Poly Haven concrete (vendor/env/tex/concrete.jpg) drives bump and roughness on the physical materials, so surfaces read as material, not flat colour. */
+  var wsTex = null, wsList = [], wsGone = false;
+  function wsApply(e) { /* BN 25 Nov 2026 (39: no grey textured geometry): the concrete bump and roughness maps are removed; materials keep their own calibrated roughness */ }
+  function wsReal(m, b) { var e = [m, b == null ? 0.6 : b]; wsList.push(e); if (wsTex) wsApply(e); return m; }
+  try { if (false) new T.TextureLoader().load('vendor/env/tex/concrete.jpg', function (tx) { if (wsGone) { tx.dispose(); return; } tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.repeat.set(2, 2); wsTex = tx; wsList.forEach(wsApply); }, undefined, function () {}); } catch (wse) {}
+
   // v1.5 (Banna, 21 Nov 2026): seven stations at EVEN screen spacing (1.25 units in x) on a circle of radius R, the arc opening toward the viewer. The old equal-angle arc bunched the end stations (0.5 apart in x from the front) so their cards overlapped.
-  function pos(a) { var x = ((180 - a) / 30 - 3) * 1.15; return new T.Vector3(x, 0, -Math.sqrt(Math.max(0.25, R * R - x * x))); }
+  function pos(a) { var r = a * Math.PI / 180; return new T.Vector3(Math.cos(r) * R, 0, -Math.sin(r) * R); }   // Tarek 25 Nov 2026: equal angle steps on the circle = identical straight-line gap (2.8 units) between every neighbouring station
   function wire(g, c, o) { var l = new T.LineSegments(geo(new T.EdgesGeometry(g)), lineMat(c, o)); geos.push(g); return l; }
 
-  var floor = new T.Mesh(geo(new T.RingGeometry(3.7, 4.25, 64, 1, 0, Math.PI)), mat(COBALT, 0.16));
+  var floor = new T.Mesh(geo(new T.RingGeometry(5.45, 6.2, 64, 1, 0, Math.PI)), mat(COBALT, 0.34));
   floor.rotation.x = Math.PI / 2; floor.rotation.z = 0; floor.scale.y = -1; root.add(floor);
   // v1.49 (Banna, 19 Nov 2026, Tarek's live prompt): SPATIAL OVERHAUL. Four layouts (orbital helix, grid depth matrix, constellation force graph, studio gallery arc) driven by
   // window.HamzaScene.get() (35-scene-controller.js; read only, this file never writes it). Every station group (plinth, outline, card, pods, frames, logo) moves with its zone
   // through the registry att(z, obj); z.p is the live position, z.p0 the studio spot. Studio floor: polished obsidian PBR over a Reflector mirror, a soft-shadow key spot and a
   // #5EE1FF rim light. Not run or tested by Banna (no terminal, no browser): see the build record.
-  function pmat(c, o, rough, metal) { var m = new T.MeshPhysicalMaterial({ color: c, roughness: rough, metalness: metal, clearcoat: 0.6, clearcoatRoughness: 0.15, transparent: true, opacity: o, envMapIntensity: 1.2 }); mats.push(m); return m; }
-  var base = new T.Mesh(geo(new T.CylinderGeometry(4.3, 4.3, 0.04, 64)), pmat(0x0a141c, 0.8, 0.12, 0.85));
+  function pmat(c, o, rough, metal) { var m = new T.MeshPhysicalMaterial({ color: c, roughness: rough, metalness: metal, clearcoat: 0.6, clearcoatRoughness: 0.15, transparent: true, opacity: o, envMapIntensity: 1.2 }); wsReal(m, 0.7); mats.push(m); return m; }
+  // WS 25 Nov 2026 (39's rebuild directive): no grey concrete slabs. Stations are clear glass pucks with an ice rim; the floor is a faint cobalt-tinted glass disc, no bump map, no grey.
+  function gmat(c, o) { var m = new T.MeshPhysicalMaterial({ color: c, roughness: 0.06, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.04, transparent: true, opacity: o, depthWrite: false, envMapIntensity: 1.4, emissive: c, emissiveIntensity: 0.5 }); mats.push(m); return m; }
+  var base = new T.Mesh(geo(new T.CylinderGeometry(6.2, 6.2, 0.012, 96)), gmat(0x142632, 0.16));
   base.position.y = -0.06; base.receiveShadow = true; root.add(base);
   // ---------- v1.5 (Banna, 21 Nov 2026, Tarek): LIQUID-GLASS SPHERE SHELL. The circular stage sits inside a refractive-look outer sphere using the stage's own
-  // glassShellMaterial (03-shaders.js, handed over as ctx.bnShell): fresnel rim 0x7FE9FF, body 0x2F7BFF (the stage shell defaults). Back face drawn first, front face last, so the cards read through it.
+  // glassShellMaterial (03-shaders.js, handed over as ctx.bnShell): fresnel rim 0x7FE9FF, body 0x3a6fb0 (the stage shell defaults). Back face drawn first, front face last, so the cards read through it.
   // Light-rim rings (equator + two meridians, cobalt/cyan) and a lit platform lip make it read as a sphere, not a disc. Palette: obsidian, cobalt, ice-cyan only.
   var SHR = 4.9, SCY = 0.9, shellMats = [], shellOK = !!ctx.bnShell;
-  if (shellOK) {
-    var shg = geo(new T.SphereGeometry(SHR, 96, 64));
-    [false, true].forEach(function (front) {
-      var sm = ctx.bnShell(front); sm.uniforms.uRim.value.setHex(0x7fe9ff); sm.uniforms.uBody.value.setHex(0x2f7bff); sm.uniforms.uTint.value.setHex(0x2f7bff);
-      var sh = new T.Mesh(shg, sm); sh.position.y = SCY; sh.renderOrder = front ? 5 : -5; sh.userData.noPick = true; root.add(sh); shellMats.push(sm);
-    });
-  }
+  // Tarek 25 Nov 2026: outer sphere shell removed; the circular platform is the shape.
   function ring(r, rx, rz, c, o) { var p = []; for (var q = 0; q <= 128; q++) { var an = q / 128 * Math.PI * 2; p.push(new T.Vector3(Math.cos(an) * r, Math.sin(an) * r, 0)); }
     var l = new T.LineLoop(geo(new T.BufferGeometry().setFromPoints(p)), lineMat(c, o)); l.rotation.set(rx, 0, rz); l.position.y = SCY; l.userData.noPick = true; root.add(l); return l; }
-  ring(SHR, Math.PI / 2, 0, 0x7fe9ff, 0.22); ring(SHR, 0, 0, 0x2f7bff, 0.16); ring(SHR, 0, Math.PI / 2, 0x2f7bff, 0.16).rotation.y = Math.PI / 2;
-  var lip = new T.Mesh(geo(new T.TorusGeometry(4.3, 0.028, 10, 128)), mat(0x7fe9ff, 0.75)); lip.rotation.x = Math.PI / 2; lip.position.y = -0.03; lip.userData.noPick = true; root.add(lip);
-  var tl = new T.Mesh(geo(new T.TorusGeometry(4.3, 0.12, 10, 128)), mat(0x2f7bff, 0.16)); tl.rotation.x = Math.PI / 2; tl.position.y = -0.04; tl.userData.noPick = true; root.add(tl);
+  var lip = new T.Mesh(geo(new T.TorusGeometry(6.2, 0.04, 10, 160)), mat(0x7fe9ff, 1)); lip.rotation.x = Math.PI / 2; lip.position.y = -0.03; lip.userData.noPick = true; root.add(lip);
+  var tl = new T.Mesh(geo(new T.TorusGeometry(6.2, 0.16, 10, 160)), mat(0x3a6fb0, 0.32)); tl.rotation.x = Math.PI / 2; tl.position.y = -0.04; tl.userData.noPick = true; root.add(tl);
   // the world title is parked in front of the platform's lower rim (not at the top of the sphere), so it never meets the NOJARA HAMZA mark or the UNMADE [Back] bar (46-env-legibility.js reads this);
   // the entry frame (26-hamza-control.js hzOrbEnter): the whole shell fits the screen, portrait or landscape, sitting a little low to leave the top bar clear.
-  ctx.group.userData.hzLabelAt = { x: 0, y: -0.5, z: 4.5 };
-  ctx.group.userData.hzFrame = { R: SHR + 0.3, ly: 1.5, th: Math.PI / 2, ph: 1.1, pad: 1.42 };
+  ctx.group.userData.hzLabelAt = { x: 0, y: -0.5, z: 8.0 };
+  ctx.group.userData.hzFrame = { R: 7.6, ly: 2.0, th: Math.PI / 2, ph: 1.1, pad: 1.42 };
   var refl = null, reflOK = false;
   try { ctx.need(['Reflector']).then(function () { if (disposed || !T.Reflector) return;
-    refl = new T.Reflector(geo(new T.CircleGeometry(4.25, 64)), { textureWidth: 512, textureHeight: 512, color: 0x5d7488, clipBias: 0.003 });
+    refl = new T.Reflector(geo(new T.CircleGeometry(6.15, 64)), { textureWidth: 512, textureHeight: 512, color: 0x24465f, clipBias: 0.003 });
     refl.rotation.x = -Math.PI / 2; refl.position.y = -0.045; refl.visible = false; root.add(refl); reflOK = true; }).catch(function (e) { console.warn('UNMADE reflector: ' + e.message); }); } catch (e0) {}
-  var keyL = new T.SpotLight(0xeaf6ff, 0.35, 18, 0.65, 0.85, 2); keyL.position.set(-2.6, 7, 5.5); keyL.target.position.set(0, 0, -1.2);
+  var keyL = new T.SpotLight(0xeaf6ff, 0.35, 28, 0.65, 0.85, 2); keyL.position.set(-3.4, 9, 7); keyL.target.position.set(0, 0, -1.2);
   keyL.castShadow = true; keyL.shadow.mapSize.set(1024, 1024); keyL.shadow.bias = -0.0004; keyL.shadow.radius = 4; root.add(keyL); root.add(keyL.target);
-  var rimL = new T.PointLight(0x5ee1ff, 0.25, 9, 2); rimL.position.set(0, 2.4, -4.6); root.add(rimL);
-  var gridH = new T.GridHelper(6.4, 16, ICE, COBALT); gridH.material.transparent = true; gridH.material.opacity = 0; gridH.position.y = -0.035; gridH.visible = false; root.add(gridH);
+  var rimL = new T.PointLight(0x5ee1ff, 0.25, 9, 2); rimL.position.set(0, 2.8, -6.2); root.add(rimL);
+  var gridH = new T.GridHelper(9.6, 16, ICE, COBALT); gridH.material.transparent = true; gridH.material.opacity = 0; gridH.position.y = -0.035; gridH.visible = false; root.add(gridH);
   // constellation filaments: one pre-sized segment buffer, drawRange picks how many are live this frame
   var EDGES = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [3, 5], [2, 4]], NPAIR = 21;
   var filPos = new Float32Array(NPAIR * 6), filCol = new Float32Array(NPAIR * 6), filGeo = new T.BufferGeometry();
@@ -61,9 +63,9 @@ HAMZA_ENV(function (ctx) {
   var fil = new T.LineSegments(filGeo, filMat); fil.frustumCulled = false; fil.visible = false; root.add(fil);
   function att(z, o) { if (!z.objs) z.objs = []; z.objs.push({ o: o, b: o.position.clone() }); }
   function bezel(c, w, h) {   // physical glass thickness and a cyan outline behind every station card (the card still faces the camera, the bezel rides on it)
-    var slab = new T.Mesh(new T.BoxGeometry(w + 0.08, h + 0.08, 0.05), new T.MeshPhysicalMaterial({ color: 0x142632, roughness: 0.08, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.5, depthWrite: false, envMapIntensity: 1.6 }));
+    var slab = new T.Mesh(new T.BoxGeometry(w + 0.08, h + 0.08, 0.05), new T.MeshPhysicalMaterial({ color: 0x142632, roughness: 0.08, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.62, depthWrite: false, envMapIntensity: 1.2 }));
     slab.position.z = -0.055; c.add(slab);
-    var em = lineMat(CYAN, 0.3), ed = new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(w + 0.07, h + 0.07)), em); ed.position.z = -0.03; c.add(ed); c.userData.edgeMat = em; c.userData.slab = slab; }
+    var em = lineMat(CYAN, 0.6), ed = new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(w + 0.07, h + 0.07)), em); ed.position.z = -0.03; c.add(ed); c.userData.edgeMat = em; c.userData.slab = slab; }
 
   var zones = [
     { s: [0], t: 'Arrival', d: 'Profile', a: 180 },
@@ -77,14 +79,14 @@ HAMZA_ENV(function (ctx) {
 
   var pts = [];
   zones.forEach(function (z) {
-    var p = pos(z.a); z.col = [0x5ee1ff,0x3a6fb0,0x89cff0,0xff8e79,0x4fb3d9,0xe6f6ff,0x5dd8bf][zones.indexOf(z)]; pts.push(p.clone().setY(0.05));
-    var plinth = new T.Mesh(geo(new T.BoxGeometry(0.9, 0.12, 0.9)), pmat(z.col, 0.5, 0.25, 0.7)); plinth.castShadow = true;
+    var p = pos(z.a); z.col = [0x5ee1ff,0x6f9ed0,0x89cff0,0xb4ddff,0x4fb3d9,0xe6f6ff,0x7fe9ff][zones.indexOf(z)]; pts.push(p.clone().setY(0.05));
+    var plinth = new T.Mesh(geo(new T.CylinderGeometry(0.5, 0.5, 0.04, 56)), gmat(z.col, 0.34));
     plinth.position.copy(p); plinth.rotation.y = -z.a * Math.PI / 180 + Math.PI / 2; root.add(plinth);
     z.plinth = plinth; z.p = p; z.p0 = p.clone(); z.objs = []; z.i = zones.indexOf(z); z.rot = plinth.rotation.y;
-    var outline = wire(new T.BoxGeometry(0.9, 0.12, 0.9), z.col, 0.9); outline.position.copy(p); outline.rotation.copy(plinth.rotation); root.add(outline); z.outline = outline;
+    var outline = wire(new T.CylinderGeometry(0.5, 0.5, 0.04, 56), z.col, 0.85); outline.position.copy(p); outline.rotation.copy(plinth.rotation); root.add(outline); z.outline = outline;
     var c = ctx.card(z.t, z.d, { kicker: 'STATION 0' + (zones.indexOf(z) + 1), w: 1.2, h: 0.57 });
-    c.position.set(p.x * 1.0, 1.55, p.z * 1.0); c.scale.setScalar(0.92); root.add(c);
-    var pad = new T.Mesh(geo(new T.CircleGeometry(0.62, 40)), mat(z.col, 0.28)); pad.rotation.x = -Math.PI / 2; pad.position.set(p.x, 0.012, p.z); root.add(pad); att(z, pad); cards.push(c); bezel(c, 1.2, 0.57); z.card = c;
+    c.position.set(p.x * 1.0, 1.55, p.z * 1.0); c.scale.setScalar(1.08); root.add(c);
+    var pad = new T.Mesh(geo(new T.CircleGeometry(0.62, 40)), mat(z.col, 0.4)); pad.rotation.x = -Math.PI / 2; pad.position.set(p.x, 0.012, p.z); root.add(pad); att(z, pad); cards.push(c); bezel(c, 1.2, 0.57); z.card = c;
     att(z, plinth); att(z, outline); att(z, c);
     if (z.s.length === 1 && z.t !== 'Foundation') stations.push({ z: z, items: [plinth] });
     if (ctx.phase) { var meta = { title: z.t, detail: z.d }; ctx.phase(plinth, z.s.map(function (i) { return i + 1; }), meta); ctx.phase(c, z.s.map(function (i) { return i + 1; }), meta); }
@@ -112,10 +114,10 @@ HAMZA_ENV(function (ctx) {
   // A curved glass ribbon (partial cylinder, custom GLSL: fresnel edge, travelling ice line, soft fade at both ends) follows the studio gallery arc under the seven film cards,
   // so the cards read as one continuous curved reel instead of seven loose rectangles. It fades out when the layout leaves the studio arc. Ribbon idea from the mesh3d
   // WebGPU ribbon carousel, rebuilt in WebGL/GLSL on r128. Values come from vendor/env/unmade.settings.json through ctx.settings(); defaults below if the file is missing.
-  var cfg = { ribbonOn: true, ribbonColour: '#5ee1ff', ribbonGlow: 0.55, videoPauseOffscreen: true };
+  var cfg = { ribbonOn: true, ribbonColour: '#5ee1ff', ribbonGlow: 0.8, videoPauseOffscreen: true };
   var ribbon = null, ribbonU = null;
   (function () {
-    var rg = new T.CylinderGeometry(R + 0.16, R + 0.16, 0.34, 96, 1, true, Math.PI - 1.25, 2.5); geos.push(rg);
+    var rg = new T.CylinderGeometry(R + 0.16, R + 0.16, 0.34, 96, 1, true, Math.PI - 1.45, 2.9); geos.push(rg);
     ribbonU = { uC: { value: new T.Color(cfg.ribbonColour) }, uT: { value: 0 }, uA: { value: 0 }, uG: { value: cfg.ribbonGlow } };
     var rm = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: ribbonU,
       vertexShader: 'varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vN=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);vV=normalize(-m.xyz);gl_Position=projectionMatrix*m;}',
@@ -137,22 +139,22 @@ HAMZA_ENV(function (ctx) {
   var fz = zones[1], fp = fz.p, pods = [];
   for (var i = 0; i < 17; i++) {
     var a = i / 17 * Math.PI * 2;
-    var pod = new T.Mesh(geo(new T.BoxGeometry(0.1, 0.1, 0.1)), mat(ICE, 0.35));
+    var pod = new T.Mesh(geo(new T.BoxGeometry(0.1, 0.1, 0.1)), mat(ICE, 0.75));
     pod.position.set(fp.x + Math.cos(a) * 0.62, 0.12, fp.z + Math.sin(a) * 0.62); root.add(pod); pods.push(pod); att(fz, pod);
   }
-  var seal = new T.Mesh(geo(new T.CylinderGeometry(0.2, 0.2, 0.08, 6)), mat(ICE, 0.3));
+  var seal = new T.Mesh(geo(new T.CylinderGeometry(0.2, 0.2, 0.08, 6)), mat(ICE, 0.7));
   seal.position.set(fp.x, 0.16, fp.z); root.add(seal); att(fz, seal);
 
   var pz = zones[3], pp = pz.p, prod = [];
   [-0.55, 0, 0.55].forEach(function (dx) {
-    var b = new T.Mesh(geo(new T.BoxGeometry(0.4, 0.3, 0.4)), mat(ICE, 0.3));
-    b.position.set(pp.x + dx, 0.2, pp.z + 0.1); root.add(b); prod.push(b); att(pz, b);
+    var b = new T.Mesh(geo(new T.CylinderGeometry(0.19, 0.19, 0.035, 40)), gmat(ICE, 0.42));
+    b.position.set(pp.x + dx, 0.07, pp.z + 0.1); root.add(b); prod.push(b); att(pz, b);
   });
 
   var mz = zones[4], mp = mz.p;
   for (var k = 0; k < 10; k++) {
     var col = k % 5, row = Math.floor(k / 5);
-    var slot = wire(new T.BoxGeometry(0.14, 0.02, 0.14), ICE, 0.6);
+    var slot = wire(new T.BoxGeometry(0.14, 0.02, 0.14), ICE, 0.95);
     slot.position.set(mp.x - 0.32 + col * 0.16, 0.14, mp.z - 0.1 + row * 0.18); root.add(slot); att(mz, slot);
   }
 
@@ -178,13 +180,13 @@ HAMZA_ENV(function (ctx) {
   try { still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e2) {}
 
   var curve = new T.CatmullRomCurve3(pts);
-  var line = new T.Line(geo(new T.BufferGeometry().setFromPoints(curve.getPoints(80))), lineMat(CYAN, 0.55)); root.add(line);
-  var packet = new T.Mesh(geo(new T.BoxGeometry(0.1, 0.1, 0.1)), mat(CYAN, 0.9)); root.add(packet);
+  var line = new T.Line(geo(new T.BufferGeometry().setFromPoints(curve.getPoints(80))), lineMat(CYAN, 0.85)); root.add(line);
+  var packet = new T.Mesh(geo(new T.BoxGeometry(0.16, 0.16, 0.16)), mat(CYAN, 1)); root.add(packet);
 
   // ---------- v1.5 (Banna, 21 Nov 2026): LUMINOUS FIBRE TETHERS, hub to every station. Same shader as the agent tethers (bnFibreMaterial via ctx.bnFibre), one unit-length
   // bezier per station, laid hub -> station each frame so it follows every layout (studio arc, helix, grid, constellation). Core tether state: idle / working / hold (asking Tarek) / blocked / done.
   var HUBY = 0.14, FL = 3.5, fibres = [], hubMesh = null;
-  hubMesh = new T.Mesh(geo(new T.CylinderGeometry(0.36, 0.42, 0.06, 48)), pmat(COBALT, 0.85, 0.2, 0.7)); hubMesh.position.y = 0.0; hubMesh.userData.noPick = true; root.add(hubMesh);
+  hubMesh = new T.Mesh(geo(new T.CylinderGeometry(0.36, 0.42, 0.03, 48)), gmat(COBALT, 0.5)); hubMesh.position.y = 0.0; hubMesh.userData.noPick = true; root.add(hubMesh);
   var hubRing = new T.Mesh(geo(new T.TorusGeometry(0.4, 0.02, 8, 64)), mat(0x7fe9ff, 0.9)); hubRing.rotation.x = Math.PI / 2; hubRing.position.y = 0.04; hubRing.userData.noPick = true; root.add(hubRing);
   var XA = new T.Vector3(1, 0, 0), fH = new T.Vector3(0, HUBY, 0), fS = new T.Vector3(), fD = new T.Vector3();
   if (ctx.bnFibre) zones.forEach(function (z) {
@@ -280,13 +282,13 @@ HAMZA_ENV(function (ctx) {
     var i, j, k, d, l, f, s = Math.min(dt, 0.033);
     var F = sim.map(function (n, ix) { return new T.Vector3(Math.sin(t * 0.7 + ix * 1.3), Math.sin(t * 0.5 + ix * 2.1) * 0.5, Math.cos(t * 0.6 + ix * 0.9)).multiplyScalar(0.35).addScaledVector(n.p, -0.35).add(new T.Vector3(0, -n.p.y * 0.9 + 0.9, 0)); });
     for (i = 0; i < W; i++) for (j = i + 1; j < W; j++) { d = dv.subVectors(sim[i].p, sim[j].p); l = Math.max(0.4, d.length()); f = 2.2 / (l * l); d.multiplyScalar(f / l); F[i].add(d); F[j].sub(d); }   // repulsion
-    EDGES.forEach(function (e) { d = dv.subVectors(sim[e[1]].p, sim[e[0]].p); l = Math.max(0.01, d.length()); f = (l - 1.9) * 1.4; d.multiplyScalar(f / l); F[e[0]].add(d); F[e[1]].sub(d); });   // attraction along related stations
-    for (k = 0; k < W; k++) { var n = sim[k]; n.v.addScaledVector(F[k], s).multiplyScalar(Math.exp(-s * 1.8)); n.p.addScaledVector(n.v, s); n.p.clampLength(0, 3.8); }
+    EDGES.forEach(function (e) { d = dv.subVectors(sim[e[1]].p, sim[e[0]].p); l = Math.max(0.01, d.length()); f = (l - 2.5) * 1.4; d.multiplyScalar(f / l); F[e[0]].add(d); F[e[1]].sub(d); });   // attraction along related stations
+    for (k = 0; k < W; k++) { var n = sim[k]; n.v.addScaledVector(F[k], s).multiplyScalar(Math.exp(-s * 1.8)); n.p.addScaledVector(n.v, s); n.p.clampLength(0, 4.9); }
   }
   function layoutTarget(m, i, t) {
     var z = zones[i];
-    if (m === 'orbital') { var dir = i % 2 ? -1 : 1, a = i / W * Math.PI * 2 + dir * t * 0.1, r = 3.0 + (i % 2) * 0.55; return tgt.set(Math.cos(a) * r, -0.2 + (i / (W - 1) - 0.5) * 2.2, Math.sin(a) * r); }   // helix ring, counter-rotating drift
-    if (m === 'grid') { var col = i % 3, lay = Math.floor(i / 3); return tgt.set(snap((col - 1) * 1.6), snap(lay * 0.4), snap(1.6 - lay * 1.6)); }   // three Z layers, 0.4-unit module
+    if (m === 'orbital') { var dir = i % 2 ? -1 : 1, a = i / W * Math.PI * 2 + dir * t * 0.1, r = 3.9 + (i % 2) * 0.7; return tgt.set(Math.cos(a) * r, -0.2 + (i / (W - 1) - 0.5) * 2.8, Math.sin(a) * r); }   // helix ring, counter-rotating drift
+    if (m === 'grid') { var col = i % 3, lay = Math.floor(i / 3); return tgt.set(snap((col - 1) * 2.2), snap(lay * 0.4), snap(2.2 - lay * 2.2)); }   // three Z layers, 0.4-unit module
     if (m === 'constellation') return tgt.copy(sim[i].p);
     return tgt.copy(z.p0);   // studio: the curved gallery arc on the plinth
   }
@@ -306,25 +308,36 @@ HAMZA_ENV(function (ctx) {
     for (i = 0; i < W; i++) ho.add(zones[i].p).sub(zones[i].p0);
     ho.multiplyScalar(1 / W);
     var arr = line.geometry.attributes.position.array; for (i = 0; i <= 80; i++) { curve.getPoint(i / 80, tp); arr[i * 3] = tp.x; arr[i * 3 + 1] = tp.y; arr[i * 3 + 2] = tp.z; }
-    line.geometry.attributes.position.needsUpdate = true; line.frustumCulled = false; line.material.opacity = 0.55 * (1 - 0.8 * mk.cons);
+    line.geometry.attributes.position.needsUpdate = true; line.frustumCulled = false; line.material.opacity = 0.85 * (1 - 0.8 * mk.cons);
     // constellation filaments: chain edges always, plus any pair closer than 2.4; brighter when closer; drawRange = the live count
     var n = 0, c = new T.Color(CYAN), seen = {};
     function seg(a, b, w) { var A = zones[a].p, B = zones[b].p, o = n * 6; filPos[o] = A.x; filPos[o + 1] = A.y + 0.35; filPos[o + 2] = A.z; filPos[o + 3] = B.x; filPos[o + 4] = B.y + 0.35; filPos[o + 5] = B.z;
       filCol[o] = filCol[o + 3] = c.r * w; filCol[o + 1] = filCol[o + 4] = c.g * w; filCol[o + 2] = filCol[o + 5] = c.b * w; n++; }
     if (mk.cons > 0.02) {
       EDGES.forEach(function (ed) { seen[ed[0] * 10 + ed[1]] = 1; seg(ed[0], ed[1], 1); });
-      for (i = 0; i < W; i++) for (var j = i + 1; j < W; j++) if (!seen[i * 10 + j]) { var dist = zones[i].p.distanceTo(zones[j].p); if (dist < 2.4) seg(i, j, 0.25 + 0.5 * (1 - dist / 2.4)); }
+      for (i = 0; i < W; i++) for (var j = i + 1; j < W; j++) if (!seen[i * 10 + j]) { var dist = zones[i].p.distanceTo(zones[j].p); if (dist < 3.1) seg(i, j, 0.25 + 0.5 * (1 - dist / 3.1)); }
     }
     filGeo.setDrawRange(0, n * 2); filGeo.attributes.position.needsUpdate = true; filGeo.attributes.color.needsUpdate = true; filMat.opacity = 0.75 * mk.cons; fil.visible = mk.cons > 0.02;
     gridH.visible = mk.grid > 0.02; gridH.material.opacity = 0.32 * mk.grid;
     if (refl) refl.visible = mk.std > 0.5;
-    keyL.intensity = 0.35 + 2.4 * mk.std; rimL.intensity = 0.25 + 1.6 * mk.std;
-    base.material.opacity = 0.8; base.material.envMapIntensity = 0.9 + 0.5 * mk.std;
+    keyL.intensity = 0.8 + 2.4 * mk.std; rimL.intensity = 0.6 + 1.6 * mk.std;
+    base.material.opacity = 0.16; base.material.envMapIntensity = 0.9 + 0.5 * mk.std;
   }
 
   var cam = new T.Vector3(), wp = new T.Vector3();
+  // ---------- BN 25 Nov 2026 (Spatial Benchmark v3): authored camera rig, one eased Catmull-Rom take across the seven stations (24 s). The stage plays it through the shared film API (envFilmStart); it moves the camera only, never the work. ----------
+  var fV = function (x, y, z) { return new T.Vector3(x, y, z); };
+  var FKEYS = [[0, fV(0, 2.6, 11.5), fV(0, 1.0, -2.5), 28], [6, fV(-4.5, 1.9, 5.5), fV(-3.8, 1.4, -1.5), 30], [12, fV(-1.2, 1.9, 1.0), fV(0, 1.4, -5.0), 30], [18, fV(4.2, 1.9, 4.6), fV(3.4, 1.4, -2.0), 30], [24, fV(0, 3.0, 9.5), fV(0, 1.0, -2.5), 28]];
+  var fCam = new T.CatmullRomCurve3(FKEYS.map(function (k) { return k[1]; })), fLook = new T.CatmullRomCurve3(FKEYS.map(function (k) { return k[2]; })), FDUR = 24, fpp = new T.Vector3(), fll = new T.Vector3();
+  function filmAt(t) {
+    t = Math.max(0, Math.min(FDUR, t)); var i = 0; while (i < FKEYS.length - 2 && t > FKEYS[i + 1][0]) i++;
+    var a = FKEYS[i], b = FKEYS[i + 1], s = (t - a[0]) / (b[0] - a[0]); s = s * s * (3 - 2 * s);   // smoothstep ease on every leg
+    var u = (i + s) / (FKEYS.length - 1); fCam.getPoint(u, fpp); fLook.getPoint(u, fll);
+    return { pos: root.localToWorld(fpp.clone()), look: root.localToWorld(fll.clone()), fov: 2 * Math.atan(24 / (2 * (a[3] + (b[3] - a[3]) * s))) * 180 / Math.PI, roll: 0 };
+  }
   return {
-    grade: { warm: -0.35, contrast: 1.08, sat: 0.92, bloom: 0.5 },
+    film: { duration: FDUR, at: filmAt },
+    grade: { warm: -0.35, contrast: 1.14, sat: 1.0, bloom: 0.28 },
     update: function (dt, t) {
       bnLayout(dt, t); bnTethers();
       if (ribbonU) { ribbonU.uT.value = still ? 0 : t; ribbonU.uA.value = cfg.ribbonOn ? Math.max(0, Math.min(1, mk.std)) : 0; ribbon.visible = ribbonU.uA.value > 0.01; }
@@ -333,9 +346,9 @@ HAMZA_ENV(function (ctx) {
         var s = stateOf(z), c = COL[s] || ICE;
         var base = (s === 'asking' || s === 'stopped') ? c : z.col;
         z.plinth.material.color.setHex(base);
-        z.plinth.material.emissive.setHex(base).multiplyScalar(s === 'working' ? 0.7 : s === 'done' ? 0.4 : s === 'asking' ? 0.5 : 0.08);   // emissive so the bloom lifts the active stations only
-        if (z.card && z.card.userData.edgeMat) z.card.userData.edgeMat.opacity = (s === 'working' || s === 'asking') ? 1 : 0.3;
-        z.plinth.material.opacity = s === 'done' ? 0.8 : s === 'working' ? (still ? 0.7 : 0.55 + 0.3 * Math.sin(t * 3)) : 0.45;
+        z.plinth.material.emissive.setHex(base).multiplyScalar(s === 'working' ? 1.0 : s === 'done' ? 0.6 : s === 'asking' ? 0.8 : 0.24);   // emissive so the bloom lifts the active stations only
+        if (z.card && z.card.userData.edgeMat) z.card.userData.edgeMat.opacity = (s === 'working' || s === 'asking') ? 1 : 0.6;
+        z.plinth.material.opacity = s === 'done' ? 0.5 : s === 'working' ? (still ? 0.5 : 0.42 + 0.12 * Math.sin(t * 3)) : 0.32;
       });
       pods.forEach(function (p) { p.material.color.setHex(COL[stateOf(zones[1])] || ICE); });
       var u = still ? 0.5 : (t * 0.08) % 1; packet.position.copy(curve.getPoint(u));
@@ -350,7 +363,7 @@ HAMZA_ENV(function (ctx) {
     dispose: function () {
       holoGone = true; disposedEarly = true; vids.forEach(function (o) { try { o.v.pause(); o.v.removeAttribute('src'); o.v.load(); o.vt.dispose(); o.pl.material.dispose(); o.pl.geometry.dispose(); o.cm.material.dispose(); o.cm.geometry.dispose(); o.ct.dispose(); } catch (e) {} }); if (holo) { holo.dispose(); holo = null; }
       walls.forEach(function (w) { w.items.forEach(function (g) { g.userData.dispose(); }); }); Object.keys(texCache).forEach(function (k) { texCache[k].dispose(); });
-      disposed = true; if (logoTex) logoTex.dispose();
+      disposed = true; wsGone = true; if (wsTex) wsTex.dispose(); if (logoTex) logoTex.dispose();
       fibres.forEach(function (f) { ctx.bnFibreDrop(f.core); ctx.bnFibreDrop(f.halo); }); shellMats.forEach(function (m) { ctx.bnShellDrop(m); });
       try { if (refl && refl.getRenderTarget) refl.getRenderTarget().dispose(); if (keyL.shadow && keyL.shadow.map) keyL.shadow.map.dispose(); keyL.dispose && keyL.dispose(); gridH.geometry.dispose(); gridH.material.dispose(); filGeo.dispose(); filMat.dispose(); } catch (e3) {}
       ctx.group.remove(root);

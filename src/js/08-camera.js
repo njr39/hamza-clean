@@ -105,6 +105,7 @@
   }
   function pick(e){
     canvasPointer(e.clientX,e.clientY);raycaster.setFromCamera(mouse,camera);
+    try{if(typeof wsbmPlayAt==="function"&&wsbmPlayAt(raycaster))return;}catch(_){}   // v2.2 WS: a click or pinch on a BANBAN media panel plays its film
     var hit=raycaster.intersectObjects(pickables,false)[0];
     try{var eh=envPickAt(raycaster);if(eh&&(!hit||eh.distance<hit.distance)){envPicked(eh);return;}}catch(_){}   // v1.26 a phase, the hologram, or a whole environment
     if(!hit)return;

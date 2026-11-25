@@ -1,0 +1,42 @@
+{
+  "id": "showcase-arc",
+  "label": "Arc Showcase",
+  "note": "Overrides read by the stage through ctx.settings(). Draft until 39 presses Lock.",
+  "objects": [
+    {
+      "id": "ribbonOn",
+      "type": "toggle",
+      "label": "Curved ribbon under the arc",
+      "default": true
+    },
+    {
+      "id": "ribbonColour",
+      "type": "colour",
+      "label": "Ribbon colour",
+      "default": "#7fe9ff",
+      "palette": [
+        "#7fe9ff",
+        "#b4ddff",
+        "#2f7bff"
+      ]
+    },
+    {
+      "id": "ribbonGlow",
+      "type": "number",
+      "label": "Ribbon glow",
+      "default": 0.5,
+      "min": 0,
+      "max": 1.5,
+      "step": 0.05
+    },
+    {
+      "id": "padClearcoat",
+      "type": "number",
+      "label": "Pad clearcoat",
+      "default": 0.35,
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    }
+  ]
+}

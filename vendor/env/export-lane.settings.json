@@ -1,0 +1,18 @@
+{
+ "id": "export-lane",
+ "label": "Export Lane: market-to-shipment readiness corridor",
+ "note": "Overrides read through ctx.settings(). Draft until 39 presses Lock. Gate state, agent roles and the container opening are locked and not editable here: only 39 opens gate 6. All gate content is simulated; no real exporter, product pair or broker checklist has been supplied.",
+ "objects": [
+  {"id": "exporterName", "type": "text", "label": "Exporter name (simulated)", "default": "EXPORTER (SIMULATED)"},
+  {"id": "pairLabel", "type": "text", "label": "Product and market pair", "default": "Product and country pair: pending"},
+  {"id": "containerLabel", "type": "text", "label": "Container marking", "default": "SYNTHETIC SHIPMENT"},
+  {"id": "accentColour", "type": "colour", "label": "Gate steel (ice steel)", "default": "#89cff0", "palette": ["#89cff0", "#E6F6FF", "#b4ddff", "#5ee1ff"]},
+  {"id": "boneColour", "type": "colour", "label": "Bone paper", "default": "#E6F6FF", "palette": ["#E6F6FF", "#eef4f7", "#b4ddff"]},
+  {"id": "gateScale", "type": "number", "label": "Gate size", "default": 1, "min": 0.7, "max": 1.3, "step": 0.05},
+  {"id": "laneFlow", "type": "number", "label": "Lane flow speed", "default": 1, "min": 0, "max": 2.5, "step": 0.1},
+  {"id": "grain", "type": "number", "label": "Steel grain", "default": 0.5, "min": 0, "max": 1, "step": 0.05},
+  {"id": "haze", "type": "number", "label": "Dock haze", "default": 1, "min": 0, "max": 2, "step": 0.1},
+  {"id": "keyIntensity", "type": "number", "label": "Key light", "default": 1.5, "min": 0.4, "max": 3, "step": 0.1},
+  {"id": "camRig", "type": "toggle", "label": "Eased dolly on load", "default": true}
+ ]
+}

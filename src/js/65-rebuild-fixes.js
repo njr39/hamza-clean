@@ -22,7 +22,9 @@
   function rfWhoosh(len){var A=rfOn();if(!A||!rfGate("whoosh",350))return;len=len||.5;var t=A.currentTime,n=rfNoise(A,len+.05),f=A.createBiquadFilter(),g=A.createGain();f.type="lowpass";f.Q.value=.6;
     f.frequency.setValueAtTime(220,t);f.frequency.exponentialRampToValueAtTime(900,t+len*.45);f.frequency.exponentialRampToValueAtTime(240,t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.03,t+len*.4);g.gain.exponentialRampToValueAtTime(.0001,t+len);
     n.connect(f).connect(g).connect(rfOut(A));n.start(t);}
-  function rfError(){var A=rfOn();if(!A||!rfGate("err",400))return;var t=A.currentTime;[[196,0],[165,.14]].forEach(function(p){var o=A.createOscillator(),g=A.createGain();o.type="sine";o.frequency.value=p[0];g.gain.setValueAtTime(.0001,t+p[1]);g.gain.exponentialRampToValueAtTime(.05,t+p[1]+.01);g.gain.exponentialRampToValueAtTime(.0001,t+p[1]+.22);o.connect(g).connect(rfOut(A));o.start(t+p[1]);o.stop(t+p[1]+.25);});}
+  // v2: one soft low thud (no pitched two-note beep): a 95 Hz body that falls to 60 Hz, low-passed so it never bites
+  function rfError(){var A=rfOn();if(!A||!rfGate("err",400))return;var t=A.currentTime,o=A.createOscillator(),g=A.createGain(),f=A.createBiquadFilter();f.type="lowpass";f.frequency.value=320;o.type="sine";o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(60,t+.16);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.06,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(f).connect(g).connect(rfOut(A));o.start(t);o.stop(t+.24);}
   function rfCue(id){id=String(id||"");if(/hover|proxim|approach|orbit/.test(id))return;if(/error|blocked/.test(id))return rfError();if(/pinch/.test(id))return rfTick();if(/scene|switch|world|whoosh|drawer/.test(id))return rfWhoosh(.5);
     if(/card|open|close|focus/.test(id)){rfClick(.8);return;}rfClick(1);}
   // the stage's own synth voices, replaced
@@ -40,7 +42,7 @@
     el.style.setProperty("left",Math.round(x)+"px","important");el.style.setProperty("top",Math.round(y)+"px","important");}
   (function(){var d=null;
     document.addEventListener("pointerdown",function(e){if(e.button||innerWidth<700)return;var t=e.target;if(!t||!t.closest||t.closest("button,a,input,select,textarea,[role=tab],[contenteditable]"))return;
-      var el=t.closest(RF_DRAG);if(!el||!t.closest(RF_HANDLE))return;var r=el.getBoundingClientRect();d={el:el,dx:e.clientX-r.left,dy:e.clientY-r.top,x0:e.clientX,y0:e.clientY,on:false,id:e.pointerId};},true);
+      var el=t.closest(RF_DRAG);if(!el||!(t.closest(RF_HANDLE)||g2InHead(el,e.clientY)))return;var r=el.getBoundingClientRect();d={el:el,dx:e.clientX-r.left,dy:e.clientY-r.top,x0:e.clientX,y0:e.clientY,on:false,id:e.pointerId};},true);
     document.addEventListener("pointermove",function(e){if(!d||e.pointerId!==d.id)return;if(!d.on){if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<6)return;d.on=true;d.el.classList.add("grabbed");}
       rfMove(d.el,e.clientX-d.dx,e.clientY-d.dy);e.preventDefault();},true);
     var end=function(e){if(d&&(!e||e.pointerId===d.id)){d.el.classList.remove("grabbed");d=null;}};document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);})();

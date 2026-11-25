@@ -1,0 +1,203 @@
+{
+ "version": "0.1",
+ "owner": "Samna (SM)",
+ "custody": "Mansy (MN)",
+ "rules": {
+  "rate_limit_ms": 30,
+  "respects": "HUD sound toggle (soundOn); haptics also stop under prefers-reduced-motion",
+  "android": "navigator.vibrate(pattern). No amplitude control on the web, so intensity = pulse length (4 ms very light, 8 light, 14-18 medium, 20+ strong).",
+  "ios": "Safari has no Vibration API. Assumption (owner BN, verify on a device): iOS 18+ Safari gives one light system tick when a hidden <input type=checkbox switch> is toggled from a user gesture. One tick only, no patterns.",
+  "desktop": "No haptics. The audio carries the cue; the existing bnHap Web Audio sub-thump stays the desktop/iOS tactile stand-in.",
+  "gamepad": "Optional, Chrome only: gamepad.vibrationActuator.playEffect('dual-rumble',...). Owner BN."
+ },
+ "map": [
+  {
+   "id": "hover",
+   "trigger": "Pointer hovers a pill, card or node",
+   "audio": "ui/SM_ui_hover_glass.wav",
+   "android_vibrate": null,
+   "intensity": "none",
+   "sync": "Hover never buzzes: a phone has no hover, and on desktop it would be noise.",
+   "ios_safari": "none",
+   "desktop": "none",
+   "gamepad": "none"
+  },
+  {
+   "id": "tap",
+   "trigger": "Tap / click",
+   "audio": "ui/SM_ui_tap_tek.wav",
+   "android_vibrate": 8,
+   "intensity": "light",
+   "sync": "Pulse fires with the tek attack (0 ms).",
+   "ios_safari": "switch-tick (1 light tick)",
+   "desktop": "audio only",
+   "gamepad": "none"
+  },
+  {
+   "id": "pinch_lock",
+   "trigger": "Pinch lock / grab a node",
+   "audio": "ui/SM_ui_pinch-lock_doum.wav",
+   "android_vibrate": 14,
+   "intensity": "medium",
+   "sync": "Pulse on the doum attack (0 ms).",
+   "ios_safari": "switch-tick",
+   "desktop": "audio only",
+   "gamepad": "dual-rumble 40 ms, strong .5 weak .3"
+  },
+  {
+   "id": "card_open",
+   "trigger": "Card / panel opens",
+   "audio": "ui/SM_ui_card-open_oud.wav",
+   "android_vibrate": [
+    6,
+    64,
+    10
+   ],
+   "intensity": "light, rising",
+   "sync": "Two pulses on the two oud plucks (0 and 70 ms).",
+   "ios_safari": "switch-tick",
+   "desktop": "audio only",
+   "gamepad": "none"
+  },
+  {
+   "id": "card_close",
+   "trigger": "Card / panel closes",
+   "audio": "ui/SM_ui_card-close_oud.wav",
+   "android_vibrate": [
+    10,
+    50,
+    6
+   ],
+   "intensity": "light, falling",
+   "sync": "Pulses on the plucks (0 and 60 ms).",
+   "ios_safari": "none",
+   "desktop": "audio only",
+   "gamepad": "none"
+  },
+  {
+   "id": "agent_dispatch",
+   "trigger": "Agent dispatched / job sent",
+   "audio": "ui/SM_ui_agent-dispatch_hijaz.wav",
+   "android_vibrate": [
+    8,
+    67,
+    8,
+    67,
+    8,
+    67,
+    8,
+    67,
+    22
+   ],
+   "intensity": "signature: 4 light + 1 medium",
+   "sync": "Pulses at 0/75/150/225 ms on the Hijaz plucks, longer pulse at 300 ms on the doum.",
+   "ios_safari": "switch-tick (once, at 0 ms)",
+   "desktop": "audio only",
+   "gamepad": "dual-rumble 60 ms at 300 ms, strong .6"
+  },
+  {
+   "id": "mute",
+   "trigger": "Mic muted",
+   "audio": "ui/SM_ui_mute_saba.wav",
+   "android_vibrate": [
+    14,
+    36,
+    8
+   ],
+   "intensity": "medium to light (closing)",
+   "sync": "Pulses at 0 and 50 ms.",
+   "ios_safari": "switch-tick",
+   "desktop": "audio only",
+   "gamepad": "none"
+  },
+  {
+   "id": "unmute",
+   "trigger": "Mic unmuted",
+   "audio": "ui/SM_ui_unmute_rast.wav",
+   "android_vibrate": [
+    8,
+    36,
+    14
+   ],
+   "intensity": "light to medium (opening)",
+   "sync": "Pulses at 0 and 50 ms.",
+   "ios_safari": "switch-tick",
+   "desktop": "audio only",
+   "gamepad": "none"
+  },
+  {
+   "id": "error",
+   "trigger": "Refused / needs your decision",
+   "audio": "ui/SM_ui_error_saba.wav",
+   "android_vibrate": [
+    20,
+    100,
+    20
+   ],
+   "intensity": "strong double",
+   "sync": "Pulses at 0 and 120 ms on the two Saba repeats. Replaces bnHap.error [20,30,20] so touch and sound line up.",
+   "ios_safari": "switch-tick",
+   "desktop": "audio only",
+   "gamepad": "dual-rumble 80 ms, strong .8"
+  },
+  {
+   "id": "scene_switch",
+   "trigger": "Environment / scene switch",
+   "audio": "ui/SM_ui_scene-switch_ney.wav",
+   "android_vibrate": [
+    10,
+    24,
+    14
+   ],
+   "intensity": "light-medium",
+   "sync": "Kept from bnHap.scene; fires at the start of the ney breath.",
+   "ios_safari": "switch-tick",
+   "desktop": "audio only",
+   "gamepad": "none"
+  },
+  {
+   "id": "node_approach",
+   "trigger": "Camera or hand closing on an agent node",
+   "audio": "positional/SM_pos_node-approach_oud_mono.wav",
+   "android_vibrate": "proximity: 4 ms pulse per tick, interval 400 ms far to 80 ms near",
+   "intensity": "rises with proximity",
+   "sync": "Tick interval follows distance (refDistance 6). Never below 80 ms: no continuous buzz.",
+   "ios_safari": "none",
+   "desktop": "audio only",
+   "gamepad": "none"
+  },
+  {
+   "id": "node_focus",
+   "trigger": "Node focused / selected",
+   "audio": "positional/SM_pos_node-focus_oud_mono.wav",
+   "android_vibrate": 18,
+   "intensity": "medium",
+   "sync": "Pulse on the first oud pluck.",
+   "ios_safari": "switch-tick",
+   "desktop": "audio only",
+   "gamepad": "dual-rumble 50 ms, strong .5"
+  },
+  {
+   "id": "proximity_tick",
+   "trigger": "Close-proximity directional tick",
+   "audio": "positional/SM_pos_proximity-tick_tek_mono.wav",
+   "android_vibrate": 4,
+   "intensity": "very light",
+   "sync": "One 4 ms pulse per tick, same timing as the audio.",
+   "ios_safari": "none",
+   "desktop": "audio only",
+   "gamepad": "none"
+  },
+  {
+   "id": "orbit_sweep",
+   "trigger": "Camera orbit / 360 sweep",
+   "audio": "positional/SM_pos_orbit-sweep_ney_mono.wav",
+   "android_vibrate": "6 ms at each 90 degree crossing only",
+   "intensity": "very light",
+   "sync": "Continuous vibration during an orbit tires the hand, so only quadrant marks.",
+   "ios_safari": "none",
+   "desktop": "audio only",
+   "gamepad": "none"
+  }
+ ]
+}

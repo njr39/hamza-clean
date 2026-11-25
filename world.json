@@ -3,7 +3,8 @@
   "environments": [
     {
       "id": "unmade",
-      "name": "The Studio",
+      "noGlow": true,
+      "name": "UNMADE",
       "palette": "ice",
       "shape": "lattice",
       "purpose": "A new environment wired to the main Hamza sphere, dedicated to UNMADE's workflow: the step-by-step campaign generation process (the business model NOJARA runs). Design must be spatial and tactile, with haptic feedback, and mobile-first (layout built for phones first, not scaled down from desktop). Built in Three.js WebGL as one continuous environment: a single unbroken camera movement, no cuts, one continuous scene the camera moves through back and forth.",
@@ -27,6 +28,7 @@
     },
     {
       "id": "elgenerator",
+      "noGlow": true,
       "name": "Elgenerator",
       "palette": "ice",
       "labelY": 4.9,
@@ -70,6 +72,51 @@
         "fog": "#0A0A0A",
         "tether": "thin brand-red line",
         "source": "banbanfilms.com CSS tokens, retrieved 25 Nov 2026; BN build 25 Nov 2026"
+      }
+    },
+    {
+      "id": "export-lane",
+      "name": "Export Lane",
+      "palette": "export",
+      "labelY": 4.4,
+      "purpose": "Export Lane: a market-to-shipment readiness corridor from the Export sheet (09) of HAMZA_20_Project_Models_QA_v0.1 (proposed hypotheses, not validated demand). Six vermilion container-profile gates on a curved lane and a container that opens only when 39 opens gate 6. All gate content is simulated: no real exporter, product pair or broker checklist supplied. Own slot and spring tether to Core.",
+      "created": "2026-11-25T12:00:00.000Z",
+      "chroma": {
+        "core": "#FF5C2E",
+        "rim": "#FFE3D6",
+        "fog": "#0A0A0C",
+        "tether": "vermilion steel line",
+        "source": "FK direction note FK-1795573300975; BN build 25 Nov 2026"
+      }
+    },
+    {
+      "id": "banban-budget-desk",
+      "name": "Banban Budget Desk",
+      "palette": "mono",
+      "labelY": 4.4,
+      "purpose": "BANBAN Films production budgeting desk, branded from banbanfilms.com (logo, brand red #FF0000 on #0A0A0A, clients strip, founder portrait with the About-page caption). Five ledger columns carry the workflow: brief intake, budget draft, line-item approval (39 only), cash and costs, invoicing, joined by a cash ribbon. All figures are simulated. Own slot and spring tether to Core; the banban-films hangar is unchanged.",
+      "created": "2026-11-25T13:00:00.000Z",
+      "chroma": {
+        "core": "#FF0000",
+        "rim": "#F2F0EE",
+        "fog": "#0A0A0A",
+        "tether": "brand-red cash line",
+        "source": "banbanfilms.com CSS tokens and /about, retrieved 25 Nov 2026; BN build 25 Nov 2026"
+      }
+    },
+    {
+      "id": "digisay",
+      "name": "DigiSay (Ahmed Abbas)",
+      "palette": "ocean",
+      "labelY": 4.6,
+      "purpose": "DigiSay Signal Stack, a preview for Ahmed Abbas, likely founder of DigiSay Group (identity unconfirmed): eight service rings rise on one spine and a single pulse carries content from intake to report. Workflow is a proposed hypothesis. No logo, brand hexes, client names, awards or counts are on screen. Own slot and spring tether to Core.",
+      "created": "2026-11-25T13:00:00.000Z",
+      "chroma": {
+        "core": "#2F6BFF",
+        "rim": "#F4F7FB",
+        "fog": "#0E1217",
+        "tether": "cobalt signal line",
+        "source": "FK direction FK-1795586076302; RS controls RS-1795586145245; BN build 25 Nov 2026"
       }
     }
   ],

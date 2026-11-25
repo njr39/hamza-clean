@@ -5,19 +5,21 @@
   function camCollapse(){try{var hl=$("hqlaunch");if(hl)hl.classList.remove("open");$("more").classList.remove("open");$("top").classList.remove("menu","expanded");document.body.classList.remove("showlog");$("tog").textContent=L("Menu","القايمة");
       if(mwIsSheet()){Object.keys(HQ.st).forEach(function(k){if(HQ.st[k].open)hqClose(k);});Object.keys(MW).forEach(function(k){MW[k].sheetOpen=false;});mwLayout();hzShow(false);}}catch(e){}
     document.body.classList.add("camon");}
+  // v2: status feed for the 40px orb (Wasla listens): "off" | "starting" | "live" | "tracking" | "error". State words only, never a frame.
+  var bnCamLast="";function bnCamState(st){if(st===bnCamLast)return;bnCamLast=st;try{window.__bnCamState=st;window.dispatchEvent(new CustomEvent("bn:cam",{detail:{state:st,headless:true}}));}catch(e){}}
   function handsToggle(){
     var st=$("hstat");st.style.display="block";
-    if(HANDS){HANDS.stop();HANDS=null;handList=[];document.body.classList.remove("camon");$("handsb").textContent=L("Camera mode: off","الكاميرا: مقفولة");$("glegend").classList.remove("show");$("hcursor").style.display="none";$("hcam").style.display="none";st.style.display="none";gest("");if(gloves)gloves.draw([],null,0);if(CRB){CRB.clear();CRB.draw(null,null,0);}return;}
+    if(HANDS){HANDS.stop();HANDS=null;bnCamState("off");handList=[];document.body.classList.remove("camon");$("handsb").textContent=L("Camera mode: off","الكاميرا: مقفولة");$("glegend").classList.remove("show");$("hcursor").style.display="none";$("hcam").style.display="none";st.style.display="none";gest("");if(gloves)gloves.draw([],null,0);if(CRB){CRB.clear();CRB.draw(null,null,0);}return;}
     if(!GL_OK||!window.CerebroHands){st.textContent="Camera mode needs WebGL in this browser.";return;}
     if(location.protocol==="file:"){st.textContent="Open the stage at http://localhost:8787 to use the camera.";return;}
     if(!window.isSecureContext||!navigator.mediaDevices){st.textContent="Camera mode needs a secure address: use http://localhost:8787 on the Mac, or the https online address.";return;}
     if(!gloves)gloves=CerebroHands.makeGloves($("hands"),THREE);
-    camCollapse();
+    camCollapse();bnCamState("starting");
     stab=[new CerebroHands.Stabilizer(170),new CerebroHands.Stabilizer(170)];$("handsb").textContent=L("Camera mode: on","الكاميرا: شغالة");$("glegend").classList.add("show");
     bnmFirst=false;try{bnmHandWatch();var hv=$("hcam");hv.muted=true;hv.setAttribute("muted","");hv.setAttribute("playsinline","");hv.setAttribute("webkit-playsinline","");hv.setAttribute("autoplay","");}catch(e){}   // v1.49: video attributes set inside the tap, before any play()
     try{wsmCamPrep();}catch(e){}   // v1.50: front camera 640x480 at 30 fps and the video attributes, inside this tap
-    try{HANDS=CerebroHands.startTracker({numHands:wsmHandsMax(),delegate:"GPU",fallbackDelegate:"CPU",onStatus:function(t){st.textContent=t;if(EMBEDDED&&/denied|not allowed|NotAllowed|permission/i.test(t))st.textContent="The camera was blocked in this frame. Allow the camera when your browser asks.";try{wsmCamStatus(t);}catch(e){}},onHands:function(h,v){try{h=wsmCamFrame(h);}catch(e){}handList=h;handVideo=v;if(!bnmFirst){bnmFirst=true;try{bnmHandReady();}catch(e){}}}});}catch(e){HANDS=null;try{wsmCamFail(L("The hand tracker could not start. Tap Camera to try again.","متتبع الإيد مابدأش. دوس على الكاميرا تاني."));}catch(_){}}
-    var camEl=$("hcam"),iv=setInterval(function(){if(!HANDS){clearInterval(iv);return;}if(HANDS.stream){camEl.srcObject=HANDS.stream;camEl.style.display="block";camEl.play().catch(function(){});clearInterval(iv);}},300);
+    try{HANDS=CerebroHands.startTracker({numHands:wsmHandsMax(),delegate:"GPU",fallbackDelegate:"CPU",onStatus:function(t){st.textContent=t;try{if(/denied|not allowed|NotAllowed|NotFound|NotReadable|could not|did not start|hands off:/i.test(t))bnCamState("error");}catch(e){}if(EMBEDDED&&/denied|not allowed|NotAllowed|permission/i.test(t))st.textContent="The camera was blocked in this frame. Allow the camera when your browser asks.";try{wsmCamStatus(t);}catch(e){}},onHands:function(h,v){try{h=wsmCamFrame(h);}catch(e){}handList=h;handVideo=v;try{bnCamState(h.length?"tracking":"live");}catch(e){}if(!bnmFirst){bnmFirst=true;try{bnmHandReady();}catch(e){}}}});}catch(e){HANDS=null;try{wsmCamFail(L("The hand tracker could not start. Tap Camera to try again.","متتبع الإيد مابدأش. دوس على الكاميرا تاني."));}catch(_){}}
+    /* v2 (Banna, 25 Nov 2026): headless sensor. No video element is shown or kept in the page; the stream feeds the model inside hands.js. Only the 40px status orb shows. */
   }
   $("handsb").onclick=handsToggle;
   document.addEventListener("pointerdown",function(e){var m=$("more");if(m.classList.contains("open")&&!$("top").contains(e.target)){m.classList.remove("open");document.body.classList.remove("showlog");$("top").classList.remove("menu");$("top").classList.remove("expanded");$("tog").textContent=L("Menu","القايمة");}},true);
@@ -46,7 +48,7 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     if(fire&&pinchIsTap(held,hst.path||0,Math.hypot((hst.lx||hst.x0)-hst.x0,(hst.ly||hst.y0)-hst.y0))&&!hst.moved&&NOW>=(hst.cool||0)){var x=hst.x0,y=hst.y0,el=document.elementFromPoint(x,y);
       // v1.39 (Wasla): a pinch reaches every HUD zone, but never a decision control. Approve, Send back, Send answer and Dismiss stay on Tarek's own click.
       if(el&&el.closest&&typeof wsxDecideEl==="function"&&wsxDecideEl(el)){gest("decide with your own click");try{wsxSnd("deny");}catch(_){}}
-      else if(el&&el.closest&&el.closest(".panel,#lightbox,.mw,.mp,#mpl,#hqlaunch,#envhud,#envph,#dock,.sheet,#wsA,#wsB,#wsC,#wsD,#wsChat,#wsKt,#wsKm,#wsatt,#wsmen")){try{wshShimmer(el);}catch(_){}if(/INPUT|TEXTAREA/.test(el.tagName))el.focus();else el.click();gest("tap");}
+      else if(el&&el.closest&&el.closest(".panel,#lightbox,.mw,.mp,#mpl,#hqlaunch,#envhud,#envph,#dock,.sheet,#wsbm,#wsA,#wsB,#wsC,#wsD,#wsChat,#wsKt,#wsKm,#wsatt,#wsmen,.g2slab")){try{wshShimmer(el);}catch(_){}if(/INPUT|TEXTAREA/.test(el.tagName))el.focus();else el.click();gest("tap");}
       else{pick({clientX:x,clientY:y});gest("select");}cool("tap");}
     hst.drag=null;hst.scr=null;
   }
@@ -71,7 +73,7 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
         hst.drag=pan&&PANELS.indexOf(pan.id)>=0?{el:pan,dx:x-pan.getBoundingClientRect().left,dy:y-pan.getBoundingClientRect().top}:null;
         var mpf=el&&el.closest&&!el.closest("button")?el.closest(".mp"):null;   // v1.47 (Wasla): a pinch-drag moves a frameless media panel from anywhere on the frame
         if(mpf&&window.__cerebro&&window.__cerebro.mp){var mpp=window.__cerebro.mp[String(mpf.id).slice(3)];if(mpp)hst.drag={el:mpf,mp:mpp,dx:x-mpf.getBoundingClientRect().left,dy:y-mpf.getBoundingClientRect().top};}
-        if(!hst.drag&&el&&el.closest&&!el.closest("button,a,input,select,textarea,[role=tab]")){var rfp=el.closest(".mw.hq,#envph,#hzw,#acard,#envhud,#wsChat");if(rfp&&el.closest(".mwh,#hzwh,.eh,.hd,header")){var rfr=rfp.getBoundingClientRect();hst.drag={el:rfp,rf:true,dx:x-rfr.left,dy:y-rfr.top};}}   // rebuild directive 3: a pinch on a header grabs that panel or card
+        if(!hst.drag&&el&&el.closest&&!el.closest("button,a,input,select,textarea,[role=tab]")){var rfp=el.closest(G2_PANELS);if(rfp&&(el.closest(G2_HANDLE)||g2InHead(rfp,y))){var rfr=rfp.getBoundingClientRect();hst.drag={el:rfp,rf:true,dx:x-rfr.left,dy:y-rfr.top};}}   // rebuild directive 3: a pinch on a header grabs that panel or card
         hst.scr=null;if(!hst.drag)try{hst.scr=typeof wsxScroller==="function"?wsxScroller(el):null;}catch(_){hst.scr=null;}}   // v1.39 (Wasla): a pinch that starts on a scrolling list drags that list
       hst.path=(hst.path||0)+Math.hypot(x-hst.lx,y-hst.ly);if(Math.hypot(x-hst.x0,y-hst.y0)>TAP_PX||hst.path>TAP_PX)hst.moved=true;
       if(NOW-hst.t0>350||hst.moved){

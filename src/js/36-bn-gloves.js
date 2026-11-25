@@ -17,22 +17,19 @@
   var BNG_RING=[0,1,2,5,9,13,17];   // palm outline (plus one synthesised wrist-edge point)
   function bngVisualScale(){return .35;}
   function bngMat(){return new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,side:THREE.DoubleSide,blending:THREE.NormalBlending,
-    uniforms:{uOp:{value:0},uGlow:{value:0},uTime:{value:0},uK:{value:3},uCore:{value:new THREE.Color(0x0b1a2e)},uRim:{value:new THREE.Color(BNG_TINT.a[0],BNG_TINT.a[1],BNG_TINT.a[2])},uIce:{value:new THREE.Color(BNG_TINT.b[0],BNG_TINT.b[1],BNG_TINT.b[2])},
+    uniforms:{uOp:{value:0},uGlow:{value:0},uTime:{value:0},uK:{value:3},uAcc:{value:0},uCore:{value:new THREE.Color(0x0b1a2e)},uRim:{value:new THREE.Color(BNG_TINT.a[0],BNG_TINT.a[1],BNG_TINT.a[2])},uIce:{value:new THREE.Color(BNG_TINT.b[0],BNG_TINT.b[1],BNG_TINT.b[2])},
       uCb:{value:new THREE.Vector3().fromArray(BNG_COB)},uPale:{value:new THREE.Vector3().fromArray(BNG_TINT.c)}},
     vertexShader:"varying vec3 vN;varying vec3 vV;varying float vY;varying vec3 vP;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);vY=mv.y;vP=mv.xyz;gl_Position=projectionMatrix*mv;}",
     /* v1.60 (Wasla, 21 Nov 2026, Tarek: more skin, less skeleton, contrast against the background, realistic shaders): the body is now a solid, normal-blended
        skin: deep obsidian-navy base so it reads on any backdrop, wrap diffuse, a soft subsurface glow at the terminator in the stage gradient, Fresnel rim,
        tight + broad specular and a fine pore noise. Additive glow no longer washes the hand out. */
-    fragmentShader:"uniform float uOp,uGlow,uTime,uK;uniform vec3 uCore,uRim,uIce,uCb,uPale;varying vec3 vN;varying vec3 vV;varying float vY;varying vec3 vP;"+BNG_GLSL+
-      "float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}"+
-      "void main(){vec3 n=normalize(vN),v=normalize(vV);if(!gl_FrontFacing)n=-n;float nv=clamp(dot(n,v),0.,1.);float fr=pow(1.-nv,2.4);vec3 L=normalize(vec3(-.4,.7,.6));"+
-      "float nl=dot(n,L);float df=pow(nl*.5+.5,1.6);float sss=pow(clamp(1.-abs(nl),0.,1.),2.)*(1.-fr*.6);"+
-      "float sp=pow(clamp(dot(reflect(-v,n),L),0.,1.),30.);float sp2=pow(clamp(dot(reflect(-v,n),L),0.,1.),6.)*.14;"+
-      "vec3 g=hzG(fr*.45+vY*uK*.1-uTime*.07,uCb,uRim,uIce,uPale);"+
-      "float pore=hh(floor(vP.xy*uK*70.)+floor(vP.z*uK*70.))-.5;"+
-      "float band=smoothstep(.95,1.,sin(vY*uK*5.-uTime*2.2))*.5;"+
-      "vec3 c=mix(uCore,uCb*.62,df*.85)+g*sss*.55+g*fr*(1.25+uGlow*1.5)+uIce*(sp*.85+sp2)+g*band*(.25+.4*fr)+uIce*uGlow*.2+pore*.05;"+
-      "float a=uOp*clamp(.9+.1*fr,0.,1.);gl_FragColor=vec4(c,a);}"});}
+    /* v2 (Banna, 25 Nov 2026, Tarek: clean futuristic translucent silhouette, not skin): #142632 dark glass body, ice-cyan #b4ddff Fresnel rim, knuckle/joint accent through uAcc,
+       soft specular, no pore noise and no scrolling bands. Alpha stays translucent (.58 core, .9 rim). */
+    fragmentShader:"uniform float uOp,uGlow,uTime,uK,uAcc;uniform vec3 uCore,uRim,uIce,uCb,uPale;varying vec3 vN;varying vec3 vV;varying float vY;varying vec3 vP;"+
+      "void main(){vec3 n=normalize(vN),v=normalize(vV);if(!gl_FrontFacing)n=-n;float nv=clamp(dot(n,v),0.,1.);float fr=pow(1.-nv,2.2);vec3 L=normalize(vec3(-.4,.7,.6));"+
+      "float df=clamp(dot(n,L)*.5+.5,0.,1.);float sp=pow(clamp(dot(reflect(-v,n),L),0.,1.),36.);"+
+      "vec3 base=vec3(.078,.149,.196);vec3 c=base*(.7+.5*df)+uIce*fr*(.85+uGlow*.9)+uIce*sp*.6+uIce*uAcc*(.5+.5*uGlow)+uRim*uGlow*.15;"+
+      "float a=uOp*clamp(.58+.4*fr+uAcc*.3,0.,1.);gl_FragColor=vec4(c,a);}"});}
   /* v1.55 (Wasla, 21 Nov 2026, Tarek's live prompt): the particle-skin hand from Tarek's reference (pasted-mwq1e4eg.png). Every hand is 21 tracked landmarks;
      two hands = 42. The skin is ~2300 glowing points glued to the filtered, rigid-bone skeleton (bones, palm slab, wrist), so it moves exactly with the
      tracked points; 21 brighter dots per hand mark the landmarks themselves. Slots 0-1 are Tarek's camera hands, slots 2-3 are Hamza's two hands (same rig,
@@ -41,6 +38,7 @@
   /* v1.56 (Wasla, 21 Nov 2026, Tarek: more realism, shaders, every finger moving, all our colours as a gradient, thin moving beams): the skin colour is the stage gradient
      cobalt #3A6FB0 -> cyan #5EE1FF -> ice #B4DDFF -> pale #E6F6FF, scrolling along each finger with time, with an amber #FFB454 spark at the fingertips only while a hand is in contact
      or pinching. ?gloveTint=ember keeps the old ember reference tint. */
+  var BNG_PART=/[?&]gloveSkin=particles/.test(location.search);   // v2: the particle skin is off by default (sleek glass silhouette); ?gloveSkin=particles brings it back
   var BNG_EMB=/[?&]gloveTint=ember/.test(location.search);
   var BNG_TINT=BNG_EMB?{a:[.95,.42,.14],b:[1,.7,.32],c:[1,.9,.72]}:{a:[.369,.882,1],b:[.706,.867,1],c:[.9,.965,1]};
   var BNG_COB=[.227,.435,.69],BNG_AMB=[1,.706,.33];
@@ -152,10 +150,10 @@
     var mk=function(g,m,ro){var o=new THREE.Mesh(g,m);o.frustumCulled=false;o.renderOrder=ro||1000;root.add(o);return o;};
     var hands=[0,1,2,3].map(function(){
       var grp=new THREE.Group();grp.visible=false;root.add(grp);
-      var matB=bngMat(),matT=bngMat(),matP=bngMat(),mm=function(g,m){var o=new THREE.Mesh(g,m);o.frustumCulled=false;o.renderOrder=1000;grp.add(o);return o;};
-      var S={grp:grp,matB:matB,matT:matT,matP:matP,on:0,active:false,t:0,ts:0,lm:null,kz:0,Lp:0,p:null,c:null,pin:false,pa:0,contact:0,
+      var matB=bngMat(),matT=bngMat(),matP=bngMat(),matJ=bngMat(),mm=function(g,m){var o=new THREE.Mesh(g,m);o.frustumCulled=false;o.renderOrder=1000;grp.add(o);return o;};
+      matJ.uniforms.uAcc.value=1;matT.uniforms.uAcc.value=1;var S={grp:grp,matB:matB,matT:matT,matP:matP,matJ:matJ,on:0,active:false,t:0,ts:0,lm:null,kz:0,Lp:0,p:null,c:null,pin:false,pa:0,contact:0,
         f:[],bones:BNG_DRAW.map(function(d){return mm(new THREE.CylinderGeometry(d[3],d[2],1,12,1,false),matB);}),
-        joints:BNG_JOINTS.map(function(){return mm(new THREE.SphereGeometry(1,14,10),matB);}),
+        joints:BNG_JOINTS.map(function(){return mm(new THREE.SphereGeometry(1,14,10),matJ);}),
         tips:BNG_TIPS.map(function(){return mm(new THREE.SphereGeometry(.066,14,10),matT);}),
         wrist:mm(new THREE.SphereGeometry(1,16,12),matP),tn:{c:null,t:0,done:false}};
       for(var j=0;j<21;j++)S.f.push([{},{},{}]);
@@ -192,13 +190,84 @@
       var ddx=p[j][0]-hp[0],ddy=p[j][1]-hp[1],ddz=p[j][2]-hp[2],dd=Math.sqrt(ddx*ddx+ddy*ddy+ddz*ddz);if(dd<dz){var ks=(dd/dz)*(dd/dz);p[j]=[hp[0]+ddx*ks,hp[1]+ddy*ks,hp[2]+ddz*ks];}S.hold[j]=p[j].slice();}}
     var Lp=Math.sqrt(Math.pow(p[9][0]-p[0][0],2)+Math.pow(p[9][1]-p[0][1],2)+Math.pow(p[9][2]-p[0][2],2));if(Lp<6)return;
     S.Lp=S.Lp?S.Lp+(Lp-S.Lp)*.2:Lp;
-    // rigid bones: each child sits at parent + (filtered direction) * (anatomical length * palm). Fingers hinge at the knuckles and never stretch.
-    var c=[p[0].slice()];
-    BNG_BONES.forEach(function(b){var a=c[b[0]],q=p[b[1]],pp=p[b[0]],dx=q[0]-pp[0],dy=q[1]-pp[1],dz=q[2]-pp[2],l=Math.sqrt(dx*dx+dy*dy+dz*dz)||1,L=BNG_LEN[b[1]]*S.Lp/l;
-      c[b[1]]=[a[0]+dx*L,a[1]+dy*L,a[2]+dz*L];});
+    // v2 (Banna, 25 Nov 2026, Tarek: fingers twisting, collapsing, inverting, stretching): anatomical solve. Bone lengths locked, MCP/PIP/DIP flexion and splay clamped,
+    // collapsed or degenerate bones fall back to the rest pose, then a quaternion SLERP on every bone direction. See bngSolve.
+    var c=bngSolve(S,p,dt);
     S.c=c;
-    var tp=Math.hypot(c[4][0]-c[8][0],c[4][1]-c[8][1],c[4][2]-c[8][2])/S.Lp;   // pinch: engage under .28, release over .38 (scale-free, palm lengths)
-    S.pin=S.pin?tp<.38:tp<.28;S.pa=Math.max(0,Math.min(1,1-(tp-.28)/.32));}
+    // pinch: thumb tip (4) to index tip (8) over palm length (scale-free). Engage under .30 for 3 steady samples, release over .46 for 2 (hysteresis in distance AND time): no false clicks.
+    var tp=Math.hypot(c[4][0]-c[8][0],c[4][1]-c[8][1],c[4][2]-c[8][2])/S.Lp;S.tp=tp;
+    if(!S.pin){S.pc=tp<.30?(S.pc||0)+1:0;if(S.pc>=3){S.pin=true;S.pr=0;}}
+    else{S.pr=tp>.46?(S.pr||0)+1:0;if(S.pr>=2){S.pin=false;S.pc=0;}}
+    S.pa=Math.max(0,Math.min(1,1-(tp-.30)/.30));}
+  /* ---- v2 anatomical hand solver ----
+     Limits in degrees (typical adult ranges, ASSUMED, no measured subject): flexion toward the palm, hyperextension, splay (side to side). Tune here only. */
+  var BNG_D=Math.PI/180;
+  // [flexMax, extMax (backward), splayMax]; the hinge joints (PIP, DIP) get almost no splay
+  var BNG_LIM={MCP:[95*BNG_D,20*BNG_D,26*BNG_D],PIP:[112*BNG_D,2*BNG_D,5*BNG_D],DIP:[85*BNG_D,6*BNG_D,5*BNG_D],T2:[62*BNG_D,10*BNG_D,28*BNG_D],T3:[78*BNG_D,8*BNG_D,8*BNG_D],T4:[82*BNG_D,10*BNG_D,8*BNG_D]};
+  // finger chains: [palm bone child, proximal, middle, distal] and the limit key for each phalanx
+  var BNG_CHAIN=[[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]],BNG_CK=['MCP','PIP','DIP'];
+  // rest pose (calibration): curl of each phalanx in a relaxed open hand, used when a bone collapses or tracking is lost. Radians.
+  var BNG_REST=[6*BNG_D,8*BNG_D,5*BNG_D];
+  function bngUnit(d){var l=Math.sqrt(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]);if(!(l>1e-9))return null;return [d[0]/l,d[1]/l,d[2]/l];}
+  function bngDot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+  function bngCross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+  // clamp a child direction against its parent direction inside the hinge frame (parent axis, flex axis f toward the palm, splay axis u). Returns a unit vector.
+  function bngClampDir(dc,dp,f,lim,collapsed,restFlex){
+    var fo=bngCross(bngCross(dp,f),dp);fo=bngUnit(fo)||f;var u=bngCross(dp,fo);
+    var a=bngDot(dc,dp),fl=bngDot(dc,fo),sp=bngDot(dc,u);
+    var flex=Math.atan2(fl,a);   // signed flexion in the hinge plane, toward the palm positive, may pass 90 degrees
+    var spl=Math.atan2(sp,Math.sqrt(a*a+fl*fl)+1e-6);   // splay out of that plane
+    if(collapsed){flex=restFlex;spl=0;}
+    flex=Math.max(-lim[1],Math.min(lim[0],flex));spl=Math.max(-lim[2],Math.min(lim[2],spl));
+    var cf=Math.cos(flex),sf=Math.sin(flex),cs=Math.cos(spl),ss=Math.sin(spl);
+    var o=[dp[0]*cf*cs+fo[0]*sf*cs+u[0]*ss,dp[1]*cf*cs+fo[1]*sf*cs+u[1]*ss,dp[2]*cf*cs+fo[2]*sf*cs+u[2]*ss];
+    return bngUnit(o)||dp;}
+  // cone clamp for the thumb joints that have no palm-sided hinge: the angle to the parent may not exceed max, so it can never fold backward onto itself
+  function bngConeDir(dc,dp,max){var a=Math.acos(Math.max(-1,Math.min(1,bngDot(dc,dp))));if(a<=max)return dc;
+    var perp=bngUnit([dc[0]-dp[0]*bngDot(dc,dp),dc[1]-dp[1]*bngDot(dc,dp),dc[2]-dp[2]*bngDot(dc,dp)]);if(!perp)return dp;var c1=Math.cos(max),s1=Math.sin(max);
+    return [dp[0]*c1+perp[0]*s1,dp[1]*c1+perp[1]*s1,dp[2]*c1+perp[2]*s1];}
+  function bngSolve(S,p,dt){
+    var L=S.Lp,c=new Array(21),dir=new Array(21),j,k;
+    c[0]=[p[0][0],p[0][1],p[0][2]];
+    function rawDir(pa,ch){return bngUnit([p[ch][0]-p[pa][0],p[ch][1]-p[pa][1],p[ch][2]-p[pa][2]]);}
+    function chk(pa,ch){var dx=p[ch][0]-p[pa][0],dy=p[ch][1]-p[pa][1],dz=p[ch][2]-p[pa][2];return Math.sqrt(dx*dx+dy*dy+dz*dz)<.3*BNG_LEN[ch]*L;}   // a bone seen at under 30% of its true length has collapsed (pointing at the camera / occluded)
+    // 1) palm bones from the wrist: direction from the tracker, length locked. These form the rigid palm.
+    var rest0=S.rd||(S.rd={});   // rest-pose palm directions, captured from the first good open-hand sample and reused
+    [1,5,9,13,17].forEach(function(ch){var d=rawDir(0,ch);if(!d||chk(0,ch))d=rest0[ch]||d||[0,-1,0];
+      if(!rest0[ch]&&d&&S.pa<.2)rest0[ch]=d.slice();dir[ch]=d;});
+    // slerp helper below needs the previous directions
+    var prev=S.dq||(S.dq={});
+    function smooth(ch,d){var q=new THREE.Quaternion().setFromUnitVectors(BNG.Y,new THREE.Vector3(d[0],d[1],d[2]));var o=prev[ch];
+      if(!o||S.fresh){prev[ch]=q;return d;}
+      var sp=Math.min(1,o.angleTo(q)/.35),al=1-Math.exp(-dt*(S.hz?60:(14+34*sp)));   // still hand: strong smoothing; fast hand: follows at once (no lag)
+      var an=o.angleTo(q);if(an*al>.7*dt/.033)al=.7*dt/.033/an;   // outlier guard: no bone turns more than ~40 degrees per frame
+      o.slerp(q,al);var v=new THREE.Vector3(0,1,0).applyQuaternion(o);return [v.x,v.y,v.z];}
+    [1,5,9,13,17].forEach(function(ch){var d=smooth(ch,dir[ch]);dir[ch]=d;var l=BNG_LEN[ch]*L;c[ch]=[c[0][0]+d[0]*l,c[0][1]+d[1]*l,c[0][2]+d[2]*l];});
+    // palm frame: normal from the rebuilt knuckles, sign fixed by which side the fingers curl toward (majority of PIP flexion), hysteresis on the sign
+    var e1=[c[5][0]-c[0][0],c[5][1]-c[0][1],c[5][2]-c[0][2]],e2=[c[17][0]-c[0][0],c[17][1]-c[0][1],c[17][2]-c[0][2]],nrm=bngUnit(bngCross(e1,e2))||[0,0,1];
+    // curl sense: rotation of each finger's bones about the palm's lateral axis w (index side to little-finger side). Fingers curl toward the palm, so whichever way the majority rotates is the palm side.
+    var wl=bngUnit([e2[0]-e1[0],e2[1]-e1[1],e2[2]-e1[2]])||[1,0,0],vote=0;
+    BNG_CHAIN.forEach(function(ch){for(var q=0;q<3;q++){var d1=q?rawDir(ch[q-1],ch[q]):rawDir(0,ch[0]),d2=rawDir(ch[q],ch[q+1]);if(d1&&d2)vote-=bngDot(bngCross(d1,d2),wl);}});
+    if(S.fs==null)S.fs=1;if(Math.abs(vote)>.35)S.fs=vote>0?1:-1;
+    var f=[nrm[0]*S.fs,nrm[1]*S.fs,nrm[2]*S.fs];
+    // 2) fingers: MCP (relative to the metacarpal 0->knuckle), PIP, DIP. Each bone: raw direction, clamp, smooth, place at locked length.
+    BNG_CHAIN.forEach(function(ch){
+      for(k=1;k<4;k++){var ch0=ch[k-1],cc=ch[k],dp=dir[ch0],dr=rawDir(ch0,cc),col=!dr||chk(ch0,cc);
+        var lim=BNG_LIM[BNG_CK[k-1]],rf=BNG_REST[k-1];
+        var fb=bngUnit(bngCross(dp,wl)),fh=fb?[fb[0]*S.fs,fb[1]*S.fs,fb[2]*S.fs]:f;   // hinge axis = the knuckle line, so flexion past 90 degrees keeps its sense
+        var d=bngClampDir(dr||dp,dp,fh,lim,col,rf);
+        // a joint can never exceed what the parent allows in total: DIP follows PIP (about 2/3 coupling) when the tracker is unsure
+        d=smooth(cc,d);
+        // clamp AFTER smoothing too, so the SLERP can never leave the anatomical range
+        d=bngClampDir(d,dp,fh,lim,false,rf);dir[cc]=d;var l=BNG_LEN[cc]*L,pc=c[ch0];c[cc]=[pc[0]+d[0]*l,pc[1]+d[1]*l,pc[2]+d[2]*l];}});
+    // 3) thumb: CMC 0->1 is free inside the palm cone; 1->2, 2->3, 3->4 hinge with flexion limits and a cone clamp so it never folds backward
+    var th=[1,2,3,4],tl=[null,BNG_LIM.T2,BNG_LIM.T3,BNG_LIM.T4];
+    for(k=1;k<4;k++){var a0=th[k-1],a1=th[k],dp2=dir[a0],dr2=rawDir(a0,a1),col2=!dr2||chk(a0,a1);
+      var d2=dr2||dp2;if(col2)d2=[dp2[0]*.98+f[0]*.1,dp2[1]*.98+f[1]*.1,dp2[2]*.98+f[2]*.1],d2=bngUnit(d2)||dp2;
+      d2=bngClampDir(d2,dp2,f,tl[k],false,0);d2=bngConeDir(d2,dp2,tl[k][0]);d2=smooth(a1,d2);d2=bngConeDir(d2,dp2,tl[k][0]);dir[a1]=d2;
+      var l2=BNG_LEN[a1]*L,pc2=c[a0];c[a1]=[pc2[0]+d2[0]*l2,pc2[1]+d2[1]*l2,pc2[2]+d2[2]*l2];}
+    S.fresh=false;
+    return c;}
   function bngDraw(S,dt){
     var B=BNG,c=S.c,V=S.V,W=innerWidth,H=innerHeight,D=(bokeh&&bokeh.uniforms&&bokeh.uniforms.focus.value>3)?Math.min(60,bokeh.uniforms.focus.value):10,u=2*D*Math.tan(camera.fov*Math.PI/360)/H,L=S.Lp*u,j,k;
     for(j=0;j<21;j++)V[j].set((c[j][0]-W/2)*u,-(c[j][1]-H/2)*u,-D+c[j][2]*u);
@@ -237,16 +306,16 @@
     S.ring.position.copy(mid);S.ring.scale.setScalar(Math.max(.05*L*visualScale,(gap*.5+.1*L*(1-S.pa))*visualScale));S.ring.material.opacity=S.on*S.pa*(S.pin?1:.55);
     S.spark.position.copy(mid);S.spark.scale.setScalar(.06*L*(1+S.pa)*visualScale);S.spark.material.opacity=S.on*(S.pin?.95:0);
     try{if(typeof grabTethers==="function"&&BNG)grabTethers(S,V,BNG.hands.indexOf(S));}catch(_){}   // grab: amber tethers from the fingertips to the held agent
-    var uo=S.on*.93;S.matB.uniforms.uOp.value=uo;S.matT.uniforms.uOp.value=uo;S.matP.uniforms.uOp.value=uo;if(!RIGD)try{bngSkin(S,V,L*visualScale,nrm,performance.now()/1000,H/(2*Math.tan(camera.fov*Math.PI/360))*Math.min(2,window.devicePixelRatio||1));}catch(_){}
-    var tmn=performance.now()/1000,kk=3/Math.max(.01,L*visualScale);[S.matB,S.matT,S.matP].forEach(function(m){m.uniforms.uTime.value=tmn;m.uniforms.uK.value=kk;});
-    S.matB.uniforms.uGlow.value=S.contact*.5;S.matP.uniforms.uGlow.value=S.contact*.85;S.matT.uniforms.uGlow.value=Math.min(1,Math.max(S.contact*.95,S.pa));}
+    var uo=S.on*.93;S.matB.uniforms.uOp.value=uo;S.matT.uniforms.uOp.value=uo;S.matP.uniforms.uOp.value=uo;S.matJ.uniforms.uOp.value=uo;if(S.sk)S.sk.pts.visible=S.sk.jpts.visible=S.sk.hpts.visible=S.sk.bls.visible=S.sk.dpts.visible=BNG_PART;if(!RIGD&&BNG_PART)try{bngSkin(S,V,L*visualScale,nrm,performance.now()/1000,H/(2*Math.tan(camera.fov*Math.PI/360))*Math.min(2,window.devicePixelRatio||1));}catch(_){}
+    var tmn=performance.now()/1000,kk=3/Math.max(.01,L*visualScale);[S.matB,S.matT,S.matP,S.matJ].forEach(function(m){m.uniforms.uTime.value=tmn;m.uniforms.uK.value=kk;});
+    S.matJ.uniforms.uGlow.value=S.contact*.5+S.pa*.4;S.matB.uniforms.uGlow.value=S.contact*.5;S.matP.uniforms.uGlow.value=S.contact*.85;S.matT.uniforms.uGlow.value=Math.min(1,Math.max(S.contact*.95,S.pa));}
   function bnGloveUpdate(hs,dt){
     var B=bngInit();if(!B)return null;
     if(!B.hid){B.hid=true;try{var cv=document.getElementById("crbgl");if(cv)cv.style.display="none";}catch(_){}}
     if(GEL)GEL.forEach(function(E){E.d.style.display="none";});
     var touch=null,push=[],now=performance.now(),any=false,cam=gloves&&gloves.toScreen;
     B.hands.slice(0,2).forEach(function(S,i){var h=hs&&hs[i],ok=!!(h&&h.landmarks&&h.landmarks.length>=21&&cam),sc=ok?(h.score!=null?h.score:(h.confidence!=null?h.confidence:1)):0;ok=ok&&sc>=.5;
-      if(ok){if(!S.active||now-S.t>350){S.f.forEach(function(F){F.forEach(function(a){a.xh=null;});});S.lm=null;S.hold=null;S.kz=0;S.Lp=0;S.ts=now-33;}
+      if(ok){if(!S.active||now-S.t>350){S.f.forEach(function(F){F.forEach(function(a){a.xh=null;});});S.lm=null;S.hold=null;S.kz=0;S.Lp=0;S.ts=now-33;S.fresh=true;S.dq={};S.pin=false;S.pc=0;S.pr=0;S.hz=false;}
         if(h.landmarks!==S.lm){S.lm=h.landmarks;S.handLabel=h.handed;try{bngSample(S,h,now);}catch(e){}}S.active=true;S.t=now;S.on=Math.min(1,S.on+dt/.2);}
       else{S.active=false;S.on=Math.max(0,S.on-dt/.2);}   // confidence lost: fade out over 200 ms, never snap or freeze
       if(S.on<=0||!S.c){S.grp.visible=false;S.tn.c=null;S.contact+=(0-S.contact)*Math.min(1,dt*8);return;}
@@ -272,8 +341,8 @@
   function bnHamzaUpdate(list,dt){
     var B=bngInit();if(!B)return false;var now=performance.now(),vis=false;
     [2,3].forEach(function(si,i){var S=B.hands[si],h=list&&list[i],ok=!!(h&&h.landmarks&&h.landmarks.length>=21);
-      if(ok){if(!S.active||now-S.t>350){S.f.forEach(function(F){F.forEach(function(a){a.xh=null;});});S.lm=null;S.hold=null;S.kz=0;S.Lp=0;S.ts=now-33;}
-        if(h.landmarks!==S.lm){S.lm=h.landmarks;try{bngSample(S,h,now);}catch(e){}}S.active=true;S.t=now;S.on=Math.min(1,S.on+dt/.25);}
+      if(ok){if(!S.active||now-S.t>350){S.f.forEach(function(F){F.forEach(function(a){a.xh=null;});});S.lm=null;S.hold=null;S.kz=0;S.Lp=0;S.ts=now-33;S.fresh=true;S.dq={};S.pin=false;S.pc=0;S.pr=0;}
+        if(h.landmarks!==S.lm){S.lm=h.landmarks;S.hz=true;try{bngSample(S,h,now);}catch(e){}}S.active=true;S.t=now;S.on=Math.min(1,S.on+dt/.25);}
       else{S.active=false;S.on=Math.max(0,S.on-dt/.35);}
       if(S.on<=0||!S.c){S.grp.visible=false;return;}
       vis=true;S.grp.visible=true;S.contact+=((h&&h.contact?1:0)-S.contact)*Math.min(1,dt*10);try{bngDraw(S,dt);}catch(e){S.grp.visible=false;}});

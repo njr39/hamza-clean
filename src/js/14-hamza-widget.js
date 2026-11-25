@@ -43,7 +43,9 @@
     HZRID[who+"|"+text]={id:id,at:at,t:Date.now()};if(who==="call")HZRID.call={id:id,at:at,t:Date.now()};
     var d=document.createElement("div");d.setAttribute("data-id",id);d.setAttribute("data-at",at);
     if(who==="call"){d.className="callmark";d.textContent=text;}
-    else{d.className="ln "+(who==="you"?"you":"hamza");d.innerHTML="<b>"+(who==="you"?L("YOU","إنت"):L("HAMZA","همزة"))+"</b><time>"+hzClock(at)+"</time><span></span>";d.querySelector("span").textContent=text;}
+    else{d.className="ln "+(who==="you"?"you":"hamza");d.innerHTML="<b>"+(who==="you"?L("YOU","إنت"):L("HAMZA","همزة"))+"</b><time>"+hzClock(at)+"</time><span></span>";d.querySelector("span").textContent=text;
+      // glass v2: the feed shows words only. Paths, hashes, ids and JSON move into "View System Receipt".
+      try{var g2s=wsSplitTech(text);if(g2s.tech){d.querySelector("span").textContent=g2s.clean;var g2d=document.createElement("details");g2d.className="wslog g2rc";var g2m=document.createElement("summary");g2m.textContent=L("View System Receipt","شوف إيصال النظام");var g2p=document.createElement("pre");g2p.textContent=g2s.tech.slice(0,4000);g2d.append(g2m,g2p);d.append(g2d);}}catch(_){}}
     if(o.hist){var ms=Date.parse(at),before=null;for(var i=0;i<t.children.length;i++){var c=t.children[i],ca=c.getAttribute("data-at");if(ca&&Date.parse(ca)>ms){before=c;break;}}
       if(!before&&hzTent&&hzTent.parentNode===t)before=hzTent;if(before)t.insertBefore(d,before);else t.append(d);}
     else t.append(d);
@@ -130,7 +132,7 @@
   function stageShow(p){p=p||{};var act=String(p.action||""),code=findCode(p.agent);try{orbBump("move",2800,act.replace(/_/g," "));}catch(_){}
     if(act==="set_scene"||act==="scene"||act==="switch_scene"||p.scene)return (window.HamzaScene&&HamzaScene.say)?HamzaScene.say(p.scene||p.id||p.name||p.target||p.item):"The scene switcher is not loaded.";   // v1.47
     if(act==="usage_card"||act==="usage")return window.__hamza.usageCard(p);
-    if(act==="env_ui"||act==="world_card")return wsecVoice(p);   // v1.51 (Wasla): voice reach for the world cards
+    if(act==="env_ui"||act==="world_card"){var wsbmR=window.__hamza&&window.__hamza.wsbmVoice?window.__hamza.wsbmVoice(p):null;if(wsbmR)return wsbmR;var wsbdR=window.__hamza&&window.__hamza.wsbdVoice?window.__hamza.wsbdVoice(p):null;if(wsbdR)return wsbdR;return wsecVoice(p);}   // v1.51 (Wasla): voice reach for the world cards
     if(act==="focus_agent"){if(!code)return "No agent called "+p.agent;focus(code);hzHand(code,"showing "+nodes[code].agent.name);return "Showing "+nodes[code].agent.name+" on the stage.";}
     if(act==="close"){closeCard();goFree();$("dock").classList.add("off");try{mwFsClose();}catch(_){}try{Object.keys(HQ.st).forEach(function(k){hqClose(k);});}catch(_){}hzHand(null,"");return "Closed. The stage is clear.";}
     if(act==="widget"||act==="panel")return hamzaWidget(p.widget||p.panel,p.op,p.item);

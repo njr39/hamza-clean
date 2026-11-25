@@ -32,12 +32,9 @@
       if(AC.state==="suspended"){try{AC.resume();}catch(e){}}
       if(AC.state!=="running")return;                     // browsers keep sound off until the first tap or key
       played=true;$("jysnd").classList.remove("on");try{$("wsxmute")&&$("wsxmute").classList.remove("await");}catch(_){}
-      var left=Math.max(.6,(DUR-(performance.now()-t0))/1000),t=AC.currentTime,o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain();
-      o.type="sine";o2.type="triangle";o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(220,t+left);o2.frequency.setValueAtTime(165,t);o2.frequency.exponentialRampToValueAtTime(330,t+left);
-      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+Math.min(1.2,left*.4));g.gain.exponentialRampToValueAtTime(.0001,t+left+.5);
-      o.connect(g);o2.connect(g);g.connect(master);o.start(t);o2.start(t);o.stop(t+left+.6);o2.stop(t+left+.6);
-      for(var i=1;i<left;i++)tone(440*Math.pow(2,[0,3,7,10,12][i%5]/12),t+i-.5,.5,"sine",.045);
-      tone(880,t+left-.15,.9,"sine",.09);tone(1320,t+left-.05,1.1,"sine",.06);
+      var left=Math.max(.6,(DUR-(performance.now()-t0))/1000),t=AC.currentTime,x0=0;try{rfWhoosh(Math.min(1.2,left));}catch(_){}
+      
+      try{rfWhoosh(.8);}catch(_){}
     }
     function wake(){sound();}
     ["pointerdown","keydown","touchstart"].forEach(function(ev){window.addEventListener(ev,wake,true);});
@@ -131,8 +128,8 @@
     if(!JYF.pad){var g=AC.createGain();g.gain.value=.0001;g.connect(master);JYF.pad={g:g,o:[0,1,2].map(function(i){var o=AC.createOscillator();o.type=i?"sine":"triangle";o.frequency.value=freqs[i]||110;o.connect(g);o.start();return o;})};}
     JYF.pad.o.forEach(function(o,i){if(freqs[i])o.frequency.setTargetAtTime(freqs[i],t,.9);});JYF.pad.g.gain.setTargetAtTime(Math.max(.0001,vol),t,vol>.001?1.1:.35);}
   function jyPadStop(){if(!JYF.pad)return;var p=JYF.pad;JYF.pad=null;try{p.g.gain.setTargetAtTime(.0001,AC.currentTime,.25);setTimeout(function(){p.o.forEach(function(o){try{o.stop();}catch(e){}});try{p.g.disconnect();}catch(e){}},1200);}catch(e){}}
-  function jyTick(f,v){if(jySnd())try{tone(f,AC.currentTime,.32,"sine",v||.04);}catch(e){}}
-  function jySign(){if(!jySnd())return;var t=AC.currentTime;try{tone(196,t,1.1,"triangle",.05);tone(293.7,t+.28,1.1,"sine",.045);tone(392,t+.6,1.6,"sine",.05);}catch(e){}}
+  function jyTick(f,v){if(jySnd())try{rfTick();}catch(e){}}   // v2: refined tick, no pitched sine
+  function jySign(){if(!jySnd())return;try{rfClick(.8);rfWhoosh(.6);}catch(e){}}   // v2: glass click and soft whoosh, no chord
   // the stage behind the story
   function jyHome(){if(!GL_OK)return;Object.keys(nodes).forEach(function(k){var n=nodes[k];if(!n.group)return;if(!n.jyHome)n.jyHome=n.group.position.clone();n.jyGoal=n.jyHome.clone();if(n.wire)n.wire.visible=true;});
     try{Object.keys(nodes).forEach(function(k){setState(k,"idle");});}catch(e){}}

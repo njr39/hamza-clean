@@ -1,0 +1,43 @@
+{
+  "orchestrator": "KR",
+  "orchestrator_note": "HAMZA Film Studio: pick a capture frame, choose and open an asset, light and grade it, record a pitch take. The recording itself runs in the reference app; here it is a simulated stage. Nothing is sent or published automatically.",
+  "source": "knowledge/library/enviroments-live-references/HAMZA-Film-Studio-v6/README.md",
+  "steps": [
+    {
+      "title": "Choose the capture frame",
+      "detail": "Pick the frame before each take, then open the camera or try with touch.",
+      "agent": "Wasla (WS)",
+      "code": "WS"
+    },
+    {
+      "title": "Pick the asset",
+      "detail": "35mm camera, HAMZA sphere, pavilion, stage rig or product showcase.",
+      "agent": "Mansy (MN)",
+      "code": "MN"
+    },
+    {
+      "title": "Grab and open it",
+      "detail": "Pinch a part, hold an open palm to separate, reassemble on demand.",
+      "agent": "Banna (BN)",
+      "code": "BN"
+    },
+    {
+      "title": "Light and grade",
+      "detail": "Six optical presets, four rigs and the film grade, recoloured to our ice palette.",
+      "agent": "Haraka (HR)",
+      "code": "HR"
+    },
+    {
+      "title": "Record the pitch",
+      "detail": "Record, stop, download the MP4. Runs in the reference app, not tested here.",
+      "agent": "Musa (MU)",
+      "code": "MU"
+    },
+    {
+      "title": "Review the take",
+      "detail": "Grandy audits the take. Only Tarek approves it.",
+      "agent": "Grandy (GD)",
+      "code": "GD"
+    }
+  ]
+}

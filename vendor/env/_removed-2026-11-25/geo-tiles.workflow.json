@@ -1,0 +1,6 @@
+{"steps":[
+{"title":"Locate","detail":"Pick the place on the globe the brief is about.","agent":"KR"},
+{"title":"Survey","detail":"Tiles refine as the camera nears; gather the ground facts.","agent":"ST"},
+{"title":"Frame","detail":"Choose the view and the light: day edge, terminator or night.","agent":"DR"},
+{"title":"Review","detail":"Check the framing against the brief.","agent":"QA"}
+]}

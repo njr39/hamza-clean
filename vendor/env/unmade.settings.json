@@ -24,7 +24,7 @@
       "id": "ribbonGlow",
       "type": "number",
       "label": "Ribbon glow",
-      "default": 0.55,
+      "default": 0.8,
       "min": 0,
       "max": 1.5,
       "step": 0.05

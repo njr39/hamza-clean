@@ -32,6 +32,12 @@
   function wsSplitTech(s,rc){var tech=[],clean=String(s||"");
     clean=clean.replace(/```(?:json|js|javascript|text|log)?\n[\s\S]*?```/g,function(b){tech.push(b.replace(/```[a-z]*\n?/g,"").trim());return "";});
     clean=clean.split("\n").filter(function(l){if(/^\s*at\s+\S+.*[(:]\d+/.test(l)||/^\s*(receipt|fingerprint|chain ?id|sha\d*|hash)\b[\s:=]/i.test(l)||/^\s*[\/~][\w.\-\/ ]{12,}\s*$/.test(l)||/^\s*[{\[]\s*"[\w-]+"\s*:/.test(l)){tech.push(l.trim());return false;}return true;}).join("\n").replace(/\n{3,}/g,"\n\n").trim();
+    // 25 Nov 2026 WS (glass v2): paths, hashes and chain ids inside a sentence also leave the feed and sit in the receipt
+    // 25 Nov 2026 WS (rebuild part 2): an inline JSON object or array of objects (up to two levels) leaves the sentence whole, never half stripped
+    clean=clean.replace(/\[?\s*\{\s*"[\w-]+"\s*:(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}\s*\]?/g,function(m){tech.push(m.trim());return " (details) ";});
+    clean=clean.replace(/(?:\/Users|\/private|\/var|\/tmp|\/Volumes|~)\/[^\s)\]"'`,;]+/g,function(m){tech.push("file: "+m);return "(file)";})
+      .replace(/\b(?:CH|RC|RCPT)-\d{6,}\b/g,function(m){tech.push("id: "+m);return "this task";})
+      .replace(/\b[0-9a-f]{16,}\b/gi,function(m){tech.push("hash: "+m);return "";}).replace(/[ \t]{2,}/g," ");
     if(rc)tech.push("receipt: "+rc);
     return {clean:clean||String(s||"").trim(),tech:tech.join("\n")};}
   function wsTrim(s){s=String(s||"");var k=s.search(/\n?[ \t>*#_-]*Earlier steps \(for context\)/i);if(k>=0)s=s.slice(0,k);return s.trim();}
@@ -192,13 +198,9 @@
     var hs=$("hstat");if(hs&&hs.parentNode===document.body)top.insertBefore(hs,tog);
     ["wsA","wsB","wsC","wsChat","wsD","wsKs","wsKt"].forEach(function(id){var x=$(id);if(x)x.remove();});}
   // v1.47 full screen toggle for Zone A: same behaviour as #full (09-sound.js), with the webkit prefix as a fallback; icon follows the real state
-  function wsxFullOn(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
-  function wsxFull(){var d=document,e=d.documentElement;try{
-    if(wsxFullOn()){(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d);}
-    else{var r=(e.requestFullscreen||e.webkitRequestFullscreen||function(){}).call(e);if(r&&r.catch)r.catch(function(){});}}catch(x){}
-    setTimeout(wsxFullSync,120);}
-  function wsxFullSync(){var f=$("wsxfull");if(!f)return;var on=wsxFullOn(),t=on?L("Exit full screen","اخرج من ملء الشاشة"):L("Full screen","ملء الشاشة");
-    f.classList.toggle("on",on);f.setAttribute("aria-pressed",on?"true":"false");if(f.title!==t){f.title=t;f.setAttribute("aria-label",t);}}
+  function wsxFullOn(){return wsfsOn();}
+  function wsxFull(){wsfsToggle();}
+  function wsxFullSync(){wsfsSync();}
   function wsOrbitSync(){var b=$("wsorbit");if(!b)return;var on=!!autoOrbit,t=on?L("Auto-orbit on","الدوران التلقائي شغال"):L("Auto-orbit off","الدوران التلقائي مقفول");
     b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");b.setAttribute("aria-label",t);b.title=t;}
   function wsEnvMenuPlace(){var menu=$("wsenvmenu"),trigger=$("wsenvtoggle");if(!menu||!trigger||!WSH.envOpen)return;
@@ -367,7 +369,7 @@
       else{var bad=m.how==="blocked",ob=wsEl("div","wsd"+(bad?" bad":""));
         ob.append(wsEl("em",null,(bad?L("BLOCKED","واقف"):m.how==="ask"?L("ASKED YOU","سألك"):wsName(code).toUpperCase())+(when?"  ·  "+when:"")));
         var full=wsTrim(m.t),od=wsEl("div","md"),sp=wsSplitTech(full,m.rc);od.innerHTML=hqMd(sp.clean.slice(0,1400));ob.append(od);
-        if(sp.tech){var dt=wsEl("details","wslog"),sm=wsEl("summary",null,L("System Log","سجل النظام")),pr=wsEl("pre",null,sp.tech.slice(0,4000));dt.append(sm,pr);ob.append(dt);}   // 25 Nov 2026 BN: raw JSON, paths, stack traces and receipt ids sit in a collapsed drawer
+        if(sp.tech){var dt=wsEl("details","wslog"),sm=wsEl("summary",null,L("View System Receipt","شوف إيصال النظام")),pr=wsEl("pre",null,sp.tech.slice(0,4000));dt.append(sm,pr);ob.append(dt);}   // 25 Nov 2026 BN: raw JSON, paths, stack traces and receipt ids sit in a collapsed drawer
         (function(txt){var cp=wsEl("button","wscopy",L("Copy","نسخ"));cp.type="button";cp.title=L("Copy this reply","انسخ الرد");cp.onclick=function(ev){ev.stopPropagation();var done=function(){cp.textContent=L("Copied","اتنسخ");setTimeout(function(){cp.textContent=L("Copy","نسخ");},1400);};
           try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){wsCopyFb(txt);done();});return;}}catch(_){}wsCopyFb(txt);done();};ob.append(cp);})(full);
         if(full.length>1400&&ix===hvis.length-1){var fb2=wsEl("button","wslk",L("Open the full output","افتح الناتج كله"));fb2.type="button";fb2.onclick=function(){var fl=(WSH.ag[code]&&WSH.ag[code].files)||[],pick=null,i;
@@ -380,15 +382,21 @@
     var qtxt=q?String((it.q&&(it.q.full||it.q.question))||g.question||a.q||""):(st==="asking"?a.q:"");
     if(qtxt){var qb=wsEl("div","wsd ask");qb.append(wsEl("em",null,L("ASKS YOU","بيسألك")));var qd=wsEl("div","md");qd.innerHTML=hqMd(wsTrim(qtxt).slice(0,1800));qb.append(qd);cb.append(qb);}
     else if(st==="working"&&a.peek){var pb=wsEl("div","wsd peek");pb.append(wsEl("em",null,L("NOW","دلوقتي")),wsEl("p",null,String(a.peek).slice(0,400)));cb.append(pb);}
-    if(a.receipt){var sl=wsEl("details","wssyslog");sl.append(wsEl("summary",null,L("System Log","سجل النظام")),wsEl("p","wsrc",L("Receipt ","إيصال ")+a.receipt));cb.append(sl);}
+    if(a.receipt){var sl=wsEl("details","wssyslog");sl.append(wsEl("summary",null,L("View System Receipt","شوف إيصال النظام")),wsEl("p","wsrc",L("Receipt ","إيصال ")+a.receipt));cb.append(sl);}
     if(a.files.length){var fr=wsEl("div","wsfiles");
       a.files.slice(-4).forEach(function(p){var nm=String(p).split("/").pop(),fb=wsEl("button","wschip",nm);fb.type="button";fb.title=p;fb.onclick=function(){wsOpenFile({name:nm,path:p});};fr.append(fb);});cb.append(fr);}
     // an approval that waits on this agent's work: decided here, by Tarek's own click only
-    if(it&&!q){var dr=wsEl("div","wsdec");dr.append(wsEl("em",null,busy?(busy==="approve"?L("APPROVE SENT. WAITING FOR THE BRAIN.","الموافقة اتبعتت. مستني الـ brain."):L("SEND BACK SENT. WAITING FOR THE BRAIN.","الترجيع اتبعت. مستني الـ brain.")):L("WAITING FOR YOUR APPROVAL","مستني موافقتك")));
-      // v1.51 single approval pipeline (Banna): this drawer no longer carries Approve / Send back. It points to the one unified review card, where Tarek's own click decides.
-      if(!busy){var r1=wsEl("button","wsbtn",L("Open the review card","افتح كارت المراجعة")),rw=wsEl("div","row");r1.type="button";
-        r1.onclick=function(){try{rvOpen(it.chainId);}catch(e){}};
-        rw.append(r1);dr.append(rw);}cb.append(dr);}
+    if(it&&!q){var dr=wsEl("div","wsdec g2h");   // glass v2: the handoff is an elevated slab: Sender to Receiver, one sentence, recessed Approve and Details
+      var hs1=String(wsSplitTech(a.out||a.task||"").clean||"").replace(/\s+/g," ").trim().split(/(?<=[.!?؟])\s/)[0]||"";hs1=hs1.slice(0,140);
+      var hh=wsEl("div","g2h-route");hh.append(wsEl("span","g2h-from",wsName(code)),wsEl("i","g2h-arrow","\u2192"),wsEl("span","g2h-to",L("Tarek","طارق")));dr.append(hh);
+      dr.append(wsEl("p","g2h-sum",hs1||L("Ready for your review.","جاهز لمراجعتك.")));
+      dr.append(wsEl("em",null,busy?(busy==="approve"?L("APPROVE SENT. WAITING FOR THE BRAIN.","الموافقة اتبعتت. مستني الـ brain."):L("SEND BACK SENT. WAITING FOR THE BRAIN.","الترجيع اتبعت. مستني الـ brain.")):L("WAITING FOR YOUR APPROVAL","مستني موافقتك")));
+      // single approval pipeline (v1.51): Approve opens the one review card for the exact revision; Tarek's own click there decides. A pinch never fires it (WSX_DECIDE).
+      if(!busy){var rw=wsEl("div","row g2h-row"),b1=wsEl("button","wsbtn g2h-details",L("Details","التفاصيل")),b2=wsEl("button","wsbtn g2h-approve",L("Approve","وافق"));b1.type=b2.type="button";
+        b1.onclick=function(){var d0=cb.querySelector("details.wslog,details.wssyslog");if(d0){d0.open=true;d0.scrollIntoView({block:"nearest",behavior:"smooth"});}else{try{rvOpen(it.chainId);}catch(e){}}};
+        b2.title=L("Opens the review card for this exact version. Your own click there approves.","بيفتح كارت المراجعة للنسخة دي. موافقتك بضغطتك إنت هناك.");
+        b2.onclick=function(){try{rvOpen(it.chainId);}catch(e){}};
+        rw.append(b1,b2);dr.append(rw);}cb.append(dr);}
     if(!cb.firstChild)cb.append(wsEl("p","wsempty",L("Nothing from ","مفيش حاجة من ")+wsName(code)+L(" on this screen yet. Write below to start."," على الشاشة دي لسه. اكتب تحت عشان تبدأ.")));
     cb.scrollTop=cb.scrollHeight;}
   function wsChatSend(ev){ev.preventDefault();var code=WSH.open,box=$("wsChat");if(!code||!box)return;var inp=box.querySelector(".wscf textarea"),t=inp.value.trim();if(!t&&!WSV.pend["agent:"+code])return;
@@ -620,7 +628,7 @@
      3. Mentions: an @name anywhere in the prompt tasks that agent, not only at the start. Inside the text only an exact code or an
         exact name counts, so an Instagram handle or an e-mail address in a brief is left alone and stays in the task text. */
   var WSX={cv:null,g:null,w:0,h:0,pts:[],rip:[],raf:0,p:false,cool:0,dx:0,dy:0,dragAt:0,cam:null};
-  var WSX_DECIDE="#wsB .ac button,#wsChat .wsdec .wsbtn:not(:first-child),#wsChat .wscf .go,#approve,#sendback";
+  var WSX_DECIDE="#wsChat .g2h-approve,#wsB .ac button,#wsChat .wsdec .wsbtn:not(:first-child),#wsChat .wscf .go,#approve,#sendback";
   function wsxDecideEl(el){try{return !!(el&&el.closest&&el.closest(WSX_DECIDE));}catch(e){return false;}}
   function wsxScroller(el){var root=el&&el.closest?el.closest(".wsz,.mw,#refs,#acard,#wsKm"):null,n=0;if(!root)return null;
     while(el&&el!==document.body&&n++<10){if(el.scrollHeight>el.clientHeight+8){var o=getComputedStyle(el).overflowY;if(o==="auto"||o==="scroll")return el;}if(el===root)break;el=el.parentNode;}
@@ -635,24 +643,14 @@
     return {codes:codes,bad:[],rest:rest.trim()};}
   /* ---- sound and haptics ---- */
   function wsxSnd(kind,dir,again){try{if(!soundOn)return;audioInit();if(!AC)return;
-      // v1.41: the very first press used to be silent (the context was still asleep). It now plays once the context has woken; one retry only.
+      // v2 (Banna, 25 Nov 2026): the old sine and triangle note pairs are gone. Each kind maps to the refined set (low glass click, quiet pinch tick, soft air whoosh, soft low thud) in 65-rebuild-fixes.js.
       if(AC.state!=="running"){if(!again)AC.resume().then(function(){wsxSnd(kind,dir,true);}).catch(function(){});return;}
-      var t=AC.currentTime;
-      if(kind==="palm"){tone(392,t,.14,"sine",.022);tone(588,t+.05,.16,"sine",.018);}else
-      if(kind==="tap"){tone(1320,t,.06,"triangle",.045);tone(660,t,.08,"sine",.03);}
-      else if(kind==="pinch"){tone(520,t,.07,"sine",.04);tone(780,t+.04,.08,"sine",.035);}
-      else if(kind==="release"){tone(780,t,.06,"sine",.03);tone(520,t+.04,.09,"sine",.03);}
-      else if(kind==="drag"){tone(300,t,.05,"sine",.014);}
-      else if(kind==="on"){tone(440,t,.12,"sine",.05);tone(660,t+.08,.12,"sine",.05);tone(880,t+.16,.22,"sine",.045);}
-      else if(kind==="off"){tone(880,t,.1,"sine",.045);tone(440,t+.08,.22,"sine",.045);}
-      else if(kind==="deny"){tone(196,t,.16,"triangle",.05);tone(147,t+.09,.2,"triangle",.05);}
-      // v1.42: send, and the state changes the stage had no sound for (a question, an answer taken, approved, sent back)
-      else if(kind==="send"){tone(660,t,.05,"triangle",.04);tone(990,t+.045,.09,"sine",.04);}
-      else if(kind==="ask"){tone(587,t,.1,"sine",.05);tone(784,t+.12,.16,"sine",.05);}
-      else if(kind==="ok"){tone(523,t,.09,"sine",.045);tone(784,t+.07,.16,"sine",.045);}
-      else if(kind==="back"){tone(440,t,.09,"sine",.045);tone(330,t+.08,.16,"sine",.045);}
-      else if(kind==="swipe"){var o=AC.createOscillator(),g=AC.createGain(),f0=dir<0?1300:480,f1=dir<0?480:1300;o.type="sine";o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+.18);
-        g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.045,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(master);o.start(t);o.stop(t+.26);}
+      if(kind==="palm"||kind==="release"||kind==="back")rfTick();
+      else if(kind==="pinch")rfTick();
+      else if(kind==="tap"||kind==="ok"||kind==="ask")rfClick(kind==="tap"?1:.8);
+      else if(kind==="send"){rfClick(.8);rfWhoosh(.35);}
+      else if(kind==="on"||kind==="off"||kind==="swipe")rfWhoosh(.4);
+      else if(kind==="deny")rfError();
     }catch(e){}}
   function wsxHap(ms){try{if(!soundOn)return;   // v1.50: one haptics utility (bnHap, 37-bn-haptics.js): vibration where it exists, tactile audio where it does not
       if(typeof bnHap!=="undefined"&&bnHap){var m=Array.isArray(ms)?ms[0]:ms;bnHap[m<=8?"tap":m<=14?"pinch":m>=30?"error":"scene"]();return;}

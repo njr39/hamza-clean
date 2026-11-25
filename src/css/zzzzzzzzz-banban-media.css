@@ -1,0 +1,25 @@
+/* BANBAN media player and rail (Wasla, 25 Nov 2026). Glass tokens: #142632 at .88, ice rim; red only as the site's own accent on the play cue. */
+#wsbm{position:fixed;inset:0;pointer-events:none;z-index:46;font-family:Vonca,GE,sans-serif;color:#eef4f7}
+#wsbmRail{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);max-width:min(94vw,1100px);display:flex;gap:8px;overflow-x:auto;padding:8px 10px;pointer-events:auto;
+ background:rgba(20,38,50,.88);border:1px solid rgba(180,221,255,.22);border-radius:22px;backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 24px 60px rgba(0,0,0,.58),0 4px 16px rgba(0,0,0,.35)}
+#wsbmRail button{flex:0 0 auto;width:112px;min-height:64px;padding:0;border:1px solid rgba(180,221,255,.22);border-radius:14px;overflow:hidden;position:relative;background:#142632;color:#eef4f7;cursor:pointer;
+ transition:transform .18s cubic-bezier(.2,.8,.2,1),border-color .18s}
+#wsbmRail button:hover,#wsbmRail button:focus-visible{transform:translateZ(0) scale(1.04);border-color:#5ee1ff;outline:2px solid #5ee1ff;outline-offset:1px}
+#wsbmRail button:active{transform:scale(.96)}
+#wsbmRail img{display:block;width:100%;height:63px;object-fit:cover}
+#wsbmRail span{display:block;padding:3px 6px;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(12,24,33,.94)}
+#wsbmCard{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%) perspective(1200px) rotateX(2deg);width:min(92vw,880px);pointer-events:auto;padding:12px;border-radius:22px;
+ background:rgba(20,38,50,.88);border:1px solid rgba(180,221,255,.5);backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(180,221,255,.08),0 24px 60px rgba(0,0,0,.58),0 4px 16px rgba(0,0,0,.35)}
+#wsbmCard[hidden]{display:none}
+#wsbmCard header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 10px}
+#wsbmCard header b{font-size:16px;font-weight:600}
+#wsbmCard button{min-width:48px;min-height:44px;padding:0 16px;border-radius:14px;border:1px solid rgba(180,221,255,.5);background:rgba(58,111,176,.32);color:#eef4f7;font:inherit;font-size:14px;cursor:pointer}
+#wsbmCard button:hover,#wsbmCard button:focus-visible{border-color:#5ee1ff;outline:2px solid #5ee1ff}
+#wsbmCard .fr{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#05090e}
+#wsbmCard iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#wsbmCard footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 4px 2px;font-size:13px}
+#wsbmCard footer a{color:#b4ddff}#wsbmCard footer em{color:#9fb3c2;font-style:normal}
+@media (max-width:640px){#wsbmRail{bottom:84px}#wsbmRail button{width:96px}}
+@media (prefers-reduced-motion:reduce){#wsbmRail button{transition:none}}

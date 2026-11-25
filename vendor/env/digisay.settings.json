@@ -1,0 +1,18 @@
+{
+ "id": "digisay",
+ "label": "DigiSay Signal Stack: eight service rings on one spine",
+ "note": "Overrides read through ctx.settings(). Draft until 39 presses Lock. Client identity (Ahmed Abbas of DigiSay Group) is unconfirmed, no logo has been supplied and no brand hexes have been sampled: cobalt #2F6BFF on graphite is a placeholder, not the client's colours. No client names, awards, counts or founding year appear on screen.",
+ "objects": [
+  {"id": "clientName", "type": "text", "label": "Client name (unconfirmed)", "default": "DIGISAY (UNCONFIRMED)"},
+  {"id": "clientNote", "type": "text", "label": "Client note", "default": "Logo and brand colours pending"},
+  {"id": "pulseLabel", "type": "text", "label": "Pulse label", "default": "SIGNAL (SIMULATED)"},
+  {"id": "accentColour", "type": "colour", "label": "Signal cobalt (placeholder)", "default": "#2F6BFF", "palette": ["#2F6BFF", "#3a6fb0", "#5ee1ff", "#89cff0"]},
+  {"id": "signalWhite", "type": "colour", "label": "Signal white", "default": "#F4F7FB", "palette": ["#F4F7FB", "#E6F6FF", "#b4ddff"]},
+  {"id": "ringScale", "type": "number", "label": "Ring size", "default": 1, "min": 0.7, "max": 1.3, "step": 0.05},
+  {"id": "pulseSpeed", "type": "number", "label": "Pulse speed", "default": 1, "min": 0, "max": 2.5, "step": 0.1},
+  {"id": "grain", "type": "number", "label": "Surface grain", "default": 0.4, "min": 0, "max": 1, "step": 0.05},
+  {"id": "floorGlow", "type": "number", "label": "Floor reflection", "default": 1, "min": 0, "max": 2, "step": 0.1},
+  {"id": "keyIntensity", "type": "number", "label": "Key light", "default": 1.4, "min": 0, "max": 3, "step": 0.1},
+  {"id": "camRig", "type": "toggle", "label": "Arrival camera settle", "default": true}
+ ]
+}

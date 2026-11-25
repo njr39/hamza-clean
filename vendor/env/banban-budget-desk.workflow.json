@@ -1,0 +1,9 @@
+{
+ "steps": [
+  {"title": "Brief intake", "detail": "In: client brief, project type (commercial, film, music video, event), budget band. Out: logged brief, band tag. Accept: band and deliverables stated; unknowns marked, not zero. Owner: Account Manager role. State: proposed.", "agent": "KR"},
+  {"title": "Budget draft", "detail": "In: logged brief, crew and vendor quotes. Out: top sheet v1 by department with contingency. Accept: sums tie; every line sourced or labelled assumption. Owner: Executive Producer role. State: proposed.", "agent": "PR"},
+  {"title": "Line-item approval", "detail": "In: top sheet v1. Out: approved top sheet, exact version and fingerprint. Accept: named approval by Tarek on that version; edits make it stale. Owner: Tarek. State: approved.", "agent": "KR"},
+  {"title": "Cash and costs", "detail": "In: approved top sheet, POs, actuals. Out: weekly cash view and cost report. Accept: actual + committed + estimate-to-complete = forecast; period and currency stated. Owner: Hesab. State: proposed.", "agent": "HS"},
+  {"title": "Invoicing", "detail": "In: client milestones, vendor invoices, POs. Out: client invoice and matched vendor invoices. Accept: PO, delivery and invoice match; payment is released by Tarek only. Owner: Production Accountant role. State: proposed.", "agent": "HS"}
+ ]
+}

@@ -1,0 +1,168 @@
+{
+ "id": "banban-budget-desk",
+ "label": "BANBAN Budget Desk: production budgeting workflow",
+ "note": "Overrides read through ctx.settings(). Draft until 39 presses Lock. Brand values from banbanfilms.com (retrieved 25 Nov 2026): accent #FF0000, ink #F2F0EE, logo /brand/logo-black.png. Founder name and title are as printed on the site About page; the portrait identity is not independently verified. Site fonts (Milker, BB Futura, Handflair) are not licensed to us and not loaded. Column heights and bar counts are illustrative and simulated, not Banban figures.",
+ "objects": [
+  {
+   "id": "brandName",
+   "type": "text",
+   "label": "Brand wordmark",
+   "default": "BANBAN FILMS"
+  },
+  {
+   "id": "tagline",
+   "type": "text",
+   "label": "Tagline (site header)",
+   "default": "More than numbers!"
+  },
+  {
+   "id": "founderName",
+   "type": "text",
+   "label": "Founder name (About page)",
+   "default": "Saleh Nojara"
+  },
+  {
+   "id": "founderTitle",
+   "type": "text",
+   "label": "Founder title (About page)",
+   "default": "Executive Producer & Founder"
+  },
+  {
+   "id": "logoMedia",
+   "type": "media",
+   "label": "Logo (alpha mask)",
+   "default": "vendor/env/banban/logo-black.png"
+  },
+  {
+   "id": "founderMedia",
+   "type": "media",
+   "label": "Founder portrait",
+   "default": "vendor/env/banban/founder.jpg"
+  },
+  {
+   "id": "clientsMedia",
+   "type": "media",
+   "label": "Clients strip",
+   "default": "vendor/env/banban/clients.png"
+  },
+  {
+   "id": "colMedia1",
+   "type": "media",
+   "label": "Column 1 image (Brief intake)",
+   "default": "vendor/env/banban/work/2209530963.jpg"
+  },
+  {
+   "id": "colMedia2",
+   "type": "media",
+   "label": "Column 2 image (Budget draft)",
+   "default": "vendor/env/banban/work/2209531003.jpg"
+  },
+  {
+   "id": "colMedia3",
+   "type": "media",
+   "label": "Column 3 image (Line-item approval)",
+   "default": "vendor/env/banban/work/2209581519.jpg"
+  },
+  {
+   "id": "colMedia4",
+   "type": "media",
+   "label": "Column 4 image (Cash and costs)",
+   "default": "vendor/env/banban/work/2209590113.jpg"
+  },
+  {
+   "id": "colMedia5",
+   "type": "media",
+   "label": "Column 5 image (Invoicing)",
+   "default": "vendor/env/banban/work/2209590658.jpg"
+  },
+  {
+   "id": "accentColour",
+   "type": "colour",
+   "label": "Accent (site red)",
+   "default": "#FF0000",
+   "palette": [
+    "#FF0000",
+    "#F2F0EE",
+    "#9C9794",
+    "#b4ddff"
+   ]
+  },
+  {
+   "id": "inkColour",
+   "type": "colour",
+   "label": "Logo and portrait ink",
+   "default": "#F2F0EE",
+   "palette": [
+    "#F2F0EE",
+    "#FFFFFF",
+    "#9C9794"
+   ]
+  },
+  {
+   "id": "currency",
+   "type": "text",
+   "label": "Currency label (not yet confirmed by Banban)",
+   "default": "EGP"
+  },
+  {
+   "id": "totalBudget",
+   "type": "number",
+   "label": "Demo budget total (simulated)",
+   "default": 1000,
+   "min": 0,
+   "max": 100000,
+   "step": 50
+  },
+  {
+   "id": "columnScale",
+   "type": "number",
+   "label": "Ledger column height",
+   "default": 1,
+   "min": 0.5,
+   "max": 1.5,
+   "step": 0.05
+  },
+  {
+   "id": "ribbonFlow",
+   "type": "number",
+   "label": "Cash ribbon flow speed",
+   "default": 1,
+   "min": 0,
+   "max": 2.5,
+   "step": 0.1
+  },
+  {
+   "id": "grain",
+   "type": "number",
+   "label": "Film grain",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.05
+  },
+  {
+   "id": "haze",
+   "type": "number",
+   "label": "Haze",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 0.1
+  },
+  {
+   "id": "keyIntensity",
+   "type": "number",
+   "label": "Key light",
+   "default": 1.5,
+   "min": 0.4,
+   "max": 3,
+   "step": 0.1
+  },
+  {
+   "id": "camRig",
+   "type": "toggle",
+   "label": "Eased sweep on load",
+   "default": true
+  }
+ ]
+}

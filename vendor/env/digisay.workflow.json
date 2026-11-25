@@ -1,0 +1,12 @@
+{
+ "steps": [
+  {"title": "Intake the brief", "detail": "In: client message or footage request (none supplied). Out: scoped brief. Accept: client, rights holder and goal named; assumptions labelled. Owner: Account lead. State: proposed.", "agent": "ST"},
+  {"title": "Produce the content", "detail": "In: scoped brief. Out: cut ready for review. Accept: reviewed against the brief by a named person. Owner: Producer. State: proposed.", "agent": "PR"},
+  {"title": "Check rights", "detail": "In: cut and source list. Out: rights note. Accept: every clip, track and face has a recorded owner or is marked unknown. Owner: Rights manager. State: proposed.", "agent": "QA"},
+  {"title": "Protect the content", "detail": "In: cleared cut. Out: fingerprinted, monitored asset. Accept: protection scope written down; no takedown sent without 39. Owner: Protection lead. State: proposed.", "agent": "QA"},
+  {"title": "Manage and monetise", "detail": "In: protected asset. Out: channel and revenue set-up notes. Accept: channels named; no revenue figure unless sourced. Owner: Content manager. State: proposed.", "agent": "MG"},
+  {"title": "Distribute", "detail": "In: monetisation notes. Out: prepared release plan. Accept: prepared is recorded apart from published; nothing is sent automatically. Owner: Producer. State: proposed.", "agent": "PR"},
+  {"title": "Promote", "detail": "In: release plan. Out: draft social and influencer plan. Accept: dated evidence for each tactic; drafts stay separate from approved copy. Owner: Marketing lead. State: proposed.", "agent": "MG"},
+  {"title": "Report", "detail": "In: all prior outputs. Out: private report. Accept: unknown stays unknown, never zero; 39 approves before anything leaves. Owner: Account lead. State: proposed.", "agent": "KR"}
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "steps": [
+  {"title": "Define product and market", "detail": "In: one product, one target country (pending, none supplied). Out: scoped export brief. Accept: product and country named, assumptions labelled. Owner: Commercial director. State: proposed.", "agent": "ST"},
+  {"title": "Verify demand and buyers", "detail": "In: scoped brief. Out: buyer prospect list. Accept: every prospect has a dated source; no invented open orders. Owner: Commercial director. State: proposed.", "agent": "MG"},
+  {"title": "Check market access", "detail": "In: buyer list. Out: access notes. Accept: tax, classification and permits confirmed by a current local broker. Owner: Commercial director. State: proposed.", "agent": "ST"},
+  {"title": "Model landed cost", "detail": "In: access notes. Out: landed-cost sheet. Accept: every line sourced or a labelled assumption. Owner: Commercial director. State: proposed.", "agent": "PR"},
+  {"title": "Prepare shipment documents", "detail": "In: cost sheet. Out: consistent document set. Accept: names, quantities and values match across documents; checked against a broker checklist. Owner: Commercial director. State: proposed.", "agent": "PR"},
+  {"title": "Authorized handoff and lessons", "detail": "In: reviewed document set. Out: prepared handoff and lessons log. Accept: only 39 opens this gate; no autonomous payments. Owner: Commercial director. State: proposed.", "agent": "QA"}
+ ]
+}

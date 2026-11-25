@@ -1,0 +1,19 @@
+{
+  "id": "geo-atmosphere",
+  "label": "Geospatial Globe",
+  "note": "Overrides read by the stage through ctx.settings(). Draft until 39 presses Lock.",
+  "objects": [
+    {"id":"atmosphereOn","type":"toggle","label":"Atmosphere","default":true},
+    {"id":"atmosphereDensity","type":"number","label":"Atmosphere density","default":1,"min":0.2,"max":2.5,"step":0.05},
+    {"id":"cloudsOn","type":"toggle","label":"Clouds","default":true},
+    {"id":"cloudCover","type":"number","label":"Cloud cover","default":0.5,"min":0,"max":1,"step":0.05},
+    {"id":"tilesOverlay","type":"toggle","label":"Show tile borders","default":true},
+    {"id":"probeOn","type":"toggle","label":"Scan lens","default":true},
+    {"id":"tileDetail","type":"number","label":"Tile detail","default":0.55,"min":0.25,"max":1.2,"step":0.05},
+    {"id":"sunSpeed","type":"number","label":"Sun sweep speed","default":0.08,"min":0,"max":0.6,"step":0.01},
+    {"id":"seaLevel","type":"number","label":"Sea level","default":0.0,"min":-0.3,"max":0.3,"step":0.01},
+    {"id":"relief","type":"number","label":"Terrain relief","default":1,"min":0,"max":2,"step":0.05},
+    {"id":"lensColour","type":"colour","label":"Scan lens colour","default":"#7fe9ff","palette":["#7fe9ff","#b4ddff","#2f7bff"]},
+    {"id":"title","type":"text","label":"Telemetry title","default":"Geospatial telemetry"}
+  ]
+}

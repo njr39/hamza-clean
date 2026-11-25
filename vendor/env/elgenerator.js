@@ -1,7 +1,7 @@
 /* Elgenerator (elgenerator), renamed from UNMADE Sphere by Tarek on 21 Nov 2026. Built under MASTER_SPATIAL_CONTRACT: its own id, slot and tether.
    The UNMADE production workflow as one glass sphere. Source: knowledge/library/enviroments-live-references/UNMADE-Sphere
    (site/dist/sphere.js geometry and the 14 STEPS, work/core.json agents and six procedures, site/dist/data.js). Recoloured from the
-   reference's signal orange, bone and copper to obsidian, cobalt 0x2f7bff (3D only) and ice-cyan 0x7fe9ff / 0x8ce6ff. No gold, purple or violet.
+   reference's signal orange, bone and copper to obsidian, cobalt 0x3a6fb0 (3D only) and ice-cyan 0x7fe9ff / 0x8ce6ff. No gold, purple or violet.
    - a glass sphere (the stage's own liquid-glass shader) with an ice wire and four latitude bands, one per phase; click a band for its steps;
    - the 14 production steps on an internal spiral, side-by-side steps sharing a row; the four delivery gates ringed; click a step for its card;
    - dependency flows between steps (the stage's luminous fibre), each strand from a step to the core;
@@ -11,11 +11,17 @@
 HAMZA_ENV(function (ctx) {
   var T = ctx.THREE, root = new T.Group(), disposed = false;
   ctx.group.add(root);
-  var CYAN = 0x7fe9ff, ICE = 0x8ce6ff, COBALT = 0x2f7bff, DIM = 0x4b6a86, AMBER = 0xffb454, RED = 0xff7d86, TEXT = '#eef4f7', TEXT2 = '#8ce6ff';
+  var CYAN = 0x7fe9ff, ICE = 0x8ce6ff, COBALT = 0x3a6fb0, DIM = 0x4b6a86, AMBER = 0xffb454, RED = 0xff7d86, TEXT = '#eef4f7', TEXT2 = '#8ce6ff';
   var R = 3.1, RS = 2.45, RC = 4.15, geos = [], mats = [], texs = [], fibres = [], shellMats = [], nodes = [], crew = [], flows = [];
   var still = false; try { still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e0) {}
   function geo(g) { geos.push(g); return g; }
   function mat(m) { mats.push(m); return m; }
+  /* WS 25 Nov 2026 realism pass: real CC0 Poly Haven concrete (vendor/env/tex/concrete.jpg) drives bump and roughness on the physical materials, so surfaces read as material, not flat colour. */
+  var wsTex = null, wsList = [], wsGone = false;
+  function wsApply(e) { /* BN 25 Nov 2026 (39: no grey textured geometry): the concrete bump and roughness maps are removed; materials keep their own calibrated roughness */ }
+  function wsReal(m, b) { var e = [m, b == null ? 0.6 : b]; wsList.push(e); if (wsTex) wsApply(e); return m; }
+  try { if (false) new T.TextureLoader().load('vendor/env/tex/concrete.jpg', function (tx) { if (wsGone) { tx.dispose(); return; } tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.repeat.set(2, 2); wsTex = tx; wsList.forEach(wsApply); }, undefined, function () {}); } catch (wse) {}
+
   function basic(c, o, add) { return mat(new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, blending: add ? T.AdditiveBlending : T.NormalBlending })); }
   function lineM(c, o) { return mat(new T.LineBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, blending: T.AdditiveBlending })); }
   function nopick(o) { o.userData.noPick = true; return o; }
@@ -52,12 +58,8 @@ HAMZA_ENV(function (ctx) {
   var ALL = STEPS.map(function (s, i) { return i + 1; });
 
   // ---- glass shell, ice wire, four phase bands (click a band: its phase)
-  if (ctx.bnShell) {
-    var sg = geo(new T.SphereGeometry(R, 80, 56));
-    [false, true].forEach(function (front) { var sm = ctx.bnShell(front); try { sm.uniforms.uRim.value.setHex(CYAN); sm.uniforms.uBody.value.setHex(COBALT); sm.uniforms.uTint.value.setHex(COBALT); } catch (e1) {}
-      var s = nopick(new T.Mesh(sg, sm)); s.renderOrder = front ? 5 : -5; root.add(s); shellMats.push(sm); });
-  } else root.add(nopick(new T.Mesh(geo(new T.SphereGeometry(R, 48, 32)), basic(COBALT, 0.08))));
-  var wire = nopick(new T.LineSegments(geo(new T.WireframeGeometry(new T.IcosahedronGeometry(R * 1.003, 3))), lineM(ICE, 0.07))); root.add(wire);
+  // Tarek 25 Nov 2026: outer glass sphere and ice wire removed.
+  var wire = { rotation: { y: 0 } };
   var bandY = [1.75, 0.6, -0.6, -1.75];
   bandY.forEach(function (y, bi) {
     var rr = Math.sqrt(Math.max(0.01, R * R - y * y)), p = [];
@@ -74,7 +76,7 @@ HAMZA_ENV(function (ctx) {
   var fillL = new T.PointLight(COBALT, 0.6, 14, 2); fillL.position.set(0, -4, 3); root.add(fillL);
 
   // ---- the knotted core filament: torus knot + the reference's three-lobed loop. The core is Karsa's (orchestrator): click it for every step.
-  var knotMat = mat(new T.MeshPhysicalMaterial({ color: 0x0a141c, emissive: CYAN, emissiveIntensity: 1.5, roughness: 0.3, metalness: 0.6, clearcoat: 0.8 }));
+  var knotMat = mat(wsReal(new T.MeshPhysicalMaterial({ color: 0x0a141c, emissive: CYAN, emissiveIntensity: 1.5, roughness: 0.55, metalness: 0.75, clearcoat: 0.8 }), 0.5));
   var knot = new T.Mesh(geo(new T.TorusKnotGeometry(0.8, 0.026, 220, 8, 2, 3)), knotMat); root.add(knot);
   var loopPts = []; for (var li = 0; li < 360; li++) { var la = li / 360 * Math.PI * 2, lr = 1.04 + 0.24 * Math.cos(3 * la); loopPts.push(new T.Vector3(Math.cos(2 * la) * lr, Math.sin(2 * la) * lr, 0.33 * Math.sin(3 * la))); }
   var loop = nopick(new T.LineLoop(geo(new T.BufferGeometry().setFromPoints(loopPts)), lineM(ICE, 0.6))); root.add(loop);
@@ -94,7 +96,7 @@ HAMZA_ENV(function (ctx) {
   var WF = Array.isArray(ctx.env.workflow) ? ctx.env.workflow : [];
   STEPS.forEach(function (s, i) {
     var g = new T.Group(); g.position.copy(posOf[i]); root.add(g);
-    var big = s.d ? 1.3 : 1, om = mat(new T.MeshPhysicalMaterial({ color: 0x0b1a26, emissive: DIM, emissiveIntensity: 0.8, roughness: 0.25, metalness: 0.5, clearcoat: 0.9 }));
+    var big = s.d ? 1.3 : 1, om = mat(wsReal(new T.MeshPhysicalMaterial({ color: 0x0b1a26, emissive: DIM, emissiveIntensity: 0.8, roughness: 0.5, metalness: 0.7, clearcoat: 0.9 }), 0.8));
     var orb = new T.Mesh(orbGeo, om); orb.scale.setScalar(big); g.add(orb);
     var hit = new T.Mesh(hitGeo, basic(CYAN, 0)); g.add(hit);
     var ring = new T.Mesh(ringGeo, basic(CYAN, s.gate ? 0.75 : 0, true)); ring.material.side = T.DoubleSide; g.add(ring);
@@ -124,7 +126,7 @@ HAMZA_ENV(function (ctx) {
   CREW.forEach(function (c, k) {
     var a = k / CREW.length * Math.PI * 2, p = new T.Vector3(Math.cos(a) * RC, Math.sin(a * 3) * 0.18, Math.sin(a) * RC);
     var g = new T.Group(); g.position.copy(p); crewG.add(g);
-    var om = mat(new T.MeshPhysicalMaterial({ color: 0x0b1a26, emissive: ICE, emissiveIntensity: 0.6, roughness: 0.3, metalness: 0.5 }));
+    var om = mat(wsReal(new T.MeshPhysicalMaterial({ color: 0x0b1a26, emissive: ICE, emissiveIntensity: 0.6, roughness: 0.5, metalness: 0.7 }), 0.8));
     var oct = new T.Mesh(octGeo, om); g.add(oct); var hit = new T.Mesh(chitGeo, basic(CYAN, 0)); g.add(hit);
     var lab = tag(c[0], 0.36, TEXT2); lab.position.set(0, 0.26, 0); g.add(lab);
     var phases = []; c[3].forEach(function (n) { var ph = PH[STEPS[n - 1].ph]; if (phases.indexOf(ph) < 0) phases.push(ph); });
@@ -135,11 +137,19 @@ HAMZA_ENV(function (ctx) {
   });
 
   // ---- framing and label (read by the stage)
+  // ---- custom GLSL floor (WS 25 Nov 2026 cinematic pass): obsidian pool with slow ice ripples, fresnel-soft edge and film grain; additive, no depth write, inside radius 4.4
+  var fUni = { uT: { value: 0 }, uC: { value: new T.Color(0x5ee1ff) }, uI: { value: new T.Color(0xb4ddff) } };
+  var floorMat = mat(new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: fUni,
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'uniform float uT;uniform vec3 uC;uniform vec3 uI;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){float r=length(vUv-.5)*2.;if(r>1.)discard;float fall=pow(1.-r,2.2);float w=sin(r*34.-uT*.55)*.5+.5;float rings=smoothstep(.93,1.,w)*(1.-r);float edge=smoothstep(.9,1.,r)*(1.-smoothstep(.985,1.,r))*.35;vec3 c=uC*(rings*.5+fall*.16)+uI*edge;float g=(h(vUv*512.+floor(uT*24.))-.5)*.02;c+=g*fall;gl_FragColor=vec4(c,clamp(fall*.5+rings*.45+edge,0.,1.));}' }));
+  var floorDisc = nopick(new T.Mesh(geo(new T.CircleGeometry(4.3, 96)), floorMat)); floorDisc.rotation.x = -Math.PI / 2; floorDisc.position.y = -3.35; floorDisc.renderOrder = -1; root.add(floorDisc);
+
   ctx.group.userData.hzLabelAt = { x: 0, y: -RC - 0.7, z: 0 };
   ctx.group.userData.hzFrame = { R: RC + 0.8, ly: 0, th: Math.PI / 2, ph: 1.2, pad: 1.2 };
 
   var acc = 0, wp = new T.Vector3();
   function update(dt, t) {
+    fUni.uT.value = t;
     if (disposed) return;
     acc += dt;
     if (acc > 0.4) { acc = 0;
@@ -156,7 +166,7 @@ HAMZA_ENV(function (ctx) {
       a.setXYZ(0, wp.x, wp.y, wp.z); a.setXYZ(1, c.to.x, c.to.y, c.to.z); a.needsUpdate = true; });
   }
   function dispose() {
-    if (disposed) return; disposed = true;
+    if (disposed) return; disposed = true; wsGone = true; if (wsTex) wsTex.dispose();
     fibres.forEach(function (m) { try { ctx.bnFibreDrop(m); } catch (e3) {} });
     shellMats.forEach(function (m) { try { ctx.bnShellDrop(m); } catch (e4) {} });
     texs.forEach(function (t) { t.dispose(); }); geos.forEach(function (g) { g.dispose(); }); mats.forEach(function (m) { m.dispose(); });

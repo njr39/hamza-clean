@@ -15,7 +15,7 @@
       .replace(/https?:\/\/\S+/g," ").replace(/(^|\s)[\w.\-]*\/[\w.\-\/]+\.\w{1,5}\b/g," ").replace(/\b[A-Z]{2}-\d{6,}\b/g," ").replace(/^\s*\|.*\|\s*$/gm," ")
       .replace(/^#{1,6}\s*/gm,"").replace(/[*_~>#|]+/g," ").replace(/^\s*[-•]\s+/gm,"").replace(/\s+/g," ").trim();
     return s;}
-  function avSpeech(t){var s=avPlain(t),max=600;if(s.length<=max)return s;var cut=s.slice(0,max),m=cut.match(/^[\s\S]*[.!?؟。](?=\s|$)/);
+  function avSpeech(t){try{t=wsSplitTech(t).clean;}catch(_){}var s=avPlain(t),max=600;   /* glass v2: paths, hashes, ids and JSON are never shown or spoken; they stay in View System Receipt */if(s.length<=max)return s;var cut=s.slice(0,max),m=cut.match(/^[\s\S]*[.!?؟。](?=\s|$)/);
     return (m&&m[0].length>200?m[0]:cut.replace(/\s+\S*$/,"")+"…")+" "+L("The rest is in the transcript.","الباقي مكتوب في النص.");}
   function avSentences(s){return String(s).match(/[^.!?؟]+[.!?؟]*\s*/g)||[s];}
   function avIsAr(s){var a=(String(s).match(/[؀-ۿ]/g)||[]).length;return a>String(s).length*.25;}
