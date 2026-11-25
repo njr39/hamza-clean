@@ -633,7 +633,7 @@
     }catch(e){}}
   function wsxHap(ms){try{if(!soundOn)return;   // v1.50: one haptics utility (bnHap, 37-bn-haptics.js): vibration where it exists, tactile audio where it does not
       if(typeof bnHap!=="undefined"&&bnHap){var m=Array.isArray(ms)?ms[0]:ms;bnHap[m<=8?"tap":m<=14?"pinch":m>=30?"error":"scene"]();return;}
-      if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+      if(window.CerebroHaptic)window.CerebroHaptic.buzz(ms);else if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
   /* ---- the effects canvas ---- */
   function wsxCanvas(){if(WSX.cv)return WSX.cv;var c=document.createElement("canvas");c.id="wsxfx";c.setAttribute("aria-hidden","true");document.body.append(c);WSX.cv=c;WSX.g=c.getContext("2d");wsxSize();addEventListener("resize",wsxSize);return c;}
   function wsxSize(){var c=WSX.cv;if(!c)return;var d=Math.min(2,window.devicePixelRatio||1);WSX.w=innerWidth;WSX.h=innerHeight;c.width=Math.round(WSX.w*d);c.height=Math.round(WSX.h*d);if(WSX.g)WSX.g.setTransform(d,0,0,d,0,0);}

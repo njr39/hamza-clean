@@ -15,7 +15,7 @@
   function wsvErrM(b,m){wsvErr(b,m,m);}
   function wsvToNewest(inp){try{var h=inp.closest("#hzf,.wsz");if(!h)return;var l=h.querySelector("#hztx,.wscb");if(l)l.scrollTop=l.scrollHeight;}catch(e){}}
   function wsvSR(){return window.SpeechRecognition||window.webkitSpeechRecognition||null;}
-  function wsvBuzz(ms){try{if(navigator.vibrate&&!REDUCED)navigator.vibrate(ms);}catch(e){}}   // haptic on by default; the sound/guardian switch is the stage's own
+  function wsvBuzz(ms){try{if(!REDUCED){if(window.CerebroHaptic)window.CerebroHaptic.buzz(ms);else if(navigator.vibrate)navigator.vibrate(ms);}}catch(e){}}   // haptic on by default; the sound/guardian switch is the stage's own
   /* 23 Nov 2026 WS: mic fix. Level meter: while dictating, the page's own microphone stream feeds an analyser; the button gets --lv (0..1) and
      class "hear" while sound is detected, so you can SEE the mic is picking you up. Nothing is recorded or stored; the stream is stopped with the dictation. */
   function wsvMeterStop(){cancelAnimationFrame(WSV.raf);WSV.raf=0;try{if(WSV.stream)WSV.stream.getTracks().forEach(function(t){t.stop();});}catch(e){}WSV.stream=null;

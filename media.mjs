@@ -10,7 +10,9 @@ const VID = { ".mp4": "video/mp4", ".webm": "video/webm", ".mov": "video/quickti
 const TYPES = { ...IMG, ...VID };
 const MAX_ITEMS = 60, MAX_DEPTH = 3;
 
-export const CHANNELS = ["NOJARA", "Tarek", "Insights"];
+// 25 Nov 2026: the stage has five media panels (33-media-panels.js MPDEF). The brain only reported three, so the UNMADE Examples panel
+// showed "not reported by the brain yet" and Channel 2412 never filled. The folder names are exactly the panel names.
+export const CHANNELS = ["NOJARA", "Tarek", "Insights", "UNMADE Examples", "Channel 2412"];
 // Where the portfolio lives: CEREBRO_PORTFOLIO, else the first line of portfolio.txt, else the portfolio folder.
 export function portfolioRoot(cwd = process.cwd()) {
   let p = process.env.CEREBRO_PORTFOLIO;

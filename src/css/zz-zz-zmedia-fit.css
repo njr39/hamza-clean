@@ -1,0 +1,5 @@
+/* 25 Nov 2026 media panels: the picture fills its frame. The design rule (hamza-ui-guardian, "Media widgets") is full bleed, object-fit: cover.
+   zz-zz-system.css still says contain for .mp .mpm, which letterboxed every square or tall clip inside the 16:9 panel with black bars.
+   This file loads after it (zz-zz-z...), so zz-zz-system.css itself is not edited. The expand / full screen view keeps contain, so the whole
+   frame can still be seen there. To go back to letterboxing, delete this file. */
+html body .mp .mpm video,html body .mp .mpm img{object-fit:cover;object-position:center;background:#05090e}

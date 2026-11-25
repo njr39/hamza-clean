@@ -12,6 +12,10 @@ export function makeMediaCache({ root, cwd = process.cwd(), onReady = () => {} }
   const dir = path.join(cwd, ".cache", "media");
   try { mkdirSync(dir, { recursive: true }); } catch {}
   const FF = has("ffmpeg"), FP = has("ffprobe");
+  // 25 Nov 2026: this Mac has no ffmpeg (and no Homebrew to install it), so no poster was ever made and every video panel sat black until its
+  // first frame arrived. macOS can do the two small jobs itself: Quick Look (qlmanage) draws a poster frame, Spotlight (mdls) reads length,
+  // size and codec. ffmpeg, when present, still wins. Web-safe H.264 copies still need ffmpeg.
+  const NAT = process.platform === "darwin" && existsSync("/usr/bin/qlmanage") && existsSync("/usr/bin/sips") && existsSync("/usr/bin/mdls");
   const dbFile = path.join(dir, "info.json");
   let db = {}; try { db = JSON.parse(readFileSync(dbFile, "utf8")); } catch {}
   const saveDb = () => { try { writeFileSync(dbFile, JSON.stringify(db)); } catch {} };
@@ -30,7 +34,21 @@ export function makeMediaCache({ root, cwd = process.cwd(), onReady = () => {} }
         rec.dur = Number(j.format && j.format.duration) || 0; rec.w = v.width || 0; rec.h = v.height || 0; rec.codec = v.codec_name || "";
         rec.audio = (j.streams || []).some((s) => s.codec_type === "audio"); } catch { rec.dur = 0; }
     }
+    if (!FP && NAT && rec.dur === undefined) {
+      const out = await run("/usr/bin/mdls", ["-raw", "-name", "kMDItemDurationSeconds", "-name", "kMDItemPixelWidth", "-name", "kMDItemPixelHeight", "-name", "kMDItemCodecs", abs], 20000);
+      try { const f = String(out || "").split("\0"), cod = String(f[3] || "");
+        rec.dur = Number(f[0]) || 0; rec.w = Number(f[1]) || 0; rec.h = Number(f[2]) || 0;
+        rec.codec = /HEVC|H\.265/i.test(cod) ? "hevc" : /H\.264|AVC/i.test(cod) ? "h264" : /ProRes/i.test(cod) ? "prores" : ""; } catch { rec.dur = 0; }
+    }
     const poster = path.join(dir, key + ".jpg");
+    if (!FF && NAT && !existsSync(poster)) {
+      const tdir = path.join(dir, "ql-" + key); try { mkdirSync(tdir, { recursive: true }); } catch {}
+      await run("/usr/bin/qlmanage", ["-t", "-s", "960", "-o", tdir, abs], 60000);
+      const png = path.join(tdir, path.basename(abs) + ".png");
+      if (existsSync(png) && await run("/usr/bin/sips", ["-s", "format", "jpeg", "-s", "formatOptions", "70", png, "--out", poster + ".tmp.jpg"], 30000) !== null && existsSync(poster + ".tmp.jpg")) renameSync(poster + ".tmp.jpg", poster);
+      else rec.posterTried = true;   // not a file Quick Look can draw: do not try again on every overview
+      try { rmSync(tdir, { recursive: true, force: true }); } catch {}
+    }
     if (FF && !existsSync(poster)) {
       const ss = kind === "video" ? String(Math.min(2, Math.max(0, (rec.dur || 2) / 4)).toFixed(2)) : null;
       const args = ["-y", "-v", "error", ...(ss ? ["-ss", ss] : []), "-i", abs, "-frames:v", "1", "-vf", "scale='min(960,iw)':-2", "-q:v", "4", poster + ".tmp.jpg"];
@@ -66,7 +84,7 @@ export function makeMediaCache({ root, cwd = process.cwd(), onReady = () => {} }
       if (rec.dur) it.dur = Math.round(rec.dur * 10) / 10;
       if (rec.w) { it.w = rec.w; it.h = rec.h; }
       if (rec.codec) it.codec = rec.codec;
-      const need = (FF || FP) && (rec.dur === undefined || (FF && !rec.poster) || (FF && it.kind === "video" && rec.codec && rec.codec !== "h264" && !rec.web));
+      const need = (FF || FP || NAT) && (rec.dur === undefined || ((FF || NAT) && !rec.poster && !rec.posterTried) || (FF && it.kind === "video" && rec.codec && rec.codec !== "h264" && !rec.web));
       if (need && !queued.has(key) && !rec.failedOnce) { queued.add(key); queue.push({ abs, key, kind: it.kind }); }
     }
     pump();
@@ -90,5 +108,5 @@ export function makeMediaCache({ root, cwd = process.cwd(), onReady = () => {} }
     res.writeHead(200, { "Content-Type": type, "Accept-Ranges": "bytes", "Content-Length": size, "Cache-Control": "private, max-age=86400" });
     return req.method === "GET" ? createReadStream(abs).pipe(res) : res.end();
   }
-  return { enrich, serve, tools: { ffmpeg: FF, ffprobe: FP } };
+  return { enrich, serve, tools: { ffmpeg: FF, ffprobe: FP, native: NAT } };
 }

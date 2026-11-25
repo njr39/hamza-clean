@@ -9,7 +9,7 @@
   var bnHap=(function(){
     var ctx=null,last=0,H={};
     function on(){try{return typeof soundOn==="undefined"?true:!!soundOn;}catch(e){return true;}}
-    function vib(p){try{if(on()&&navigator.vibrate)navigator.vibrate(p);}catch(e){}}
+    function vib(p){try{if(!on())return;if(window.CerebroHaptic)window.CerebroHaptic.buzz(p);else if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}   // v1.62: CerebroHaptic = vibrate on Android, the iOS 18 switch tick on iPhone, nothing on iPad (no motor)
     function ac(){
       if(ctx)return ctx;
       try{var C=window.AudioContext||window.webkitAudioContext;if(C)ctx=new C();}catch(e){ctx=null;}
@@ -26,10 +26,11 @@
       k.type="square";k.frequency.setValueAtTime(1800,t);
       kg.gain.setValueAtTime(0.0001,t);kg.gain.linearRampToValueAtTime(amp*.28,t+.0006);kg.gain.exponentialRampToValueAtTime(0.0001,t+.007);
       k.connect(kg);kg.connect(a.destination);k.start(t);k.stop(t+.012);}
-    function fire(kind,pat){var n=performance.now();if(n-last<30)return;last=n;if(!on())return;var audio=window.CerebroSpaceAudio;
-      if(audio){if(kind==="pinch")audio.playPinch(pat);else audio.playTap(kind==="error"?260:920,pat);return;}vib(pat);synth(kind);}
-    H.tap=function(){fire("tap",8);};
-    H.pinch=function(){fire("pinch",14);};
+    // pos = {x,y} in screen pixels: the sound is placed there (HRTF, see tactileSpaceAudio.js). No pos = where the last touch was.
+    function fire(kind,pat,pos){var n=performance.now();if(n-last<30)return;last=n;if(!on())return;var audio=window.CerebroSpaceAudio;
+      if(audio){if(kind==="pinch")audio.playPinch(pat,pos);else audio.playTap(kind==="error"?260:920,pat,pos);return;}vib(pat);synth(kind);}
+    H.tap=function(x,y){fire("tap",8,typeof x==="number"?{x:x,y:y}:null);};
+    H.pinch=function(x,y){fire("pinch",14,typeof x==="number"?{x:x,y:y}:null);};
     H.scene=function(){fire("tap",[10,24,14]);};
     H.error=function(){last=0;fire("error",[20,30,20]);};
     // contact ripple
@@ -39,10 +40,10 @@
       "@media (prefers-reduced-motion:reduce){.bn-rip{animation-duration:1ms}}";
     document.head.appendChild(css);
     H.ripple=function(x,y){try{var d=document.createElement("div");d.className="bn-rip";d.style.left=x+"px";d.style.top=y+"px";document.body.appendChild(d);setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d);},320);}catch(e){}};
-    document.addEventListener("pointerdown",function(e){H.tap();H.ripple(e.clientX,e.clientY);},true);
+    document.addEventListener("pointerdown",function(e){H.tap(e.clientX,e.clientY);H.ripple(e.clientX,e.clientY);},true);
     var cur=document.getElementById("hcursor");
     if(cur&&window.MutationObserver){var was=false;new MutationObserver(function(){var p=cur.classList.contains("pinch");
-      if(p&&!was){H.pinch();H.ripple(parseFloat(cur.style.left)||0,parseFloat(cur.style.top)||0);}was=p;}).observe(cur,{attributes:true,attributeFilter:["class"]});}
+      if(p&&!was){var cx=parseFloat(cur.style.left)||0,cy=parseFloat(cur.style.top)||0;H.pinch(cx,cy);H.ripple(cx,cy);}was=p;}).observe(cur,{attributes:true,attributeFilter:["class"]});}
     var gs=document.getElementById("gest");
     if(gs&&window.MutationObserver){new MutationObserver(function(){if(/decide with your own click/.test(gs.textContent))H.error();}).observe(gs,{childList:true,characterData:true,subtree:true});}
     return H;})();
