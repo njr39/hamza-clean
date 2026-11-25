@@ -1,12 +1,12 @@
   /* ================= v1.61 PITCH STUDIO LAB LAUNCH (25 Nov 2026, Tarek's order) =================
-     The world "pitch-studio" opens Tarek's own page, vendor/pitch-studio-v1.html, exactly as he wrote it, in a new tab. Entering that world
+     The world "pitch-studio" opens the Pitch Studio page in a new tab: vendor/pitch-studio-v2.html (V2, 25 Nov 2026). Tarek's original, untouched, stays beside it as vendor/pitch-studio-v1.html. Entering that world
      (a click on it, or the Enter button of its card) does this instead of flying in. The page file is a byte-for-byte copy and is never edited.
      Full screen: the new tab goes full screen on the first real click or key press inside it. The page itself is not touched: this stage tab is on the
      same origin, so it listens in the new tab's document and asks for full screen there. A browser only allows full screen after a real press.
      A voice command is not a press, so it shows a button on the stage instead of opening a tab the browser would block; pressing that button opens it.
      The in-stage Pitch Studio scene files stay where they are. Remove the "pitch-studio" line from PLAB to use them again.
      Nothing else changes: other worlds, the camera, approvals. Palette: locked tokens. */
-  var PLAB={"pitch-studio":{url:"/vendor/pitch-studio-v1.html",name:"Pitch Studio"}},plabWin=null,plabPill=null,plabTm=0;
+  var PLAB={"pitch-studio":{url:"/vendor/pitch-studio-v2.html",name:"Pitch Studio"}},plabWin=null,plabPill=null,plabTm=0;
   function plabOf(env){var id=env&&(env.id||env.name);return id&&PLAB.hasOwnProperty(id)?{id:id,cfg:PLAB[id]}:null;}
   function plabStyle(){if(document.getElementById("plab-css"))return;var s=document.createElement("style");s.id="plab-css";
     s.textContent="#plab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;gap:8px;align-items:center;max-width:calc(100vw - 32px);"+
@@ -21,7 +21,7 @@
     box.appendChild(b);box.appendChild(x);document.body.appendChild(box);plabPill=box;plabTm=setTimeout(plabHide,30000);}
   // Listen in the new tab's own document (same origin) and request full screen on the first real press there. The page file is not edited.
   function plabHook(w){var hooked=null,t=setInterval(function(){try{if(!w||w.closed){clearInterval(t);return;}
-      var d=w.document;if(!d||d===hooked||!d.documentElement||String(w.location.pathname).indexOf("pitch-studio-v1")<0)return;hooked=d;
+      var d=w.document;if(!d||d===hooked||!d.documentElement||String(w.location.pathname).indexOf("pitch-studio-v")<0)return;hooked=d;
       var n=0,ev=["pointerdown","click","keydown","touchend"],off=function(){ev.forEach(function(k){try{d.removeEventListener(k,go,true);}catch(_){}});},
           go=function(e){if(e&&e.isTrusted===false)return;try{if(d.fullscreenElement){off();return;}var el=d.documentElement,fn=el.requestFullscreen||el.webkitRequestFullscreen;if(!fn)return;n++;
             var r=fn.call(el);if(r&&r.then)r.then(off,function(){if(n>=6)off();});else off();}catch(_){if(n>=6)off();}};

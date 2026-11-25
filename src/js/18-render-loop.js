@@ -139,7 +139,7 @@
     for(var j=ripples.length-1;j>=0;j--){var r=ripples[j];r.t+=dt;r.m.scale.setScalar(1+r.t*3);r.m.material.opacity=Math.max(0,.9-r.t*1.4);
       if(r.t>.7){scene.remove(r.m);ripples.splice(j,1);}}
     if(ENVB.length)envBuildTick(Math.min(.25,real));
-    updateListener();if(composer)composer.render();else renderer.render(scene,camera);
+    updateListener();if(composer)composer.render();else renderer.render(scene,camera);try{wscapFrame(now);}catch(_e){}   // v1.62: captions place themselves after the picture is drawn
   }
   requestAnimationFrame(frame);
 
