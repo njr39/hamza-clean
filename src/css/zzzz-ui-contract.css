@@ -28,3 +28,21 @@
 .uirc code{display:block;margin-top:6px;font:400 11px/1.5 var(--hz-mono);color:var(--hz-dim);word-break:break-all}
 #wsB .uiho .uiav{color:var(--hz-ice)!important;background:rgba(20,38,50,.88)!important}
 #wsB .uiho .uiav.uime{color:#ffb454!important;border-color:#ffb454!important}
+
+/* S6: live call pill (locked tokens; red only for End) */
+#uicall{position:fixed;left:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);z-index:60;display:none;align-items:center;gap:10px;height:44px;padding:0 6px 0 14px;border-radius:999px;background:rgba(20,38,50,.88);border:1px solid rgba(180,221,255,.22);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#eef4f7;font-size:13px}
+#uicall.on{display:flex}
+#uicall .dot{width:8px;height:8px;border-radius:50%;background:#5ee1ff;box-shadow:0 0 8px rgba(94,225,255,.7)}
+#uicall .tm{font:500 13px var(--hz-mono);font-variant-numeric:tabular-nums;min-width:44px}
+#uicall .lb{color:#b4ddff;font-size:12px;white-space:nowrap}
+#uicall .eq{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
+#uicall .eq b{width:3px;height:4px;border-radius:2px;background:#5ee1ff;opacity:.6}
+#uicall.talk .eq b{animation:uieq .9s ease-in-out infinite;opacity:1}
+#uicall.talk .eq b:nth-child(2){animation-delay:.15s}#uicall.talk .eq b:nth-child(3){animation-delay:.3s}#uicall.talk .eq b:nth-child(4){animation-delay:.45s}
+@keyframes uieq{0%,100%{height:4px}50%{height:14px}}
+#uicall button{min-height:36px;min-width:44px;padding:0 12px;border-radius:999px;border:1px solid rgba(180,221,255,.22);background:transparent;color:#eef4f7;font-size:12px;font-weight:600;cursor:pointer}
+#uicall .mu[aria-pressed="true"]{border-color:#5ee1ff;color:#5ee1ff}
+#uicall .en{border-color:#ff7d86;color:#ff7d86}
+#uicall button:focus-visible{outline:2px solid #5ee1ff;outline-offset:2px}
+@media (max-width:640px){#uicall{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 132px)}#uicall .lb{display:none}}
+@media (prefers-reduced-motion:reduce){#uicall.talk .eq b{animation:none;height:10px}}

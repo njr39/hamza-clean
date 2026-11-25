@@ -63,3 +63,23 @@
     function uiScan(){var B=document.getElementById("wsB");if(B)B.querySelectorAll(".wsbc:not([data-ui])").forEach(uiHandoff);}
     try{new MutationObserver(function(){try{uiScan();}catch(_){}}).observe(document.body,{childList:true,subtree:true});}catch(_){setInterval(uiScan,800);}
   })();
+
+  /* S6 (25 Nov 2026, 39; contract S6 + ruling 2): while a voice call is live, Call becomes a call pill above the call button:
+     live dot, timer, voice bars, Mute and End. The microphone only ever starts from Call; this pill only shows and ends what is running. */
+  (function(){
+    var pill=null,t0=0,lastSt="off";
+    function uiPill(){if(pill)return pill;pill=document.createElement("div");pill.id="uicall";pill.setAttribute("role","status");pill.setAttribute("aria-live","polite");
+      pill.innerHTML='<i class="dot" aria-hidden="true"></i><span class="tm">00:00</span><span class="eq" aria-hidden="true"><b></b><b></b><b></b><b></b></span><span class="lb"></span>'+
+        '<button type="button" class="mu"></button><button type="button" class="en"></button>';
+      pill.querySelector(".mu").onclick=function(){try{hzMute();}catch(_){}uiPaint();};
+      pill.querySelector(".en").onclick=function(){try{hzStop();}catch(_){}};
+      document.body.append(pill);return pill;}
+    function uiPaint(){if(!pill)return;var m=false;try{m=!!hzMuted;}catch(_){}var mu=pill.querySelector(".mu");mu.textContent=m?L("Unmute","افتح المايك"):L("Mute","اكتم");mu.setAttribute("aria-pressed",m?"true":"false");
+      pill.querySelector(".en").textContent=L("End","اقفل");pill.classList.toggle("muted",m);}
+    setInterval(function(){try{var st=(typeof HZ!=="undefined"&&HZ.state)||"off";
+      if(st==="off"){if(pill)pill.classList.remove("on");lastSt=st;return;}
+      var p=uiPill();if(lastSt==="off")t0=0;if(st!=="connecting"&&!t0)t0=Date.now();lastSt=st;
+      var s=t0?Math.floor((Date.now()-t0)/1000):0;p.querySelector(".tm").textContent=st==="connecting"?L("Calling…","بيتصل…"):(("0"+Math.floor(s/60)).slice(-2)+":"+("0"+s%60).slice(-2));
+      p.querySelector(".lb").textContent=st==="speaking"?L("Hamza speaking","همزة بيتكلم"):st==="connecting"?"":L("Listening","بيسمع");
+      p.classList.toggle("talk",st==="speaking");p.classList.add("on");uiPaint();}catch(_){}},500);
+  })();
