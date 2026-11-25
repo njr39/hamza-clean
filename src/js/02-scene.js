@@ -68,7 +68,7 @@
       var wsRT=null;try{if(renderer.capabilities&&renderer.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget){var wsPr=renderer.getPixelRatio();wsRT=new THREE.WebGLMultisampleRenderTarget(Math.round(innerWidth*wsPr),Math.round(innerHeight*wsPr),{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat});wsRT.samples=4;}}catch(_){wsRT=null;}
       composer=wsRT?new THREE.EffectComposer(renderer,wsRT):new THREE.EffectComposer(renderer); composer.addPass(new THREE.RenderPass(scene,camera));
       if(false&&THREE.BokehPass&&!PERF_EMB){/* 25 Nov 2026 BN: full-screen depth of field off, it softened edges and labels (Tarek). bokeh stays null; every use is guarded. */bokeh=new THREE.BokehPass(scene,camera,{focus:20,aperture:.0012,maxblur:.009,width:innerWidth,height:innerHeight});composer.addPass(bokeh);}
-      bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),GLASS?.32:.35,GLASS?.55:0.5,.88); composer.addPass(bloom);
+      bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.30,GLASS?.55:0.5,.88); composer.addPass(bloom);
       if(PERF_EMB){/* v1.96: bloom at half the viewport; no lens/grain pass in a frame */
         var bsz=bloom.setSize;bloom.setSize=function(w,h){bsz.call(this,Math.max(1,w*.5),Math.max(1,h*.5));};bloom.setSize(innerWidth,innerHeight);
       }else lens=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},uTime:{value:0},uCA:{value:GLASS?0:.0013},uGrain:{value:GLASS?.025:.045},uVig:{value:1.0},uWarm:{value:0},uCon:{value:1},uSat:{value:1},uLift:{value:0}},
