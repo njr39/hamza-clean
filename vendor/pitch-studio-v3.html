@@ -160,6 +160,38 @@ body.livecap #cap{display:none!important}
 }
 @media(max-height:520px) and (orientation:landscape){.hzc{font-size:clamp(24px,8vh,44px)!important}#hint{display:none}}
 @media(min-width:1800px){#spx button{min-height:44px;font-size:14px}}
+/* ===== Teleprompter (filming aid, DOM only: never drawn into the recording) ===== */
+@font-face{font-family:"Cairo";src:url("assets/fonts/Cairo-Arabic-400.woff2") format("woff2");font-weight:400 600;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F,U+060C,U+061B,U+061F}
+@font-face{font-family:"Cairo";src:url("assets/fonts/Cairo-Arabic-700.woff2") format("woff2");font-weight:700 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F,U+060C,U+061B,U+061F}
+@font-face{font-family:"Inter";src:url("assets/fonts/Inter-Variable-latin.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+#tp{position:fixed;left:0;top:0;z-index:45;width:min(760px,calc(100vw - 24px));display:none;flex-direction:column;border-radius:20px;overflow:hidden;background:var(--tp-bg,var(--hz-surface));touch-action:manipulation}
+#tp.on{display:flex}
+#tp .tpbar{display:flex;align-items:center;gap:6px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--hz-line2);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#tp .tpbar.drag{cursor:grabbing}
+#tp .tpbar b{font:600 13px/1 Vonca,sans-serif;color:var(--hz-ice)}
+#tp .tpbar em{font:400 10px/1 var(--hz-mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--hz-dim);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tp button{min-height:36px;padding:0 12px;font-size:12px;flex:0 0 auto}
+#tp button.on{background:var(--hz-cobalt)}
+#tp .tpctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 12px;border-top:1px solid var(--hz-line2)}
+#tp .tpg{display:flex;align-items:center;gap:6px}
+#tp .tpg button{min-width:36px;padding:0 10px}
+#tp input[type=range]{width:min(150px,28vw);accent-color:var(--hz-cyan);min-height:28px}
+#tp output{font:400 11px/1 var(--hz-mono);color:var(--hz-dim);min-width:92px;font-variant-numeric:tabular-nums}
+#tpView{position:relative;overflow:hidden;background:rgba(5,9,14,.35)}
+#tpView::before,#tpView::after{content:"";position:absolute;top:var(--tp-line,30%);width:0;height:0;margin-top:-7px;border:7px solid transparent;pointer-events:none;z-index:2}
+#tpView::before{left:2px;border-left-color:var(--hz-cyan)}
+#tpView::after{right:2px;border-right-color:var(--hz-cyan)}
+#tpMir{will-change:transform}
+#tpMir.mirror{transform:scaleX(-1)}
+#tpText{font-family:Cairo,Tajawal,"IBM Plex Sans Arabic",Inter,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-weight:600;font-size:var(--tp-fs,40px);line-height:1.7;color:var(--tp-ink,var(--hz-text));text-align:center;unicode-bidi:plaintext;padding:0 22px;will-change:transform}
+#tpText p{margin:0 0 .55em;unicode-bidi:plaintext}
+#tpText p.sp{height:.8em;margin:0}
+#tpText .en{unicode-bidi:isolate;font-family:Inter,Cairo,Tajawal,"IBM Plex Sans Arabic",system-ui,sans-serif;font-weight:600;letter-spacing:0}
+#tpEdit{display:none;width:100%;box-sizing:border-box;resize:none;border:0;outline:0;padding:12px 18px;background:rgba(5,9,14,.5);color:var(--hz-text);font:500 20px/1.7 Cairo,Tajawal,"IBM Plex Sans Arabic",Inter,system-ui,sans-serif;unicode-bidi:plaintext;text-align:start}
+#tp.editing #tpEdit{display:block}#tp.editing #tpView{display:none}
+#tp.editing .tpplay{opacity:.4;pointer-events:none}
+@media print{#tp{display:none!important}}
+@media(max-width:730px){#tp .tpctl{gap:6px 8px}#tp button{min-height:44px}#tp input[type=range]{width:min(120px,24vw)}}
 </style>
 </head>
 <body>
@@ -6853,6 +6885,130 @@ setTowers(!!(TW&&TW.on));setLook(lookI);applyPrefs();
 window.__spatial={PREF:PREF,applyPrefs:applyPrefs,light:light,scan:scan,setLive:setLive,setLook:setLook,setTowers:setTowers,select:select,cycle:cycle,fill:fill,putMedia:putMedia,recStart:recStart,recStop:recStop,REC:REC,CAP:CAP,
  get liveOn(){return liveOn;},get sel(){return sel;},LOOKS:LOOKS,
  capTest:function(text,who){sess=String(text).split(/\s+/).filter(Boolean);document.body.classList.add("livecap");CAPS.say(who||"me",sess);}};
+})();
+</script>
+<script>
+/* HAMZA Spatial Pitch Studio: Teleprompter (25 Nov 2026). A filming aid for 39 to read from while looking at the camera.
+   It is a plain DOM panel above the picture. The recording is made from a separate canvas (the 3D canvas, the captions and the brand are
+   drawn onto it by recFrame in the studio script above), so nothing in the DOM can reach the video file: the teleprompter is never drawn there.
+   The panel also carries data-export="exclude" and is hidden for print, so a screen- or tab-capture path added later can find and skip it.
+   Egyptian Arabic (RTL) with English inside: the text box is dir=rtl lang=ar, unicode-bidi:plaintext; every Latin run (words, numbers, $2M, 10x)
+   is wrapped in its own dir=ltr isolate so it never reorders the Arabic around it. Fonts: Cairo (Arabic) and Inter (Latin) from assets/fonts,
+   with system Arabic fonts as the fallback if they cannot load. */
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var KEY="pitchStudio.teleprompter.v1";
+var SAMPLE=[
+"أهلاً بيكم في الـ Pitch بتاعنا النهاردة. إحنا بنحل مشكلة حقيقية في الـ Market: أي حد عنده فكرة أو Product بيضيع وقت طويل لحد ما يوصّل الصورة للناس.",
+"",
+"الـ Idea غالباً بتفضل في دماغ صاحبها، والـ Team بيتوه بين الشات والـ Meetings والملفات.",
+"",
+"إحنا عملنا AI بيفهم اللي إنت عاوز تقوله، وبيحوّله لـ Demo تقدر تشوفه وتلمسه وتغيّره في نفس اللحظة. من غير Slides مملّة، ومن غير ما تستنى أسبوع.",
+"",
+"خلّيني أوريكم إزاي الـ Pipeline شغّال: بتحكي الفكرة بصوتك، الـ AI يفهمها، يبني الـ Prototype، وإنتو تشوفوه قدامكم على طول.",
+"",
+"النتيجة؟ وقت أقل، وتكلفة أقل، وقرارات أسرع. ومش بنوعد بحاجة مش موجودة، إحنا بنوريكم الشغل بنفسه.",
+"",
+"يلا بينا نبدأ الـ Demo، وبعدها أنا تحت أمركم في أي سؤال عن الـ Product أو الـ Market أو الخطوة الجاية."].join("\n");
+var LIM={size:[20,64],speed:[10,150]},BASE=30;   // BASE: 1.0x = 30 px per second, so 150 px/s is 5x
+var D={text:SAMPLE,size:40,speed:30,mirror:false,on:false,fx:null,fy:null};
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+try{var s=JSON.parse(localStorage.getItem(KEY)||"null");
+ if(s&&typeof s==="object"){if(typeof s.text==="string"&&s.text.trim())D.text=s.text;if(isFinite(s.size))D.size=clamp(+s.size,LIM.size[0],LIM.size[1]);if(isFinite(s.speed))D.speed=clamp(+s.speed,LIM.speed[0],LIM.speed[1]);
+  D.mirror=!!s.mirror;D.on=!!s.on;if(isFinite(s.fx)&&isFinite(s.fy)){D.fx=clamp(+s.fx,0,1);D.fy=clamp(+s.fy,0,1);}}}catch(_){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(_){}}
+
+/* ---------- markup ---------- */
+var p=document.createElement("div");p.id="tp";p.className="glass";p.setAttribute("data-export","exclude");p.setAttribute("role","region");p.setAttribute("aria-label","Teleprompter: on your screen only, not in the recording");
+p.innerHTML=
+ '<div class="tpbar" id="tpBar" title="Drag to move"><b>Prompter</b><em>on screen only · not recorded</em>'+
+ '<button type="button" id="tpEditB" aria-pressed="false">Edit</button><button type="button" id="tpMirB" aria-pressed="false" title="Flip the text left to right, for a beam-splitter teleprompter glass">Mirror</button><button type="button" id="tpX" aria-label="Hide the teleprompter">Hide</button></div>'+
+ '<div id="tpView"><div id="tpMir"><div id="tpText" dir="rtl" lang="ar" style="unicode-bidi:plaintext"></div></div></div>'+
+ '<textarea id="tpEdit" dir="rtl" lang="ar" spellcheck="false" aria-label="Script. Paste or type the Egyptian Arabic and English script here." placeholder="الصق السكريبت هنا · Paste your script here"></textarea>'+
+ '<div class="tpctl"><div class="tpg"><button type="button" id="tpPlay" class="tpplay primary" aria-label="Play" title="Play or pause (Space)">Play</button><button type="button" id="tpReset" class="tpplay" title="Back to the start">Reset</button></div>'+
+ '<div class="tpg tpplay"><button type="button" id="tpSlow" aria-label="Slower">−</button><input type="range" id="tpSp" min="10" max="150" step="5" aria-label="Scroll speed"><button type="button" id="tpFast" aria-label="Faster">+</button><output id="tpSpO"></output></div>'+
+ '<div class="tpg"><button type="button" id="tpSm" aria-label="Smaller text">A−</button><input type="range" id="tpFs" min="20" max="64" step="2" aria-label="Font size"><button type="button" id="tpBg" aria-label="Bigger text">A+</button><output id="tpFsO"></output></div>'+
+ '<button type="button" id="tpSample" style="display:none">Sample script</button></div>';
+document.body.append(p);
+var view=$("tpView"),mir=$("tpMir"),txt=$("tpText"),ed=$("tpEdit"),bar=$("tpBar");
+
+/* ---------- the script: Arabic lines with English runs isolated ---------- */
+var AR=/[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
+var LAT=/[$€£]?[A-Za-z0-9][A-Za-z0-9.,'’&+\-\/%:@#$]*(?:[  ]+[$€£]?[A-Za-z0-9][A-Za-z0-9.,'’&+\-\/%:@#$]*)*/g;
+function addLine(line){var el=document.createElement("p");if(!line.trim()){el.className="sp";txt.append(el);return;}
+ if(AR.test(line))el.append(document.createTextNode("‏"));   // a right-to-left mark: a line that opens with English still runs right to left
+ var i=0,m;LAT.lastIndex=0;
+ while((m=LAT.exec(line))){var run=m[0],tail=run.match(/[.,:'’\-\/]+$/);if(tail)run=run.slice(0,run.length-tail[0].length);if(!run){continue;}
+  if(m.index>i)el.append(document.createTextNode(line.slice(i,m.index)));
+  var sp=document.createElement("span");sp.className="en";sp.setAttribute("dir","ltr");sp.style.unicodeBidi="isolate";sp.textContent=run;el.append(sp);
+  i=m.index+run.length;LAT.lastIndex=i;}
+ if(i<line.length)el.append(document.createTextNode(line.slice(i)));txt.append(el);}
+function render(){txt.textContent="";String(D.text).replace(/\r\n?/g,"\n").split("\n").forEach(addLine);layout();}
+
+/* ---------- layout, scroll ---------- */
+var pos=0,playing=false,raf=0,last=0;
+function viewH(){return Math.round(clamp(D.size*1.7*3.1,150,Math.max(150,innerHeight*.5)));}
+function layout(){var h=viewH();view.style.height=h+"px";ed.style.height=h+"px";view.style.setProperty("--tp-line","30%");
+ txt.style.setProperty("--tp-fs",D.size+"px");p.style.setProperty("--tp-fs",D.size+"px");
+ txt.style.paddingTop=Math.round(h*.3)+"px";txt.style.paddingBottom=Math.round(h*.7)+"px";pos=clamp(pos,0,maxPos());apply();place();}
+function maxPos(){return Math.max(0,txt.offsetHeight-view.clientHeight);}
+function apply(){txt.style.transform="translate3d(0,"+(-pos).toFixed(2)+"px,0)";}
+function tick(t){raf=0;if(!playing)return;var dt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;pos+=D.speed*dt;var m=maxPos();
+ if(pos>=m){pos=m;apply();setPlay(false);return;}apply();raf=requestAnimationFrame(tick);}
+function setPlay(v){if(v&&pos>=maxPos()-1)pos=0;playing=!!v;var b=$("tpPlay");b.textContent=playing?"Pause":"Play";b.setAttribute("aria-label",playing?"Pause":"Play");b.classList.toggle("on",playing);
+ if(playing&&!raf){last=performance.now();raf=requestAnimationFrame(tick);}if(!playing&&raf){cancelAnimationFrame(raf);raf=0;}}
+function reset(){pos=0;apply();}
+view.addEventListener("wheel",function(e){e.preventDefault();pos=clamp(pos+e.deltaY,0,maxPos());apply();},{passive:false});
+(function(){var d=null;view.addEventListener("pointerdown",function(e){d={y:e.clientY,p:pos,id:e.pointerId};try{view.setPointerCapture(e.pointerId);}catch(_){}});
+ view.addEventListener("pointermove",function(e){if(d&&d.id===e.pointerId){pos=clamp(d.p-(e.clientY-d.y),0,maxPos());apply();}});
+ var up=function(e){if(d&&d.id===e.pointerId)d=null;};view.addEventListener("pointerup",up);view.addEventListener("pointercancel",up);})();
+
+/* ---------- controls ---------- */
+function setSpeed(v){D.speed=clamp(Math.round(v/5)*5,LIM.speed[0],LIM.speed[1]);$("tpSp").value=D.speed;$("tpSpO").textContent=D.speed+" px/s · "+(D.speed/BASE).toFixed(1)+"x";save();}
+function setSize(v){D.size=clamp(Math.round(v/2)*2,LIM.size[0],LIM.size[1]);$("tpFs").value=D.size;$("tpFsO").textContent=D.size+" px";var f=maxPos()?pos/maxPos():0;layout();pos=f*maxPos();apply();save();}
+function setMirror(v){D.mirror=!!v;mir.classList.toggle("mirror",D.mirror);var b=$("tpMirB");b.classList.toggle("on",D.mirror);b.setAttribute("aria-pressed",String(D.mirror));save();}
+function setEdit(v){var ing=p.classList.contains("editing");if(!!v===ing)return;
+ if(v){setPlay(false);ed.value=D.text;p.classList.add("editing");$("tpSample").style.display="";}
+ else{D.text=ed.value.trim()?ed.value:SAMPLE;p.classList.remove("editing");$("tpSample").style.display="none";save();render();pos=0;apply();}
+ var b=$("tpEditB");b.textContent=v?"Done":"Edit";b.classList.toggle("on",!!v);b.setAttribute("aria-pressed",String(!!v));if(v)ed.focus();}
+$("tpPlay").onclick=function(){setPlay(!playing);};$("tpReset").onclick=function(){reset();};
+$("tpSp").oninput=function(){setSpeed(+this.value);};$("tpSlow").onclick=function(){setSpeed(D.speed-5);};$("tpFast").onclick=function(){setSpeed(D.speed+5);};
+$("tpFs").oninput=function(){setSize(+this.value);};$("tpSm").onclick=function(){setSize(D.size-2);};$("tpBg").onclick=function(){setSize(D.size+2);};
+$("tpMirB").onclick=function(){setMirror(!D.mirror);};$("tpEditB").onclick=function(){setEdit(!p.classList.contains("editing"));};
+$("tpSample").onclick=function(){ed.value=SAMPLE;};$("tpX").onclick=function(){show(false);};
+var edT=0;ed.addEventListener("input",function(){clearTimeout(edT);edT=setTimeout(function(){D.text=ed.value;save();},300);});
+/* Space plays or pauses, except while typing (the script box, any field) or on a button, which already answers Space itself */
+addEventListener("keydown",function(e){if(e.code!=="Space"&&e.key!==" ")return;if(!p.classList.contains("on")||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+ var t=e.target,tag=t&&t.tagName||"";if(/^(TEXTAREA|SELECT|BUTTON|A)$/.test(tag)||(tag==="INPUT"&&t.type!=="range")||(t&&t.isContentEditable)||p.classList.contains("editing"))return;
+ e.preventDefault();e.stopImmediatePropagation();setPlay(!playing);},true);
+
+/* ---------- position: top of the screen near the lens, draggable, remembered ---------- */
+function place(){if(!p.classList.contains("on"))return;var w=p.offsetWidth,h=p.offsetHeight,mx=Math.max(0,innerWidth-w),my=Math.max(0,innerHeight-h),
+ x=D.fx==null?mx/2:D.fx*mx,y=D.fy==null?Math.min(my,Math.max(8,sx&&!sx.hidden?sx.getBoundingClientRect().bottom+8:98)):D.fy*my;   // first time: just under the toolbar, near the lens
+ p.style.left=Math.round(clamp(x,0,mx))+"px";p.style.top=Math.round(clamp(y,0,my))+"px";}
+(function(){var d=null;bar.addEventListener("pointerdown",function(e){if(e.target.closest("button"))return;var r=p.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top,id:e.pointerId};bar.classList.add("drag");try{bar.setPointerCapture(e.pointerId);}catch(_){}});
+ bar.addEventListener("pointermove",function(e){if(!d||d.id!==e.pointerId)return;var mx=Math.max(0,innerWidth-p.offsetWidth),my=Math.max(0,innerHeight-p.offsetHeight);
+  p.style.left=clamp(e.clientX-d.dx,0,mx)+"px";p.style.top=clamp(e.clientY-d.dy,0,my)+"px";});
+ var up=function(e){if(!d||d.id!==e.pointerId)return;d=null;bar.classList.remove("drag");var mx=Math.max(1,innerWidth-p.offsetWidth),my=Math.max(1,innerHeight-p.offsetHeight);
+  D.fx=clamp(parseFloat(p.style.left)/mx,0,1);D.fy=clamp(parseFloat(p.style.top)/my,0,1);save();};
+ bar.addEventListener("pointerup",up);bar.addEventListener("pointercancel",up);})();
+p.addEventListener("pointerdown",function(e){e.stopPropagation();});   // the studio's long-press (settings) and the Core never see a touch on the prompter
+addEventListener("resize",function(){layout();});
+
+/* ---------- show or hide: the toolbar button, the Build menu if the page has one, and the session (the bar is hidden on the home screen) ---------- */
+var tb=document.createElement("button");tb.id="bTp";tb.type="button";tb.setAttribute("aria-pressed","false");tb.title="Teleprompter: a script to read while you film. On your screen only, never in the recording.";tb.textContent="Prompter";
+var sx=$("spx"),rb=$("bRec");if(sx){if(rb)sx.insertBefore(tb,rb);else sx.append(tb);}
+function sync(){var vis=D.on&&!(sx&&sx.hidden);if(p.classList.contains("on")!==vis){p.classList.toggle("on",vis);if(vis){layout();}else setPlay(false);}
+ tb.classList.toggle("on",D.on);tb.setAttribute("aria-pressed",String(D.on));}
+function show(v){D.on=!!v;save();sync();if(D.on)place();}
+tb.onclick=function(){show(!D.on);};setInterval(sync,400);
+function rect(){if(!p.classList.contains("on"))return null;var r=p.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};}
+
+$("tpSp").value=D.speed;$("tpFs").value=D.size;$("tpSpO").textContent=D.speed+" px/s · "+(D.speed/BASE).toFixed(1)+"x";$("tpFsO").textContent=D.size+" px";setMirror(D.mirror);render();sync();
+window.__tp={show:show,isOn:function(){return D.on;},play:function(){setPlay(true);},pause:function(){setPlay(false);},reset:reset,rect:rect,state:D,sample:SAMPLE,
+ get playing(){return playing;},get pos(){return pos;},setSpeed:setSpeed,setSize:setSize,setMirror:setMirror,setEdit:setEdit,render:render,
+ setScript:function(t){D.text=String(t);save();render();pos=0;apply();}};
 })();
 </script>
 </body>
