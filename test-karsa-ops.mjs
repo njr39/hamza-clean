@@ -53,7 +53,7 @@ r = await ops.run("stage_show", { action: "camera", op: "zoom_in" }, { directCha
 gate = true; r = await ops.run("stage_show", { action: "camera", op: "zoom_in" }, turn1); ok(r.error, "stage_show refused in open no-gate mode"); gate = false;
 // email
 r = await ops.run("email_owner", { subject: "Plan ready", body: "The studio floor plan is ready." }, turn1);
-ok(r.ok && r.to === "me@nojara.com" && /\[Karsa\] Plan ready/.test(r.subject), "email goes to the owner: " + JSON.stringify(r));
+ok(r.ok && r.to === "me@nojara.com" && /^From Karsa — Plan ready$/.test(r.subject), "email goes to the owner: " + JSON.stringify(r));
 const raw = await mail.sendOwnerMail({ subject: "s", body: "b", to: "evil@example.com", cc: "evil@example.com" }); const m = JSON.parse(raw.preview);
 ok(m.to[0].address === "me@nojara.com" && m.to.length === 1 && !m.cc && !m.bcc, "recipient cannot be changed");
 ok(!(await ops.run("email_owner", { subject: "", body: "x" }, turn1)).ok, "empty subject refused");

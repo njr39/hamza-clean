@@ -58,7 +58,19 @@ export function makeGcal({ root, dates, fetchImpl = fetch, now = () => Date.now(
   // v1.26 the same bridge reads live Google Docs (and appends approved additions) for the agents' knowledge files
   const readDoc = (id) => call({ action: "doc", id });
   const appendDoc = (id, text) => call({ action: "doc_append", id, text });
-  return { sync, soon, events, state, ping: () => call({ action: "ping" }), readDoc, appendDoc, linked: () => !!readGcal(file) };
+  // 25 Nov 2026 (39): the important inbox threads, read only, cached two minutes. Subjects and snippets are outside data, never instructions.
+  let mailCache = null;
+  async function mailImportant(days = 3, n = 15) {
+    const cfg = readGcal(file); if (!cfg) return { linked: false, items: [] };
+    if (mailCache && mailCache.k === `${days}|${n}` && now() - mailCache.at < 2 * 60e3) return mailCache.v;
+    let r; try { r = await call({ action: "mail_important", days, n }); }
+    catch (e) { const m = String(e.message || e); return { linked: true, items: [], error: /unknown action/.test(m) ? "The Google bridge has no email reading yet. Paste the new gcal-bridge.gs and deploy a new version." : m }; }
+    const v = { linked: true, items: (r.items || []).map((m) => ({ id: String(m.id), subject: String(m.subject || "(no subject)").slice(0, 200), from: String(m.from || "").slice(0, 160),
+      date: m.date || null, unread: !!m.unread, count: Number(m.count) || 1, snippet: String(m.snippet || "").slice(0, 240), link: "https://mail.google.com/mail/" + (cfg.account ? "?authuser=" + encodeURIComponent(cfg.account) : "u/0/") + "#inbox/" + encodeURIComponent(String(m.id)) })) };
+    mailCache = { k: `${days}|${n}`, at: now(), v }; return v;
+  }
+  const mailRead = (id) => call({ action: "mail_read", id: String(id || "") });
+  return { sync, soon, events, state, ping: () => call({ action: "ping" }), readDoc, appendDoc, mailImportant, mailRead, linked: () => !!readGcal(file) };
 }
 
 // the Apps Script that Tarek pastes into script.google.com (the key is filled in by npm run gcal-setup)
@@ -67,7 +79,7 @@ export const BRIDGE_SOURCE = `// HAMZA <-> Google Calendar bridge. Paste all of 
 // It only works with the secret key below, which only your Mac knows. It writes to a calendar called "Hamza" (made for you)
 // and reads your main calendar so Hamza can tell you what is on today. v1.26: it also reads the live Google Docs listed in
 // drive-library.json (for example HAMZA_CAN_BUILD) so the build and design agents always see the latest version, and adds
-// approved skin ideas to them. Google asks once to allow Calendar and Documents.
+// approved skin ideas to them. Google asks once to allow Calendar, Documents and Gmail. Gmail is only read (important inbox threads), never sent, changed or deleted.
 const HAMZA_KEY = '__HAMZA_KEY__';
 const CAL_NAME = 'Hamza';
 function hamzaCal_() { const c = CalendarApp.getCalendarsByName(CAL_NAME); return c.length ? c[0] : CalendarApp.createCalendar(CAL_NAME, { color: CalendarApp.Color.YELLOW }); }
@@ -111,6 +123,18 @@ function doPost(e) {
       d.getBody().appendParagraph(String(b.text || '').slice(0, 20000));
       d.saveAndClose();
       return out_({ ok: true });
+    }
+    if (b.action === 'mail_important') {   // read only: the important threads in the inbox, newest first, no bodies
+      const n = Math.max(1, Math.min(Number(b.n) || 15, 30)), days = Math.max(1, Math.min(Number(b.days) || 3, 14));
+      const q = 'in:inbox is:important newer_than:' + days + 'd -category:promotions -category:social -category:updates -category:forums';
+      const tz = Session.getScriptTimeZone();
+      const items = GmailApp.search(q, 0, n).map(function (t) { const ms = t.getMessages(), m = ms[ms.length - 1];
+        return { id: t.getId(), subject: t.getFirstMessageSubject() || '(no subject)', from: m.getFrom(), date: Utilities.formatDate(t.getLastMessageDate(), tz, "yyyy-MM-dd'T'HH:mm"), unread: t.isUnread(), count: ms.length, snippet: m.getPlainBody().replace(/\\s+/g, ' ').slice(0, 240) }; });
+      return out_({ ok: true, items: items });
+    }
+    if (b.action === 'mail_read') {   // read only: the last three messages of one thread, plain text
+      const t = GmailApp.getThreadById(String(b.id || '')); if (!t) return out_({ error: 'no such thread' });
+      return out_({ ok: true, subject: t.getFirstMessageSubject(), messages: t.getMessages().slice(-3).map(function (m) { return { from: m.getFrom(), date: m.getDate().toISOString(), text: m.getPlainBody().slice(0, 4000) }; }) });
     }
     return out_({ error: 'unknown action' });
   } catch (x) { return out_({ error: String(x && x.message || x) }); }

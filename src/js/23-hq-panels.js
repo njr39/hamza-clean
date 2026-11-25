@@ -11,14 +11,14 @@
     crew:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="8.5" r="3"/><circle cx="16.5" cy="9.5" r="2.3"/><path d="M3.5 19c.9-3 3-4.6 5.5-4.6s4.6 1.6 5.5 4.6M14.5 14.9c2.4-.4 4.5.9 5.5 3.6"/></svg>',
     insights:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5h16"/><rect x="5.5" y="11" width="3" height="6" rx="1"/><rect x="10.5" y="7" width="3" height="10" rx="1"/><rect x="15.5" y="4.5" width="3" height="12.5" rx="1"/></svg>',
     brief:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="13" r="4"/><path d="M12 4v2.5M4.5 13H3M21 13h-1.5M6.3 7.3l1.1 1.1M17.7 7.3l-1.1 1.1M5 19.5h14"/></svg>',
-    calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/></svg>',
+    mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/></svg>',calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/></svg>',
     media:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg>',
     viewer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3.5h8l4 4V20.5H6z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/></svg>',
     activity:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></svg>'};
   var HQDEF={
     projects:{t:"PROJECTS",ta:"المشاريع",w:470},project:{t:"PROJECT",ta:"المشروع",w:640},board:{t:"TASK BOARD",ta:"لوحة المهام",w:460},crew:{t:"CREW",ta:"الفريق",w:560},
-    insights:{t:"INSIGHTS",ta:"المؤشرات",w:430},brief:{t:"MORNING BRIEF",ta:"موجز الصبح",w:460},calendar:{t:"CALENDAR",ta:"التقويم",w:580},media:{t:"MEDIA",ta:"الميديا",w:660},viewer:{t:"FILE",ta:"ملف",w:700},activity:{t:"ACTIVITY",ta:"النشاط",w:460}};
-  var HQORDER=["projects","project","board","crew","insights","brief","calendar","media","viewer","activity"];
+    insights:{t:"INSIGHTS",ta:"المؤشرات",w:430},brief:{t:"MORNING BRIEF",ta:"موجز الصبح",w:460},calendar:{t:"CALENDAR",ta:"التقويم",w:580},mail:{t:"IMPORTANT EMAIL",ta:"الإيميلات المهمة",w:460},media:{t:"MEDIA",ta:"الميديا",w:660},viewer:{t:"FILE",ta:"ملف",w:700},activity:{t:"ACTIVITY",ta:"النشاط",w:460}};
+  var HQORDER=["projects","project","board","crew","insights","brief","calendar","mail","media","viewer","activity"];
   var PSTAT={"On track":{g:"●",c:"ok"},"Waiting on 39":{g:"◐",c:"wait"},"Blocked":{g:"■",c:"bad"},"Stale":{g:"○",c:"stale"},"Archived":{g:"–",c:"stale"}};
   var TSTATES=["Received","In progress","Review","Awaiting approval","Accepted","Blocked","Delivered"];
   var PTABS=["Overview","Tasks","Approvals","Files","Dates","Activity"];
@@ -82,7 +82,7 @@
   function hqBodyClass(){document.body.classList.toggle("hqsheet",hqSheet()&&Object.keys(HQ.st).some(function(k){return HQ.st[k].open;}));}
   function hqSub(id,t){var s=HQ.el[id]&&HQ.el[id].querySelector(".sub");if(s)s.textContent=t||"";}
   function hqRender(id){var w=HQ.st[id];if(!w||!w.open)return;var b=HQ.el[id].querySelector(".hqb");HQ.el[id].querySelector(".bk").hidden=!w.hist.length;
-    try{({projects:rProjects,project:rProject,board:rBoard,crew:rCrew,insights:rInsights,brief:rBrief,calendar:rCalendar,media:rMedia,viewer:rViewer,activity:rActivity})[id](b,w.opts||{},w);}catch(e){b.innerHTML='<div class="empty">'+hqE(L("Could not draw this panel: ","مش قادر أعرض اللوحة: ")+e.message)+'</div>';}}
+    try{({projects:rProjects,project:rProject,board:rBoard,crew:rCrew,insights:rInsights,brief:rBrief,calendar:rCalendar,mail:rMail,media:rMedia,viewer:rViewer,activity:rActivity})[id](b,w.opts||{},w);}catch(e){b.innerHTML='<div class="empty">'+hqE(L("Could not draw this panel: ","مش قادر أعرض اللوحة: ")+e.message)+'</div>';}}
   function hqFlip(id,dir){var w=HQ.st[id],o=w.opts||{};
     if(id==="project"){var i=PTABS.indexOf(o.tab||"Overview");o.tab=PTABS[(i+dir+PTABS.length)%PTABS.length];hqRender(id);}
     else if(id==="crew"){var list=agents.map(function(a){return a.code;}),j=list.indexOf(o.code);o.code=list[(j+dir+list.length)%list.length];hqRender(id);}
@@ -265,6 +265,15 @@
     },function(e){hqFail(b,e);});}
 
   /* ---------- CALENDAR ---------- */
+  /* 25 Nov 2026 (39): important email, read only, from the Google bridge. Each row opens the thread in Gmail; nothing is sent or changed from here. */
+  function rMail(b){hqWait(b);hqLoad("mail").then(function(m){
+    if(!m.linked){b.innerHTML='<div class="empty">'+hqE(L("Google is not linked. Run npm run gcal-setup on the Mac.","جوجل مش متوصل. شغّل npm run gcal-setup على الماك."))+'</div>';return;}
+    if(m.error){b.innerHTML='<div class="empty">'+hqE(m.error)+'</div>';return;}
+    var it=m.items||[],un=it.filter(function(x){return x.unread;}).length;hqSub("mail",it.length?(it.length+" · "+un+" "+L("unread","جديد")):"");
+    if(!it.length){b.innerHTML='<div class="empty">'+hqE(L("No important email in the last three days.","مفيش إيميلات مهمة في آخر ٣ أيام."))+'</div>';return;}
+    b.innerHTML='<div class="hqmail">'+it.map(function(x){var nm=String(x.from||"").replace(/<.*>/,"").replace(/"/g,"").trim()||String(x.from||""),t=x.date?String(x.date).replace("T"," ").slice(5,16):"";
+      return '<a class="hqmi'+(x.unread?" un":"")+'" href="'+hqE(x.link)+'" target="_blank" rel="noopener noreferrer"><span class="st">'+(x.unread?L("Unread","جديد"):L("Read","مقروء"))+'</span><b>'+hqE(nm)+'</b><i>'+hqE(t)+'</i><u>'+hqE(x.subject)+(x.count>1?" ("+x.count+")":"")+'</u><small>'+hqE(x.snippet)+'</small></a>';}).join("")+'</div>';
+  },function(e){b.innerHTML='<div class="empty">'+hqE(L("Could not load email: ","الإيميل ما حمّلش: ")+(e&&e.message||e))+'</div>';});}
   function rCalendar(b,o){if(!HQ.cal.y){var n=new Date();HQ.cal.y=n.getFullYear();HQ.cal.m=n.getMonth();}var y=HQ.cal.y,mo=HQ.cal.m,first=new Date(y,mo,1),start=new Date(y,mo,1-((first.getDay()+6)%7));
     var from=start.getFullYear()+"-"+("0"+(start.getMonth()+1)).slice(-2)+"-"+("0"+start.getDate()).slice(-2);hqWait(b);
     hqLoad("calendar","from="+from+"&days=42").then(function(c){var by={};c.items.forEach(function(d){(by[d.date]=by[d.date]||[]).push(d);});var today=c.today,sel=HQ.cal.day||today;
@@ -322,7 +331,7 @@
       if(inList){out.push("</ul>");inList=false;}out.push(l.trim()?"<p>"+x+"</p>":"");});if(inList)out.push("</ul>");return out.join("");}
 
   /* ---------- the launcher (the Panels button and the menu row) ---------- */
-  var HQLAB={projects:["Projects","المشاريع"],board:["Task board","المهام"],crew:["Crew","الفريق"],insights:["Insights","المؤشرات"],brief:["Morning brief","موجز الصبح"],calendar:["Calendar","التقويم"],media:["Media","الميديا"],viewer:["File viewer","الملفات"],activity:["Activity","النشاط"]};
+  var HQLAB={projects:["Projects","المشاريع"],board:["Task board","المهام"],crew:["Crew","الفريق"],insights:["Insights","المؤشرات"],brief:["Morning brief","موجز الصبح"],calendar:["Calendar","التقويم"],mail:["Important email","الإيميلات المهمة"],media:["Media","الميديا"],viewer:["File viewer","الملفات"],activity:["Activity","النشاط"]};
   function hqLauncher(){var l=$("hqlaunch");if(l)return l;l=document.createElement("div");l.id="hqlaunch";l.setAttribute("role","menu");
     l.innerHTML='<b>'+L("PANELS","اللوحات")+'</b><div class="g">'+Object.keys(HQLAB).map(function(k){return '<button type="button" data-k="'+k+'" role="menuitemcheckbox"><span class="ic">'+HQIC[k]+'</span>'+hqE(L(HQLAB[k][0],HQLAB[k][1]))+'</button>';}).join("")+'</div>'+
       '<b>'+L("WIDGETS","الويدجتس")+'</b><div class="g w">'+[["showreel","الإذاعة والتلفزيون"],["tarek","المحتوي الشيك"],["live","Live"],["hamza",L("Hamza","همزة")],["references",L("References","المراجع")],["review",L("Review","المراجعة")]].map(function(x){return '<button type="button" data-w="'+x[0]+'">'+hqE(x[1])+'</button>';}).join("")+'</div>'+

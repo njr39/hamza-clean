@@ -92,9 +92,9 @@ export async function sendOwnerMail({ subject, body, from = "Karsa" }) {
     : nodemailer.createTransport({ host: cfg.host, port: Number(cfg.port), secure: Number(cfg.port) === 465, auth: { user: cfg.user, pass: cfg.pass } });
   const to = ownerEmail();
   try {
-    const info = await transport.sendMail({ from: { name: `${from} · HAMZA`, address: (cfg && (cfg.from || cfg.user)) || DEFAULT_OWNER }, to, subject: `[${from}] ${sub}`, text: `${text}\n\n-- ${from}, HAMZA · NOJARA (sent at Tarek's request)` });
+    const info = await transport.sendMail({ from: { name: `${from} · HAMZA`, address: (cfg && (cfg.from || cfg.user)) || DEFAULT_OWNER }, to, subject: `From ${from} — ${sub}`, text: `${text}\n\n-- ${from}, HAMZA · NOJARA (sent at Tarek's request)` });
     OWNER_MAIL_TIMES.push(now);
-    return { ok: true, to, subject: `[${from}] ${sub}`, id: info.messageId, preview: process.env.CEREBRO_MAIL_TEST ? info.message : undefined };
+    return { ok: true, to, subject: `From ${from} — ${sub}`, id: info.messageId, preview: process.env.CEREBRO_MAIL_TEST ? info.message : undefined };
   } catch (e) {
     const m = String(e && e.message || e);
     return { ok: false, reason: "Sending failed: " + m.slice(0, 160) + (/535|auth|Invalid login|Username and Password/i.test(m) ? " The app password was refused. Run npm run mail-setup again." : "") };

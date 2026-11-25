@@ -2353,3 +2353,14 @@ html body #wsChat .wslog pre{margin:4px 0 0;max-height:180px;overflow:auto;white
   html body #acard .x{min-width:44px!important}
   html body #wsChat .wslog summary{min-height:44px;line-height:44px}
 }
+
+/* 25 Nov 2026 (39): important email panel. Locked tokens; status has a word, not only a colour. */
+.hqmail{display:flex;flex-direction:column;gap:8px}
+.hqmi{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;padding:10px 12px;min-height:44px;border:1px solid var(--hz-line);border-radius:12px;background:rgba(20,38,50,.6);color:var(--hz-text);text-decoration:none}
+.hqmi:hover,.hqmi:focus-visible{border-color:var(--hz-cyan);outline:none}
+.hqmi .st{font:500 11px/1.4 var(--hz-mono);color:var(--hz-dim);align-self:center}
+.hqmi.un .st{color:var(--hz-cyan)}
+.hqmi b{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hqmi i{font:400 11px var(--hz-mono);font-style:normal;color:var(--hz-dim);align-self:center}
+.hqmi u{grid-column:1/-1;text-decoration:none;font-size:14px;line-height:1.35;color:var(--hz-ice)}
+.hqmi small{grid-column:1/-1;font-size:12px;line-height:1.4;color:var(--hz-dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

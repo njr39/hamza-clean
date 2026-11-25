@@ -540,6 +540,10 @@ function regApi(req, res, what) {
     if (what === "calendar") { const base = REG.dateOp({ action: "list", from: q.get("from") || undefined, days: q.get("days") || 42 });
       return GCAL.events(base.from, base.days).then((g) => { base.items = [...base.items, ...g].sort((a, b) => (a.date + (a.time || "99")).localeCompare(b.date + (b.time || "99"))); base.google = GCAL.state(); out(200, base); }, () => out(200, base)); }
     if (what === "brief") { const mb = REG.morningBrief({}); return GCAL.events(mb.date, 1).then((g) => { mb.google_today = g; out(200, mb); }, () => out(200, mb)); }
+    if (what === "mail") {   // 25 Nov 2026: the important email panel. Owner only: never a partner or guest, never while the no-gate door is open.
+      if (partnerOf(req) || noGateOpen()) return out(403, { error: "Email is for the owner only." });
+      if (!GCAL || !GCAL.mailImportant) return out(200, { linked: false, items: [] });
+      return GCAL.mailImportant(Number(q.get("days")) || 3, Number(q.get("n")) || 15).then((v) => out(200, v), (e) => out(200, { linked: true, items: [], error: String(e.message || e) })); }
     if (what === "insights") return out(200, { ...REG.insights(), team: insights(computeStats("receipts", roster, { includeStub: STUB }), "receipts", { waiting: held.size }) });
     if (what === "crew") { const c = HAMZA && HAMZA.crew ? HAMZA.crew(q.get("code"), { full: q.get("full") === "1" }) : null; return c ? out(200, c) : out(404, { error: "No such agent" }); }
     if (what === "waiting") return out(200, { held: [...held.keys()] });
