@@ -3,7 +3,7 @@
   "environments": [
     {
       "id": "unmade",
-      "name": "UNMADE",
+      "name": "The Studio",
       "palette": "ice",
       "shape": "lattice",
       "purpose": "A new environment wired to the main Hamza sphere, dedicated to UNMADE's workflow: the step-by-step campaign generation process (the business model NOJARA runs). Design must be spatial and tactile, with haptic feedback, and mobile-first (layout built for phones first, not scaled down from desktop). Built in Three.js WebGL as one continuous environment: a single unbroken camera movement, no cuts, one continuous scene the camera moves through back and forth.",
@@ -41,54 +41,6 @@
       }
     },
     {
-      "id": "hamza-film-studio",
-      "name": "HAMZA Film Studio",
-      "palette": "ice",
-      "labelY": 4.6,
-      "noGlow": true,
-      "purpose": "HAMZA Film Studio: pick a capture frame, choose and open an asset, light and grade it, record a pitch take. The recording itself runs in the reference app; here it is a simulated stage.",
-      "created": "2026-11-21T09:00:00.000Z",
-      "chroma": {
-        "core": "#E11D48",
-        "rim": "#FDA4AF",
-        "fog": "#17070C",
-        "tether": "volumetric ribbon, chromatic edge",
-        "source": "WS chroma directive 23 Nov 2026; mirrored in src/js/52-ws-chroma.js"
-      }
-    },
-    {
-      "id": "wonderlab",
-      "name": "Wonderlab",
-      "palette": "ice",
-      "labelY": 4.6,
-      "noGlow": true,
-      "purpose": "Wonderlab: a child learning world with a Wonder orb, three worlds and a guardian-gated Parent Space. Voice is opt-in; sound and haptics have a guardian switch.",
-      "created": "2026-11-21T09:00:00.000Z",
-      "chroma": {
-        "core": "#A855F7",
-        "rim": "#D8B4FE",
-        "fog": "#11081A",
-        "tether": "braided helix, violet to magenta",
-        "source": "WS chroma directive 23 Nov 2026; mirrored in src/js/52-ws-chroma.js"
-      }
-    },
-    {
-      "id": "young-and-human",
-      "name": "Young and Human",
-      "palette": "ice",
-      "labelY": 4.6,
-      "noGlow": true,
-      "purpose": "Young and Human: a Gen-Z multi-tainment creative block party, five verticals around a Talent OS seal, aligned to Cairo Design Week.",
-      "created": "2026-11-21T09:00:00.000Z",
-      "chroma": {
-        "core": "#F97316",
-        "rim": "#FDBA74",
-        "fog": "#180E06",
-        "tether": "wave pulse, ripple hubs",
-        "source": "WS chroma directive 23 Nov 2026; mirrored in src/js/52-ws-chroma.js"
-      }
-    },
-    {
       "id": "eea-awards-sphere",
       "name": "EEA Awards",
       "palette": "ice",
@@ -106,33 +58,18 @@
       }
     },
     {
-      "id": "showcase-arc",
-      "name": "Arc Showcase",
-      "palette": "ice",
-      "labelY": 4.7,
-      "purpose": "A showcase world inspired by the UNMADE environment screenshot Nida sent: a glass shell, a lit disc with a central pedestal, light beams out to an arc of ten poster stations, one per workflow step. Own slot and spring tether to Core.",
-      "created": "2026-11-24T08:00:00.000Z",
+      "id": "banban-films",
+      "name": "Banban Films",
+      "palette": "mono",
+      "labelY": 4.4,
+      "purpose": "BANBAN Films screening hangar, branded from banbanfilms.com: the real logo, brand red #FF0000 on #0A0A0A, the site's hangar still on a curved screen, five lit budget-band slabs (Not sure yet, under $25k, $25k-$75k, $75k-$200k, $200k+) and ten budgeting steps on an arc. Site fonts not licensed, not loaded. Own slot and spring tether to Core.",
+      "created": "2026-11-25T10:00:00.000Z",
       "chroma": {
-        "core": "#0EA5C9",
-        "rim": "#A5F3FC",
-        "fog": "#050B18",
-        "tether": "teal light beam pulse; #A5F3FC",
-        "source": "BN build 24 Nov 2026 for Nida"
-      }
-    },
-    {
-      "id": "dialogue-table",
-      "name": "Dialogue Table",
-      "palette": "ice",
-      "labelY": 4,
-      "purpose": "A world inspired by the reference photo Tarek attached: one low table with four cut-outs and four floor cushions. Four seats, four workflow steps (sit, look across, reflect, agree). Own slot and spring tether to Core.",
-      "created": "2026-11-24T10:40:00.000Z",
-      "chroma": {
-        "core": "#2F7BFF",
-        "rim": "#7FE9FF",
-        "fog": "#050B18",
-        "tether": "light beam pulse",
-        "source": "WS build 24 Nov 2026 from Tarek's photo"
+        "core": "#FF0000",
+        "rim": "#F2F0EE",
+        "fog": "#0A0A0A",
+        "tether": "thin brand-red line",
+        "source": "banbanfilms.com CSS tokens, retrieved 25 Nov 2026; BN build 25 Nov 2026"
       }
     }
   ],

@@ -8,7 +8,7 @@
   // for a glass station card, template("room", opts) for the ready templates in vendor/env/_templates, and stepState(n) for the
   // live state of a workflow step (done, working, asking, next) so stations light up while the agents work.
   var ENVBOOT=Date.now();   // templates are fetched fresh once per page load, so Safari never runs an old copy
-  var ENVFN={},ENVLIVE={},ENVLOAD={},SCRIPTS={},TEMPLATES=window.HAMZA_TEMPLATES=window.HAMZA_TEMPLATES||{},ENVSTEPS={},ENVCP={};
+  var ENVFN={},ENVLIVE={},ENVLOAD={},SCRIPTS={},TEMPLATES=window.HAMZA_TEMPLATES=window.HAMZA_TEMPLATES||{},ENVSTEPS={},ENVCP={},ENVSET={};
   window.HAMZA_ENV=function(fn){var s=document.currentScript,id=s&&s.getAttribute("data-env");if(id&&typeof fn==="function")ENVFN[id]=fn;};
   var LIBS={GLTFLoader:"three-r128/loaders/GLTFLoader.js",DRACOLoader:"three-r128/loaders/DRACOLoader.js",OBJLoader:"three-r128/loaders/OBJLoader.js",STLLoader:"three-r128/loaders/STLLoader.js",FBXLoader:"three-r128/loaders/FBXLoader.js",
     SVGLoader:"three-r128/loaders/SVGLoader.js",RGBELoader:"three-r128/loaders/RGBELoader.js",Sky:"three-r128/objects/Sky.js",Water:"three-r128/objects/Water.js",Reflector:"three-r128/objects/Reflector.js",
@@ -16,8 +16,9 @@
     ConvexGeometry:"three-r128/geometries/ConvexGeometry.js",LightningStrike:"three-r128/geometries/LightningStrike.js",ImprovedNoise:"three-r128/math/ImprovedNoise.js",CSS3DRenderer:"three-r128/renderers/CSS3DRenderer.js",
     Line2:["three-r128/lines/LineSegmentsGeometry.js","three-r128/lines/LineGeometry.js","three-r128/lines/LineMaterial.js","three-r128/lines/LineSegments2.js","three-r128/lines/Line2.js"],
     gsap:"gsap.min.js",MotionPathPlugin:"MotionPathPlugin.min.js",CustomEase:"CustomEase.min.js",cannon:"cannon.min.js",noise:"simplex-noise.js"};
-  function envScript(src,attrs){if(SCRIPTS[src]&&!attrs)return SCRIPTS[src];var p=new Promise(function(ok,no){var s=document.createElement("script");s.src=src;s.async=false;
-      if(attrs)Object.keys(attrs).forEach(function(k){s.setAttribute(k,attrs[k]);});s.onload=function(){ok(src);};s.onerror=function(){no(new Error("Could not load "+src));};document.head.append(s);});
+  function envScript(src,attrs){if(SCRIPTS[src]&&!attrs)return SCRIPTS[src];var keepEl=window.Elastic;   /* 25 Nov 2026: GSAP 3 sets a global named Elastic (an ease object) and wiped the spring-tether Elastic, which broke dragging; keep ours */
+    var p=new Promise(function(ok,no){var s=document.createElement("script");s.src=src;s.async=false;
+      if(attrs)Object.keys(attrs).forEach(function(k){s.setAttribute(k,attrs[k]);});s.onload=function(){try{if(keepEl&&typeof keepEl.setHome==="function"&&window.Elastic!==keepEl)window.Elastic=keepEl;}catch(_){}ok(src);};s.onerror=function(){no(new Error("Could not load "+src));};document.head.append(s);});
     if(!attrs)SCRIPTS[src]=p;return p;}
   function envNeed(list){var files=[];(list||[]).forEach(function(n){var f=LIBS[n]||n;(Array.isArray(f)?f:[f]).forEach(function(x){if(/^[\w./-]+\.js$/.test(x)&&x.indexOf("..")<0)files.push("vendor/lib/"+x);});});
     return files.reduce(function(p,f){return p.then(function(){return envScript(f);});},Promise.resolve());}
@@ -67,6 +68,8 @@
   // the live checkpoint of the brief running in an environment (project name contains the environment's name, or the reverse)
   function envOnCheckpoint(e){if(!e||!e.project)return;var pj=String(e.project).toLowerCase();hzEnvList().forEach(function(en){var nm=String(en.name).toLowerCase();if(pj.indexOf(nm)<0&&nm.indexOf(pj)<0)return;
       hqApi("checkpoint","chain="+encodeURIComponent(e.chainId)).then(function(cp){if(cp&&cp.steps){var k=en.id||en.name;ENVSTEPS[k]=cp.steps.map(function(s){return s.state;});ENVCP[k]=cp;}});});}
+  // v1.95 BN: vendor/env/<id>.settings.json, read by the stage (a scene never touches the network). Resolves {objectId: value}; defaults fill gaps; a missing file resolves {}.
+  function envSettingsLoad(id){return fetch(withT(BASE+"vendor/env/"+id+".settings.json?v="+Date.now()),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){var o={};if(j&&Array.isArray(j.objects))j.objects.forEach(function(x){if(x&&x.id)o[x.id]=(x.value!==undefined?x.value:x["default"]);});return o;},function(){return {};});}
   function envMedia(u){return u?withT(BASE+u):"";}
   // the newest real work of an environment (live or finished), fetched when its world loads and every 20 seconds while it is on screen
   function envSeed(en){var k=en.id||en.name;try{hqApi("envcp","env="+encodeURIComponent(en.name)).then(function(cp){if(cp&&cp.steps){var cur=ENVCP[k];if(!cur||String(cp.at||"")>=String(cur.at||"")){ENVCP[k]=cp;ENVSTEPS[k]=cp.steps.map(function(s){return s.state;});}}},function(){});}catch(_){}}
@@ -74,7 +77,7 @@
   // called by the world for an environment that has a scene file
   function envScene(e,g,pal){var id=e.id||e.name;g.userData.envId=id;envDrop(id);if(!e.scene||!GL_OK)return;var tag=ENVLOAD[id]=Date.now();
     var ctx={THREE:THREE,group:g,camera:camera,env:{id:id,name:e.name,purpose:e.purpose||"",workflow:e.workflow||[]},palette:{main:pal[0],accent:pal[1]},radius:4.4,
-      need:envNeed,model:envModel,phase:function(obj,nums,meta){obj.userData.hzPhase={env:id,nums:[].concat(nums||[]),meta:meta||{}};},checkpoint:function(){return ENVCP[id]||null;},media:envMedia,card:envCard,glass:envGlass,fit:envFit,stepState:function(n){return envStepState(id,n);},template:function(n,o){return envTemplate(n,ctx,o);},
+      need:envNeed,settings:function(){return envSettingsLoad(id);},onSetting:function(fn){(ENVSET[id]=ENVSET[id]||[]).push(fn);},model:envModel,phase:function(obj,nums,meta){obj.userData.hzPhase={env:id,nums:[].concat(nums||[]),meta:meta||{}};},checkpoint:function(){return ENVCP[id]||null;},media:envMedia,card:envCard,glass:envGlass,fit:envFit,stepState:function(n){return envStepState(id,n);},template:function(n,o){return envTemplate(n,ctx,o);},
       /* v1.5 (Banna, 21 Nov 2026) the stage's own liquid-glass shell and luminous fibre, handed to scenes so they reuse the shared shaders (03-shaders.js) instead of copying them */
       bnShell:function(front){return glassShellMaterial(front);},bnShellDrop:function(m){var i=glassMats.indexOf(m);if(i>=0)glassMats.splice(i,1);try{m.dispose();}catch(_){}},
       bnFibre:function(curve,radius,hue){return bnFibreMesh(curve,radius,hue);},bnFibreState:function(m,st,hue){return bnTetherState(m,st,hue);},bnFibreDrop:function(mesh){return bnFibreDrop(mesh);}};
@@ -90,9 +93,12 @@
     HZORB.r=r;HZORB.th=Math.atan2(d.z,d.x);HZORB.ph=Math.min(1.5,Math.max(.12,Math.acos(Math.max(-1,Math.min(1,d.y)))));HZORB.ly=a.focusY||.3;}
   function envFilmApply(dt){if(!ENVFILM)return null;var a=ENVLIVE[ENVFILM.id];if(!HZORB||HZORB.id!==ENVFILM.id||!a||!a.film){ENVFILM=null;return null;}
     ENVFILM.t+=dt;var f=a.film.at(Math.min(ENVFILM.t,a.film.duration));if(ENVFILM.t>=a.film.duration){var id=ENVFILM.id;ENVFILM=null;camPos.copy(f.pos);camLook.copy(f.look);envFilmLand(id);return f;}return f;}
-  function envDrop(id){var a=ENVLIVE[id];delete ENVLIVE[id];delete ENVLOAD[id];if(a&&a.dispose)try{a.dispose();}catch(_){}}
+  /* v1.96 WS: live draft edit from the tweaks panel; scenes subscribe with ctx.onSetting(fn(key,value)) */
+  function wsEnvApply(id,k,v){(ENVSET[id]||[]).forEach(function(f){try{f(k,v);}catch(err){console.warn("Setting "+k+": "+err.message);}});}
+  function wsEnvHit(rc){if(!envGroup)return null;var hs=rc.intersectObject(envGroup,true);for(var i=0;i<hs.length;i++){var o=hs[i].object;while(o){if(o.visible===false)break;if(o.userData&&o.userData.hzEdit)return o.userData.hzEdit;o=o.parent;}}return null;}
+  function envDrop(id){delete ENVSET[id];var a=ENVLIVE[id];delete ENVLIVE[id];delete ENVLOAD[id];if(a&&a.dispose)try{a.dispose();}catch(_){}}
   function envTick(dt,t){Object.keys(ENVLIVE).forEach(function(k){var a=ENVLIVE[k];if(a&&a.update)try{a.update(dt,t);}catch(err){console.warn("Environment "+k+": "+err.message);delete ENVLIVE[k];}});}
-  try{window.__hamza=window.__hamza||{};Object.assign(window.__hamza,{envLive:function(){return Object.keys(ENVLIVE);},envSteps:function(id,states){if(Array.isArray(states))ENVSTEPS[id]=states.map(String);return ENVSTEPS[id]||[];},envCheckpoint:function(id,cp){if(cp)ENVCP[id]=cp;return ENVCP[id]||null;},envNeed:envNeed,envModel:envModel});}catch(_){}
+  try{window.__hamza=window.__hamza||{};Object.assign(window.__hamza,{envLive:function(){return Object.keys(ENVLIVE);},envSteps:function(id,states){if(Array.isArray(states))ENVSTEPS[id]=states.map(String);return ENVSTEPS[id]||[];},envCheckpoint:function(id,cp){if(cp)ENVCP[id]=cp;return ENVCP[id]||null;},envNeed:envNeed,envModel:envModel,envApply:wsEnvApply,envEditHit:wsEnvHit});}catch(_){}
 
   /* ---------- v1.26 inside an environment: click a phase, see its output; the progress bar; the way back ---------- */
   function envPickAt(rc){if(!envGroup)return null;var hits=rc.intersectObject(envGroup,true).filter(function(h){var o=h.object;while(o){if(o.visible===false||(o.userData&&o.userData.noPick))return false;o=o.parent;}return true;});   // v1.27 hidden parts (a world's sky, its city) never catch a click

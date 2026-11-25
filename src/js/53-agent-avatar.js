@@ -22,14 +22,14 @@
 
   // ---------- the hologram: an orb with a face, told apart per agent by its ring (spec 6.3: one ice-to-cyan family, rings and size differ)
   function avHash(c){var h=0;for(var i=0;i<c.length;i++)h=(h*31+c.charCodeAt(i))>>>0;return h;}
-  function avDraw(){AV.raf=0;var cv=AV.cv;if(!cv||!cv.isConnected||!AV.code){return;}
-    var ctx=AV.ctx,dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H){AV.raf=requestAnimationFrame(avDraw);return;}
+  function avDraw(){AV.raf=0;if(hzpPaused()){AV.raf=setTimeout(avDraw,500);return;}var cv=AV.cv;if(!cv||!cv.isConnected||!AV.code){return;}
+    var ctx=AV.ctx,dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H){AV.raf=setTimeout(avDraw,500);return;}
     if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
-    var t=(performance.now()-AV.t0)/1000,lv=0;
+    var t=.35,lv=0;   /* STATIC (25 Nov 2026, 39): one fixed pose, no animation loop; the orb is drawn once per state change */
     if(AV.an&&AV.audio&&!AV.audio.paused){AV.an.getByteTimeDomainData(AV.buf);var sum=0;for(var i=0;i<AV.buf.length;i++){var v=(AV.buf[i]-128)/128;sum+=v*v;}lv=Math.min(1,Math.sqrt(sum/AV.buf.length)*4.2);}
     else if(AV.audio&&!AV.audio.paused)lv=.35+.3*Math.abs(Math.sin(t*11))*Math.abs(Math.sin(t*3.3));   // no analyser (a browser without Web Audio): a plain talking pulse
-    AV.lvl+=(lv-AV.lvl)*.35;if(AV.lvl>AV.peak)AV.peak=AV.lvl;var L0=AV.lvl;
+    AV.lvl=0;if(AV.lvl>AV.peak)AV.peak=AV.lvl;var L0=AV.lvl;
     var st=AV.state,col=st==="asking"?AV_AMB:st==="blocked"?AV_RED:L0>.04?AV_CY:AV_ICE,rgb=function(c,a){return "rgba("+c[0]+","+c[1]+","+c[2]+","+a+")";};
     var cx=W/2,cy=H/2+2,h=avHash(AV.code),R=Math.min(W,H)*.3*(1+.03*Math.sin(t*1.6)+.06*L0);
     // halo and scan field
@@ -57,7 +57,7 @@
     // the agent's code under the orb, in the numbers font
     ctx.fillStyle=rgb(AV_ICE,.75);ctx.font="600 10px 'JetBrains Mono',monospace";ctx.textAlign="center";ctx.fillText(AV.code,cx,cy+R*1.55+8);
     if(AV.cap&&AV.say&&AV.audio&&isFinite(AV.audio.duration)&&AV.audio.duration>0)avCaption(AV.audio.currentTime/AV.audio.duration);
-    AV.raf=requestAnimationFrame(avDraw);}
+    AV.raf=(AV.audio&&!AV.audio.paused&&AV.cap&&AV.say)?setTimeout(avDraw,250):0;}   /* only while speaking, and only to move the caption */
   function avKick(){if(!AV.raf)AV.raf=requestAnimationFrame(avDraw);}
 
   // captions: the sentence being spoken, found by how far the audio is
