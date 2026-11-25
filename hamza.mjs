@@ -41,6 +41,13 @@ function envExtras(e) {
       // v1.7 21 Nov 2026: asset clearance status and the role-map note reach Hamza, so he never claims a portrait or model that is not cleared (EEA Awards Sphere)
       if (j.assets && typeof j.assets === "object") out.assets = Object.fromEntries(Object.entries(j.assets).slice(0, 8).map(([k, v]) => [clip(k, 40), clip(v, 220)]));
       if (j.agent_map_note) out.agentMapNote = clip(j.agent_map_note, 400);
+      // 25 Nov 2026 a world can show another world's workflow as a second set of cards (UNMADE shows El Generator's 14 steps):
+      // "linked_workflows": ["elgenerator"] in its workflow file. The steps are read from that world's own file, so the two never drift apart.
+      if (Array.isArray(j.linked_workflows)) out.linked = j.linked_workflows.slice(0, 3).map((lid) => {
+        lid = String(lid || "").replace(/[^a-z0-9-]/gi, ""); if (!lid || lid === id) return null;
+        try { const lj = JSON.parse(readFileSync(path.join(ENV_DIR, lid + ".workflow.json"), "utf8")), ls = Array.isArray(lj) ? lj : lj.steps; if (!Array.isArray(ls)) return null;
+          return { id: lid, phases: Array.isArray(lj.phases) ? lj.phases.slice(0, 8).map((x) => clip(x, 40)) : [], workflow: ls.slice(0, 16).map((s) => typeof s === "string" ? { title: clip(s, 80) } : { title: clip(s.title || s.name || "", 80), detail: clip(s.detail || s.does || "", 200), agent: clip(s.agent || "", 40), code: /^[A-Z]{2}$/.test(String(s.code || "")) ? s.code : null, gate: s.gate === "approval" ? "approval" : null, phase: clip(s.phase || "", 40) }) };
+        } catch { return null; } }).filter(Boolean);
       if (Array.isArray(j.aliases)) out.aliases = j.aliases.slice(0, 40).map((a) => ({ code: clip(a.code, 4), name: clip(a.name, 40), alias_of: clip(a.alias_of || a.code, 4), role: clip(a.role, 200), steps: (a.steps || []).slice(0, 16) })); } } } catch {}
   return out;
 }

@@ -31,7 +31,7 @@
         pg.setAttribute("position",new THREE.BufferAttribute(pa,3));sh=new THREE.Points(pg,new THREE.PointsMaterial({color:col,size:.09,transparent:true,opacity:.8}));}
       else{sh=new THREE.Mesh(new THREE.IcosahedronGeometry(3.2,1),new THREE.MeshBasicMaterial({color:col,wireframe:true,transparent:true,opacity:.35}));}
       g.add(sh);if(!hasScene)envSpin.push(sh);
-      envList.push({id:e.id||e.name,name:e.name,purpose:e.purpose||"",g:g,scene:hasScene,workflow:e.workflow||[],home:pos.clone()});
+      envList.push({id:e.id||e.name,name:e.name,purpose:e.purpose||"",g:g,scene:hasScene,workflow:e.workflow||[],linked:e.linked||[],home:pos.clone()});
       if(window.Elastic)Elastic.addEnvironment("env:"+(e.id||e.name),{home:pos,tetherTo:[{id:"KR",k:40}]});   // Elastic Tether Field: every world is a registered body tethered to the Core
       var lab=labelSprite(e.name,"ENV");lab.position.set(0,hasScene?(e.labelY||4.4):4.6,0);lab.scale.multiplyScalar(1.15);lab.userData.envLabel=lab.scale.clone();g.add(lab);
       // the wire back to the main sphere, alive
