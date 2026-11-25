@@ -5346,7 +5346,7 @@ body.livecap #cap{display:none!important}
           var dt = Math.max(1e-3, (t - f.t) / 1000); f.t = t;
           var dx = (x - f.x) / dt, aD = 1 / (1 + 1 / (2 * Math.PI * 1.0 * dt));
           f.dx = f.dx + aD * (dx - f.dx);
-          var cut = 1.0 + 0.007 * Math.abs(f.dx) * 60, a = 1 / (1 + 1 / (2 * Math.PI * cut * dt));
+          var cut = 1.0 + 10 * Math.abs(f.dx), a = 1 / (1 + 1 / (2 * Math.PI * cut * dt));   // 25 Nov 2026 (iPhone: "the glove lags behind the hand"): the speed term was tuned for pixels (0.007 x 60) but the points are 0..1 of the picture, so the filter hardly sped up and trailed by 54-109 ms. 10 per picture-width/s: 7-27 ms, same steadiness at rest.
           f.x = f.x + a * (x - f.x); return f.x;
         }
         function freshSlot() { var f = []; for (var i = 0; i < 63; i++) f.push({ t: null, x: 0, dx: 0 }); return { f: f, wx: 0, wy: 0 }; }
@@ -5992,7 +5992,7 @@ function fxTarget(tr,out){var g=tr.grab;if(mode==="studio")return 0;
  return 0;}
 function handFXFrame(dt,t){GLV.t.value=t;var anyPinch=0;
  handT.forEach(function(tr,k){var fx=handFX[k],on=!!OPT.fx&&tr.visible&&!!tr.d&&mode!=="home"&&mode!=="preview";fx.g.visible=on;if(!on){fx.pa=fx.ta=0;return;}
-  var lm=tr.d.landmarks,P=fx.P,i,e=1-Math.exp(-dt*12);for(i=0;i<21;i++){P[i].set((.5-lm[i].x)*VW*AX,(.5-lm[i].y)*VH*AY,0);fx.pp[i*3]=P[i].x;fx.pp[i*3+1]=P[i].y;fx.pp[i*3+2]=0;}
+  var lm=tr.d.landmarks,P=fx.P,i,e=1-Math.exp(-dt*30);for(i=0;i<21;i++){P[i].set((.5-lm[i].x)*VW*AX,(.5-lm[i].y)*VH*AY,0);fx.pp[i*3]=P[i].x;fx.pp[i*3+1]=P[i].y;fx.pp[i*3+2]=0;}
   FXB.forEach(function(b,n){var a=P[b[0]],c=P[b[1]];fx.lp[n*6]=a.x;fx.lp[n*6+1]=a.y;fx.lp[n*6+2]=0;fx.lp[n*6+3]=c.x;fx.lp[n*6+4]=c.y;fx.lp[n*6+5]=0;});
   fx.pts.geometry.attributes.position.needsUpdate=true;fx.lines.geometry.attributes.position.needsUpdate=true;
   var hs=Math.max(.05,P[0].distanceTo(P[9])),pin=tr.down?1:0;if(pin)anyPinch=1;fx.pts.material.size=cl(hs*.2,.05,.16);fx.pts.material.color.setHex(pin?C.amber:C.cyan);
