@@ -171,10 +171,16 @@
       jyOnce("more",14,function(){var m=jyEl("div","jymore");["An event","A newsroom","A music release"].forEach(function(x){var s=jyEl("span",null,x);s.append(jyEl("em",null,"Proposed"));m.append(s);});JYF.el.outs.after(m);});}
     if(c.id==="invite")jyOnce("s",11,function(){jySign();});
   }
+  /* 26 Nov 2026 reading time: the film is written in narrated seconds and runs at JY_PACE of that. With no narration the captions are all there is, so every verse
+     must stay up for its reading time (hzReadSecs, 00-core.js) plus 0.6 s for its fade-in before the next verse (or the next chapter's camera move) starts.
+     Each verse's own stretch of the film is slowed by just what it needs (1 = no change); the visuals are timed in the same film seconds, so they stay in step with the words. */
+  function jyStretch(c){if(c.ks)return c.ks;return c.ks=c.lines.map(function(l,i){var end=i+1<c.lines.length?c.lines[i+1][0]:c.d,real=(end-l[0])*JY_PACE,need=hzReadSecs(l[1])+.6;return need>real?need/real:1;});}
+  function jySegK(c,t){var ks=jyStretch(c),i=0;c.lines.forEach(function(l,k){if(t>=l[0])i=k;});return ks[i];}
+  function jyRealLength(){var t=0;JY_FILM.forEach(function(c){var ks=jyStretch(c);c.lines.forEach(function(l,i){var end=i+1<c.lines.length?c.lines[i+1][0]:c.d;t+=(end-l[0])*JY_PACE*ks[i];});});return t;}
   function jyFrame(now){
     if(!JYF.on)return;JYF.raf=requestAnimationFrame(jyFrame);var dt=Math.min(.5,(now-JYF.last)/1000);JYF.last=now;
     if(GL_OK&&!JY_RM)Object.keys(nodes).forEach(function(k){var n=nodes[k];if(n.group&&n.jyGoal)n.group.position.lerp(n.jyGoal,Math.min(1,dt*1.6));});
-    if(JYF.paused)return;JYF.t+=dt/JY_PACE;var c=JY_FILM[JYF.ch];
+    if(JYF.paused)return;var c=JY_FILM[JYF.ch];JYF.t+=dt/(JY_PACE*jySegK(c,JYF.t));
     var li=-1;c.lines.forEach(function(l,k){if(JYF.t>=l[0])li=k;});
     if(li!==JYF.line){JYF.line=li;var cap=JYF.el.cap;cap.classList.remove("in");void cap.offsetWidth;cap.textContent=li<0?"":c.lines[li][1];cap.classList.add("in");}
     jyBeat(c);JYF.el.fill.style.transform="scaleX("+Math.min(1,JYF.t/c.d)+")";

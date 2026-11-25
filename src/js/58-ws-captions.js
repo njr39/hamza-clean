@@ -40,12 +40,30 @@
    layer.classList.add("hzc-layer","idle");
    function isAr(t){var a=(t.match(/[؀-ۿ]/g)||[]).length,l=(t.match(/[A-Za-z]/g)||[]).length;return a>l;}
    function hitOf(w){return !!(o.keys&&o.keys.some(function(r){return r.test(w);}));}
-   function clear(k){S.on=false;layer.classList.add("idle");shown=null;if(k!=null)page0[k]=lastN[k]||0;}
-   function reset(k){page0[k]=0;lastN[k]=0;}
-   function say(k,sess,total){var n=sess.length,pg=pageAt(n,total),p0=pg.p0,PAGE=pg.rows[0]+(pg.rows[1]||0);lastN[k]=n;page0[k]=p0;
+   /* 26 Nov 2026 READING TIME (Tarek's order): a page is never replaced before it has been on screen for its reading time (hzReadSecs, 00-core.js: at least 2 s,
+      more for longer pages). When speech runs faster than that, the words queue up and the captions catch up when the speech pauses: pages come one at a time, in
+      order, none skipped and no word dropped. The last page holds for its reading time after its last word lands, then fades. U = what is waiting, oldest first. */
+   var U=[],uid=0,cur=null,pumpT=0;
+   function pagesOf(n,total){var known=total!=null&&total>=n,z=sizes(known?total:n,known),st=[],c=0,i;for(i=0;i<z.length;i+=2){if(c<n)st.push({p0:c,rows:z.slice(i,i+2)});c+=z[i]+(z[i+1]||0);}return st.length?st:[{p0:0,rows:[0]}];}
+   function holdMs(words){return hzReadSecs(words.join(" "))*1000;}
+   function clear(k){clearTimeout(pumpT);clearTimeout(silT);U.length=0;cur=null;S.on=false;layer.classList.add("idle");shown=null;if(k!=null)page0[k]=lastN[k]||0;}
+   function reset(k){page0[k]=0;lastN[k]=0;var u=U[U.length-1];if(u&&!u.sess.length&&u.k===k)return;U.push({k:k,id:++uid,sess:[],total:null,idx:-1});}
+   function say(k,sess,total){var u=U[U.length-1];if(!u||u.k!==k){u={k:k,id:++uid,sess:[],total:null,idx:-1};U.push(u);}u.sess=sess;u.total=total;lastN[k]=sess.length;pump();}
+   function pump(){clearTimeout(pumpT);var now=performance.now(),later=function(ms){pumpT=setTimeout(pump,Math.max(30,ms)+10);};
+    while(U.length){var u=U[0];if(!u.sess.length){if(U.length>1){U.shift();continue;}return;}
+     var pages=pagesOf(u.sess.length,u.total),last=pages.length-1,left=cur?cur.start+cur.hold-now:0;
+     if(cur&&cur.u!==u.id){if(left>0)return later(left);cur=null;}   // an earlier utterance is still on screen: it keeps its reading time first
+     if(!cur){u.idx=0;paint(u,pages,0);}
+     else if(u.idx<last){if(left>0)return later(left);u.idx++;paint(u,pages,u.idx);}   // one page at a time
+     else paint(u,pages,u.idx);   // the newest page: its words land as they come
+     if(u.idx<last)continue;
+     if(U.length>1){left=cur.start+cur.hold-performance.now();if(left>0)return later(left);U.shift();continue;}   // another utterance is queued behind this one
+     return;}}
+   function paint(u,pgs,idx){var k=u.k,sess=u.sess,pg=pgs[idx],p0=pg.p0,PAGE=pg.rows[0]+(pg.rows[1]||0);lastN[k]=sess.length;page0[k]=p0;
     var w=sess.slice(p0,p0+PAGE);if(!w.length)return;
     var p=pg.rows.join("-");
-    var ar=isAr(w.join(" ")),now=performance.now(),key=k+":"+p0+":"+p+":"+ar,fresh=shown!==key||!box,rowOf=function(i){return i<pg.rows[0]?0:1;};
+    var ar=isAr(w.join(" ")),now=performance.now(),key=k+":"+u.id+":"+p0+":"+p+":"+ar,fresh=shown!==key||!box,rowOf=function(i){return i<pg.rows[0]?0:1;};
+    if(fresh||!cur||cur.u!==u.id||cur.idx!==idx)cur={u:u.id,idx:idx,start:now,hold:0};cur.hold=holdMs(w);
     if(fresh){layer.textContent="";box=document.createElement("div");box.className="hzc"+(ar?" ar":"")+(S.light?" onlight":"");box.lang=ar?"ar":"en";box.dir=ar?"rtl":"ltr";
      var wh=document.createElement("div");wh.className="hzc-who"+(k==="hamza"?" hamza":"");wh.dir="ltr";wh.innerHTML="<u></u><b></b><i></i>";wh.children[1].textContent=(o.names&&o.names[k])||k;bar=wh.children[2];box.appendChild(wh);
      box.style.left=S.x+"px";box.style.top=S.y+"px";layer.appendChild(box);rows.length=0;shown=key;S.who=(o.names&&o.names[k])||k;S.whoKey=k;S.ar=ar;}
@@ -60,7 +78,8 @@
     var last=rows.length&&rows[rows.length-1];if(last&&last.length)last[last.length-1].el.classList.add("act");
     S.fill=Math.min(1,w.length/Math.max(1,PAGE));bar.style.transform="scaleX("+S.fill+")";
     S.on=true;dirty=true;layer.classList.remove("idle");if(fresh)box.style.transition="none";fit();if(fresh){void box.offsetWidth;box.style.transition="";}   // re-fit on every word (does not wait for a render frame); a new page lands in its place at once, no slide from the old spot
-    clearTimeout(silT);silT=setTimeout(function(){clear(k);},o.silence||2400);}
+    // fade only after the newest page has had its reading time since its last word, and only when nothing is queued behind it
+    clearTimeout(silT);silT=setTimeout(function fade(){var uu=U[U.length-1];if(U.length>1||(uu&&pagesOf(uu.sess.length,uu.total).length-1>uu.idx)){pump();silT=setTimeout(fade,500);return;}clear(k);},Math.max(o.silence||2400,cur.hold));}
    function overlap(a,b){var w=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),h=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);return w>0&&h>0?w*h:0;}
    function fit(){if(!box)return;dirty=false;box.style.fontSize="";var avail=Math.max(160,o.maxWidth?o.maxWidth():innerWidth-32),bw=box.offsetWidth;
     if(bw>avail)box.style.fontSize=(parseFloat(getComputedStyle(box).fontSize)*avail/bw)+"px";
@@ -120,7 +139,8 @@
    if(!WSCAP.tm){WSCAP.q=[];WSCAP.n=0;e.reset("hamza");WSCAP.started=performance.now();WSCAP.spoke=0;}
    WSCAP.q=WSCAP.q.concat(w);var rate=inCall?(wscapAr(text)?2.5:2.95):6;
    var step=function(){if(inCall){if(HZ.state==="speaking")WSCAP.spoke=performance.now();
-      else if(HZ.state==="off"||(WSCAP.spoke&&performance.now()-WSCAP.spoke>900)||(!WSCAP.spoke&&performance.now()-WSCAP.started>2500)){wscapStopHamza(true);return;}
+      else if(HZ.state==="off"){wscapStopHamza(true);return;}   // the call ended: stop at once
+      else if((WSCAP.spoke&&performance.now()-WSCAP.spoke>900)||(!WSCAP.spoke&&performance.now()-WSCAP.started>2500)){wscapStopHamza(false);return;}   // his speech is over: the words already shown or queued play out with their reading time
       if(!WSCAP.spoke)return;}   // wait for his voice to start
      WSCAP.n=Math.min(WSCAP.q.length,WSCAP.n+1);e.say("hamza",WSCAP.q.slice(0,WSCAP.n),WSCAP.q.length);if(WSCAP.n>=WSCAP.q.length){clearInterval(WSCAP.tm);WSCAP.tm=0;}};
    clearInterval(WSCAP.tm);WSCAP.tm=setInterval(step,1000/rate);step();}

@@ -6,6 +6,17 @@
   function withT(u){return TOKEN?u+(u.indexOf("?")>=0?"&":"?")+"t="+TOKEN:u;}
   var URL=(new URLSearchParams(location.search)).get("brain")||(HTTP?(location.protocol==="https:"?"wss://":"ws://")+location.host:"ws://localhost:8787");
   var REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* ================= READING TIME (26 Nov 2026, Tarek's order) =================
+     Text that changes by itself (the introduction verses, the stage captions) stays on screen long enough to be read before the next one replaces it.
+     hold = max(min, base + perWord * words), in seconds. Tune the four numbers here and nowhere else.
+       min        shortest time any text stays up
+       base       a fixed part, for finding the text
+       perWordEn  per English word
+       perWordAr  per Arabic word (a little longer) */
+  var HZ_READING={min:2.0,base:1.0,perWordEn:.30,perWordAr:.35};
+  function hzReadSecs(text){var t=String(text||"").trim();if(!t)return 0;var n=t.split(/\s+/).filter(Boolean).length,
+      ar=(t.match(/[\u0600-\u06ff]/g)||[]).length>(t.match(/[A-Za-z]/g)||[]).length;
+    return Math.max(HZ_READING.min,HZ_READING.base+n*(ar?HZ_READING.perWordAr:HZ_READING.perWordEn));}
   // v1.10 LOOK: "glass" is the cinematic liquid-glass look from CRB_NJR_26 (spheres, nodes, connectors, UI). Preview until Tarek approves.
   var LOOK="glass"; // v1.18: glass is the only look
   var GLASS=LOOK==="glass",glassMats=[],cardiacMats=[],beads=[];
