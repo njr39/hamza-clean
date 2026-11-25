@@ -85,6 +85,8 @@ const CAL_NAME = 'Hamza';
 function hamzaCal_() { const c = CalendarApp.getCalendarsByName(CAL_NAME); return c.length ? c[0] : CalendarApp.createCalendar(CAL_NAME, { color: CalendarApp.Color.YELLOW }); }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function day_(s, t) { const p = String(s).split('-').map(Number); const h = t ? String(t).split(':').map(Number) : [0, 0]; return new Date(p[0], p[1] - 1, p[2], h[0] || 0, h[1] || 0); }
+// Run this once from the editor (Run > authorizeGmail) so Google asks for Gmail read permission.
+function authorizeGmail() { return GmailApp.getInboxUnreadCount(); }
 function doGet() { return out_({ ok: true, hamza: 'bridge', note: 'POST only' }); }
 function doPost(e) {
   let b = {}; try { b = JSON.parse(e.postData.contents); } catch (x) { return out_({ error: 'bad request' }); }
