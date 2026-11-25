@@ -1,7 +1,7 @@
 /* v1.96 embedded (Wix iframe) mode: no backdrop-filter anywhere. Blur over a 60fps cross-origin WebGL canvas forces a GPU readback every frame.
    Surfaces become near-opaque liquid glass from the locked tokens: #05090E void, #101D27 / #142632 cobalt glass, #4C8DFF cobalt accent, #9AFFE0 pulse, #D4AF37 gold. No purple, no red. */
-html.is-embedded{--hz-blur:none;--blur:none;--hz-surface:rgba(20,38,50,.96);--hz-surface2:rgba(16,29,39,.98);--glass:rgba(20,38,50,.96);--glass2:rgba(16,29,39,.98);--vos-glass:rgba(16,29,39,.94);--hz-line:rgba(76,141,255,.30);--hz-line2:rgba(76,141,255,.18)}
+html.is-embedded{--hz-blur:none;--blur:none;--hz-surface:rgba(20,38,50,.96);--hz-surface2:rgba(16,29,39,.98);--glass:rgba(20,38,50,.96);--glass2:rgba(16,29,39,.98);--vos-glass:rgba(16,29,39,.94);--hz-line:rgba(58,111,176,.30);--hz-line2:rgba(58,111,176,.18)}
 html.is-embedded body :is(*,::before,::after):not(#_a):not(#_b):not(#_c){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html.is-embedded body :is(.panel,.wdg,#acard,#dock,#hold,#live,#hzw,#prdchip,#hzhand .bub,#wsChat,#wsC,#wsD,#rvq .rvbar,#rvq .rvnav,.mp):not(#_a):not(#_b){background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 40%),rgba(16,29,39,.96)!important;border-color:rgba(76,141,255,.30)}
+html.is-embedded body :is(.panel,.wdg,#acard,#dock,#hold,#live,#hzw,#prdchip,#hzhand .bub,#wsChat,#wsC,#wsD,#rvq .rvbar,#rvq .rvnav,.mp):not(#_a):not(#_b){background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 40%),rgba(16,29,39,.96)!important;border-color:rgba(58,111,176,.30)}
 html.is-embedded #lightbox,html.is-embedded #prddrop,html.is-embedded #gate{background:rgba(5,9,14,.94)}
 html.is-embedded .grain{display:none}
