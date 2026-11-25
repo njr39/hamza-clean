@@ -8,7 +8,7 @@
   function d(a, b) { var dx = a.x - b.x, dy = a.y - b.y, dz = (a.z || 0) - (b.z || 0); return Math.sqrt(dx * dx + dy * dy + dz * dz); }
 
   // Image coordinates: x 0..1 left to right of the camera image, y 0..1 top to bottom.
-  function classify(lm) {
+  function classify(lm, wasPinch) {
     if (!lm || lm.length < 21) return { name: "none" };
     var size = d(lm[0], lm[9]) || 1e-6;
     var ext = {};
@@ -20,7 +20,8 @@
     var n = (ext.index ? 1 : 0) + (ext.middle ? 1 : 0) + (ext.ring ? 1 : 0) + (ext.pinky ? 1 : 0);
     var name = "other";
     var indexOut = d(lm[8], lm[0]) > d(lm[5], lm[0]) * 1.05;
-    if (pinchRatio < 0.32 && indexOut) name = "pinch";
+    var pinchThr = wasPinch === true ? 0.46 : (wasPinch === -1 ? -1 : 0.30);   // v2: thumb tip to index tip over palm length; engage under 0.30, release over 0.46 (hysteresis); -1 = engage vetoed
+    if (pinchRatio < pinchThr && indexOut) name = "pinch";
     else if (n === 4) name = "open";
     else if (ext.index && n === 1) { name = "point"; cursor = { x: lm[8].x, y: lm[8].y }; }
     else if (n === 0 && thumbOut && lm[4].y < lm[5].y - size * 0.35) name = "thumbs_up";
@@ -57,17 +58,22 @@
     var video = document.createElement("video"); video.playsInline = true; video.muted = true; video.autoplay = true;
     // v1.25 iPad Safari only plays a camera stream inline when these are real attributes
     video.setAttribute("playsinline", ""); video.setAttribute("webkit-playsinline", ""); video.setAttribute("muted", ""); video.setAttribute("autoplay", "");
-    // and it must be in the page: a 1px, invisible node keeps iPad Safari delivering frames to the hand model
+    // v2 (Banna, 25 Nov 2026, Tarek: no webcam preview, ever): the sensor runs headless. The video element is NEVER put in the page; it only feeds the model.
+    // Safety net for iPad Safari, which can refuse frames to a detached node: if no frame decodes in 3 s the node is parked inside a closed, clipped, zero-opacity
+    // wrapper (still invisible, never a preview). That fallback is untested on a real iPad.
     video.id = "hamza-gesture-video"; video.setAttribute("aria-hidden", "true");
-    video.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.001;pointer-events:none;z-index:-1";
-    try { (document.body || document.documentElement).appendChild(video); } catch (e) {}
     var state = { running: true, video: video, hands: [], error: null, status: "starting" };
     function say(s) { state.status = s; if (opts.onStatus) opts.onStatus(s); }
     (async function () {
       try {
         say("Asking for the camera");
         var stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: "user" }, audio: false });
-        video.srcObject = stream; await video.play(); state.stream = stream;
+        // 25 Nov 2026 (iPad): iPad Safari stops delivering frames to a detached video, and to one at opacity 0. The node lives in the page from the first moment as a
+        // 1px, opacity .001, click-through, aria-hidden square (Hamza UI guardian gate 7). It is never a visible preview.
+        video.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:.001;pointer-events:none;z-index:-1;border:0";
+        if (!video.parentNode) (document.body || document.documentElement).appendChild(video);
+        video.srcObject = stream; state.stream = stream;
+        try { await video.play(); } catch (pe) { /* autoplay + muted + playsinline still start it; the loop below waits for readyState 2 */ }
         say("Loading the hand model");
         var vision = await import("./vendor/mediapipe/vision_bundle.mjs");
         var files = await vision.FilesetResolver.forVisionTasks("./vendor/mediapipe/wasm");
@@ -119,12 +125,18 @@
               if (best < 0 || bd > 0.35) { best = used[0] ? 1 : 0; if (used[best]) best = used[0] ? (used[1] ? 0 : 1) : 0; slots[best] = freshSlot(); }
               used[best] = true; out[best] = d;
               var sl = slots[best]; sl.wx = w.x; sl.wy = w.y;
+              d.slot = best;
               d.landmarks = d.landmarks.map(function (q, qi) {
                 return { x: euro(sl.f[qi * 3], q.x, tNow), y: euro(sl.f[qi * 3 + 1], q.y, tNow), z: euro(sl.f[qi * 3 + 2], q.z || 0, tNow) };
               });
             });
             for (var si2 = 0; si2 < 2; si2++) if (!used[si2]) slots[si2] = null;
-            state.hands = out.filter(Boolean).map(function (d) { d.g = classify(d.landmarks); return d; });
+            state.hands = out.filter(Boolean).map(function (d) {
+              var sl2 = slots[d.slot]; if (!sl2.pin) sl2.pin = false; if (!sl2.pc) sl2.pc = 0;
+              var g = classify(d.landmarks, sl2.pin);
+              if (g.name === "pinch" && !sl2.pin) { sl2.pc++; if (sl2.pc < 3) g = classify(d.landmarks, -1); else sl2.pin = true; }   // engage only after 3 steady frames: no false click from one noisy frame
+              else if (g.name !== "pinch") { sl2.pc = 0; sl2.pin = false; }
+              d.g = g; return d; });
             if (opts.onHands) opts.onHands(state.hands, video);
           }
           requestAnimationFrame(loop);

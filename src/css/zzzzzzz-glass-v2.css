@@ -1,0 +1,130 @@
+/* ================= GLASS V2 (Wasla, 25 Nov 2026, 39: "rebuild, do not patch 2D overlays") =================
+   One token set, one slab recipe, one layer order. Loads last. Contract: GLOBAL_UI_AND_SCENE_CONTRACT_v2 rulings 1, 7 and Part II.
+   Surface #142632 at .88, strong backdrop blur, 1px specular rim rgba(180,221,255,.22), 22px radius, stacked depth shadow, micro-Z for chat. */
+:root{
+  --g2-surface:rgba(20,38,50,.88);--g2-surface-deep:rgba(12,24,33,.94);--g2-rim:rgba(180,221,255,.22);--g2-rim-hi:rgba(180,221,255,.5);
+  --g2-text:#eef4f7;--g2-dim:#9fb3c2;--g2-cyan:#5ee1ff;--g2-ice:#b4ddff;--g2-cobalt:#3a6fb0;--g2-amber:#ffb454;--g2-red:#ff7d86;
+  --g2-user:rgba(58,111,176,.32);--g2-radius:22px;--g2-radius-s:14px;
+  --g2-blur:blur(28px) saturate(150%);
+  --g2-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(180,221,255,.08),0 28px 64px rgba(0,0,0,.55),0 6px 18px rgba(0,0,0,.38);
+  --g2-shadow-lift:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(180,221,255,.1),0 36px 80px rgba(0,0,0,.62),0 10px 24px rgba(0,0,0,.4);
+  --g2-recess:inset 0 3px 8px rgba(0,0,0,.55),inset 0 -1px 0 rgba(180,221,255,.12);
+  --g2-ease:cubic-bezier(.16,1,.3,1);
+}
+
+/* ---------- 1. the slab: every floating surface, menus included ---------- */
+html body :is(.mw,#envph,#hzw,#envhud,#acard,#wsChat,#pfw,#hztc,#wsenv,#wsKt,#wsKs,#wsKm,#refs,.g2slab,#wsB,#wsmen,#wsatt,#more,#hqlaunch,#wsmenu,#wsD .wsdd){
+  background:var(--g2-surface)!important;border:1px solid var(--g2-rim)!important;border-radius:var(--g2-radius)!important;
+  -webkit-backdrop-filter:var(--g2-blur)!important;backdrop-filter:var(--g2-blur)!important;box-shadow:var(--g2-shadow)!important;color:var(--g2-text);
+  background-image:linear-gradient(180deg,rgba(180,221,255,.07),rgba(180,221,255,0) 38%)!important}
+html body :is(.mw,#envph,#hzw,#acard,#wsChat,.g2slab):is(:hover,:focus-within,.grabbed){box-shadow:var(--g2-shadow-lift)!important;border-color:var(--g2-rim-hi)!important}
+html body .grabbed{transition:none!important}
+html body :is(.mw,#envph,#hzw,#acard,#wsChat){transition:box-shadow .25s var(--g2-ease),border-color .25s var(--g2-ease)}
+/* text and metadata, measured against the slab */
+html body :is(.mw,#envph,#hzw,#acard,#wsChat,#wsB,#more,#hqlaunch,.g2slab){color:var(--g2-text)}
+html body :is(.mw,#envph,#hzw,#acard,#wsChat,#wsB,#more,#hqlaunch,.g2slab) :is(small,time,.meta,.sub,.dim,.wsbio){color:var(--g2-dim)}
+/* every panel is reachable by hand: a visible grip on the header */
+html body :is(.mw .mwh,#hzwh,#envph .eh,#acard .hd,#envhud .eh){cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+html body .grabbed :is(.mwh,#hzwh,.eh,.hd){cursor:grabbing}
+
+/* ---------- 2. one layer order. panel 40 < dock 48 < Hamza 60 < DM 62 < decide 66 < review 70 < modal 80 < menus 88+ ---------- */
+html body #more,html body #hqlaunch{z-index:92!important}
+html body :is(#wsmen,#wsatt,#wsmenu,#wsenv.show,#wsenv.open){z-index:91!important}
+html body #wsKs{z-index:88!important}html body #wsKt{z-index:89!important}
+html body.wshud #wsA:has(.more-open),html body.wshud #hzTopBar:has(.more-open),html body.wshud #wsD:has(#wsmen.show),html body.wshud #wsD:has(#wsatt.show){z-index:90!important}
+html body #wsD,html body #dock{overflow:visible!important}
+
+/* ---------- 3. top bar pinned: no fade, no slide, no growth during camera moves ---------- */
+html body #top,html body #wsA,html body #hzTopBar,html body #wsC{transition:none!important;animation:none!important}
+html body.quiet :is(#top,#wsA,#hzTopBar,#wsC){opacity:1!important;transform:none!important;translate:none!important;pointer-events:auto!important}
+html body :is(#top,#wsA,#hzTopBar,#wsC) :is(button,.wsp):hover{scale:1!important;translate:none!important;transform:none!important}
+html body :is(#top,#wsA,#hzTopBar){min-height:var(--g2-top-h,0);backface-visibility:hidden}
+html body #uipip .orb{transition:none}
+
+/* ---------- 4. buttons are objects with thickness: hover lifts and glows, press sinks ---------- */
+html body :is(.mw,#envph,#hzw,#acard,#wsChat,#wsB,#more,#hqlaunch,#wsmen,#wsatt,.g2slab,#wsD) :is(button,[role=tab],.wsbtn,.wschip):not(:disabled){
+  cursor:pointer;touch-action:manipulation;transition:scale .16s var(--g2-ease),box-shadow .16s var(--g2-ease),background-color .16s,border-color .16s;min-height:36px}
+@media (hover:hover) and (pointer:fine){html body :is(.mw,#envph,#hzw,#acard,#wsChat,#wsB,#more,#hqlaunch,#wsmen,#wsatt,.g2slab,#wsD) :is(button,[role=tab],.wsbtn,.wschip):not(:disabled):hover{
+  scale:1.06;border-color:var(--g2-rim-hi);box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 0 1px rgba(94,225,255,.35),0 0 18px rgba(94,225,255,.22)}}
+@media (pointer:coarse){html body :is(.mw,#envph,#hzw,#acard,#wsChat,#wsB,#more,#hqlaunch,.g2slab,#wsD) :is(button,[role=tab],.wsbtn,.wschip){min-height:44px;min-width:44px}}
+html body :is(.mw,#envph,#hzw,#acard,#wsChat,#wsB,#more,#hqlaunch,#wsmen,#wsatt,.g2slab,#wsD) :is(button,[role=tab],.wsbtn,.wschip):active,
+html body .g2press{scale:.95!important;box-shadow:var(--g2-recess),0 0 0 2px rgba(94,225,255,.55)!important;transition-duration:.05s}
+html body :is(button,[role=tab],a,input,textarea,select,[tabindex]):focus-visible{outline:2px solid var(--g2-cyan)!important;outline-offset:2px}
+html body .gest-hover,html body .hz-gesture-hover{border-color:var(--g2-cyan)!important;box-shadow:0 0 0 1px rgba(94,225,255,.5),0 0 18px rgba(94,225,255,.3)!important}
+
+/* ---------- 5. S5 spatial chat: frosted container, inertial scroll, micro-Z between bubbles ---------- */
+html body :is(#wsChat .wscb,#hztx){-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth;scroll-snap-type:none;perspective:900px;perspective-origin:50% 0;
+  scrollbar-width:thin;scrollbar-color:rgba(180,221,255,.3) transparent;gap:10px}
+html body #wsChat .wscb{display:flex;flex-direction:column}
+/* the user: cobalt .32, forward plane, rim on the right edge */
+html body :is(#wsChat .wsme,#hztx .ln.you){background:var(--g2-user)!important;border:1px solid rgba(94,225,255,.28)!important;border-left:1px solid rgba(94,225,255,.28)!important;border-radius:var(--g2-radius-s) var(--g2-radius-s) 4px var(--g2-radius-s)!important;
+  transform:translateZ(18px);box-shadow:0 10px 22px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.14);margin-inline-start:auto;max-width:92%!important;width:auto!important;align-self:flex-end!important}
+/* the agent: locked surface, ice-cyan rim, one plane back */
+html body :is(#wsChat .wsd,#wsChat .wsk,#wsChat .wsup,#hztx .ln.hamza){background:var(--g2-surface)!important;border:1px solid var(--g2-rim)!important;border-left:1px solid var(--g2-rim)!important;border-radius:var(--g2-radius-s) var(--g2-radius-s) var(--g2-radius-s) 4px!important;
+  transform:translateZ(8px);box-shadow:0 8px 18px rgba(0,0,0,.34),inset 0 1px 0 rgba(180,221,255,.2);max-width:96%}
+html body :is(#wsChat .wsme span,#wsChat .wsd .md,#wsChat .wsk span,#wsChat .wsup p,#hztx .ln span){font:400 14px/1.5 Vonca,GE,sans-serif!important;color:var(--g2-text)!important}
+html body :is(#wsChat .wsme em,#wsChat .wsd em,#wsChat .wsk em,#wsChat .wsdec em,#hztx .ln b){font:500 12px/16px "JetBrains Mono",monospace!important;letter-spacing:.08em;text-transform:uppercase;color:var(--g2-ice)!important}
+html body :is(#wsChat .wsme small,#hztx .ln time){font:400 12px/16px "JetBrains Mono",monospace;color:var(--g2-dim)!important;opacity:1!important}
+html body #wsChat .wsd.bad{border-color:rgba(255,125,134,.55)!important}
+/* the system receipt: collapsed, mono, never in the feed */
+html body :is(#wsChat .wslog,#wsChat .wssyslog,#hztx .g2rc){margin-top:6px;border:1px solid rgba(180,221,255,.14);border-radius:12px;background:rgba(5,9,14,.55);padding:0}
+html body :is(#wsChat .wslog,#wsChat .wssyslog,#hztx .g2rc)>summary{cursor:pointer;min-height:32px;display:flex;align-items:center;padding:0 12px;font:500 12px "JetBrains Mono",monospace;letter-spacing:.06em;color:var(--g2-ice);list-style:none}
+html body :is(#wsChat .wslog,#wsChat .wssyslog,#hztx .g2rc)>summary::-webkit-details-marker{display:none}
+html body :is(#wsChat .wslog,#wsChat .wssyslog,#hztx .g2rc)[open]>summary{border-bottom:1px solid rgba(180,221,255,.14)}
+html body :is(#wsChat .wslog,#hztx .g2rc) pre,html body #wsChat .wssyslog p{margin:0;padding:10px 12px;max-height:180px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 12px/1.5 "JetBrains Mono",monospace;color:var(--g2-dim)}
+
+/* ---------- 6. handoff slab: elevated, Sender to Receiver, one sentence, recessed Approve and Details ---------- */
+html body #wsChat .wsdec.g2h{display:flex;flex-direction:column;gap:8px;padding:14px!important;border-radius:var(--g2-radius)!important;background:var(--g2-surface-deep)!important;border:1px solid var(--g2-rim-hi)!important;
+  transform:translateZ(30px);box-shadow:var(--g2-shadow-lift)!important;max-width:100%!important;width:100%!important}
+html body #wsChat .g2h-route{display:flex;align-items:center;gap:10px;font:600 16px/1.2 Vonca,GE,sans-serif;color:var(--g2-text)}
+html body #wsChat .g2h-from{color:var(--g2-ice)}html body #wsChat .g2h-to{color:var(--g2-text)}
+html body #wsChat .g2h-arrow{font-style:normal;color:var(--g2-cyan);font-size:18px;line-height:1}
+html body #wsChat .g2h-sum{margin:0;font:400 14px/1.5 Vonca,GE,sans-serif;color:var(--g2-text)}
+html body #wsChat .g2h-row{display:flex;gap:10px;margin-top:2px}
+html body #wsChat .g2h-row .wsbtn{flex:1;min-height:44px;border-radius:14px;background:rgba(5,9,14,.6)!important;border:1px solid var(--g2-rim)!important;color:var(--g2-text)!important;font:600 14px Vonca,GE,sans-serif;box-shadow:var(--g2-recess)}
+html body #wsChat .g2h-row .g2h-approve{border-color:rgba(94,225,255,.5)!important;color:var(--g2-cyan)!important}
+
+/* ---------- 7. camera: the orb is the only trace. No picture of the room, ever ---------- */
+html body #hcam,html body video#hamza-gesture-video{display:block!important;position:fixed!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:1px!important;height:1px!important;opacity:.001!important;pointer-events:none!important;border:0!important;transform:none!important}
+html body #uipip{width:auto!important;height:40px!important;min-width:40px}
+
+@media (prefers-reduced-motion:reduce){html body *{scroll-behavior:auto!important}html body :is(button,[role=tab],.wsbtn,.wschip){transition:none!important}}
+@media (forced-colors:active){html body :is(.mw,#wsChat,#hzw,#acard){border:1px solid CanvasText!important}}
+
+/* ---------- 8. More: a real dropdown slab. The legacy stacked buttons are retired ---------- */
+html:root.uimore-on body.wshud #wsA#wsA .wshardware.more-open>:is(#wsxmute,#wsorbit,#wsxfull,#uiview){display:none!important}
+html body #g2more{position:fixed;display:none;flex-direction:column;gap:4px;padding:8px;z-index:92!important;border-radius:var(--g2-radius)!important}
+html body #g2more.show{display:flex;animation:g2in .22s var(--g2-ease)}
+@keyframes g2in{from{opacity:0;translate:0 -6px;scale:.97}to{opacity:1;translate:0 0;scale:1}}
+html body #g2more button{display:grid;grid-template-columns:12px 1fr auto;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 14px;border-radius:14px;border:1px solid transparent;background:rgba(180,221,255,.05);color:var(--g2-text);font:500 14px Vonca,GE,sans-serif;text-align:start}
+html body #g2more button i{width:10px;height:10px;border-radius:50%;background:transparent;border:2px solid var(--g2-dim)}
+html body #g2more button[data-on="1"] i{background:var(--g2-cyan);border-color:var(--g2-cyan);box-shadow:0 0 10px rgba(94,225,255,.6)}
+html body #g2more button em{font:500 12px "JetBrains Mono",monospace;letter-spacing:.06em;color:var(--g2-dim);font-style:normal;text-transform:uppercase}
+html body #g2more button[data-on="1"] em{color:var(--g2-cyan)}
+html body #g2more button:disabled{opacity:.5}
+html body #g2more:not(.show){pointer-events:none}
+
+/* ---------- 9. media players take the same slab as everything else ---------- */
+html body :is(.mp,#mpl,[id^="mp-"]){background:var(--g2-surface)!important;border:1px solid var(--g2-rim)!important;border-radius:var(--g2-radius)!important;-webkit-backdrop-filter:var(--g2-blur)!important;backdrop-filter:var(--g2-blur)!important;box-shadow:var(--g2-shadow)!important}
+
+/* ---------- 10. top bar: the breadcrumb pill has a fixed footprint, so a longer world name or a tooltip cannot push the bar sideways ---------- */
+html body #wscore{min-width:148px;justify-content:center;white-space:nowrap}
+html body #wsenv{min-width:0}
+
+/* ---------- 11. agent profile header: bio, stats and tabs get their own rows ---------- */
+html body #wsChat .wsbio{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden!important;max-height:3em!important;margin:6px 0 4px!important;line-height:1.45!important;font:400 13px/1.45 Vonca,GE,sans-serif;color:var(--g2-dim)}
+html body #wsChat .wsptabs{margin-top:10px!important;gap:8px;position:relative}
+html body #wsChat .wsptabs button{min-height:40px}
+html body #wsChat .wsdec.g2h .g2h-row .wsbtn{height:auto!important;min-height:44px!important;padding:0 14px!important}
+
+/* the message list always has room: header, tabs and composer are fixed rows, the feed takes the rest (it had 12 to 28px of 540px) */
+html body #wsChat{display:flex!important;flex-direction:column;height:min(720px,calc(100vh - 150px))!important;max-height:calc(100vh - 150px)!important}
+html body #wsChat .wscb{flex:1 1 0!important;min-height:150px!important;overflow-y:auto!important}
+html body #wsChat:not(.avmode) .wsavt{display:none!important}
+html body #wsChat.avmode .wsavt{flex:0 0 auto;max-height:168px;overflow:hidden}
+html body #wsChat.avmode .wsavt canvas{max-height:96px;width:auto}
+html body #wsChat :is(.wsch,.wsbio,.uistats,.wsptabs,.wscf){flex:0 0 auto}
+@media (max-width:640px){html body #wsChat{height:calc(100dvh - 24px)!important;max-height:none!important}}
+
+/* v2 (Banna, 25 Nov 2026): #hcam is no longer a video; it must never render */
+html body #hcam{display:none!important}

@@ -1,0 +1,33 @@
+/* ================= REBUILD DIRECTIVE, PART 2 (25 Nov 2026, 39). Loads last. Banna. ================= */
+
+/* TOP BAR SHIFT, ROOT CAUSE (measured in a real render): #wsA is centred with translateX(-50%) and #wsC (the agent column) with
+   translateY(-50%). The "quiet" rule in zzzzzzz-glass-v2.css set transform:none on both, so after 5 s without input the bar jumped
+   214 px to the right and the column dropped by half its height, and jumped back on the next touch. Quiet may fade nothing and
+   move nothing: the centring transforms are restored on desktop and landscape tablet (phone layouts set their own). */
+@media (min-width:641px) and (orientation:landscape),(min-width:1101px){
+  html body.quiet.wshud #wsA{transform:translateX(-50%)!important}
+  html body.quiet.wshud #wsC{transform:translateY(-50%)!important}
+}
+/* 25 Nov 2026 (iPad portrait, 820 wide): the same jump happened there. The media above skipped 641-1100 portrait, so after 5 s idle the bar lost its centring,
+   started at the middle of the screen and ran off the right edge (Overview clipped, the More button off screen). Every width keeps the centring. */
+html body.quiet.wshud #wsA{transform:translateX(-50%)!important}   /* every width: zz-zz-system.css centres #wsA at left:50% for all of them, phones included (390 px: the More button ran off the screen) */
+
+/* SECOND CAUSE OF THE SHIFT: @keyframes wsin ends in transform:none, which replaces the centring transform of #wsKt (translateX(-50%))
+   and #wsC (translateY(-50%)) for the whole animation. The Workspace strip opened 494 px to the right of its place (its right end
+   off the 1440 px screen, tabs unreachable) and snapped back when the animation ended. These keyframes carry the centring. */
+@keyframes rb2inX{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes rb2inY{from{opacity:0;transform:translateY(calc(-50% - 8px))}to{opacity:1;transform:translateY(-50%)}}
+@media (min-width:641px) and (orientation:landscape),(min-width:1101px){
+  html body.wsk #wsKt{animation-name:rb2inX}
+  html body #wsC.has{animation-name:rb2inY}
+}
+
+/* LAYER ORDER, ROOT CAUSE (measured: elementFromPoint on every opened panel returned #wsKs). The Workspace scrim was raised to
+   z-index 88 (zzzzzz-rebuild.css and zzzzzzz-glass-v2.css), above every panel (56) it is meant to sit behind, so Projects, Board,
+   Crew, Media, Viewer, Activity, Morning Brief and Insights opened under a dark veil and every click on them hit the scrim.
+   The scrim dims the stage only: below all panels (40+), below the dock and top bar. The tab strip (89) and menus (90+) stay on top. */
+html body #wsKs{z-index:38!important}
+
+/* An unopened chat is not drawn. zzzzzzz-glass-v2.css gives #wsChat display:flex!important, which painted an empty 300x720 glass slab
+   whenever the Workspace was open. The chat shows only when it has its .show class. */
+html body #wsChat:not(.show){display:none!important}

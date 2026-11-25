@@ -10,7 +10,7 @@
 #uipip.trk .orb{background:radial-gradient(circle at 35% 30%,#eef4f7,#5ee1ff 60%,#142632)!important;animation:rfOrb 1.6s ease-in-out infinite}
 #uipip .lb{font:500 13px/1 Vonca,GE,sans-serif;color:#eef4f7;white-space:nowrap}
 @keyframes rfOrb{50%{box-shadow:0 0 0 1px rgba(94,225,255,.7),0 0 22px rgba(94,225,255,.75)}}
-html body #hcam,html body video#hamza-gesture-video{opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important}
+html body #hcam,html body video#hamza-gesture-video{opacity:.001!important;pointer-events:none!important;width:1px!important;height:1px!important}
 @media (prefers-reduced-motion:reduce){#uipip.trk .orb{animation:none}}
 
 /* layering: any open menu or dropdown sits above every panel and card; nothing opens behind */
@@ -47,3 +47,18 @@ html body #jysteps{display:none!important}
 #jyxbar span{font:500 13px/1.2 Vonca,GE,sans-serif;color:#9fb3c2}
 #jyxbar button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(180,221,255,.22);background:rgba(180,221,255,.06);color:#eef4f7;font:500 13px Vonca,GE,sans-serif;cursor:pointer}
 @media (pointer:coarse){#jyxbar button{min-height:44px}}
+
+/* ===== REBUILD PART 2 (25 Nov 2026, 39) ===== */
+/* top bar: it never reflows. The status pill slot is reserved before it appears (it was growing the bar from 36px to 186px on load and when approvals came and went),
+   numbers are tabular. */
+@media (min-width:769px){html body.wshud #hzTopBar .hz-top-right{min-width:196px;justify-content:flex-end}}
+/* (no transform or contain here: #wsB and the menus are fixed children of the bar and must keep the viewport as their frame) */
+html body.wshud #hzTopBar :is(.hz-top-right,#wsB,#wsB *){font-variant-numeric:tabular-nums}
+html body.wshud #hzTopBar #wsB .wsbp{min-width:150px;justify-content:flex-start}
+/* the live call pill and the sound chip never sit on each other: the chip steps up above the pill while a call is on */
+html body:has(#uicall.on) #wssp-chip{bottom:calc(158px + env(safe-area-inset-bottom,0px))}
+#wssp-chip{max-width:min(240px,calc(50vw - 120px));overflow:hidden}
+#wssp-chip .wssp-chip-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the world card (breadcrumb, progress, hint) sits above the sound chip, not on it (measured: 12px overlap at 1440x900) */
+@media (min-width:1100px){html body #envhud.show{bottom:calc(152px + env(safe-area-inset-bottom,0px))!important}}
+html body.wshud #hzTopBar .hz-top-right{min-height:40px;align-items:center}
