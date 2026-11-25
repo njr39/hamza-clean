@@ -19,6 +19,11 @@
     try{HANDS=CerebroHands.startTracker({numHands:wsmHandsMax(),delegate:"GPU",fallbackDelegate:"CPU",onStatus:function(t){st.textContent=t;if(EMBEDDED&&/denied|not allowed|NotAllowed|permission/i.test(t))st.textContent="The camera was blocked in this frame. Allow the camera when your browser asks.";try{wsmCamStatus(t);}catch(e){}},onHands:function(h,v){try{h=wsmCamFrame(h);}catch(e){}handList=h;handVideo=v;if(!bnmFirst){bnmFirst=true;try{bnmHandReady();}catch(e){}}}});}catch(e){HANDS=null;try{wsmCamFail(L("The hand tracker could not start. Tap Camera to try again.","متتبع الإيد مابدأش. دوس على الكاميرا تاني."));}catch(_){}}
     var camEl=$("hcam"),iv=setInterval(function(){if(!HANDS){clearInterval(iv);return;}if(HANDS.stream){camEl.srcObject=HANDS.stream;camEl.style.display="block";camEl.play().catch(function(){});clearInterval(iv);}},300);
   }
+  /* 25 Nov 2026: on an iPad the stage once showed only the starfield after the camera was started. If the device drops the 3D view (memory), say so on the status line instead of leaving an unexplained empty stage.
+     three.js restores the view by itself after preventDefault; this only reports it. */
+  (function glLostNote(){var c=$("gl");if(!c)return;
+    c.addEventListener("webglcontextlost",function(e){try{e.preventDefault();}catch(_){}var st=$("hstat");if(st){st.style.display="block";st.textContent=L("The 3D view was paused by the device (memory). It comes back by itself; if it stays empty, reload the page.","العرض ثلاثي الأبعاد وقف مؤقتا بسبب الذاكرة. هيرجع لوحده، ولو فضل فاضي أعد تحميل الصفحة.");}},false);
+    c.addEventListener("webglcontextrestored",function(){var st=$("hstat");if(st&&/3D view|ثلاثي/.test(st.textContent)){st.textContent="";st.style.display="none";}},false);})();
   $("handsb").onclick=handsToggle;
   document.addEventListener("pointerdown",function(e){var m=$("more");if(m.classList.contains("open")&&!$("top").contains(e.target)){m.classList.remove("open");document.body.classList.remove("showlog");$("top").classList.remove("menu");$("top").classList.remove("expanded");$("tog").textContent=L("Menu","القايمة");}},true);
   (function calmLayout(){var mr=document.createElement("div");mr.className="mrow";["snd","full","roll"].forEach(function(id){var b=$(id);if(b)mr.append(b);});

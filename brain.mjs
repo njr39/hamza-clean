@@ -1,6 +1,7 @@
 import { readFileSync, mkdirSync, writeFileSync, appendFileSync, existsSync, realpathSync, statSync, createReadStream, readdirSync, copyFileSync, rmSync } from "node:fs";
 import { resolve as pathResolve, extname as pathExt } from "node:path";
 import { WebSocketServer } from "ws";
+import { gzip as zlibGzip } from "node:zlib";
 import http from "node:http";
 import os from "node:os";
 import { randomInt, randomBytes, timingSafeEqual } from "node:crypto";
@@ -402,6 +403,7 @@ const STATIC_TYPES = { ".otf": "font/otf", ".woff2": "font/woff2", ".ttf": "font
                        ".json": "application/json", ".glb": "model/gltf-binary", ".gltf": "model/gltf+json", ".bin": "application/octet-stream", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif",
                        ".svg": "image/svg+xml", ".stl": "model/stl", ".obj": "text/plain; charset=utf-8", ".mtl": "text/plain; charset=utf-8", ".hdr": "application/octet-stream", ".ktx2": "image/ktx2" };
 const HERE = realpathSync(".");
+const MP_GZ = new Map();   // gzipped MediaPipe files, made on first request
 function staticResponse(url) {
   if (url === "/" ) url = "/stage.html";
   let rel; try { rel = decodeURIComponent(url); } catch { return null; }
@@ -473,6 +475,16 @@ function handle(req, res) {
   if (url === "/api/scoutimg") return SCOUT ? SCOUT.image(req, res) : (res.writeHead(503), res.end());
   const st = staticResponse(url);
   if (st) {   // v1.27 byte ranges: Safari will not play a video (the El Generator hologram) from a server that cannot send part of a file
+    // 25 Nov 2026 (iPad: the hand engine took too long over the funnel): the MediaPipe engine is 9.5 MB. It is sent gzipped (about 2.9 MB) and may be cached for a day, so the first
+    // camera start downloads a third of the bytes and later starts none. X-Raw-Length tells the page the real size for its progress numbers.
+    // the hand model: 7.8 MB that never changes at this address (rename the file to update it), so the iPad keeps it for a year. Only this file, not the stage or the other models.
+    if (st.file && url === "/vendor/models/hand_landmarker.task") st.headers = { ...st.headers, "Cache-Control": "public, max-age=31536000, immutable" };
+    if (st.file && url.startsWith("/vendor/mediapipe/")) {
+      st.headers = { ...st.headers, "Cache-Control": "public, max-age=86400" };
+      if (!req.headers.range && /\.(wasm|js|mjs)$/i.test(st.file) && /\bgzip\b/.test(String(req.headers["accept-encoding"] || ""))) {
+        const key = st.file + ":" + statSync(st.file).mtimeMs, hit = MP_GZ.get(key), send = (buf) => { res.writeHead(200, { ...st.headers, "Content-Encoding": "gzip", "Vary": "Accept-Encoding", "Content-Length": buf.length, "X-Raw-Length": statSync(st.file).size }); res.end(req.method === "GET" ? buf : undefined); };
+        if (hit) return send(hit);
+        return zlibGzip(readFileSync(st.file), { level: 6 }, (err, buf) => { if (err) { res.writeHead(500); return res.end(); } MP_GZ.set(key, buf); send(buf); }); } }
     if (st.file) { const size = statSync(st.file).size, rg = req.headers.range && String(req.headers.range).match(/bytes=(\d*)-(\d*)/);
       if (rg && (rg[1] || rg[2])) { let a = rg[1] ? +rg[1] : size - +rg[2], b = rg[1] && rg[2] ? +rg[2] : size - 1; a = Math.max(0, a); b = Math.min(size - 1, b);
         if (a > b) { res.writeHead(416, { "Content-Range": `bytes */${size}` }); return res.end(); }
