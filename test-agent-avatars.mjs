@@ -114,6 +114,17 @@ else {
     await p.screenshot({ path: path.join(os.tmpdir(), "avatar-wasla.png") });
     await p.evaluate(() => document.querySelector("#wsChat .x").click());
     ok(!(await p.evaluate(() => window.__hamza.avatar.state().speaking)), "closing the chat stops the voice");
+    // 25 Nov (Tarek: "extremely heavy"): a closed chat must not keep drawing the hologram
+    const d0 = await p.evaluate(() => window.__hamza.avatar.state().draws); await p.waitForTimeout(2500);
+    const d1 = await p.evaluate(() => window.__hamza.avatar.state());
+    ok(d1.draws === d0 && !d1.looping, `a closed chat stops drawing the hologram (draws ${d0} -> ${d1.draws})`);
+    await p.evaluate(() => window.__hamza.avatar.open("WS")); await p.waitForTimeout(2500);
+    const d2 = await p.evaluate(() => window.__hamza.avatar.state());
+    ok(d2.draws > d1.draws && d2.looping, "opening the chat again starts the hologram again");
+    const rate = await p.evaluate(() => new Promise((r) => { const a = window.__hamza.avatar.state().draws, t = performance.now(); setTimeout(() => r((window.__hamza.avatar.state().draws - a) / ((performance.now() - t) / 1000)), 3000); }));
+    ok(rate <= 13, `at rest the hologram draws at most about 12 frames a second (${rate.toFixed(1)} here)`);
+    ok(!/shadowBlur/.test(readFileSync("src/js/53-agent-avatar.js", "utf8")), "no canvas shadow blur (costly on the processor)");
+    await p.evaluate(() => document.querySelector("#wsChat .x").click());
     ok(errs.length === 0, "no page errors" + (errs.length ? ": " + errs.slice(0, 2).join(" | ") : ""));
     // the message field and Send must stay inside the panel, on a laptop screen and on a phone (phones cap panels so the stage stays visible)
     const { devices } = createRequire(import.meta.url)("playwright");

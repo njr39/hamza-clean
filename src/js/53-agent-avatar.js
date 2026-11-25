@@ -22,7 +22,11 @@
 
   // ---------- the hologram: an orb with a face, told apart per agent by its ring (spec 6.3: one ice-to-cyan family, rings and size differ)
   function avHash(c){var h=0;for(var i=0;i<c.length;i++)h=(h*31+c.charCodeAt(i))>>>0;return h;}
-  function avDraw(){AV.raf=0;var cv=AV.cv;if(!cv||!cv.isConnected||!AV.code){return;}
+  // 25 Nov 2026 (Tarek: "extremely heavy"): the loop runs only while the chat is open and the page is visible, draws about 12 frames a
+  // second at rest and about 30 while speaking, and uses no canvas shadow blur (costly on the processor). Before, a closed chat kept drawing.
+  function avLive(){var c=$("wsChat");return !!(AV.cv&&AV.cv.isConnected&&AV.code&&c&&c.classList.contains("show")&&!document.hidden);}
+  function avDraw(now){AV.raf=0;var cv=AV.cv;if(!avLive()){return;}
+    var talking=!!(AV.audio&&!AV.audio.paused),gap=talking?32:82;if(now&&AV.lastDraw&&now-AV.lastDraw<gap){AV.raf=requestAnimationFrame(avDraw);return;}AV.lastDraw=now||performance.now();AV.draws=(AV.draws||0)+1;
     var ctx=AV.ctx,dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H){AV.raf=requestAnimationFrame(avDraw);return;}
     if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
@@ -47,18 +51,18 @@
     for(var y=cy-R+off;y<cy+R;y+=4){ctx.beginPath();ctx.moveTo(cx-R,y);ctx.lineTo(cx+R,y);ctx.stroke();}ctx.restore();
     // eyes: they blink now and then, look a little toward the words while speaking
     if(t>AV.blink){AV.blink=t+2.5+((h+Math.floor(t))%7)*.55;}var bl=Math.max(0,1-Math.abs(AV.blink-t-.06)/.06),eh=R*.13*(1-bl*.9),ex=R*.34,ey=cy-R*.14,look=L0>.04?R*.04*Math.sin(t*1.3):0;
-    ctx.fillStyle=rgb(col,.95);ctx.shadowColor=rgb(col,.9);ctx.shadowBlur=10;
-    [-1,1].forEach(function(sx){ctx.beginPath();ctx.ellipse(cx+sx*ex+look,ey,R*.075,Math.max(1,eh),0,0,Math.PI*2);ctx.fill();});
+    ctx.fillStyle=rgb(col,.95);
+    [-1,1].forEach(function(sx){ctx.fillStyle=rgb(col,.22);ctx.beginPath();ctx.ellipse(cx+sx*ex+look,ey,R*.13,Math.max(2,eh*1.7),0,0,Math.PI*2);ctx.fill();ctx.fillStyle=rgb(col,.95);ctx.beginPath();ctx.ellipse(cx+sx*ex+look,ey,R*.075,Math.max(1,eh),0,0,Math.PI*2);ctx.fill();});
     // the mouth: a line at rest, an open glowing arc with the voice
     var mw=R*.42,mo=Math.max(1.2,R*.34*L0),my=cy+R*.32;ctx.lineWidth=2;ctx.strokeStyle=rgb(col,.95);ctx.beginPath();
     if(mo<2){ctx.moveTo(cx-mw*.6,my);ctx.quadraticCurveTo(cx,my+(st==="blocked"?-3:3),cx+mw*.6,my);ctx.stroke();}
     else{ctx.moveTo(cx-mw/2,my);ctx.quadraticCurveTo(cx,my-mo*.35,cx+mw/2,my);ctx.quadraticCurveTo(cx,my+mo,cx-mw/2,my);ctx.fillStyle=rgb(col,.35+.4*L0);ctx.fill();ctx.stroke();}
-    ctx.shadowBlur=0;
     // the agent's code under the orb, in the numbers font
     ctx.fillStyle=rgb(AV_ICE,.75);ctx.font="600 10px 'JetBrains Mono',monospace";ctx.textAlign="center";ctx.fillText(AV.code,cx,cy+R*1.55+8);
     if(AV.cap&&AV.say&&AV.audio&&isFinite(AV.audio.duration)&&AV.audio.duration>0)avCaption(AV.audio.currentTime/AV.audio.duration);
     AV.raf=requestAnimationFrame(avDraw);}
-  function avKick(){if(!AV.raf)AV.raf=requestAnimationFrame(avDraw);}
+  function avKick(){if(!AV.raf)AV.raf=requestAnimationFrame(avDraw);}   // one frame later: the chat may become visible right after it renders; avDraw stops by itself if not
+  try{document.addEventListener("visibilitychange",function(){if(!document.hidden)avKick();});}catch(_){}
 
   // captions: the sentence being spoken, found by how far the audio is
   function avCaption(f){var s=AV.say;if(!s||!AV.cap)return;var parts=s.parts,tot=s.len,acc=0,i=0;for(;i<parts.length;i++){acc+=parts[i].length;if(acc/tot>=f)break;}
@@ -104,4 +108,4 @@
         au.onended=function(){if(run===AV.run){avShowCaption(say);AV.say=null;}};
         var p=au.play();if(p&&p.catch)p.catch(function(){if(run===AV.run){avShowCaption(say);if(manual)toast(L("Tap the chat once so the browser lets the agent speak.","دوس على الشات مرة عشان المتصفح يسمح للـ agent يتكلم."));}});})
       .catch(function(e){if(run!==AV.run)return;avShowCaption(say);if(manual)toast(L("The agent's voice: ","صوت الـ agent: ")+e.message);});}
-  try{window.__hamza=window.__hamza||{};window.__hamza.avatar={state:function(){return {code:AV.code,voice:AV.voice,view:AV.view,speaking:!!(AV.audio&&!AV.audio.paused),plays:AV.plays,peak:AV.peak,level:AV.lvl,caption:AV.cap?AV.cap.textContent:null};},speech:avSpeech,open:function(c){wsChatOpen(c);}};}catch(_){}
+  try{window.__hamza=window.__hamza||{};window.__hamza.avatar={state:function(){return {code:AV.code,voice:AV.voice,view:AV.view,speaking:!!(AV.audio&&!AV.audio.paused),draws:AV.draws||0,looping:!!AV.raf,plays:AV.plays,peak:AV.peak,level:AV.lvl,caption:AV.cap?AV.cap.textContent:null};},speech:avSpeech,open:function(c){wsChatOpen(c);}};}catch(_){}
