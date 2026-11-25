@@ -6,3 +6,7 @@ html body .mp .mpm video,html body .mp .mpm img{object-fit:cover;object-position
 
 /* 26 Nov 2026: the stage toolbar's full screen button when full screen is not available (iPhone, blocked embeds): dimmed; pressing it explains why (32-ws-hud.js) */
 html body.wshud #wsA #wsxfull.off{opacity:.5}
+
+/* 26 Nov 2026: the Tarek panel's screen follows the clip's own shape (set by mpFitAR in 33-media-panels.js), so portrait media fills it with no crop.
+   Height is capped so the panel never leaves the screen; cover then trims only a sliver. Delete this block to go back to a fixed 16:9. */
+html body .mp[data-id="trk"] .mps,html body #mp-trk .mps{aspect-ratio:var(--mp-ar,16/9)!important;max-height:62vh;transition:aspect-ratio .25s ease}

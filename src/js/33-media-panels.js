@@ -121,11 +121,13 @@
     p.el.querySelectorAll(".pv,.nx").forEach(function(b){b.disabled=n<2;});}
   function mpKill(p){var m=p.media;if(m&&m.pause){try{m.pause();m.removeAttribute("src");m.load();}catch(e){}}p.media=null;p.el.querySelector(".mpm").innerHTML="";}
   function mpGo(p,i){var n=p.items.length;if(!n)return;p.i=((i%n)+n)%n;mpShow(p);mpSave();}
+  /* 26 Nov 2026: the Tarek panel takes the shape of its media (portrait clips are not cropped to 16:9). Ratio clamped 9:16 to 16:9 so the panel stays on screen. */
+  function mpFitAR(p,w,h){if(p.id!=="trk")return;var r=(w&&h)?Math.max(9/16,Math.min(16/9,w/h)):16/9;p.el.style.setProperty("--mp-ar",r.toFixed(4));}
   function mpShow(p){mpKill(p);mpCount(p);var box=p.el.querySelector(".mpm"),n=p.items.length,it=p.items[p.i],pp=p.el.querySelector(".pp"),mt=p.el.querySelector(".mt");
     box.classList.toggle("none",!n);
     if(!n){var em=document.createElement("div");em.className="empty";em.textContent=p.missing?L("The folder portfolio/"+p.def.ch+" is not reported by the brain yet.","الفولدر portfolio/"+p.def.ch+" لسه مش ظاهر من الـ brain."):L("No media yet. Drop files into portfolio/"+p.def.ch+".","مفيش ميديا لسه. حط ملفات في portfolio/"+p.def.ch+".");
       box.append(em);pp.disabled=mt.disabled=true;mpSync(p);return;}
-    pp.disabled=false;var poster=it.poster?mpUrl(it.poster):(it.kind==="image"?mpUrl(it.url):"");
+    mpFitAR(p,null);pp.disabled=false;var poster=it.poster?mpUrl(it.poster):(it.kind==="image"?mpUrl(it.url):"");
     if(it.kind==="video"||it.kind==="audio"){var v=document.createElement(it.kind==="audio"?"audio":"video");var quiet=p.muted||MPDUCK||!MPGEST&&!mpCanSound();v.muted=quiet;v.defaultMuted=quiet;v.autoplay=true;v.preload="metadata";   /* 25 Nov 2026: "auto" pulled the whole file (43, 84, 176 MB) for a 320 px panel; the browser now reads the index and streams as it plays */
       
       if(it.kind==="video"){v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");if(poster)v.poster=poster;}
@@ -133,8 +135,9 @@
       v.onended=function(){if(n>1&&MP[p.id].media===v)mpGo(p,p.i+1);};
       v.onplay=v.onpause=v.onvolumechange=function(){mpSync(p);};v.onerror=function(){mpSync(p);if(n>1)setTimeout(function(){if(MP[p.id]&&MP[p.id].media===v&&v.error)mpGo(p,p.i+1);},1500);};
       if(it.kind==="audio"){var ph=document.createElement("div");ph.className="ph";ph.textContent="AUDIO";box.append(ph);}
+      v.addEventListener("loadedmetadata",function(){mpFitAR(p,v.videoWidth,v.videoHeight);});
       box.append(v);p.media=v;mt.disabled=false;var pr=v.play();if(pr&&pr.catch)pr.catch(function(){if(!v.muted){v.muted=true;var p2=v.play();if(p2&&p2.catch)p2.catch(function(){});}mpSync(p);});}
-    else{var im=document.createElement("img");im.alt=it.name||"";im.decoding="async";im.src=mpUrl(it.url);box.append(im);mt.disabled=true;pp.disabled=true;}
+    else{var im=document.createElement("img");im.alt=it.name||"";im.decoding="async";im.onload=function(){mpFitAR(p,im.naturalWidth,im.naturalHeight);};im.src=mpUrl(it.url);box.append(im);mt.disabled=true;pp.disabled=true;}
     mpSync(p);}
   function mpSync(p){var v=p.media,pp=p.el.querySelector(".pp"),mt=p.el.querySelector(".mt"),playing=!!(v&&!v.paused&&!v.ended);
     pp.innerHTML=mpSvg(playing?MPIC.pause:MPIC.play);pp.setAttribute("aria-label",playing?"Pause":"Play");pp.setAttribute("aria-pressed",playing?"true":"false");
