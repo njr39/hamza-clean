@@ -1,0 +1,8 @@
+/* v1.95 BN: Spatial / Blueprint view chip. visionOS dark glass, cobalt/ice only. Wasla may move it into the top status pill. */
+#bn95View{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 14px);z-index:40;min-height:44px;min-width:92px;padding:0 18px;border-radius:999px;
+  border:1px solid rgba(180,221,255,.18);background:rgba(20,38,50,.72);color:#b4ddff;font:600 12px/1 "Vonca","GE",sans-serif;letter-spacing:.04em;cursor:pointer;
+  -webkit-backdrop-filter:blur(28px) saturate(165%);backdrop-filter:blur(28px) saturate(165%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(94,225,255,.08),0 12px 30px rgba(0,0,0,.45)}
+#bn95View[aria-pressed="true"]{color:#5ee1ff;border-color:rgba(94,225,255,.5)}
+#bn95View:focus-visible{outline:2px solid #5ee1ff;outline-offset:2px}
+@media (max-width:899px){#bn95View{display:none}}

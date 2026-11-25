@@ -1,0 +1,54 @@
+{
+ "steps": [
+  {
+   "title": "Intake and band",
+   "detail": "In: project type, budget band. Out: band tag, brief. Accept: Band is one of the form bands. Owner: Account Manager. State: proposed.",
+   "agent": "KR"
+  },
+  {
+   "title": "Development budget",
+   "detail": "In: N1. Out: dev cost sheet. Accept: Every line sourced or labelled assumption. Owner: Executive Producer role. State: proposed.",
+   "agent": "PR"
+  },
+  {
+   "title": "Pre-production budget",
+   "detail": "In: N2, treatment. Out: top sheet v1. Accept: Sums tie; contingency shown. Owner: Line Producer role. State: proposed.",
+   "agent": "PR"
+  },
+  {
+   "title": "Budget approval",
+   "detail": "In: N3. Out: approved top sheet. Accept: Named approval on exact version. Owner: Tarek. State: approved.",
+   "agent": "KR"
+  },
+  {
+   "title": "Commitments",
+   "detail": "In: N4, quotes. Out: POs, contracts. Accept: PO <= approved line. Owner: Line Producer role. State: committed.",
+   "agent": "PR"
+  },
+  {
+   "title": "Cash flow plan",
+   "detail": "In: N4, N5. Out: weekly cash view. Accept: Period and currency stated. Owner: Hesab. State: proposed.",
+   "agent": "HS"
+  },
+  {
+   "title": "Cost reports",
+   "detail": "In: actuals, N5. Out: weekly cost report. Accept: Actual + committed + ETC = forecast. Owner: Hesab. State: proposed.",
+   "agent": "HS"
+  },
+  {
+   "title": "Vendor invoicing",
+   "detail": "In: invoice, PO. Out: matched invoice. Accept: PO, delivery and invoice match. Owner: Production Accountant role. State: approved.",
+   "agent": "HS"
+  },
+  {
+   "title": "Payment",
+   "detail": "In: N8. Out: payment run. Accept: Tarek releases; Hesab cannot pay. Owner: Tarek. State: paid.",
+   "agent": "KR"
+  },
+  {
+   "title": "Wrap reconciliation",
+   "detail": "In: N7, N9. Out: final cost report, variance notes. Accept: Open commitments = 0; variances explained. Owner: Hesab. State: paid.",
+   "agent": "HS"
+  }
+ ]
+}

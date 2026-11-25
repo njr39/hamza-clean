@@ -5,7 +5,7 @@
      flagged on the Decision Card (scripts/ui-guard.mjs runs flag-only). To revert any world, delete its row here. */
   function wsSigTable(){return {
     "sphere":{name:"SPHERE Core",core:"#F59E0B",rim:"#FDE68A",fog:"#141008",style:1,alt:"#FDE68A",tether:"dual-core beam, gate pulse"},
-    "unmade":{name:"UNMADE",core:"#FF5A36",rim:"#FF9E80",fog:"#160B08",style:2,alt:"#FF9E80",tether:"segmented SOP dashes"},
+    "unmade":{name:"The Studio",core:"#FF5A36",rim:"#FF9E80",fog:"#160B08",style:2,alt:"#FF9E80",tether:"segmented SOP dashes"},
     "elgenerator":{name:"Elgenerator",core:"#10B981",rim:"#6EE7B7",fog:"#061510",style:3,alt:"#6EE7B7",tether:"particle stream"},
     "hamza-film-studio":{name:"HAMZA Film Studio",core:"#E11D48",rim:"#FDA4AF",fog:"#17070C",style:4,alt:"#FDA4AF",tether:"volumetric ribbon, chromatic edge"},
     "wonderlab":{name:"Wonderlab",core:"#A855F7",rim:"#D8B4FE",fog:"#11081A",style:5,alt:"#D946EF",tether:"braided helix, violet to magenta"},

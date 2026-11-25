@@ -29,6 +29,11 @@
   function wsOnline(){return !!(ws&&ws.readyState===1);}
   function wsOff(){toast(L("Not connected to the Mac. Nothing was sent.","مش متوصل بالماك. مفيش حاجة اتبعتت."));}
   // the agent's own latest words only: the upstream block the brain adds for context is never printed
+  function wsSplitTech(s,rc){var tech=[],clean=String(s||"");
+    clean=clean.replace(/```(?:json|js|javascript|text|log)?\n[\s\S]*?```/g,function(b){tech.push(b.replace(/```[a-z]*\n?/g,"").trim());return "";});
+    clean=clean.split("\n").filter(function(l){if(/^\s*at\s+\S+.*[(:]\d+/.test(l)||/^\s*(receipt|fingerprint|chain ?id|sha\d*|hash)\b[\s:=]/i.test(l)||/^\s*[\/~][\w.\-\/ ]{12,}\s*$/.test(l)||/^\s*[{\[]\s*"[\w-]+"\s*:/.test(l)){tech.push(l.trim());return false;}return true;}).join("\n").replace(/\n{3,}/g,"\n\n").trim();
+    if(rc)tech.push("receipt: "+rc);
+    return {clean:clean||String(s||"").trim(),tech:tech.join("\n")};}
   function wsTrim(s){s=String(s||"");var k=s.search(/\n?[ \t>*#_-]*Earlier steps \(for context\)/i);if(k>=0)s=s.slice(0,k);return s.trim();}
   function wsHead(s,n){n=n||140;var h=wsTrim(s).split("\n").map(function(l){return l.replace(/^[\s>#*_-]+/,"").replace(/^Task:\s*/i,"").replace(/^Client brief \(via Unmade intake\):\s*/i,"").replace(/\*\*|__|`/g,"").replace(/\s+/g," ").trim();}).filter(Boolean)[0]||"";   // v1.51: raw Markdown stripped
     if(h.length<=n)return h;var cut=h.slice(0,n),sp=cut.lastIndexOf(" ");return (sp>n*.6?cut.slice(0,sp):cut).replace(/[\s,.;:-]+$/,"")+"…";}   // cut on a word, never mid-word
@@ -266,6 +271,7 @@
     if(t==="hello"){wsRenderAll();return;}
     if(t==="chain_start"&&e.chainId&&!roll){var codes=(e.names||[]).map(function(n){return findCode(n);}).filter(Boolean);WSH.chains[e.chainId]={codes:codes,task:e.task||"",hold:false};
       codes.forEach(function(c){var x=wsAg(c);if(x.state!=="working"){x.state="queued";x.since=Date.now();x.end=0;x.chain=e.chainId;x.task=e.task||x.task;x.out="";x.peek="";x.files=[];x.receipt="";x.roll=false;}});}
+    if(t==="start"&&e.code&&!roll){try{wsHandoff(e.code,e.chainId);}catch(_){}}
     if(t==="start"&&e.code){a=wsAg(e.code);a.state="working";a.since=e.since||Date.now();a.end=0;a.task=e.task||"";a.peek="";a.out="";a.q="";a.files=[];a.receipt="";a.chain=e.chainId||"";a.roll=roll;}
     if(t==="working"&&e.code){a=wsAg(e.code);if(a.state!=="working"&&a.state!=="asking"){a.state="working";a.since=Date.now();a.end=0;}if(e.peek)a.peek=String(e.peek);}
     if(t==="file"&&e.code&&e.path){a=wsAg(e.code);if(a.files.indexOf(e.path)<0)a.files.push(e.path);}
@@ -301,11 +307,20 @@
   function wsChatOpen(code){if(!code||!$("wsChat"))return;wsAg(code).badge=false;WSH.open=code;WSH.chatSig="";wsChatRender(true);$("wsChat").classList.add("show");document.body.classList.add("wschat");wsDockRender();}
   function wsChatClose(){try{avStop();}catch(_){}WSH.open=null;var c=$("wsChat");if(c)c.classList.remove("show");document.body.classList.remove("wschat");wsDockRender();}
   // auto-pop: a finished step, a blocker, a question or a hold opens that agent's chat; it never interrupts Tarek while he types
+  /* v1.99 WS: compact handoff pill. Sender and receiver avatars, one sentence, one action. Shows for 9 s when the next agent in a chain starts; opens that agent's chat. No approval lives here. */
+  function wsHandoff(to,chainId){var ch=WSH.chains[chainId];if(!ch)return;var i=ch.codes.indexOf(to);if(i<1)return;var from=ch.codes[i-1];if(!from||(WSH.ag[from]&&WSH.ag[from].state!=="done"))return;
+    var P=$("wsHO");if(!P){P=wsEl("aside","wsz");P.id="wsHO";P.setAttribute("role","status");P.setAttribute("aria-live","polite");document.body.append(P);}
+    P.innerHTML="";var pr=wsEl("span","wshop");pr.innerHTML='<span class="wsav sm s-done">'+WSRING+'<b></b></span><i aria-hidden="true">&rarr;</i><span class="wsav sm s-working">'+WSRING+'<b></b></span>';
+    var av=pr.querySelectorAll(".wsav b");av[0].textContent=from;av[1].textContent=to;
+    var tx=wsEl("p",null,wsName(from)+L(" passed it to "," سلّمها لـ ")+wsName(to)+".");var bt=wsEl("button","wsbtn",L("Open","افتح"));bt.type="button";
+    bt.onclick=function(){P.classList.remove("show");wsChatOpen(to);};P.append(pr,tx,bt);P.classList.add("show");clearTimeout(WSH.hoT);WSH.hoT=setTimeout(function(){P.classList.remove("show");},9000);}
   function wsPop(code){wsAg(code).badge=true;wsDockRender();}
   function wsChatRender(force){var box=$("wsChat"),code=WSH.open;if(!box||!code)return;var a=wsAg(code),it=wsItemFor(code),st=a.state,g=it?(it.gate||{}):{},q=g.kind==="question";
     if(WSH.chatFor!==code||!box.firstChild){WSH.chatFor=code;WSH.chatSig="";
-      box.innerHTML='<header class="wsch"><span class="wsav sm">'+WSRING+'<b></b></span><div class="tt"><b></b><small></small></div><button type="button" class="wsi cd">'+wsSvg(WSIC.card)+'</button><button type="button" class="wsi x">'+wsSvg(WSIC.x)+'</button></header>'+
-        '<div class="wscb" role="log"></div><form class="wscf" autocomplete="off"><div class="wsct"><button type="button" class="rt" aria-pressed="false"></button><button type="button" class="wsatb"></button><button type="button" class="wsmic"></button><div class="wsachip" hidden><span></span><button type="button" aria-label="Remove">&times;</button></div></div><textarea rows="1" enterkeyhint="send"></textarea><button type="submit" class="go">'+wsSvg(WSIC.send,true)+'</button></form>';
+      box.innerHTML='<header class="wsch"><span class="wsav sm">'+WSRING+'<b></b></span><div class="tt"><b></b><small></small></div><span class="wscnt" title="Active tasks"></span><button type="button" class="wsi cd">'+wsSvg(WSIC.card)+'</button><button type="button" class="wsi x">'+wsSvg(WSIC.x)+'</button></header>'+
+        '<p class="wsbio"></p><nav class="wsptabs" role="tablist"><button type="button" role="tab" data-t="chat">Chat</button><button type="button" role="tab" data-t="tasks">Tasks</button><button type="button" role="tab" data-t="outputs">Outputs</button></nav><div class="wscb" role="log"></div><form class="wscf" autocomplete="off"><div class="wsct"><button type="button" class="rt" aria-pressed="false"></button><button type="button" class="wsatb"></button><button type="button" class="wsmic"></button><div class="wsachip" hidden><span></span><button type="button" aria-label="Remove">&times;</button></div></div><textarea rows="1" enterkeyhint="send"></textarea><button type="submit" class="go">'+wsSvg(WSIC.send,true)+'</button></form>';
+      box.dataset.tab=box.dataset.tab||"chat";
+      box.querySelectorAll(".wsptabs button").forEach(function(tb){tb.onclick=function(){box.dataset.tab=tb.dataset.t;wsChatRender(true);};});
       box.querySelector(".x").onclick=function(){wsChatClose();};
       box.querySelector(".cd").onclick=function(){try{focus(code);}catch(e){}};
       box.querySelector(".rt").onclick=function(){WSH.route[code]=WSH.route[code]==="karsa"?"direct":"karsa";wsChatRender(true);};
@@ -315,6 +330,10 @@
     var av=box.querySelector(".wsch .wsav");av.className="wsav sm s-"+st;av.querySelector("b").textContent=code;
     try{avChatRendered(box,code);}catch(_){}   // 24 Nov talking avatar (53-agent-avatar.js)
     box.querySelector(".tt b").textContent=wsName(code);
+    try{box.querySelector(".wscnt").textContent=(st==="working"||st==="asking"?1:0)+" "+L("active","شغّال");}catch(_){}
+    try{var wsn=nodes[code],wsbio=box.querySelector(".wsbio");wsbio.textContent=String((wsn&&wsn.agent&&(wsn.agent.summary||wsn.agent.role))||wsRole(code)||"").split(/(?<=[.!?])\s/)[0].slice(0,110);
+      var wstb=box.querySelectorAll(".wsptabs button"),wsq=a.files.length;wstb.forEach(function(tb){var on=tb.dataset.t===(box.dataset.tab||"chat");tb.setAttribute("aria-selected",on?"true":"false");tb.classList.toggle("on",on);});
+      wstb[1].textContent="Tasks"+(WSH.chains[a.chain]?" · "+WSH.chains[a.chain].codes.length:"");wstb[2].textContent="Outputs"+(wsq?" · "+wsq:"");}catch(_){}
     box.querySelector(".tt small").textContent=[wsRole(code),L(WSST[st][0],WSST[st][1]),st==="idle"?"":wsTime(a)].filter(Boolean).join("  ·  ");
     box.setAttribute("aria-label",L("Chat with ","شات مع ")+wsName(code));
     box.querySelector(".x").setAttribute("aria-label",L("Close","اقفل"));box.querySelector(".cd").setAttribute("aria-label",L("Open the agent card","افتح كارت الـ agent"));box.querySelector(".cd").title=L("Agent card","كارت الـ agent");
@@ -347,7 +366,8 @@
         wsEl("small",null,(when?when+"  ·  ":"")+(m.how==="answer"?L("Sent to the brain as your answer","اتبعتت للـ brain كإجابة"):m.how==="karsa"?L("Sent to Karsa as a brief","اتبعتت لكارسا كـ brief"):m.how==="chain"?L("Sent to the brain as a chain","اتبعتت للـ brain كسلسلة"):L("Sent to the brain as a new task","اتبعتت للـ brain كمهمة جديدة"))));cb.append(ln);}
       else{var bad=m.how==="blocked",ob=wsEl("div","wsd"+(bad?" bad":""));
         ob.append(wsEl("em",null,(bad?L("BLOCKED","واقف"):m.how==="ask"?L("ASKED YOU","سألك"):wsName(code).toUpperCase())+(when?"  ·  "+when:"")));
-        var full=wsTrim(m.t),od=wsEl("div","md");od.innerHTML=hqMd(full.slice(0,1400));ob.append(od);
+        var full=wsTrim(m.t),od=wsEl("div","md"),sp=wsSplitTech(full,m.rc);od.innerHTML=hqMd(sp.clean.slice(0,1400));ob.append(od);
+        if(sp.tech){var dt=wsEl("details","wslog"),sm=wsEl("summary",null,L("System Log","سجل النظام")),pr=wsEl("pre",null,sp.tech.slice(0,4000));dt.append(sm,pr);ob.append(dt);}   // 25 Nov 2026 BN: raw JSON, paths, stack traces and receipt ids sit in a collapsed drawer
         (function(txt){var cp=wsEl("button","wscopy",L("Copy","نسخ"));cp.type="button";cp.title=L("Copy this reply","انسخ الرد");cp.onclick=function(ev){ev.stopPropagation();var done=function(){cp.textContent=L("Copied","اتنسخ");setTimeout(function(){cp.textContent=L("Copy","نسخ");},1400);};
           try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){wsCopyFb(txt);done();});return;}}catch(_){}wsCopyFb(txt);done();};ob.append(cp);})(full);
         if(full.length>1400&&ix===hvis.length-1){var fb2=wsEl("button","wslk",L("Open the full output","افتح الناتج كله"));fb2.type="button";fb2.onclick=function(){var fl=(WSH.ag[code]&&WSH.ag[code].files)||[],pick=null,i;
@@ -360,7 +380,8 @@
     var qtxt=q?String((it.q&&(it.q.full||it.q.question))||g.question||a.q||""):(st==="asking"?a.q:"");
     if(qtxt){var qb=wsEl("div","wsd ask");qb.append(wsEl("em",null,L("ASKS YOU","بيسألك")));var qd=wsEl("div","md");qd.innerHTML=hqMd(wsTrim(qtxt).slice(0,1800));qb.append(qd);cb.append(qb);}
     else if(st==="working"&&a.peek){var pb=wsEl("div","wsd peek");pb.append(wsEl("em",null,L("NOW","دلوقتي")),wsEl("p",null,String(a.peek).slice(0,400)));cb.append(pb);}
-    if(a.receipt||a.files.length){var fr=wsEl("div","wsfiles");if(a.receipt)fr.append(wsEl("span","wsrc",L("Receipt ","إيصال ")+a.receipt));
+    if(a.receipt){var sl=wsEl("details","wssyslog");sl.append(wsEl("summary",null,L("System Log","سجل النظام")),wsEl("p","wsrc",L("Receipt ","إيصال ")+a.receipt));cb.append(sl);}
+    if(a.files.length){var fr=wsEl("div","wsfiles");
       a.files.slice(-4).forEach(function(p){var nm=String(p).split("/").pop(),fb=wsEl("button","wschip",nm);fb.type="button";fb.title=p;fb.onclick=function(){wsOpenFile({name:nm,path:p});};fr.append(fb);});cb.append(fr);}
     // an approval that waits on this agent's work: decided here, by Tarek's own click only
     if(it&&!q){var dr=wsEl("div","wsdec");dr.append(wsEl("em",null,busy?(busy==="approve"?L("APPROVE SENT. WAITING FOR THE BRAIN.","الموافقة اتبعتت. مستني الـ brain."):L("SEND BACK SENT. WAITING FOR THE BRAIN.","الترجيع اتبعت. مستني الـ brain.")):L("WAITING FOR YOUR APPROVAL","مستني موافقتك")));

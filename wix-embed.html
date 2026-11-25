@@ -1,13 +1,13 @@
-<!-- Hamza on nojara.com. v1.25
+<!-- Hamza on nojara.com. v1.26 (embedded perf: contain, solid background)
      Wix's "Embed HTML" box runs inside its own iframe that does NOT allow the camera, so the iPad asks for access and then gets nothing.
      Use Wix Custom Code instead (Settings > Custom Code > Add Custom Code > place: Body - end > pages: the Hamza page only).
      Custom Code sits in the page itself, so the allow list below reaches the stage.
      If the site must keep the Embed HTML box, the camera works only when the stage opens in its own tab (the link at the bottom). -->
-<div id="hamza-live" style="position:relative;width:100%;height:100vh;height:100dvh;min-height:640px;background:#05090e">
+<div id="hamza-live" style="position:relative;width:100%;height:100vh;height:100dvh;min-height:640px;background:#05090E;contain:strict;overflow:hidden">
   <iframe src="https://apples-macbook-pro.tail930d9f.ts.net/"
-          allow="camera; microphone; autoplay; fullscreen; clipboard-write"
+          allow="camera; microphone; fullscreen; clipboard-read; clipboard-write; autoplay"
           allowfullscreen
-          style="position:absolute;inset:0;width:100%;height:100%;border:0"
+          loading="eager" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#05090E;contain:layout paint size"
           title="Hamza"></iframe>
 </div>
 <style>@font-face{font-family:Vonca;src:url("assets/fonts/Vonca-Medium.otf") format("opentype");font-weight:500;font-display:swap}</style>

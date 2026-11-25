@@ -8,11 +8,14 @@
     var n=nodes[code];if(!n)return;try{acard.style.setProperty("--ac",acss(code));}catch(e){}
     var a=n.agent,live=(n.state==="working"||n.state==="running"||n.state==="audit"||n.state==="hold");
     var body=(n.out&&String(n.out).trim())||a.summary||a.role||"";
-    acard.innerHTML='<div class="wc-top"><i class="wc-dot'+(live?' on':'')+'"></i><span class="nm">'+esc(a.name)+'</span><span class="wc-role">'+esc(a.role||code)+'</span><span class="x" role="button" tabindex="0" aria-label="Close">&times;</span></div>'+
-      '<div class="wc-body">'+esc(body)+'</div>'+
-      '<div class="wc-foot"><button type="button" class="wc-ghost" data-wc="chat">Chat</button><button type="button" class="wc-ghost" data-wc="focus">Focus</button></div>';
+    var bio=String(a.summary||a.role||"").split(/(?<=[.!?])\s/)[0].slice(0,110),tk=(stats[code]&&stats[code].tasks)||0;   // 25 Nov 2026 BN: social-profile header, avatar + name + role pill + one-line bio + task counter
+    acard.innerHTML='<div class="wc-top"><span class="wc-av'+(live?' on':'')+'" aria-hidden="true">'+esc(String(a.name||code).charAt(0))+'</span><span class="wc-id"><span class="nm">'+esc(a.name)+'</span><span class="wc-pill">'+esc(a.role||code)+'</span></span><span class="wc-cnt" title="Active tasks"><b>'+(live?1:0)+'</b><i>active</i></span><span class="x" role="button" tabindex="0" aria-label="Close">&times;</span></div>'+
+      (bio?'<div class="wc-bio">'+esc(bio)+'</div>':'')+
+      '<div class="wc-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" class="wc-tab on" data-wc="tab-out">Outputs</button><button type="button" role="tab" aria-selected="false" class="wc-tab" data-wc="chat">Chat</button><button type="button" role="tab" aria-selected="false" class="wc-tab" data-wc="focus">Focus</button></div>'+
+      '<div class="wc-body">'+esc(body)+'</div>';
     acard.querySelector(".x").onclick=function(){closeCard();goFree();};
     acard.querySelector('[data-wc="chat"]').onclick=function(){try{userInput();WSH.route[code]="direct";wsChatOpen(code);var ci=$("wsChat").querySelector(".wscf textarea");if(ci)setTimeout(function(){try{ci.focus();}catch(_){}},60);}catch(e){}};
+    var wcOut=acard.querySelector('[data-wc="tab-out"]');if(wcOut)wcOut.onclick=function(){var c=acard.querySelector('[data-wc="chat"]');if(c)c.onclick();};   // outputs and files live in the agent's chat
     acard.querySelector('[data-wc="focus"]').onclick=function(){try{focus(code);}catch(e){}};
   }
   function wsRenderCardFull(code){

@@ -2298,3 +2298,58 @@ html body #wsChat .wsavt .avb button{width:auto!important;min-width:0!important;
   html body #wsChat .wsavt .avb{grid-row:2;grid-column:1 / -1;justify-content:flex-start}
   html body #wsChat .wsavt .avb button{height:32px!important;min-height:32px!important;padding:0 10px;font-size:10.5px}
 }
+
+/* ===== v1.97 BN PERF (25 Nov 2026): no live blur over the moving WebGL canvas ===== */
+/* A blur over a canvas that redraws every frame forces a GPU read-back of the canvas on every frame. The HUD panels that sit over it become solid dark surfaces. */
+html body .mw,html body .mp,html body #mpl .mplc,html body #dock,html body #refs,html body #hqlaunch,html body #mwfs .fsb button{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  background:rgba(13,20,30,.92)!important;border:1px solid rgba(255,255,255,.08)!important}
+/* Static controls (language, top bar, bottom command dock) live on their own compositor layer with no animated shadow or filter. */
+html body #top,html body #wsA,html body #wsD{backface-visibility:hidden;filter:none!important}   /* no transform or contain here: either would trap fixed children */
+html body #top>button,html body #wsD button,html body #wsA button{transition-property:background-color,border-color,color,opacity!important}
+/* A media panel with no items is not drawn at all (no empty card, no raw "folder not reported" text). */
+html body .mp.mp-noitems{display:none!important}
+/* One audio state: while the loader asks for a tap, the speaker shows the muted glyph, so there is a single clear state. */
+html body.wshud #wsA #wsxmute.await{color:var(--hz-dim)}
+html body.wshud #wsA #wsxmute.await .wv{display:none}
+html body.wshud #wsA #wsxmute.await .sl{display:inline}
+
+/* ===== v1.97 WS (25 Nov 2026): the Call Hamza orb is docked inline in the command bar (orb, +, mic, input, Workspace) ===== */
+html body.wshud #wsD #hzopen.wsorb.wsdocked{position:static!important;left:auto!important;bottom:auto!important;top:auto!important;transform:none!important;flex:0 0 40px;order:-1;
+  width:40px!important;height:40px!important;min-height:40px!important;margin:0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 2px rgba(94,225,255,.10)!important;transition:background-color .2s ease,border-color .2s ease!important}
+html body.wshud #wsD #hzopen.wsorb.wsdocked:hover{transform:none!important;border-color:rgba(94,225,255,.8)}
+html body.wshud #wsD #hzopen.wsorb.wsdocked .hzcap{display:none!important}   /* the caption sat under the floating orb; docked, the tooltip and aria-label carry the name */
+html body.wshud #wsD #hzopen.wsorb.wsdocked.call{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 2px rgba(94,225,255,.35)!important}
+@media (max-width:860px){
+  html body.wshud #wsD{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:calc(100vw - 24px)!important}
+  html body.wshud #wsD #hzopen.wsorb.wsdocked{width:40px!important;height:40px!important;min-height:40px!important}
+}
+@media (pointer:coarse){html body.wshud #wsD #hzopen.wsorb.wsdocked{flex-basis:44px;width:44px!important;height:44px!important;min-height:44px!important}}
+
+/* ===== 25 Nov 2026 BN: social-profile agent card, bubble chat, System Log drawer, 65ch bubbles, bottom sheet < 768px ===== */
+html body #acard{background:rgba(18,22,32,.68)!important;-webkit-backdrop-filter:blur(18px) saturate(180%)!important;backdrop-filter:blur(18px) saturate(180%)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:20px!important}
+html body #acard .wc-av{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 14px/1 Vonca,GE,sans-serif;color:#F4F7FB;background:radial-gradient(circle at 35% 30%,#B4DDFF,var(--ac,#3A6FB0) 70%);border:1px solid rgba(180,221,255,.4)}
+html body #acard .wc-av.on{box-shadow:0 0 10px rgba(94,225,255,.55)}
+html body #acard .wc-id{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+html body #acard .wc-pill{font:500 10px/1 Vonca,GE,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#E6F6FF;padding:3px 8px;border-radius:99px;background:rgba(94,225,255,.1);border:1px solid rgba(94,225,255,.28);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #acard .wc-cnt{flex:none;display:flex;flex-direction:column;align-items:center;font:500 10px/1.1 "JetBrains Mono",monospace;color:#89CFF0}
+html body #acard .wc-cnt b{font-size:15px;color:#F4F7FB}html body #acard .wc-cnt i{font-style:normal;opacity:.6}
+html body #acard .wc-bio{font:400 12px/1.4 Vonca,GE,sans-serif;color:rgba(230,246,255,.78)}
+html body #acard .wc-tabs{display:flex;gap:4px;padding:3px;border-radius:99px;background:rgba(255,255,255,.05)}
+html body #acard .wc-tab{flex:1;min-height:32px;border:0;border-radius:99px;background:transparent;color:#89CFF0;font:500 11px/1 Vonca,GE,sans-serif;cursor:pointer}
+html body #acard .wc-tab.on{background:rgba(94,225,255,.14);color:#F4F7FB}
+html body #acard .wc-tab:hover,html body #acard .wc-tab:focus-visible{color:#5EE1FF;outline:none}
+html body #wsChat .wsd{max-width:min(65ch,92%)!important;width:auto!important;align-self:flex-start!important;border-radius:18px 18px 18px 6px!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.12)!important}
+html body #wsChat .wsme{max-width:min(65ch,92%)!important;width:auto!important;align-self:flex-end!important;border-radius:18px 18px 6px 18px!important;background:rgba(58,111,176,.34)!important;border:1px solid rgba(94,225,255,.22)!important}
+html body #wsChat .wsd .md,html body #wsChat .wsme span{font-size:clamp(14px,1.1vw,15px)!important;line-height:1.45!important}
+html body #wsChat .wslog{margin-top:6px;border-top:1px solid rgba(255,255,255,.1);padding-top:4px}
+html body #wsChat .wslog summary{cursor:pointer;min-height:24px;font:500 10px/24px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#89CFF0;list-style:none}
+html body #wsChat .wslog summary::-webkit-details-marker{display:none}
+html body #wsChat .wslog summary::before{content:"+ "}html body #wsChat .wslog[open] summary::before{content:"- "}
+html body #wsChat .wslog pre{margin:4px 0 0;max-height:180px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 10.5px/1.45 "JetBrains Mono",monospace;color:#B4DDFF;background:rgba(0,0,0,.28);border-radius:10px;padding:8px}
+@media (max-width:768px){
+  html body #acard,html.look-glass body #acard{left:var(--e,8px)!important;right:var(--e,8px)!important;width:auto!important;top:auto!important;bottom:var(--barh,0px)!important;max-height:65vh!important;border-radius:20px 20px 0 0!important;transform:none!important}
+  html body #acard .wc-tab,html body #acard .wc-ghost,html body #acard .x{min-height:44px!important}
+  html body #acard .x{min-width:44px!important}
+  html body #wsChat .wslog summary{min-height:44px;line-height:44px}
+}

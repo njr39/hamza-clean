@@ -1,0 +1,47 @@
+/* v1.98 WS: agent chat as a social profile + conversation (25 Nov 2026). Locked tokens only; lands live by CSS swap. */
+#wsChat{backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);background:rgba(18,30,42,.68);border:1px solid rgba(255,255,255,.14);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 24px 60px rgba(0,0,0,.5)}
+#wsChat .wsbio{margin:0;padding:0 14px 8px;font-size:12.5px;line-height:1.4;color:var(--hz-dim);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+#wsChat .wsbio:empty{display:none}
+#wsChat .wsptabs{display:flex;gap:6px;padding:0 12px 8px}
+#wsChat .wsptabs button{flex:1 1 0;min-height:32px;border-radius:999px;border:1px solid var(--hz-line2);background:var(--hz-in);font-size:12px;color:var(--hz-dim);transition:background .2s,color .2s,border-color .2s}
+#wsChat .wsptabs button.on{background:rgba(58,111,176,.35);border-color:rgba(94,225,255,.55);color:var(--hz-text)}
+/* tabs: Chat = conversation, Tasks = brief and upstream, Outputs = files */
+#wsChat[data-tab="chat"] .wsk,#wsChat[data-tab="chat"] .wschips,#wsChat[data-tab="chat"] .wsup,#wsChat[data-tab="chat"] .wsfiles,
+#wsChat[data-tab="tasks"] .wsme,#wsChat[data-tab="tasks"] .wsd,#wsChat[data-tab="tasks"] .wssyslog,#wsChat[data-tab="tasks"] .wsfiles,#wsChat[data-tab="tasks"] .wslk,
+#wsChat[data-tab="outputs"] .wsk,#wsChat[data-tab="outputs"] .wschips,#wsChat[data-tab="outputs"] .wsup,#wsChat[data-tab="outputs"] .wsme,#wsChat[data-tab="outputs"] .wsd,#wsChat[data-tab="outputs"] .wssyslog,#wsChat[data-tab="outputs"] .wslk{display:none}
+#wsChat[data-tab="outputs"] .wsfiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#wsChat[data-tab="outputs"] .wsfiles .wschip{min-height:64px;border-radius:14px;white-space:normal;word-break:break-word;text-align:left;padding:8px 10px}
+/* conversation bubbles */
+#wsChat .wscb{display:flex;flex-direction:column;gap:8px}
+#wsChat .wsme,#wsChat .wsd{max-width:min(65ch,88%);font-size:clamp(14px,1.1vw,15px);line-height:1.45;border-radius:18px;padding:9px 13px}
+#wsChat .wsme{align-self:flex-end;background:rgba(58,111,176,.42);border:1px solid rgba(94,225,255,.28);border-bottom-right-radius:6px}
+#wsChat .wsd{align-self:flex-start;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-bottom-left-radius:6px}
+#wsChat .wsd.bad{border-color:rgba(255,125,134,.5)}
+#wsChat .wsme small{display:block;margin-top:3px;font-size:10.5px;color:var(--hz-dim)}
+#wsChat .wsd .md pre,#wsChat .wsd .md code{font-family:var(--hz-mono);font-size:12px;white-space:pre-wrap;word-break:break-word}
+#wsChat .wsd .md pre{max-height:140px;overflow:auto}
+/* System Log drawer: receipts and raw ids live here, collapsed */
+#wsChat .wssyslog{align-self:stretch;border:1px solid var(--hz-line2);border-radius:12px;background:var(--hz-in);padding:0 12px;font-size:12px}
+#wsChat .wssyslog summary{min-height:36px;display:flex;align-items:center;cursor:pointer;font-family:var(--hz-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--hz-dim)}
+#wsChat .wssyslog .wsrc{margin:0 0 10px;font-family:var(--hz-mono);font-size:11.5px;word-break:break-all;color:var(--hz-ice)}
+/* phone and small tablet: bottom sheet, 44px targets, never covers more than 65vh of the canvas */
+@media (max-width:767px){
+  #wsChat{left:0;right:0;bottom:0;width:100%;max-width:100%;max-height:65vh;max-height:65dvh;border-radius:20px 20px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+  #wsChat .wsptabs button,#wsChat .wsi,#wsChat .wscf .go,#wsChat .wssyslog summary{min-height:44px}
+  #wsChat .wsi{width:44px;height:44px;flex-basis:44px}
+}
+@media (prefers-reduced-motion:reduce){#wsChat.show{animation:none}#wsChat .wsptabs button{transition:none}}
+/* hand-off / needs-Tarek card: same glass tokens, compact (the minimised pill already exists) */
+#wsB .wsbc{backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);background:rgba(18,30,42,.68);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:12px;gap:8px;max-height:min(36dvh,360px)}
+@media (max-width:767px){#wsB{left:var(--e,16px);right:var(--e,16px);width:auto}#wsB .wsbc{max-height:40dvh}#wsB .wsbc button{min-height:44px}}
+/* v1.99 WS: header task counter, compact handoff pill, side-float guard for the 3D graph. Locked tokens only. */
+#wsChat .wscnt{flex:none;font-family:var(--hz-mono);font-size:11px;padding:3px 9px;border-radius:999px;background:var(--hz-in);border:1px solid var(--hz-line2);color:var(--hz-cyan);white-space:nowrap}
+#wsHO{position:fixed;z-index:60;left:50%;bottom:calc(var(--dockb,16px) + var(--dockh,56px) + 70px);transform:translate(-50%,12px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:10px;max-width:min(520px,calc(100vw - 32px));padding:6px 6px 6px 10px;border-radius:999px;background:rgba(18,30,42,.68);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 16px 40px rgba(0,0,0,.5);transition:opacity .25s,transform .25s cubic-bezier(.2,.8,.2,1)}
+#wsHO.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#wsHO .wshop{display:flex;align-items:center;gap:4px;color:var(--hz-dim)}
+#wsHO p{margin:0;flex:1 1 auto;min-width:0;font-size:clamp(13px,1.1vw,14px);line-height:1.35;color:var(--hz-text)}
+#wsHO .wsbtn{flex:none;min-height:44px;padding:0 18px;border-radius:999px;background:var(--hz-cobalt,#3A6FB0);border:0;color:#fff;font-weight:600}
+@media (max-width:767px){#wsHO{left:12px;right:12px;max-width:none;transform:translateY(12px)}#wsHO.show{transform:none}}
+@media (prefers-reduced-motion:reduce){#wsHO{transition:none}}
+/* tablet and desktop: the chat floats at the side and keeps the centre of the canvas clear */
+@media (min-width:768px){#wsChat{width:min(360px,34vw);max-height:min(60dvh,560px)}}

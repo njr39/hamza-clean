@@ -2,7 +2,12 @@
   var last=performance.now(),T=0,autoOrbit=true;
   var camPos=GL_OK?(function(){var r=initialRadius();return new THREE.Vector3(r*Math.sin(1.05)*Math.cos(.6),r*Math.cos(1.05),r*Math.sin(1.05)*Math.sin(.6));})():null,camVel={x:0,y:0,z:0},camLook=GL_OK?new THREE.Vector3():null,lookVel={x:0,y:0,z:0};
   function frame(now){
-    requestAnimationFrame(frame);var real=Math.min(1,Math.max(0,(now-last)/1000)),dt=Math.min(.05,real);last=now;T+=dt;interactT+=real;quietT+=real;
+    requestAnimationFrame(frame);
+    if(hzpPaused()){last=now;return;}   // v1.96: hidden tab, frame scrolled out of view, or lost GL context: no work at all
+    var hzpIdle=!HZP.moving&&mode==="free"&&!HZORB&&!HANDS&&!ENVB.length&&!document.body.classList.contains("hzon")&&now-HZP.lastInput>4000&&!Object.keys(nodes).some(function(k){var s=nodes[k].state;return s!=="idle"&&s!=="done";});
+    try{var avs=window.__hamza&&window.__hamza.avatar&&window.__hamza.avatar.state();if(avs&&avs.speaking)hzpIdle=false;}catch(_){}
+    HZP.throttled=hzpIdle;if(hzpIdle&&now-HZP.lastRender<38)return;HZP.lastRender=now;   // v1.96: calm stage renders at ~24fps, any input/SSE/camera move wakes it
+    var real=Math.min(1,Math.max(0,(now-last)/1000)),dt=Math.min(.05,real);last=now;T+=dt;interactT+=real;quietT+=real;
     if(GL_OK&&!window.__handsManual)handsFrame(real);parallax();
     var typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName);
     document.body.classList.toggle("quiet",quietT>5&&!typing&&!document.body.classList.contains("wsk"));   // v1.46: an open Workspace is never quieted
@@ -34,14 +39,14 @@
       var r0=baseRadius()*.62*(mode==="focus"?SR_FZ:1);want.set(r0*Math.sin(1.15)*Math.cos(cam.tTheta),r0*Math.cos(1.15),r0*Math.sin(1.15)*Math.sin(cam.tTheta));
       if(narrow)look.set(0,-2.4,0);else{var rt2=new THREE.Vector3().crossVectors(want.clone().normalize(),new THREE.Vector3(0,1,0)).normalize();look.copy(rt2).multiplyScalar(-3.2);}
     }else{
-      want.set(cam.tRadius*Math.sin(cam.tPhi)*Math.cos(cam.tTheta),cam.tRadius*Math.cos(cam.tPhi),cam.tRadius*Math.sin(cam.tPhi)*Math.sin(cam.tTheta));
+      want.set(cam.tRadius*Math.sin(cam.tPhi)*Math.cos(cam.tTheta),cam.tRadius*Math.cos(cam.tPhi),cam.tRadius*Math.sin(cam.tPhi)*Math.sin(cam.tTheta));if(window.BN95&&BN95.bp&&mode==="free"&&!HZORB)want.multiplyScalar(2.4);   // v1.95 blueprint: long-lens dolly, same camera
       if(narrow&&mode==="free"){look.x+=.35;look.y-=.3;}
       if(narrow&&document.body.classList.contains("carding"))look.y-=7.5;   // lift the sphere above the card sheet
       if(ENVB.length&&!(mode==="tour"&&tourPhase==="overview")){var em=ENVB[0].g.getWorldPosition(new THREE.Vector3()).multiplyScalar(.5);look.copy(em);want.add(em);}
       else if(HZORB){hzOrbWant(want,look);}   // v1.26 orbiting inside an environment
       else if(HZCAM){want.copy(HZCAM.want);look.copy(HZCAM.look);}   // v1.26 Hamza flew the camera somewhere (an environment, a team)   // frame the core and the new world together while it builds
     }
-    var warpActive=updateCameraWarp(dt);
+    var warpActive=updateCameraWarp(dt);HZP.moving=!!warpActive||tourT>0&&mode==="tour"||Math.abs(camVel.x)+Math.abs(camVel.y)+Math.abs(camVel.z)>.02||Math.abs(lookVel.x)+Math.abs(lookVel.y)+Math.abs(lookVel.z)>.02;
     if(warpActive){["x","y","z"].forEach(function(k){camVel[k]=0;lookVel[k]=0;});}
     else{var sx,steps=Math.min(16,Math.max(1,Math.round(real/.016))),sdt=Math.min(real,.25)/steps;   // substeps keep the camera on time on slower machines
       for(var st=0;st<steps;st++)["x","y","z"].forEach(function(k){sx=spring(camPos[k],camVel[k],want[k],sdt);camPos[k]=sx[0];camVel[k]=sx[1];
@@ -51,7 +56,7 @@
     if(FM){camPos.copy(FM.pos);camLook.copy(FM.look);["x","y","z"].forEach(function(k){camVel[k]=0;lookVel[k]=0;});}   // v1.27 an environment's camera film
     camera.position.copy(camPos);camera.lookAt(camLook);try{srFrame(want,look,warpActive,FM);}catch(_){}if(HZROLL)camera.rotateZ(HZROLL);if(FM&&FM.roll)camera.rotateZ(FM.roll);camera.updateMatrixWorld();   // v1.26 Hamza's dutch angle
     // lens: wide when free, normal on focus, long lens on the tour
-    var tf=(FM&&FM.fov)||HZLENS||(mode==="tour"&&tourPhase!=="overview"?19:mode==="focus"?30:46);/* v1.26 a lens Hamza chose holds */tf+=cameraWarpFovEnvelope*CAMERA_WARP_FOV_BOOST;if(Math.abs(camera.fov-tf)>.01){camera.fov+=(tf-camera.fov)*Math.min(1,real*1.6);camera.updateProjectionMatrix();}
+    var tf=(FM&&FM.fov)||(window.BN95&&BN95.bp&&mode==="free"&&!HZORB?20:0)||HZLENS||(mode==="tour"&&tourPhase!=="overview"?19:mode==="focus"?30:46);/* v1.26 a lens Hamza chose holds */tf+=cameraWarpFovEnvelope*CAMERA_WARP_FOV_BOOST;if(Math.abs(camera.fov-tf)>.01){camera.fov+=(tf-camera.fov)*Math.min(1,real*1.6);camera.updateProjectionMatrix();}
     updateCameraWarpTelemetry(real);
     var fpt=fn&&fn.group?fn.group.getWorldPosition(new THREE.Vector3()):camLook,fdist=camera.position.distanceTo(fpt);
     if(bokeh){bokeh.uniforms.focus.value=fdist;var ap=mode==="tour"?.0034:mode==="focus"?.0024:.0007;bokeh.uniforms.aperture.value+=(ap-bokeh.uniforms.aperture.value)*Math.min(1,dt*2);bokeh.uniforms.maxblur.value=.012;}
@@ -60,7 +65,7 @@
       if(!lens._g0)lens._g0={grain:U.uGrain.value,bloom:bloom?bloom.strength:0};var g0=lens._g0;
       /* v1.40, 18 Nov 2026, Banna (Tarek's live prompt): ONE VOID. The grade is capped twice, in envGrade (29-env-scenes.js) and again here: warm -.1 to .1, contrast 1 to 1.06, saturation .94 to 1.06, no lift from a world, vignette fixed at 1, grain at most .01 over the stage's own. */
       U.uWarm.value+=(Math.max(-.1,Math.min(.1,EG.warm||0))-U.uWarm.value)*gk;U.uCon.value+=(Math.max(1,Math.min(1.06,EG.contrast||1))-U.uCon.value)*gk;U.uSat.value+=(Math.max(.94,Math.min(1.06,EG.sat||1))-U.uSat.value)*gk;U.uLift.value+=((U.uCon.value-1)*.47-U.uLift.value)*gk;/* v1.38: a world's contrast is capped at 1.12 and pivots on the void (about .03), not on mid grey, so extra contrast no longer crushes the void to pure black in one view and not in another *//* v1.37 SR-03: a world may deepen the blacks but never lift them, so the void stays one dark value in every view */
-      U.uGrain.value+=((EG.grain!=null?Math.min(EG.grain,g0.grain+.01):g0.grain)-U.uGrain.value)*gk;U.uVig.value+=(1-U.uVig.value)*gk;if(bloom)bloom.strength+=((EG.bloom!=null?Math.min(EG.bloom,g0.bloom+.12):g0.bloom)-bloom.strength)*gk;/* v1.37 SR-03: a world may add a little bloom, not swing the exposure of the whole frame */}if(sky)sky.material.uniforms.uTime.value=T;
+      U.uGrain.value+=((EG.grain!=null?Math.min(EG.grain,g0.grain+.01):g0.grain)-U.uGrain.value)*gk;U.uVig.value+=(1-U.uVig.value)*gk;if(bloom)bloom.strength+=((EG.bloom!=null?Math.min(.35,EG.bloom,g0.bloom+.12):g0.bloom)-bloom.strength)*gk;/* v1.37 SR-03: a world may add a little bloom, not swing the exposure of the whole frame */}if(sky)sky.material.uniforms.uTime.value=T;
     if(flare)flare.material.opacity=.11+.04*Math.sin(T*.6);
     if(coreGroup.userData.head){coreGroup.userData.head.lookAt(camera.position);if(!REDUCED){coreGroup.userData.head.rotateZ(Math.sin(T*.8)*.05);if(coreGroup.userData.av)coreGroup.userData.av.tick(T);}}
     if(!REDUCED){coreGroup.userData.cage.rotation.y+=dt*.25;coreGroup.userData.cage.rotation.x+=dt*.1;shell.rotation.y+=dt*.01;
@@ -139,7 +144,7 @@
     for(var j=ripples.length-1;j>=0;j--){var r=ripples[j];r.t+=dt;r.m.scale.setScalar(1+r.t*3);r.m.material.opacity=Math.max(0,.9-r.t*1.4);
       if(r.t>.7){scene.remove(r.m);ripples.splice(j,1);}}
     if(ENVB.length)envBuildTick(Math.min(.25,real));
-    updateListener();if(composer)composer.render();else renderer.render(scene,camera);
+    try{bn95Frame(dt);}catch(_){}updateListener();if(composer){try{composer.render();if(!HZP.fbChk&&++HZP.fbN>2){HZP.fbChk=1;var gl=renderer.getContext();renderer.setRenderTarget(composer.readBuffer);var fs=gl.checkFramebufferStatus(gl.FRAMEBUFFER);renderer.setRenderTarget(null);if(fs!==gl.FRAMEBUFFER_COMPLETE)throw new Error("framebuffer incomplete "+fs);}}catch(e){console.warn("[hamza] composer failed, rendering direct",e);try{renderer.setRenderTarget(null);}catch(_){}composer=null;bloom=null;bokeh=null;lens=null;renderer.render(scene,camera);}}else renderer.render(scene,camera);
   }
   requestAnimationFrame(frame);
 

@@ -1,0 +1,96 @@
+{
+ "id": "banban-films",
+ "label": "BANBAN Films screening hangar",
+ "note": "Overrides read through ctx.settings(). Draft until 39 presses Lock. Brand values come from banbanfilms.com (25 Nov 2026): accent #FF0000, ink #F2F0EE. Site fonts (Milker, BB Futura, Handflair) are not licensed to us and not loaded.",
+ "objects": [
+  {
+   "id": "brandName",
+   "type": "text",
+   "label": "Brand wordmark",
+   "default": "BANBAN FILMS"
+  },
+  {
+   "id": "tagline",
+   "type": "text",
+   "label": "Tagline (from the site header)",
+   "default": "More than numbers!"
+  },
+  {
+   "id": "logoMedia",
+   "type": "media",
+   "label": "Logo (site wordmark, alpha mask)",
+   "default": "vendor/env/banban-logo.png"
+  },
+  {
+   "id": "backdropMedia",
+   "type": "media",
+   "label": "Backdrop still (site hero frame; replace with any image)",
+   "default": "vendor/env/banban-hero.jpg"
+  },
+  {
+   "id": "accentColour",
+   "type": "colour",
+   "label": "Accent (site red)",
+   "default": "#FF0000",
+   "palette": [
+    "#FF0000",
+    "#F2F0EE",
+    "#9C9794",
+    "#b4ddff"
+   ]
+  },
+  {
+   "id": "inkColour",
+   "type": "colour",
+   "label": "Logo ink",
+   "default": "#F2F0EE",
+   "palette": [
+    "#F2F0EE",
+    "#FFFFFF",
+    "#9C9794"
+   ]
+  },
+  {
+   "id": "slabHeightScale",
+   "type": "number",
+   "label": "Budget slab height",
+   "default": 1,
+   "min": 0.4,
+   "max": 1.6,
+   "step": 0.05
+  },
+  {
+   "id": "grain",
+   "type": "number",
+   "label": "Film grain and scan",
+   "default": 0.55,
+   "min": 0,
+   "max": 1,
+   "step": 0.05
+  },
+  {
+   "id": "haze",
+   "type": "number",
+   "label": "Hangar haze",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 0.1
+  },
+  {
+   "id": "keyIntensity",
+   "type": "number",
+   "label": "Key light",
+   "default": 1.6,
+   "min": 0.4,
+   "max": 3,
+   "step": 0.1
+  },
+  {
+   "id": "camRig",
+   "type": "toggle",
+   "label": "Eased push-in on load",
+   "default": true
+  }
+ ]
+}

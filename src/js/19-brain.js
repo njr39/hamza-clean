@@ -4,7 +4,7 @@
     ws.onopen=function(){statusEl.textContent=L("Connected","متوصل");statusEl.className="ok";statusEl.title="";hzRelayFlush();};
     ws.onclose=function(){statusEl.textContent=L("Offline · retrying","مش متوصل · بيحاول تاني");statusEl.className="off";setTimeout(connect,3000);};
     ws.onerror=function(){say("connection error");};
-    ws.onmessage=function(m){var e;try{e=JSON.parse(m.data);}catch(x){return;}handle(e);};
+    ws.onmessage=function(m){hzpWake();var e;try{e=JSON.parse(m.data);}catch(x){return;}handle(e);};
   }
   function handle(e){var wsOn=false;try{wsOn=!!(WSH&&WSH.on);}catch(_){}   // v1.33 the four-zone HUD (32-ws-hud.js): its decision card opens instead of the full review stack
     try{if(e.type==="checkpoint")envOnCheckpoint(e);}catch(_){}try{rwOnEvent(e);if(e.type==="question"){setState(e.code,"asking",L("Asked you: ","بيسألك: ")+String(e.question||"").split("\n")[0]);toast((e.agent||e.code)+(wsOn?L(" has a question for you. Answer in the card at the top right."," عنده سؤال ليك. جاوب في الكارت اللي فوق على اليمين."):L(" has a question for you. Tap the amber chip to answer."," عنده سؤال ليك. دوس على الـ chip عشان تجاوب.")));}if(e.type==="answered")setState(e.code,"idle","");}catch(_){}try{rvOnEvent(e);if(!wsOn){if(e.type==="hold")setTimeout(function(){rvOpen(e.chainId);},900);if(e.type==="chain_stopped"&&e.reason==="hold")setTimeout(function(){rvOpen(e.chainId);},900);}}catch(_){}   // v1.26 the review stack comes forward

@@ -18,19 +18,26 @@
   function initialRadius(){return innerWidth<=768?Math.max(20,R*2.85):baseRadius();}
   var LV=GL_OK?new THREE.Vector3():null,PHONE_W=innerWidth<640, MAXR=Math.max(70,baseRadius()*1.7), cam={theta:0.6,phi:1.15,radius:initialRadius(),tTheta:0.6,tPhi:1.15,tRadius:initialRadius(),vT:0,vP:0,vR:0};
   if(GL_OK){
-    renderer=new THREE.WebGLRenderer({canvas:$("gl"),antialias:true,powerPreference:"high-performance"});
-    renderer.setPixelRatio(Math.min(devicePixelRatio,1.75)); renderer.setSize(innerWidth,innerHeight);
+    var WANT_COMPOSER=!!(THREE.EffectComposer&&THREE.UnrealBloomPass&&!REDUCED_FX);
+    renderer=new THREE.WebGLRenderer({canvas:$("gl"),antialias:!WANT_COMPOSER,powerPreference:"high-performance"});   // v1.96: post-processing targets ignore canvas MSAA, so it is off whenever the composer runs
+    renderer.setPixelRatio(hzDpr()); renderer.setSize(innerWidth,innerHeight);
+    // v1.96 context loss: keep the HUD alive, pause rendering, let three.js rebuild on restore; if it does not come back in 4 s, reload once into ?lite=1
+    (function(){var cv=renderer.domElement,tm=0;
+      cv.addEventListener("webglcontextlost",function(e){e.preventDefault();HZP.glLost=true;console.warn("[hamza] WebGL context lost: render loop paused");clearTimeout(tm);tm=setTimeout(function(){if(!HZP.glLost)return;var k="hamza.glreload";try{if(sessionStorage.getItem(k)||REDUCED_FX){console.warn("[hamza] WebGL did not recover");return;}sessionStorage.setItem(k,"1");}catch(_){}console.warn("[hamza] WebGL did not recover: reloading in lite mode");location.replace(location.pathname+(location.search?location.search+"&":"?")+"lite=1"+location.hash);},4000);},false);
+      cv.addEventListener("webglcontextrestored",function(){clearTimeout(tm);console.warn("[hamza] WebGL context restored");try{try{renderer.resetState&&renderer.resetState();}catch(_){}if(typeof bnBuildEnv==="function"){try{pmrem&&pmrem.dispose&&pmrem.dispose();}catch(_){}pmrem=null;bnBuildEnv();}renderer.setPixelRatio(hzDpr());renderer.setSize(innerWidth,innerHeight);if(composer){composer.setPixelRatio&&composer.setPixelRatio(hzDpr());composer.setSize(innerWidth,innerHeight);}HZP.fbChk=0;HZP.fbN=0;/* v1.97: re-run the framebuffer check so a composer that did not survive falls back to direct rendering */}catch(er){console.warn("[hamza] restore rebuild failed",er);try{composer=null;bloom=null;bokeh=null;lens=null;}catch(_){}}HZP.glLost=false;hzpWake();},false);
+      /* v1.97 BN watchdog: if the browser dropped the context without firing the event, notice within 1.5 s and take the same path */
+      setInterval(function(){try{var g=renderer.getContext();if(g&&g.isContextLost&&g.isContextLost()&&!HZP.glLost){HZP.glLost=true;console.warn("[hamza] WebGL context found lost by watchdog");cv.dispatchEvent(new Event("webglcontextlost",{cancelable:true}));}}catch(_){}},1500);})();
     renderer.setClearColor(BN_VOID,1);
     // v1.37 SR-03, 18 Nov 2026, Banna: the ACES tone map added earlier today (toneMapping=ACESFilmicToneMapping, exposure 1.05) is taken out again.
     // In r128 it runs inside every built-in material (node bodies, glow sprites, labels, world models) but not inside the custom shaders
     // (core, shells, sky, tethers), so half the scene was graded and half was not: dim emissive hues were crushed and desaturated, and
     // bright parts were pressed under the bloom threshold. The yellow flip it was added for is held by the grade cap in 18-render-loop.js and the ice rim below.
-    renderer.toneMapping=THREE.AgXToneMapping||THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+    renderer.toneMapping=THREE.AgXToneMapping||THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.08;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;   // v1.95 BN: AgX when the engine has it (r128 does not, so ACES), exposure 1.08, soft shadows
     scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(BN_SKY_VOID?BN_VOID:0x6f7f9a,GLASS?0.012:0.016);   // v1.41: far parts fade into the dusk haze, not into black, under the sunset dome
     camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,0.1,400);
     raycaster=new THREE.Raycaster(); mouse=new THREE.Vector2();
     // image-based lighting: a studio environment so metal and glass reflect like real materials
-    if(THREE.RoomEnvironment){var pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new THREE.RoomEnvironment(),0.04).texture;}
+    var pmrem=null;function bnBuildEnv(){if(!THREE.RoomEnvironment)return;if(!pmrem)pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new THREE.RoomEnvironment(),0.04).texture;}bnBuildEnv();   // v1.96: a function so a restored context can rebuild it
     var bnAmbient=new THREE.AmbientLight(BN_SKY_VOID?0x1c2a40:0x6080b0,BN_SKY_VOID?0.12:0.25);scene.add(bnAmbient);var faceLight=new THREE.PointLight(0xeef4f7,.22,0);camera.add(faceLight);scene.add(camera);   // bnAmbient is named so wsVoidLock (35-scene-controller.js) can hold it
     // v1.19 NOJJ media-kit reel as the cinematic backdrop: muted loop, graded + dimmed so the stage keeps contrast
     try{
@@ -56,11 +63,15 @@
     var rim=new THREE.DirectionalLight(0x4cc9f0,1.8); rim.position.set(-10,8,-6); scene.add(rim);
     var hemi=new THREE.HemisphereLight(0x142632,0x050505,.45); scene.add(hemi);
     // bloom: glowing parts bleed light like a real lens
-    if(THREE.EffectComposer&&THREE.UnrealBloomPass&&!REDUCED_FX){
-      composer=new THREE.EffectComposer(renderer); composer.addPass(new THREE.RenderPass(scene,camera));
-      if(THREE.BokehPass){bokeh=new THREE.BokehPass(scene,camera,{focus:20,aperture:.0012,maxblur:.009,width:innerWidth,height:innerHeight});composer.addPass(bokeh);}
-      bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),GLASS?.42:0.75,GLASS?.55:0.5,.85); composer.addPass(bloom);
-      lens=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},uTime:{value:0},uCA:{value:GLASS?0:.0013},uGrain:{value:GLASS?.025:.045},uVig:{value:1.0},uWarm:{value:0},uCon:{value:1},uSat:{value:1},uLift:{value:0}},
+    if(WANT_COMPOSER)try{
+      /* v1.98 WS: real MSAA inside the composer (WebGL2 multisample target, 4 samples); falls back to the plain target */
+      var wsRT=null;try{if(renderer.capabilities&&renderer.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget){var wsPr=renderer.getPixelRatio();wsRT=new THREE.WebGLMultisampleRenderTarget(Math.round(innerWidth*wsPr),Math.round(innerHeight*wsPr),{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat});wsRT.samples=4;}}catch(_){wsRT=null;}
+      composer=wsRT?new THREE.EffectComposer(renderer,wsRT):new THREE.EffectComposer(renderer); composer.addPass(new THREE.RenderPass(scene,camera));
+      if(false&&THREE.BokehPass&&!PERF_EMB){/* 25 Nov 2026 BN: full-screen depth of field off, it softened edges and labels (Tarek). bokeh stays null; every use is guarded. */bokeh=new THREE.BokehPass(scene,camera,{focus:20,aperture:.0012,maxblur:.009,width:innerWidth,height:innerHeight});composer.addPass(bokeh);}
+      bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),GLASS?.32:.35,GLASS?.55:0.5,.88); composer.addPass(bloom);
+      if(PERF_EMB){/* v1.96: bloom at half the viewport; no lens/grain pass in a frame */
+        var bsz=bloom.setSize;bloom.setSize=function(w,h){bsz.call(this,Math.max(1,w*.5),Math.max(1,h*.5));};bloom.setSize(innerWidth,innerHeight);
+      }else lens=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},uTime:{value:0},uCA:{value:GLASS?0:.0013},uGrain:{value:GLASS?.025:.045},uVig:{value:1.0},uWarm:{value:0},uCon:{value:1},uSat:{value:1},uLift:{value:0}},
         vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
         fragmentShader:"uniform sampler2D tDiffuse;uniform float uTime,uCA,uGrain,uVig,uWarm,uCon,uSat,uLift;varying vec2 vUv;"+
           "float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}"+
@@ -70,8 +81,8 @@
           "col+=vec3(-.012,.012,.03)*(1.-lum)+vec3(.012,.014,.018)*lum;"+   // teal shadows, neutral-cool highlights (v1.33: the warm highlight push is gone)
           "col=(col-.5)*uCon+.5+uLift;float l2=dot(col,vec3(.299,.587,.114));col=mix(vec3(l2),col,uSat);col*=vec3(1.+uWarm*.1,1.+uWarm*.02,1.-uWarm*.12);"+"col*=mix(1.,smoothstep(.98,.22,length(c)*1.25),min(1.,uVig*.85));"+
           "col+=(h(vUv*vec2(1733.,977.)+uTime)-.5)*uGrain;gl_FragColor=vec4(col,1.);}"});
-      composer.addPass(lens);
-    }
+      if(lens)composer.addPass(lens);
+    }catch(e){console.warn("[hamza] post-processing failed, rendering direct",e);composer=null;bloom=null;bokeh=null;lens=null;}
 
     // v1.33, 18 Nov 2026, Banna: obsidian void. The warm amber haze that filled the lower hemisphere is removed, the
     // nebula is darker, the low sky falls off to black, and the result is capped so no view angle can leave the cool dark range.
@@ -107,7 +118,7 @@
     for(var i=0;i<2400;i++){var r=60+Math.random()*120,t=Math.random()*Math.PI*2,p=Math.acos(2*Math.random()-1);
       sp[i*3]=r*Math.sin(p)*Math.cos(t);sp[i*3+1]=r*Math.cos(p);sp[i*3+2]=r*Math.sin(p)*Math.sin(t);}
     sg.setAttribute("position",new THREE.BufferAttribute(sp,3));
-    var bnStars=new THREE.Points(sg,new THREE.PointsMaterial({color:0x9fb6e0,size:0.22,transparent:true,opacity:.38,fog:false}));bnStars.visible=BN_SKY_VOID;window.wsCinStars=bnStars;   // v1.41: no stars in a sunset sky
+    var bnStars=new THREE.Points(sg,new THREE.PointsMaterial({color:0x9fb6e0,size:0.22,transparent:true,opacity:.38,fog:false}));bnStars.visible=false;window.wsCinStars=bnStars;   // 25 Nov 2026 WS: replaced by the galaxy layers in 55-ws-galaxy.js   // v1.41: no stars in a sunset sky
     scene.add(bnStars);
 
     // the sphere: lat-long shell

@@ -362,6 +362,7 @@
 
   // ---------- the stage_show actions this adds ----------
   function hzControl(p){var act=String(p.action||""),op=String(p.op||"");
+    if(act==="camera"&&/^(blueprint|spatial|toggle_view)$/.test(op)&&window.BN95)return bn95SetView(op);
     if(/^(show_hands?|spin_around|spin|bounce|drag|spin_faster|spin_slower|spin_speed|spin_stop|bounce_high|bounce_small|bounce_twice|more|less|faster|slower|speed_up|speed_down|speed_more|speed_less|speed_set|speed_level|speed_status|speed_max|speed_min|speed_normal|a_little|a_lot|drag_left|drag_right|drag_up|drag_down|drag_camera_(left|right|up|down))$/.test(act))return hzCamera(act,p.amount);
     if(act==="camera")return hzCamera(op||String(p.item||""),p.amount);
     if(act==="fly_to"||act==="go_to"||act==="take_me")return hzFly(p.target||p.item||p.agent);

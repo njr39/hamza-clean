@@ -1,0 +1,39 @@
+{
+  "id": "unmade",
+  "label": "The Studio",
+  "note": "Overrides read by the stage through ctx.settings(). Draft until 39 presses Lock. The environment id stays unmade; only the display label is The Studio.",
+  "objects": [
+    {
+      "id": "ribbonOn",
+      "type": "toggle",
+      "label": "Curved ribbon under the film cards",
+      "default": true
+    },
+    {
+      "id": "ribbonColour",
+      "type": "colour",
+      "label": "Ribbon colour",
+      "default": "#5ee1ff",
+      "palette": [
+        "#5ee1ff",
+        "#b4ddff",
+        "#3a6fb0"
+      ]
+    },
+    {
+      "id": "ribbonGlow",
+      "type": "number",
+      "label": "Ribbon glow",
+      "default": 0.55,
+      "min": 0,
+      "max": 1.5,
+      "step": 0.05
+    },
+    {
+      "id": "videoPauseOffscreen",
+      "type": "toggle",
+      "label": "Pause film cards the camera cannot see",
+      "default": true
+    }
+  ]
+}

@@ -31,7 +31,7 @@
       if(played||!soundOn)return;try{audioInit();}catch(e){}if(!AC)return;
       if(AC.state==="suspended"){try{AC.resume();}catch(e){}}
       if(AC.state!=="running")return;                     // browsers keep sound off until the first tap or key
-      played=true;$("jysnd").classList.remove("on");
+      played=true;$("jysnd").classList.remove("on");try{$("wsxmute")&&$("wsxmute").classList.remove("await");}catch(_){}
       var left=Math.max(.6,(DUR-(performance.now()-t0))/1000),t=AC.currentTime,o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain();
       o.type="sine";o2.type="triangle";o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(220,t+left);o2.frequency.setValueAtTime(165,t);o2.frequency.exponentialRampToValueAtTime(330,t+left);
       g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+Math.min(1.2,left*.4));g.gain.exponentialRampToValueAtTime(.0001,t+left+.5);
@@ -41,10 +41,10 @@
     }
     function wake(){sound();}
     ["pointerdown","keydown","touchstart"].forEach(function(ev){window.addEventListener(ev,wake,true);});
-    sound();if(!played&&soundOn)$("jysnd").classList.add("on");
+    sound();if(!played&&soundOn){$("jysnd").classList.add("on");try{$("wsxmute")&&$("wsxmute").classList.add("await");}catch(_){}}   /* v1.97 BN: the speaker mirrors the "tap for sound" prompt */
     bar.style.transition="none";bar.style.transform="scaleX(0)";void bar.offsetWidth;bar.style.transition="transform "+DUR+"ms linear";bar.style.transform="scaleX(1)";
     var iv=setInterval(function(){var p=Math.min(1,(performance.now()-t0)/DUR);pc.textContent=String(Math.round(p*100)).padStart(3,"0");
-      if(p>=1){clearInterval(iv);["pointerdown","keydown","touchstart"].forEach(function(ev){window.removeEventListener(ev,wake,true);});$("jysnd").classList.remove("on");done();}},60);
+      if(p>=1){clearInterval(iv);["pointerdown","keydown","touchstart"].forEach(function(ev){window.removeEventListener(ev,wake,true);});$("jysnd").classList.remove("on");try{$("wsxmute")&&$("wsxmute").classList.remove("await");}catch(_){}done();}},60);
   }
 
   /* ---------- 2. the code screen ---------- */

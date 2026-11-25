@@ -7,7 +7,7 @@
      Read-only over the stage: no button behaviour changes. Reduced motion: chips appear without the slide. */
   var WSIL={chip:null,coachT:0,lang:"",tips:{
       wsmMenu:["Menu","القائمة"],wsenvtoggle:["Worlds","العوالم"],wsxmute:["Sound","الصوت"],wsorbit:["Auto-orbit","دوران تلقائي"],
-      handsb:["Camera mode","وضع الكاميرا"],wsxfull:["Full screen","ملء الشاشة"],wsplus:["Attach","إرفاق"],wskb:["Workspace","مساحة الشغل"],hzopen:["Call Hamza","كلّم همزة"]},
+      handsb:["Camera mode","وضع الكاميرا"],wsxfull:["Full screen","ملء الشاشة"],wsplus:["Attach","إرفاق"],wskb:["Workspace","مساحة الشغل"],hzopen:["Call Hamza","كلّم همزة"],wsuc:["Usage: items and time left","الاستهلاك والوقت المتبقي"]},
     coach:["wsmMenu","wsenvtoggle","wsxmute","wsorbit","handsb","wsxfull","wsplus","wskb"]};
   var WSIL_PHONE='<svg class="hzph" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
   function wsilLabel(id,el){var t=WSIL.tips[id];if(t)return L(t[0],t[1]);var a=el&&(el.getAttribute("aria-label")||el.getAttribute("title"));return a?String(a).split(/[.(]/)[0].trim():"";}
@@ -24,7 +24,7 @@
     if(y+h>innerHeight-8)y=r.top-h-6;chip.style.transform="translate("+Math.round(x)+"px,"+Math.round(y)+"px)";}
   function wsilShow(el){if(!el||!el.id||el.id==="hzopen")return;var t=wsilLabel(el.id,el);if(!t)return;wsilPlace(wsilChip(),el,t);}
   function wsilHide(){if(WSIL.chip)WSIL.chip.classList.remove("show");}
-  function wsilTarget(e){var el=e.target&&e.target.closest?e.target.closest("button,[role=button]"):null;if(!el)return null;
+  function wsilTarget(e){var el=e.target&&e.target.closest?e.target.closest("button,[role=button],#wsuc"):null;if(!el)return null;
     if(WSIL.tips[el.id]||(el.classList&&el.classList.contains("mwb")))return el;return null;}
   document.addEventListener("pointerover",function(e){if(e.pointerType==="touch")return;var el=wsilTarget(e);if(el)wsilShow(el);},true);
   document.addEventListener("pointerout",function(e){if(e.pointerType==="touch")return;if(wsilTarget(e))wsilHide();},true);

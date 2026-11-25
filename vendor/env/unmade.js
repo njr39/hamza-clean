@@ -108,6 +108,32 @@ HAMZA_ENV(function (ctx) {
     } catch (e) { console.warn('UNMADE film ' + zi + ': ' + e.message); }
   });
 
+  // ---------- v1.95 (Banna, 24 Nov 2026, 39's Spatial OS overhaul, Part 3): ribbon arc + settings + off-screen video pause. ----------
+  // A curved glass ribbon (partial cylinder, custom GLSL: fresnel edge, travelling ice line, soft fade at both ends) follows the studio gallery arc under the seven film cards,
+  // so the cards read as one continuous curved reel instead of seven loose rectangles. It fades out when the layout leaves the studio arc. Ribbon idea from the mesh3d
+  // WebGPU ribbon carousel, rebuilt in WebGL/GLSL on r128. Values come from vendor/env/unmade.settings.json through ctx.settings(); defaults below if the file is missing.
+  var cfg = { ribbonOn: true, ribbonColour: '#5ee1ff', ribbonGlow: 0.55, videoPauseOffscreen: true };
+  var ribbon = null, ribbonU = null;
+  (function () {
+    var rg = new T.CylinderGeometry(R + 0.16, R + 0.16, 0.34, 96, 1, true, Math.PI - 1.25, 2.5); geos.push(rg);
+    ribbonU = { uC: { value: new T.Color(cfg.ribbonColour) }, uT: { value: 0 }, uA: { value: 0 }, uG: { value: cfg.ribbonGlow } };
+    var rm = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: ribbonU,
+      vertexShader: 'varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vN=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);vV=normalize(-m.xyz);gl_Position=projectionMatrix*m;}',
+      fragmentShader: 'uniform vec3 uC;uniform float uT;uniform float uA;uniform float uG;varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.2);float edge=smoothstep(0.,.12,vUv.y)*smoothstep(1.,.88,vUv.y);float line=smoothstep(.02,0.,abs(vUv.y-.5)-.0);float run=smoothstep(.12,0.,abs(fract(vUv.x*3.-uT*.12)-.5)-.38)*.35;float ends=smoothstep(0.,.08,vUv.x)*smoothstep(1.,.92,vUv.x);float a=(.05+f*.32+run*.25+(1.-edge)*.55)*ends*uA;gl_FragColor=vec4(uC*(1.+uG*(.6+run)),a);}' });
+    mats.push(rm); ribbon = new T.Mesh(rg, rm); ribbon.position.y = 1.06; ribbon.renderOrder = -1; ribbon.userData.noPick = true; root.add(ribbon);
+  })();
+  try { if (ctx.settings) ctx.settings().then(function (st) {
+    if (disposedEarly) return; for (var k in cfg) if (st[k] !== undefined) cfg[k] = st[k];
+    try { ribbonU.uC.value.set(cfg.ribbonColour); } catch (e) {} ribbonU.uG.value = +cfg.ribbonGlow || 0;
+  }); } catch (e) { console.warn('UNMADE settings: ' + e.message); }
+  var disposedEarly = false, vidClock = 0, fr = new T.Frustum(), fm4 = new T.Matrix4(), vsph = new T.Sphere(new T.Vector3(), 0.8), vwp = new T.Vector3();
+  function vidsVisibility() {   // pause the decoders of cards the camera cannot see (and of the whole world when it is hidden), play the rest
+    var up = root, shown = true; while (up) { if (up.visible === false) { shown = false; break; } up = up.parent; }
+    ctx.camera.updateMatrixWorld(); fm4.multiplyMatrices(ctx.camera.projectionMatrix, ctx.camera.matrixWorldInverse); fr.setFromProjectionMatrix(fm4);
+    vids.forEach(function (o) { var v = o.v, inView = shown; if (inView && cfg.videoPauseOffscreen) { o.pl.getWorldPosition(vwp); vsph.center.copy(vwp); inView = fr.intersectsSphere(vsph); }
+      try { if (inView && v.paused && v.readyState >= 2) { var q = v.play(); if (q && q.catch) q.catch(function () {}); } else if (!inView && !v.paused) v.pause(); } catch (e) {} });
+  }
+
   var fz = zones[1], fp = fz.p, pods = [];
   for (var i = 0; i < 17; i++) {
     var a = i / 17 * Math.PI * 2;
@@ -301,6 +327,8 @@ HAMZA_ENV(function (ctx) {
     grade: { warm: -0.35, contrast: 1.08, sat: 0.92, bloom: 0.5 },
     update: function (dt, t) {
       bnLayout(dt, t); bnTethers();
+      if (ribbonU) { ribbonU.uT.value = still ? 0 : t; ribbonU.uA.value = cfg.ribbonOn ? Math.max(0, Math.min(1, mk.std)) : 0; ribbon.visible = ribbonU.uA.value > 0.01; }
+      vidClock += dt; if (vidClock > 0.5) { vidClock = 0; vidsVisibility(); }
       zones.forEach(function (z) {
         var s = stateOf(z), c = COL[s] || ICE;
         var base = (s === 'asking' || s === 'stopped') ? c : z.col;
@@ -320,7 +348,7 @@ HAMZA_ENV(function (ctx) {
       walls.forEach(function (w) { w.g.getWorldPosition(wp); w.g.rotation.y = Math.atan2(cam.x - wp.x, cam.z - wp.z); });
     },
     dispose: function () {
-      holoGone = true; vids.forEach(function (o) { try { o.v.pause(); o.v.removeAttribute('src'); o.v.load(); o.vt.dispose(); o.pl.material.dispose(); o.pl.geometry.dispose(); o.cm.material.dispose(); o.cm.geometry.dispose(); o.ct.dispose(); } catch (e) {} }); if (holo) { holo.dispose(); holo = null; }
+      holoGone = true; disposedEarly = true; vids.forEach(function (o) { try { o.v.pause(); o.v.removeAttribute('src'); o.v.load(); o.vt.dispose(); o.pl.material.dispose(); o.pl.geometry.dispose(); o.cm.material.dispose(); o.cm.geometry.dispose(); o.ct.dispose(); } catch (e) {} }); if (holo) { holo.dispose(); holo = null; }
       walls.forEach(function (w) { w.items.forEach(function (g) { g.userData.dispose(); }); }); Object.keys(texCache).forEach(function (k) { texCache[k].dispose(); });
       disposed = true; if (logoTex) logoTex.dispose();
       fibres.forEach(function (f) { ctx.bnFibreDrop(f.core); ctx.bnFibreDrop(f.halo); }); shellMats.forEach(function (m) { ctx.bnShellDrop(m); });

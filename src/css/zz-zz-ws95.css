@@ -1,0 +1,73 @@
+/* v95 WS (25 Nov 2026): visionOS-grade glass tokens, number isolation, receipt fold, tweaks panel. Loads after zz-zz-bn95.css.
+   Locked values only: surface .78 / blur 22px / radius 22px for reading windows; no pure-white fills, no banned hues.
+   The brief's extra hexes (#4C8DFF, #B8CBD9, #7E99AD, #F2F7FA) are NOT used: flagged on the receipt. */
+:root{
+  --ws95-surface:rgba(20,38,50,.78);--ws95-surface-pill:rgba(20,38,50,.72);--ws95-surface-crit:rgba(20,38,50,.94);
+  --ws95-rim:rgba(180,221,255,.30);--ws95-rim-low:rgba(94,225,255,.08);--ws95-line:rgba(180,221,255,.22);
+  --ws95-slab:0 24px 60px rgba(0,0,0,.58),0 4px 16px rgba(0,0,0,.35);
+  --ws95-r-win:22px;--ws95-r-card:16px;--ws95-ease:cubic-bezier(.2,.8,.2,1);
+}
+html body #acard,html body #dock,html body #refs,html body #wsChat,html body #wsKt,html body #hzw{
+  -webkit-backdrop-filter:blur(22px) saturate(145%)!important;backdrop-filter:blur(22px) saturate(145%)!important;
+  border-radius:var(--ws95-r-win)!important;border:1px solid var(--ws95-line)!important;
+  box-shadow:inset 0 1px 0 var(--ws95-rim),inset 0 -1px 0 var(--ws95-rim-low),var(--ws95-slab)!important}
+html body #acard .kpi,html body #acard .out,html body #acard .chip{border-radius:var(--ws95-r-card)}
+/* numbers, handles, ids: always left-to-right and isolated, in the number face, also inside Arabic */
+.ws95-num,#acard .kpi b,#acard .cd,#refcount,#wsmen b,#wskb kbd,#hzst,#jypc,.wsb time,#acard .ob b{
+  direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+/* Technical receipt: a plain-language card first, the file-level detail one tap away */
+#acard details.ws95-rcpt{margin-top:12px;border:1px solid var(--ws95-line);border-radius:var(--ws95-r-card);background:rgba(180,221,255,.06);padding:0 14px}
+#acard details.ws95-rcpt>summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;color:#b4ddff;font-size:13px;letter-spacing:.04em}
+#acard details.ws95-rcpt>summary::-webkit-details-marker{display:none}
+#acard details.ws95-rcpt>summary::after{content:"";margin-inline-start:auto;width:8px;height:8px;border-right:2px solid #b4ddff;border-bottom:2px solid #b4ddff;transform:rotate(45deg);transition:transform .2s var(--ws95-ease)}
+#acard details.ws95-rcpt[open]>summary::after{transform:rotate(-135deg)}
+#acard details.ws95-rcpt[open]{padding-bottom:12px}
+/* View chip folded into the top toolbar group (moved by 54-ws95-ui.js) */
+#wsA .wshardware #bn95View{position:static;min-height:44px;min-width:44px;box-shadow:none;border-radius:999px;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (max-width:899px){#wsA .wshardware #bn95View{display:inline-flex;align-items:center;justify-content:center}}
+/* Single-surface: below 1100px a second window is never stacked, the first one folds away (JS) */
+body.ws95-one-flip #acard,body.ws95-one-flip #dock,body.ws95-one-flip #refs{transition:opacity .24s var(--ws95-ease),transform .24s var(--ws95-ease)}
+/* Tweaks panel: locked glass tokens. Amber is never used here (amber is reserved for Waiting on 39). */
+#ws95tw{position:fixed;z-index:60;right:var(--e,32px);top:96px;width:min(340px,calc(100vw - 24px));padding:20px;color:#eef4f7;
+  background:var(--ws95-surface);border:1px solid var(--ws95-line);border-radius:var(--ws95-r-win);-webkit-backdrop-filter:blur(22px) saturate(145%);backdrop-filter:blur(22px) saturate(145%);
+  box-shadow:inset 0 1px 0 var(--ws95-rim),var(--ws95-slab);display:none;font:14px/1.4 "Vonca","GE",sans-serif}
+#ws95tw.on{display:block}
+#ws95tw h3{margin:0 0 4px;font-size:14px;letter-spacing:.08em;color:#b4ddff;font-weight:600}
+#ws95tw .dr{display:inline-block;margin:0 0 12px;padding:2px 10px;border:1px solid rgba(180,221,255,.4);border-radius:999px;font-size:11px;color:#b4ddff}
+#ws95tw label{display:block;margin:10px 0 4px;font-size:12px;color:#b4ddff}
+#ws95tw input[type=text],#ws95tw select{width:100%;min-height:44px;border-radius:12px;border:1px solid rgba(180,221,255,.14);background:rgba(180,221,255,.06);color:#eef4f7;padding:0 12px;font:inherit}
+#ws95tw .sw{display:flex;gap:8px;flex-wrap:wrap}
+#ws95tw .sw button{width:44px;height:44px;border-radius:50%;border:2px solid rgba(180,221,255,.22);padding:0;cursor:pointer}
+#ws95tw .sw button[aria-pressed=true]{border-color:#eef4f7}
+#ws95tw .bar{display:flex;gap:8px;margin-top:16px}
+#ws95tw .bar button{flex:1;min-height:44px;border-radius:999px;border:1px solid rgba(180,221,255,.22);background:rgba(180,221,255,.06);color:#eef4f7;font:inherit;cursor:pointer}
+#ws95tw .bar button:disabled{opacity:.45;cursor:not-allowed}
+#ws95tw .bar button:focus-visible,#ws95tw .sw button:focus-visible{outline:2px solid #5ee1ff;outline-offset:2px}
+#ws95tw .sug,#ws95tw .chg{margin-top:10px;font-size:12px;color:#b4ddff}
+#ws95tw .chg{font-family:"JetBrains Mono",ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
+[data-ws95-edit]{cursor:text}
+.ws95-sel{outline:1px solid #5ee1ff;outline-offset:3px}
+@media (max-width:640px){#ws95tw{right:12px;left:12px;width:auto;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);max-height:72vh;overflow:auto}}
+@media (prefers-reduced-motion:reduce){#acard details.ws95-rcpt>summary::after,body.ws95-one-flip #acard{transition:none!important}}
+
+/* v1.96 WS: 3D object tweaks panel, same glass tokens as #ws95tw */
+#ws95env{position:fixed;right:24px;top:96px;width:320px;max-height:78vh;overflow:auto;z-index:60;display:none;padding:18px;border-radius:24px;background:rgba(20,38,50,.94);border:1px solid rgba(180,221,255,.22);backdrop-filter:blur(20px) saturate(145%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 24px 60px rgba(0,0,0,.58),0 4px 16px rgba(0,0,0,.35);color:#eef4f7}
+#ws95env.on{display:block}
+#ws95env h3{margin:0 0 4px;font-size:14px;letter-spacing:.08em;color:#b4ddff}
+#ws95env .dr{display:block;font-size:11px;color:#9fb3c2;margin-bottom:12px}
+#ws95env .f{margin-bottom:12px}
+#ws95env label{display:block;font-size:12px;color:#9fb3c2;margin-bottom:6px}
+#ws95env input[type=text],#ws95env input[type=file]{width:100%;min-height:44px;box-sizing:border-box;border-radius:12px;border:1px solid rgba(180,221,255,.22);background:rgba(180,221,255,.06);color:#eef4f7;padding:0 12px;font:inherit}
+#ws95env input[type=range]{width:100%;min-height:44px;accent-color:#5ee1ff}
+#ws95env input[type=checkbox]{width:28px;height:28px;accent-color:#5ee1ff}
+#ws95env .sw{display:flex;gap:8px}
+#ws95env .sw button{width:44px;height:44px;border-radius:50%;border:2px solid rgba(180,221,255,.22);padding:0;cursor:pointer}
+#ws95env .sw button[aria-pressed=true]{border-color:#eef4f7}
+#ws95env img{max-width:100%;max-height:96px;border-radius:12px;margin:8px 0}
+#ws95env .f>button,#ws95env .bar button{min-height:44px;border-radius:999px;border:1px solid rgba(180,221,255,.22);background:rgba(180,221,255,.06);color:#eef4f7;font:inherit;cursor:pointer;padding:0 14px}
+#ws95env .bar{display:flex;gap:8px;margin-top:14px}#ws95env .bar button{flex:1}
+#ws95env button:disabled{opacity:.45;cursor:not-allowed}
+#ws95env .sug,#ws95env .chg{margin-top:10px;font-size:12px;color:#b4ddff}
+#ws95env .chg{font-family:"JetBrains Mono",ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
+#ws95env button:focus-visible,#ws95env input:focus-visible{outline:2px solid #5ee1ff;outline-offset:2px}
+@media (max-width:640px){#ws95env{right:12px;left:12px;width:auto;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);max-height:72vh}}
