@@ -31,9 +31,9 @@
   if(typeof hzOrbEnter==="function"){var saEnter0=hzOrbEnter;hzOrbEnter=function(env,fromP){saWorldLoader(env);var r=saEnter0(env,fromP);saPush("STAGE: now inside "+saEnvMeta(env)+" Talk only about these stations.");return r;};}
   // S0 for world transitions: one loader for every world ("Initializing <world>..."), out over 0.45 s once the camera has landed
   function saWorldLoader(env){try{var el=document.getElementById("hzworld");if(!el){el=document.createElement("div");el.id="hzworld";el.setAttribute("role","status");el.innerHTML='<b></b><span></span><i><u></u></i>';document.body.appendChild(el);}
-    el.querySelector("b").textContent=env.name||"";el.querySelector("span").textContent=saL("Initializing ","بنجهّز ")+(env.name||"")+"…";var u=el.querySelector("u");u.style.transition="none";u.style.width="10%";el.classList.add("show");
+    el.querySelector("b").textContent=env.name||"";el.querySelector("span").textContent=saL("Initializing ","بنجهّز ")+(env.name||"")+"…";var u=el.querySelector("u");u.style.transition="none";u.style.width="10%";el.classList.add("show");document.body.classList.add("saload");try{hzHandHide();}catch(_){}
     requestAnimationFrame(function(){u.style.transition="width 1.4s cubic-bezier(.22,1,.36,1)";u.style.width="86%";});
-    setTimeout(function(){saLanded().then(function(){u.style.transition="width .25s ease";u.style.width="100%";setTimeout(function(){el.classList.remove("show");},260);});},350);}catch(_){}}
+    setTimeout(function(){saLanded().then(function(){u.style.transition="width .25s ease";u.style.width="100%";setTimeout(function(){el.classList.remove("show");document.body.classList.remove("saload");},260);});},350);}catch(_){}}
   // new conversation, or a new world added: catalogue + rule
   var SA={conv:null,envKey:""};
   setInterval(function(){try{var c=typeof HZ!=="undefined"?HZ.conv:null,k=hzEnvList().map(function(e){return (e.id||e.name)+":"+((e.workflow||[]).length);}).join(",");
@@ -60,9 +60,11 @@
       SA_UNMADE.forEach(function(st,i){s.push({k:"station",env:un,nums:st.nums,node:un.id+"#"+st.nums.join("+"),n:i+1,of:SA_UNMADE.length,t:st.t,say:st.say});});}
     s.push({k:"overview",node:"stage",t:["Back to the stage","رجوع للستيدج"],say:["That is the stage. Ask me to open any world, any station or any agent.","ده الستيدج. اطلب مني أفتح أي عالم أو محطة أو أي حد في الفريق."]});return s;}
   var SAT={on:false,i:-1,stops:null,audio:null,timer:null,raf:0,run:0};
-  function saCallout(st){var el=document.getElementById("hztc");if(!el){el=document.createElement("div");el.id="hztc";el.setAttribute("aria-live","polite");el.innerHTML='<div class="hztc-in"><span class="hztc-pill"></span><b class="hztc-t"></b><p class="hztc-s"></p></div>';document.body.appendChild(el);}
+  function saCallout(st){var el=document.getElementById("hztc");if(!el){el=document.createElement("div");el.id="hztc";el.setAttribute("aria-live","polite");el.innerHTML='<div class="hztc-in"><span class="hztc-pill"></span><b class="hztc-t"></b><p class="hztc-s"></p><div class="hztc-ctl"><button type="button" class="bk"></button><button type="button" class="nx"></button><span class="sp"></span><button type="button" class="st"></button></div></div>';document.body.appendChild(el);
+      el.querySelector(".bk").onclick=function(){saSkip(-1);};el.querySelector(".nx").onclick=function(){saSkip(1);};el.querySelector(".st").onclick=function(){hzAutoStop(saL("Tour stopped.","الجولة وقفت."));};}
+    el.querySelector(".bk").textContent=saL("Back","ارجع");el.querySelector(".nx").textContent=saL("Next","التالي");el.querySelector(".st").textContent=saL("Stop","وقف");
     var ar=saL(0,1)===1;el.classList.toggle("ar",ar);el.dir=ar?"rtl":"ltr";
-    el.querySelector(".hztc-pill").textContent=st.n?(("0"+st.n).slice(-2)+" / "+("0"+st.of).slice(-2)):saL("Tour","جولة");
+    el.querySelector(".hztc-pill").textContent=(st.n?saL("Station ","محطة ")+st.n+" / "+st.of+"  ·  ":"")+saL("Stop ","وقفة ")+(SAT.i+1)+" / "+(SAT.stops?SAT.stops.length:1);
     el.querySelector(".hztc-t").textContent=saL(st.t[0],st.t[1]);el.querySelector(".hztc-s").textContent=saL(st.say[0],st.say[1]);
     el.classList.remove("show");void el.offsetWidth;el.classList.add("show");}
   function saCalloutHide(){var el=document.getElementById("hztc");if(el)el.classList.remove("show");}
@@ -78,7 +80,7 @@
       .then(function(b){if(!SAT.on)return ok();var a=new Audio(URL.createObjectURL(b));SAT.audio=a;var done=function(){if(SAT.audio===a)SAT.audio=null;try{URL.revokeObjectURL(a.src);}catch(_){}ok();};
         a.onended=done;a.onerror=done;var p=a.play();if(p&&p.catch)p.catch(function(){SAT.timer=setTimeout(done,read);});})
       .catch(function(){SAT.timer=setTimeout(ok,read);});});}   // no voice (key, budget or autoplay): the caption stays up for reading time
-  function saAct(s){try{Object.keys(HQ.st).forEach(function(k){hqClose(k);});}catch(_){}
+  function saAct(s){try{Object.keys(HQ.st).forEach(function(k){hqClose(k);});}catch(_){}try{hzHandHide();}catch(_){}   // audit B12: no hands while the camera moves
     if(s.k==="overview"){if(typeof HZORB!=="undefined"&&HZORB){try{hzOrbLeave();}catch(_){}}hzRelease();closeCard();goFree();hzCamera("overview");hzHandHide();}
     else if(s.k==="fly"){if(typeof HZORB!=="undefined"&&HZORB){try{hzOrbLeave();}catch(_){}}hzFly(s.to);}
     else if(s.k==="enter"){if(!(typeof HZORB!=="undefined"&&HZORB&&HZORB.id===(s.env.id||s.env.name)))hzOrbEnter(s.env);}
@@ -88,11 +90,13 @@
     saCalloutHide();try{saAct(s);}catch(e){saTourEnd(saL("The tour stopped: ","الجولة وقفت: ")+(e&&e.message||e));return;}
     var wait=s.k==="station"&&!(HZORB&&HZORB.id===(s.env.id||s.env.name))?1700:0;
     SAT.timer=setTimeout(function(){saLanded().then(function(){if(!SAT.on||run!==SAT.run)return;var line=saL(s.say[0],s.say[1]);saCallout(s);
-      try{if(innerWidth>640)hzShow(true);hzAddLine("hamza",saL(s.t[0],s.t[1])+" — "+line);}catch(_){}
+      try{hzAddLine("hamza",saL(s.t[0],s.t[1])+" — "+line);}catch(_){}   // audit A7: the chat stays closed during the tour; the title card is the only text on screen
       return saSpeak(line);}).then(function(){if(!SAT.on||run!==SAT.run)return;SAT.timer=setTimeout(function(){saStep(run);},900);});},wait);}
+  // Next / Back on the card: drop the current line and go to the neighbouring stop
+  function saSkip(d){if(!SAT.on)return;clearTimeout(SAT.timer);if(SAT.raf)cancelAnimationFrame(SAT.raf);if(SAT.audio){try{SAT.audio.pause();}catch(_){}SAT.audio=null;}SAT.i=Math.max(-1,SAT.i+(d<0?-2:0));SAT.run++;saStep(SAT.run);}
   function saTourEnd(msg){var was=SAT.on;SAT.on=false;SAT.run++;clearTimeout(SAT.timer);if(SAT.raf)cancelAnimationFrame(SAT.raf);if(SAT.audio){try{SAT.audio.pause();}catch(_){}SAT.audio=null;}saCalloutHide();
     if(typeof HZAUTO!=="undefined")HZAUTO.on=false;try{hzTour("stop");}catch(_){}if(was&&msg)try{hzAddLine("hamza",msg);}catch(_){}}
   // replace the old timer-driven auto tour (7 s per stop whatever was said) with the landed -> speak -> hold sequence
-  hzAutoTour=function(){saTourEnd();SAT.on=true;SAT.stops=saStops();SAT.i=-1;SAT.run++;if(typeof HZAUTO!=="undefined")HZAUTO.on=true;saStep(SAT.run);};
+  hzAutoTour=function(){saTourEnd();try{hzShow(false);}catch(_){}SAT.on=true;SAT.stops=saStops();SAT.i=-1;SAT.run++;if(typeof HZAUTO!=="undefined")HZAUTO.on=true;saStep(SAT.run);};
   hzAutoStop=function(why){if(!SAT.on&&!(typeof HZAUTO!=="undefined"&&HZAUTO.on))return;saTourEnd(why);};
   window.__hamza.tour={start:function(){hzAutoTour();},stop:function(){hzAutoStop();},state:function(){return {on:SAT.on,i:SAT.i,stop:SAT.stops&&SAT.stops[SAT.i]?SAT.stops[SAT.i].node:null,speaking:!!SAT.audio};}};

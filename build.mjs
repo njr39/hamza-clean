@@ -18,6 +18,19 @@ writeFileSync("dist/stage.js", j.code);
 writeFileSync("dist/build-id.js", `window.HAMZA_BUILD_ID="${createHash("sha1").update(j.code).digest("hex").slice(0, 12)}";\n`);
 const b = await transform(read("src/js/boot.js"), { minify: true, legalComments: "none" });
 writeFileSync("dist/boot.js", b.code);
-const c = await transform(readdirSync("src/css").filter((f) => f.endsWith(".css")).sort().map((f) => read("src/css/" + f)).join("\n"), { loader: "css", minify: true });
+// Audit A1 + A3 (25 Nov 2026, 39): the contract type scale and radius set are enforced here for every stylesheet, old and new.
+// Text never renders under 13px (12px for JetBrains Mono numbers and codes). Radii 10/12/16 become 14, 24/26/30 become 22. font-size:0 (hidden labels) is kept.
+function uiScale(css) {
+  return css.replace(/([^{}]*)\{([^{}]*)\}/g, (m, sel, body) => {
+    if (/@font-face/.test(sel) || !/font|radius/.test(body)) return m;
+    const mono = /mono|JetBrains/i.test(body) || /\bkbd\b|\bcode\b|\bpre\b|-num\b|mono/i.test(sel), floor = mono ? 12 : 13;
+    const up = (v) => v.replace(/(\d*\.?\d+)px/g, (x, n) => (+n > 0 && +n < floor ? floor + "px" : x));
+    body = body.replace(/(font-size\s*:\s*)([^;]+)/g, (a, p, v) => p + up(v));
+    body = body.replace(/((?:^|;|\s)font\s*:\s*)([^;]+)/g, (a, p, v) => p + v.replace(/(\d*\.?\d+)px(?=\s*\/|\s)/, (x, n) => (+n > 0 && +n < floor ? floor + "px" : x)));
+    body = body.replace(/(border-radius\s*:\s*)(9|10|11|12|16|18|20|24|26|30|32)px(?=\s*(!important)?\s*(;|$))/g, (a, p, n) => p + (+n <= 16 ? 14 : 22) + "px");
+    return sel + "{" + body + "}";
+  });
+}
+const c = await transform(uiScale(readdirSync("src/css").filter((f) => f.endsWith(".css")).sort().map((f) => read("src/css/" + f)).join("\n")), { loader: "css", minify: true });
 writeFileSync("dist/stage.css", c.code);
 console.log(`built ${parts.length} sections: stage.js ${j.code.length}B, stage.css ${c.code.length}B`);

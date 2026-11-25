@@ -31,7 +31,7 @@
   // one rig per glove slot: its own clone of the mesh and skeleton, rest offsets measured from the GLB's bind pose
   function rhBuild(side,root){
     var bones={},mesh=null;root.traverse(function(o){if(o.isBone)bones[o.name]=o;if(o.isSkinnedMesh)mesh=o;});if(!mesh)return null;
-    if(!RIGH.mat)RIGH.mat=new THREE.MeshPhysicalMaterial({color:0x41576a,roughness:.38,metalness:.1,clearcoat:.3,clearcoatRoughness:.4,envMapIntensity:.85,skinning:true,transparent:true,opacity:1,depthWrite:true,depthTest:true});
+    if(!RIGH.mat)RIGH.mat=new THREE.MeshPhysicalMaterial({color:0x24323f,roughness:.42,metalness:.1,clearcoat:.15,clearcoatRoughness:.5,envMapIntensity:.45,skinning:true,transparent:true,opacity:1,depthWrite:true,depthTest:true});
     var mat=RIGH.mat.clone();mesh.material=mat;mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=false;mesh.renderOrder=1000;
     mesh.onBeforeRender=function(r){r.clearDepth();};   // drawn last and over the scene, but still self-occluding within the hand
     var J=[],W={bone:bones.wrist,mp:0};if(!W.bone)return null;J.push(W);

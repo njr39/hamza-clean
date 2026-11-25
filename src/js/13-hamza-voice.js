@@ -36,11 +36,11 @@
         onConnect:function(p){if(run!==HZ.run)return;try{if(p&&p.conversationId)send({type:"hamza_conv",id:p.conversationId});}catch(_){}setTimeout(prdTellHamza,700);hzSet("listening","Hamza · listening");hzAddLine("call",L("CALL STARTED ","بدأت المكالمة ")+new Date().toTimeString().slice(0,5),true);hzRelay("call","Call started");try{hzMuteApply();}catch(e){}},
         onDisconnect:function(){if(run!==HZ.run)return;HZ.run++;HZ.conv=null;hzAddLine("call",L("CALL ENDED ","خلصت المكالمة ")+new Date().toTimeString().slice(0,5),true);hzRelay("call","Call ended");hzSet("off");},
         onMessage:function(m){if(run!==HZ.run)return;var who=(m.role||m.source)==="user"?"you":"hamza";ORB.think=(who==="you");try{hzOrb();}catch(e){}if(who==="you")try{var wsc=window.HamzaScene&&HamzaScene.parse(m.message);if(wsc)HamzaScene.set(wsc);}catch(_){}hzAddLine(who,m.message,true);hzRelay(who,m.message,true);},
-        onError:function(m){if(run===HZ.run)toast("Hamza: "+(m&&m.message||m||"connection problem"));},
+        onError:function(m){if(run===HZ.run)toast(hzErrText(m&&m.message||m||""));},
         onModeChange:function(m){if(run!==HZ.run||HZ.state==="off")return;if(m.mode==="speaking")ORB.think=false;hzSet(m.mode==="speaking"?"speaking":"listening",m.mode==="speaking"?"Hamza · speaking":"Hamza · listening");}});})
     .then(function(c){if(!c)return;if(run!==HZ.run){c.endSession();return;}HZ.conv=c;try{hzMuteApply();}catch(e){}try{var cid=c.getId&&c.getId();if(cid)send({type:"hamza_conv",id:cid});}catch(_){}if(HZ.state==="connecting")hzSet("listening","Hamza · listening");})
     .catch(function(e){if(run!==HZ.run)return;HZ.conv=null;hzSet("off");var m=String(e&&e.message||e);
-      if(/Permission|NotAllowed|denied/i.test(m))m="Allow the microphone for this page, then press Hamza again.";toast("Hamza: "+m);});
+      toast(hzErrText(m));});
   }
   function hzStop(){var c=HZ.conv;HZ.run++;HZ.conv=null;if(HZ.state!=="off"){hzAddLine("call",L("CALL ENDED ","خلصت المكالمة ")+new Date().toTimeString().slice(0,5),true);hzRelay("call","Call ended");}hzSet("off");if(c)try{c.endSession();}catch(e){toast("Hamza: "+(e.message||e));}}
   function hzToggle(){if(HZ.conv||HZ.state==="connecting")hzStop();else hzStart();}
@@ -48,3 +48,9 @@
     try{v=HZ.state==="speaking"?HZ.conv.getOutputVolume():HZ.conv.getInputVolume()*.6;}catch(e){}
     HZ.lvl+=(Math.min(1,v*2.2)-HZ.lvl)*Math.min(1,dt*10);return HZ.lvl;}
   addEventListener("beforeunload",function(){if(HZ.conv)try{HZ.conv.endSession();}catch(e){}});
+  /* Audit A6 (25 Nov 2026): no raw browser errors on screen. One plain sentence with the next step. */
+  function hzErrText(m){m=String(m||"");
+    if(/Permission|NotAllowed|denied/i.test(m))return L("Allow the microphone for this page, then press Call again.","اسمح بالمايك للصفحة دي، وبعدين دوس Call تاني.");
+    if(/not found|NotFound|Requested device|no device/i.test(m))return L("No microphone found. Plug one in, or type to Hamza instead.","مفيش مايك. وصّل مايك، أو اكتب لهمزة.");
+    if(/network|fetch|socket|connect|offline|timeout/i.test(m)||!m)return L("Hamza could not connect. Check the connection, then press Call again.","همزة معرفش يتصل. شوف الاتصال ودوس Call تاني.");
+    return L("The call did not start. Press Call again, or type to Hamza.","المكالمة مبدأتش. دوس Call تاني أو اكتب لهمزة.");}
