@@ -83,3 +83,45 @@
       p.querySelector(".lb").textContent=st==="speaking"?L("Hamza speaking","همزة بيتكلم"):st==="connecting"?"":L("Listening","بيسمع");
       p.classList.toggle("talk",st==="speaking");p.classList.add("on");uiPaint();}catch(_){}},500);
   })();
+
+  /* S1 view switch (25 Nov 2026, 39; contract S1): Spatial | Flat | Overview as one segmented control.
+     Spatial and Flat drive the existing Spatial/Blueprint chip (#bn95View, kept hidden as the source of truth); Overview frames the whole stage. */
+  (function(){
+    function uiView(){var b=document.getElementById("bn95View");if(!b)return;var ex=document.getElementById("uiview");if(ex){if(ex.nextSibling!==b&&b.parentNode)b.parentNode.insertBefore(ex,b);return;}   /* 54-ws95-ui.js moves the chip into the toolbar after load: follow it */
+      
+      var g=document.createElement("div");g.id="uiview";g.setAttribute("role","group");g.setAttribute("aria-label",L("View","العرض"));
+      [["spatial",L("Spatial","مجسّم")],["flat",L("Flat","مسطّح")],["overview",L("Overview","نظرة عامة")]].forEach(function(x){var t=document.createElement("button");t.type="button";t.setAttribute("data-v",x[0]);t.textContent=x[1];g.append(t);});
+      b.parentNode.insertBefore(g,b);b.style.setProperty("display","none","important");
+      g.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;var v=t.getAttribute("data-v"),flat=b.getAttribute("aria-pressed")==="true";
+        if(v==="spatial"&&flat)b.click();else if(v==="flat"&&!flat)b.click();else if(v==="overview"){try{window.__hamza.hzCamera("overview");}catch(_){}}uiViewSync();});}
+    function uiViewSync(){var g=document.getElementById("uiview"),b=document.getElementById("bn95View");if(!g||!b)return;var flat=b.getAttribute("aria-pressed")==="true";
+      g.querySelectorAll("button").forEach(function(t){var v=t.getAttribute("data-v"),on=(v==="flat"&&flat)||(v==="spatial"&&!flat);t.setAttribute("aria-pressed",on?"true":"false");});}
+    setInterval(function(){try{uiView();uiViewSync();}catch(_){}},700);
+  })();
+
+  /* S2 touch affordance: on touch screens, idle agents breathe a small pulse in turn so tappable stations read without a cursor. */
+  (function(){var coarse=false;try{coarse=matchMedia("(pointer:coarse)").matches;}catch(_){}if(!coarse)return;var k=0;
+    setInterval(function(){try{if(typeof nodes==="undefined")return;var ks=Object.keys(nodes).filter(function(c){var n=nodes[c];return n&&n.body&&(n.state||"idle")==="idle";});if(!ks.length)return;
+      var n=nodes[ks[k++%ks.length]];n.pulse=Math.max(n.pulse||0,.2);}catch(_){}},450);})();
+
+  /* S5 agent card stats strip: real numbers from /api/reg/crew (tasks, done, blocked, working now), under the agent's bio. Nothing invented. */
+  (function(){var CACHE={};
+    function uiStats(){var box=document.getElementById("wsChat"),code=(typeof WSH!=="undefined"&&WSH.open)||null;if(!box||!code||!box.classList.contains("show"))return;
+      var bio=box.querySelector(".wsbio");if(!bio)return;var s=box.querySelector(".uistats");if(s&&s.getAttribute("data-code")===code&&CACHE[code]&&Date.now()-CACHE[code].at<60000)return;
+      if(!s){s=document.createElement("div");s.className="uistats";bio.after(s);}s.setAttribute("data-code",code);
+      var fill=function(c){var n=c.numbers||{},bits=[];if(n.tasks!=null)bits.push(n.tasks+" "+L("tasks","مهمة"));if(n.done!=null)bits.push(n.done+" "+L("done","خلصت"));if(n.blocked)bits.push(n.blocked+" "+L("blocked","واقفة"));
+        bits.push(c.now?L("Working now","شغال دلوقتي"):L("Idle","مش شغال"));s.textContent=bits.join("  ·  ");};
+      if(CACHE[code]&&Date.now()-CACHE[code].at<60000){fill(CACHE[code].c);return;}
+      CACHE[code]={at:Date.now(),c:{}};hqApi("crew","code="+encodeURIComponent(code)).then(function(c){CACHE[code]={at:Date.now(),c:c};if(s.getAttribute("data-code")===code)fill(c);},function(){s.textContent="";});}
+    setInterval(function(){try{uiStats();}catch(_){}},800);})();
+
+  /* S4 webcam view: while camera mode is on, a glass squircle shows the same camera stream the hand tracker already uses (no second camera request).
+     The corner button folds it into a 40px status orb; tapping the orb opens it again. */
+  (function(){var pip=null,min=false;
+    function uiPip(){var src=document.getElementById("hamza-gesture-video"),hb=document.getElementById("handsb"),on=!!(src&&src.srcObject&&hb&&hb.getAttribute("aria-pressed")==="true");
+      if(!on){if(pip)pip.classList.remove("on");return;}
+      if(!pip){pip=document.createElement("div");pip.id="uipip";pip.innerHTML='<video muted playsinline autoplay></video><button type="button" class="mn"></button><i class="orb" aria-hidden="true"></i>';
+        pip.querySelector(".mn").onclick=function(){min=!min;uiPaint();};pip.querySelector(".orb").onclick=function(){min=false;uiPaint();};document.body.append(pip);}
+      var v=pip.querySelector("video");if(v.srcObject!==src.srcObject){v.srcObject=src.srcObject;try{v.play();}catch(_){}}pip.classList.add("on");uiPaint();}
+    function uiPaint(){if(!pip)return;pip.classList.toggle("min",min);var b=pip.querySelector(".mn");b.textContent=min?"":"–";b.setAttribute("aria-label",min?L("Show camera","اظهر الكاميرا"):L("Fold camera","صغّر الكاميرا"));}
+    setInterval(function(){try{uiPip();}catch(_){}},700);})();

@@ -13,7 +13,7 @@
     if(window.Elastic)Elastic.addNode("KR",{home:new THREE.Vector3(0,0,0),mass:2.5,frame:true,maxDrag:R*1.1});   // Core is registered BEFORE the agents: their tethers attach to it (registered after, every link was skipped). It is a draggable frame: only its outer position moves
     var others=list.filter(function(a){return a.code!=="KR"});
     others.forEach(function(a,i){
-      var dir=fib(i,others.length), pos=dir.clone().multiplyScalar(R*WS_TK);
+      var dir=fib(i,others.length), pos=dir.clone().multiplyScalar(R*WS_TK*(i%2?1.07:.94));   /* S2 (25 Nov 2026, ruling 3): two tiers, alternate agents .94 / 1.07 of the radius, so neighbouring names separate in depth; IDs, tethers and camera targets unchanged */
       var group=new THREE.Group();group.position.copy(pos);orbit.add(group);
       var mat=GLASS?new THREE.MeshPhysicalMaterial({color:0x9fc4ff,metalness:.1,roughness:.1,clearcoat:1,clearcoatRoughness:.1,transmission:.6,transparent:true,opacity:.92,emissive:COL.idle,emissiveIntensity:.35,envMapIntensity:.9})
         :new THREE.MeshPhysicalMaterial({color:0x2b3a5c,metalness:.9,roughness:.2,clearcoat:1,clearcoatRoughness:.12,emissive:COL.idle,emissiveIntensity:.35,envMapIntensity:.9});
