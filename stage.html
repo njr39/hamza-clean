@@ -11,9 +11,20 @@
 <meta property="og:title" content="Hamza | Nojara Studios">
 <meta property="og:description" content="Hamza OS — spatial agent stage.">
 <script>try{if(window.self!==window.top&&!/[?&]full=1/.test(location.search))document.documentElement.className+=" is-embedded"}catch(e){document.documentElement.className+=" is-embedded"}</script>
+<style id="hzboot-css">/* S0 (25 Nov 2026, contract S0): a glass loader over a dark radial gradient until the first frame; never a pure black screen */
+#hzboot{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 40%,#112634 0%,#0a1620 45%,#05090e 100%);transition:opacity .45s cubic-bezier(.22,1,.36,1);pointer-events:auto}
+#hzboot.out{opacity:0;pointer-events:none}
+#hzboot .c{width:min(320px,calc(100vw - 32px));padding:26px 24px 22px;border-radius:24px;background:rgba(20,38,50,.88);border:1px solid rgba(180,221,255,.22);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);text-align:center;color:#eef4f7;font:500 14px/1.4 Vonca,-apple-system,"Segoe UI",sans-serif}
+#hzboot .e{font-weight:600;font-size:13px;letter-spacing:.32em;color:#b4ddff;margin-bottom:14px}
+#hzboot .t{color:#9fb3c2;font-size:13px;min-height:1.4em}
+#hzboot .b{height:2px;margin-top:16px;border-radius:2px;background:rgba(180,221,255,.14);overflow:hidden}
+#hzboot .b i{display:block;height:100%;width:8%;background:#5ee1ff;box-shadow:0 0 8px rgba(94,225,255,.6);transition:width .6s cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion:reduce){#hzboot,#hzboot .b i{transition:none}}
+</style>
 <link rel="stylesheet" href="dist/stage.css">
 </head>
 <body class="wshud">
+<div id="hzboot" role="status" aria-live="polite"><div class="c"><div class="e">HAMZA</div><div class="t" id="hzboott">Initializing Sphere Core…</div><div class="b"><i id="hzbootb"></i></div></div></div>
 <main id="stagemain" class="app-viewport" aria-label="Hamza agent stage">
 <canvas id="gl" role="img" aria-label="3D view of the Hamza agent sphere. A text list of every agent and its state follows."></canvas>
 <div class="hud-layer">
@@ -103,5 +114,14 @@
 <script src="vendor/crb-gloves.js" defer></script>
 <script src="vendor/omggif.js"></script>
 <script src="dist/stage.js"></script>
+<script>/* S0 loader: hides after the stage has drawn real frames (camera live + 3 frames), or after 15 s whatever happens; an early script error hands over to boot.js's own fallback */
+(function(){var el=document.getElementById("hzboot"),t=document.getElementById("hzboott"),b=document.getElementById("hzbootb"),t0=Date.now(),done=false;if(!el)return;
+  function step(p,txt){if(b)b.style.width=p+"%";if(txt&&t)t.textContent=txt;}
+  function hide(){if(done)return;done=true;step(100);el.classList.add("out");setTimeout(function(){try{el.remove();}catch(_){}},600);}
+  step(35,"Initializing Sphere Core…");window.addEventListener("error",function(){if(Date.now()-t0<15000)hide();});setTimeout(hide,15000);
+  (function wait(){if(done)return;var H=window.__hamza,ok=H&&typeof H.camera==="function"&&H.camera()&&document.getElementById("gl");
+    if(!ok){step(Math.min(70,35+(Date.now()-t0)/120),"Building the stage…");return setTimeout(wait,120);}
+    step(85,"Placing the team…");var n=0;(function f(){if(++n<4)return requestAnimationFrame(f);hide();})();})();
+})();</script>
 </body>
 </html>

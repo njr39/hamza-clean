@@ -177,10 +177,17 @@
     return "Nothing called "+t+" on the stage."+(envs.length?" Environments: "+envs.join(", ")+".":" There are no environments yet.");}
 
   // ---------- the guided tour (Hamza narrates; each call moves one stop) ----------
+  /* 25 Nov 2026 (39): guest-facing tour lines per world; a world's "purpose" field is a design note and is never read out. Lines use only facts already on the stage. */
+  var HZ_TOUR_LINES={
+    "unmade":["UNMADE, the studio: one ad brief becomes concepts, a storyboard, an approval plan, then production where the tools are ready.","UNMADE، الاستوديو: brief إعلان واحد بيتحول لأفكار، ستوري بورد، خطة اعتماد، وبعدين إنتاج لما الأدوات تكون جاهزة."],
+    "elbatron-talent":["El Batron Talent: the same engine for artists. Diagnosis, Talent DNA and the next moves.","البطرون تالنت: نفس المحرك للفنانين. تشخيص، Talent DNA، والخطوات الجاية."],
+    "elgenerator":["El Generator: the production line. Fourteen steps from the brief to the delivered film, with five approvals on the way.","الجينيريتور: خط الإنتاج. ١٤ خطوة من الـbrief للفيلم المتسلّم، وفي السكة ٥ موافقات."],
+    "eea-awards-sphere":["EEA Awards: a private prototype of the awards experience, built with the same method.","EEA Awards: نموذج خاص لتجربة الجوايز، مبني بنفس الطريقة."]};
+  function hzTourLine(e){var k=e&&(e.id||"").toLowerCase(),x=HZ_TOUR_LINES[k];if(x)return L(x[0],x[1]);var n=(e&&e.name)||"This world";return L(n+": a world on the stage, wired to the core.",n+": عالم على المسرح، متوصل بالكور.");}
   function hzTourStops(){var s=[{k:"overview",t:"The whole stage",say:"The Hamza stage: the core in the middle, the team around it, environments on the wire."},
       {k:"fly",to:"core",t:"Karsa, the core",say:"Karsa takes every brief and picks the team."}];
     TEAMS.forEach(function(tm){if(tm.codes.some(function(c){return nodes[c];}))s.push({k:"fly",to:tm.name,t:tm.name,say:tm.codes.filter(function(c){return nodes[c];}).map(function(c){return nodes[c].agent.name+" ("+nodes[c].agent.role+")";}).join("; ")});});
-    hzEnvList().forEach(function(e){s.push({k:"fly",to:e.name,t:"Environment: "+e.name,say:e.purpose||"An environment wired to the core."});});
+    hzEnvList().forEach(function(e){s.push({k:"fly",to:e.name,t:"Environment: "+e.name,say:hzTourLine(e)});});
     [["projects","Projects","Every project and where it stands."],["board","Task board","Every task by status."],["insights","Insights","How the team performs."],["calendar","Calendar","Dates, deadlines and reminders."],["showreel","الإذاعة والتلفزيون","The NOJARA films (widget name showreel)."],["tarek","المحتوي الشيك","Tarek's own media (widget name tarek)."]]
       .forEach(function(p){s.push({k:"panel",w:p[0],t:p[1],say:p[2]});});
     s.push({k:"end",t:"End of the tour",say:"Back to the whole stage."});return s;}
