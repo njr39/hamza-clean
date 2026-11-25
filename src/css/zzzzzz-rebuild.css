@@ -31,3 +31,19 @@ html body :is(#envph .mwh,#hzw #hzwh,#envhud .eh,#acard,.mw.hq .mwh){cursor:grab
 
 /* top bar: no hover growth on the bar itself (it read as shifting during camera moves) */
 html.sa3d body.wshud #wsA :is(button,.wsp):hover,html.sa3d body.wshud #hzTopBar :is(button,.wsp):hover{scale:1!important;translate:none!important}
+
+/* ===== Guest intro, verse by verse (25 Nov 2026, 39) ===== */
+html body .jycapline{max-width:min(18ch,92vw)!important;font:700 clamp(30px,6.2vw,76px)/1.04 Vonca,GE,sans-serif!important;letter-spacing:-.025em!important;min-height:3.2em;text-wrap:balance;text-shadow:0 4px 40px rgba(3,5,10,.85)}
+html body .jycapline.in{animation:none!important}
+html body .jycapline .jyw{display:inline-block;opacity:0;transform:translateY(.55em);filter:blur(10px);animation:jyWord .8s cubic-bezier(.16,1,.3,1) forwards;
+  background:linear-gradient(180deg,#eef4f7 30%,#b4ddff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+@keyframes jyWord{to{opacity:1;transform:none;filter:blur(0)}}
+@media (max-width:640px){html body .jycapline{font-size:clamp(28px,9vw,44px)!important;max-width:14ch!important}}
+@media (prefers-reduced-motion:reduce){html body .jycapline .jyw{animation:none;opacity:1;transform:none;filter:none}}
+/* the ask / plan steps are gone from the guest route */
+html body #jysteps{display:none!important}
+#jyxbar{position:fixed;left:16px;top:calc(env(safe-area-inset-top,0px) + 112px);z-index:57;display:none;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:999px;background:rgba(20,38,50,.88);border:1px solid rgba(180,221,255,.22);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);max-width:calc(100vw - 32px);flex-wrap:wrap}
+#jyxbar.show{display:flex}
+#jyxbar span{font:500 13px/1.2 Vonca,GE,sans-serif;color:#9fb3c2}
+#jyxbar button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(180,221,255,.22);background:rgba(180,221,255,.06);color:#eef4f7;font:500 13px Vonca,GE,sans-serif;cursor:pointer}
+@media (pointer:coarse){#jyxbar button{min-height:44px}}

@@ -88,7 +88,7 @@
   /* ---------- 3b. partner ---------- */
   function jyPartner(){
     JY.scope="partner";document.body.classList.add("partner");jyShow("jypartner");$("jylabel").textContent=JY_LABEL;
-    $("jyskip").onclick=function(){var at=JYF.ch;jyAsk();JYF.resume=at;jyAskIntro();};$("jyvoice").onclick=jyVoiceToggle;
+    $("jyskip").onclick=function(){var at=JYF.ch;jyExplore();JYF.resume=at;};$("jyvoice").onclick=jyVoiceToggle;
     Promise.all([jyApi("/api/public/route").then(function(r){if(!r.ok)throw new Error("closed");return r.json();}),
                  jyApi("/api/public/roster").then(function(r){return r.ok?r.json():{agents:[]};}).catch(function(){return {agents:[]};})])
     .then(function(a){JY.info=a[0];JY.roster=a[1].agents||[];$("jyroute").textContent=JY.info.open?"HAMZA":String(JY.info.name||JY.route||"").toUpperCase();
@@ -112,15 +112,15 @@
   /* ---------- the guided intro (v1.28): HAMZA explains itself in seven chapters over the real stage ----------
      Timings are written for the narrated cut (120 s). Until the narration is recorded it runs captions-only at JY_PACE of that.
      Skippable, pausable, replayable; every chapter can be entered directly, so leaving and coming back resumes at the right place. */
-  var JY_PACE=.6;
+  var JY_PACE=1;   // 25 Nov 2026 (39): full written timings, so every verse has its time on screen
   var JY_FILM=[
-    {id:"origin",name:"The origin",d:12,lines:[[0,"I was born from production."],[3.2,"Where an idea is only the beginning."],[6.4,"Turning it into something real takes people, information, decisions, and a great deal of coordination."]]},
-    {id:"problem",name:"The problem",d:16,lines:[[0,"The difficult part isn't always creating something."],[3.5,"It's keeping everything connected."],[6.5,"The brief. The people. The files. The responsibilities."],[11,"And knowing what should happen next."]]},
+    {id:"origin",name:"The origin",d:12,lines:[[0,"I was born from production.",{a:"EG",d:9}],[3.2,"Where an idea is only the beginning.",{a:"FK",d:9}],[6.4,"Turning it into something real takes people, information, decisions, and a great deal of coordination.",{w:30}]]},
+    {id:"problem",name:"The problem",d:16,lines:[[0,"The difficult part isn't always creating something."],[3.5,"It's keeping everything connected.",{a:"KR",d:14}],[6.5,"The brief. The people. The files. The responsibilities."],[11,"And knowing what should happen next.",{a:"KR",d:11}]]},
     {id:"pause",name:"The pause",d:14,lines:[[0,"That's why I begin with a pause."],[3.5,"Before I act, I need to understand."],[7,"What are we building? Why? What do we already know? And who needs to decide?"]]},
-    {id:"intent",name:"The intent",d:18,lines:[[0,"It starts with one sentence."],[9,"I read the outcome, and ask only what I still need to know."]]},
+    {id:"intent",name:"The intent",d:18,lines:[[0,"It starts with one sentence.",{a:"KR",d:11}],[9,"I read the outcome, and ask only what I still need to know."]]},
     {id:"plan",name:"The plan",d:20,lines:[[0,"Once I understand the goal, I can help shape the work around it."],[4,"What needs researching."],[7,"Who needs to be involved."],[10,"What we can produce."],[13,"What needs approval."],[16,"And how everything connects."]]},
-    {id:"outputs",name:"The outputs",d:23,lines:[[0,"For a film, that journey could lead from concepts to a production plan, then approved shots, and finally the edit."],[13,"But different kinds of work need different kinds of systems."]]},
-    {id:"invite",name:"The invitation",d:17,lines:[[0,"The important part is that you remain in control."],[4,"You can question the plan, change the direction, review the evidence, and decide what moves forward."],[11,"Now, tell me."],[13.5,"What do you want to build?"]]}];
+    {id:"outputs",name:"The outputs",d:23,lines:[[0,"For a film, that journey could lead from concepts to a production plan, then approved shots, and finally the edit.",{e:"unmade",a:"EG",d:12}],[13,"But different kinds of work need different kinds of systems.",{w:40}]]},
+    {id:"invite",name:"The invitation",d:15,lines:[[0,"The important part is that you remain in control.",{w:26}],[4,"You can question the plan, change the direction, review the evidence, and decide what moves forward."],[11.5,"Now, look around.",{w:34}]]}];   // 25 Nov 2026 (39): the "What do you want to build?" ask is removed; the guest explores. "Now, look around." is new copy for 39 to confirm
   // who contributes what, shown when the story reaches their work (names come from the roster; these lines only say what each one adds)
   var JY_WHO={BL:[4,"Research and strategy","Finds the evidence, with sources, before any idea."],KR:[7,"Orchestrator","Reads the brief and brings in only the people it needs."],FK:[10,"Creative direction","Shapes the concepts worth choosing between."],EG:[11.5,"Production","Runs the work from first frame to final cut."],GD:[13,"Quality check","Checks every delivery before it reaches you."]};
   var JYF={on:false,ch:0,t:0,paused:false,raf:0,last:0,line:-1,fired:{},resume:0,pad:null,el:{}};
@@ -154,6 +154,18 @@
     if(c.id==="outputs"){jyCam(null,22,4);jyPad([146.8,220,293.7],.03);var o=jyEl("div","jyouts");jyAux(o);JYF.el.outs=o;}
     if(c.id==="invite"){jyCam(null,24,5);jyPad([130.8,164.8,196],.035);}
   }
+  // one verse: every word lands on its own beat (110 ms apart), big, and stays until the next verse
+  function jyVerse(cap,text){cap.textContent="";if(!text)return;cap.setAttribute("aria-label",text);String(text).split(/\s+/).forEach(function(w,i){var sp=jyEl("span","jyw",w);sp.style.animationDelay=(i*110)+"ms";sp.setAttribute("aria-hidden","true");cap.append(sp," ");});}
+  // show, then tell: the camera goes to what the verse names (an agent, a world, or the whole stage)
+  function jyCue(q){if(!q||!GL_OK||JY_RM)return;try{
+      if(q.e){var en=(typeof hzEnvList==="function"?hzEnvList():[]).find(function(x){return (x.id||"")===q.e;});if(en&&en.g){hzCamFrame(en.g.getWorldPosition(new THREE.Vector3()),q.d||12,2);return;}}
+      if(q.a&&nodes[q.a]){if(nodes[q.a].group)jyCam(q.a,q.d||9,1.4);else jyCam(null,q.d||12,2);return;}
+      if(q.w)jyCam(null,q.w,q.w*.14);}catch(e){}}
+  /* after the intro the guest explores the stage: no question, no draft plan. A small bar keeps the label and two ways back in. */
+  function jyExplore(){jyClear();jyFilmStop();jyVoiceStop&&jyVoiceStop();JY.on=false;JY.step="explore";document.body.classList.remove("jyon","jyfilm","jystill");document.body.classList.add("jyexplore");$("jy").classList.remove("show");
+    var b=$("jyxbar");if(!b){b=jyEl("div");b.id="jyxbar";b.append(jyEl("span",null,JY_LABEL),jyBtn("Watch the intro","",function(){jyReturn(function(){jyTour(0);});}),jyBtn("UNMADE examples","",function(){jyReturn(jyTry);}));document.body.append(b);}
+    b.classList.add("show");try{hzRelease();hzCamera("overview");}catch(e){}}
+  function jyReturn(fn){JY.on=true;document.body.classList.remove("jyexplore");document.body.classList.add("jyon");$("jy").classList.add("show");var b=$("jyxbar");if(b)b.classList.remove("show");jyShow("jypartner");fn();}
   function jyOnce(key,at,fn){if(JYF.t>=at&&!JYF.fired[key]){JYF.fired[key]=1;fn();}}
   function jyBeat(c){   // what happens inside a chapter as its time passes
     if(c.id==="pause")jyOnce("g",1.2,function(){var g=JYF.el.aux.firstChild;if(g)g.classList.add("in");jyTick(784,.035);});
@@ -173,9 +185,9 @@
     if(GL_OK&&!JY_RM)Object.keys(nodes).forEach(function(k){var n=nodes[k];if(n.group&&n.jyGoal)n.group.position.lerp(n.jyGoal,Math.min(1,dt*1.6));});
     if(JYF.paused)return;JYF.t+=dt/JY_PACE;var c=JY_FILM[JYF.ch];
     var li=-1;c.lines.forEach(function(l,k){if(JYF.t>=l[0])li=k;});
-    if(li!==JYF.line){JYF.line=li;var cap=JYF.el.cap;cap.classList.remove("in");void cap.offsetWidth;cap.textContent=li<0?"":c.lines[li][1];cap.classList.add("in");}
+    if(li!==JYF.line){JYF.line=li;var cap=JYF.el.cap;cap.classList.remove("in");void cap.offsetWidth;jyVerse(cap,li<0?"":c.lines[li][1]);cap.classList.add("in");if(li>=0)jyCue(c.lines[li][2]);}
     jyBeat(c);JYF.el.fill.style.transform="scaleX("+Math.min(1,JYF.t/c.d)+")";
-    if(JYF.t>=c.d){if(JYF.ch<JY_FILM.length-1)jyChapter(JYF.ch+1);else{JYF.resume=0;jyAsk();}}
+    if(JYF.t>=c.d){if(JYF.ch<JY_FILM.length-1)jyChapter(JYF.ch+1);else{JYF.resume=0;jyExplore();}}
   }
   function jyFilmStop(){if(!JYF.on)return;JYF.on=false;cancelAnimationFrame(JYF.raf);jyPadStop();document.body.classList.remove("jyfilm","jystill");jyHome();
     if(GL_OK){Object.keys(nodes).forEach(function(k){var n=nodes[k];if(n.group&&n.jyHome)n.group.position.copy(n.jyHome);});try{hzRelease();hzCamera("overview");}catch(e){}}}
@@ -243,7 +255,7 @@
       b.append(jyEl("h3","jyh3","A finished example: film production with UNMADE"));}
     b.append(jyEl("p","jysub","How one campaign moves through four deliveries. "+JY_LABEL));
     var tabs=jyEl("div","jytabs");tabs.setAttribute("role","tablist");var view=jyEl("div","jyview");b.append(tabs,view);
-    var acts=jyEl("div","jyacts");acts.append(jyBtn("The next step","jyprimary",jyNext),jyBtn("Back to the plan","jyghost",function(){JY.plan?jyPlan():jyAsk();}));b.append(acts);
+    var acts=jyEl("div","jyacts");acts.append(jyBtn("The next step","jyprimary",jyNext),jyBtn("Back to the stage","jyghost",jyExplore));b.append(acts);
     var draw=function(){tabs.textContent="";(JY.ex.steps||[]).forEach(function(s){var t=jyBtn("",(JY.tab===s.n?"on":""),function(){JY.tab=s.n;JY.idx=0;draw();});t.setAttribute("role","tab");t.setAttribute("aria-selected",JY.tab===s.n?"true":"false");
         t.append(jyEl("em",null,String(s.n)),jyEl("span",null,s.name));tabs.append(t);});
       var s=(JY.ex.steps||[]).filter(function(x){return x.n===JY.tab;})[0]||{files:[]},files=s.files||[];view.textContent="";
