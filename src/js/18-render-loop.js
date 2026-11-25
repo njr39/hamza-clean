@@ -113,7 +113,7 @@
           n.wireMat.uniforms.uSway.value.addScaledVector(bnS.p.clone().sub(bnOff),.9);}
         if(n.wireMat.uniforms.uDim){var bnBase=n.wireMat.userData.bnBaseDim!=null?n.wireMat.userData.bnBaseDim:n.wireMat.uniforms.uDim.value;n.wireMat.uniforms.uDim.value=bnBase*n.bnDim;}}
       n.hover+=((k===hovered?1:0)-n.hover)*Math.min(1,dt*10);n.pulse=Math.max(0,n.pulse-dt*1.5);
-      var sc=1+n.hover*.35+n.pulse*.3+(n.state==="working"&&!REDUCED?Math.sin(T*6)*.08:0);n.body.scale.setScalar(sc);
+      var sc=1+n.hover*.06+n.pulse*.3+(n.state==="working"&&!REDUCED?Math.sin(T*6)*.08:0);n.body.scale.setScalar(sc);
       if(n.head){n.head.scale.setScalar(.95*sc);n.head.lookAt(camera.position);if(n.av&&!REDUCED)n.av.tick(T);if(!REDUCED){n.head.rotateZ(Math.sin(T*(n.state==="working"?5:.9)+n.phase)*(n.state==="working"?.13:.05));n.head.rotateX(n.state==="working"?Math.sin(T*3.1+n.phase)*.1:0);}}
       if(n.label){n.group.getWorldPosition(LV);var ld=camera.position.distanceTo(LV),lo=(k===focusCode&&document.body.classList.contains("carding"))?0:Math.max(0,Math.min(1,(ld-6)/6));
         // v1.25 phone: names only on the near side, or for agents working, blocked or touched, so they never pile up
@@ -121,7 +121,7 @@
         if(PHONE_W&&lo>0&&!bnLive&&ld>cam.radius-R*.35)lo=0;
         var kk=Math.max(.45,Math.min(1.6,ld*Math.tan(camera.fov*Math.PI/360)/(PHONE_W?7.5:9.5)))*1.16;
         // v1.38 label depth (idea: HAMZA_CAN_BUILD section 03B): names on the far side of the sphere drop to .18 opacity and .88 scale, so the front reads first
-        var bnF=bnLive?1:Math.max(0,Math.min(1,(LV.dot(camera.position)/(Math.max(.001,LV.length())*Math.max(.001,camera.position.length()))+.3)/.6));lo*=.72+.28*bnF;kk*=.88+.12*bnF;   // v1.50: far-side names floor at .72 opacity, never fade into the grid
+        var bnF=bnLive?1:Math.max(0,Math.min(1,(LV.dot(camera.position)/(Math.max(.001,LV.length())*Math.max(.001,camera.position.length()))+.3)/.6));lo*=.72+.28*bnF;kk*=.88+.12*bnF;if(n.uiHide)lo*=.12;   // v1.50: far-side names floor at .72 opacity, never fade into the grid
         var bnAct=(k===focusCode||n.hover>.1||n.state==="working")?1:0;
         n.label.scale.set(3.2*kk,kk,1);n.label.position.y=.55+.45*kk;
         if(occ.length&&lo>0){LS.copy(LV).project(camera);var sx2=(LS.x+1)/2*innerWidth,sy2=(1-LS.y)/2*innerHeight;for(var oi=0;oi<occ.length;oi++){var o=occ[oi];if(sx2>o.left-30&&sx2<o.right+30&&sy2>o.top-16&&sy2<o.bottom+16){lo=0;break;}}}

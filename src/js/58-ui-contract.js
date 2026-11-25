@@ -13,3 +13,36 @@
       if(c)c.hidden=!none;st.classList.toggle("uihide",none);}
     setInterval(function(){try{var el=document.getElementById("envhud");if(el&&el.classList.contains("show")){uiCrumb(el);uiEmpty(el);}}catch(_){}},600);
   })();
+
+  /* S2 (25 Nov 2026, 39; contract S2 + ruling 1 + ruling 3): agent nodes.
+     1. A status badge above the name for every state but idle: WORKING cyan, NEEDS YOU amber, BLOCKED/STOPPED red, DONE ice, QUEUED dim.
+        Colour is never the only cue; the word is there. Drawn once per state change into a cached texture (no per-frame canvas work).
+     2. Screen-space label collision: five times a second the visible names are projected to the screen and ranked
+        (focused or hovered, then needs you / blocked / working, then nearer first); a name that would overlap a higher one fades to .12.
+        Node IDs, tethers and camera targets are untouched. Hover scale is 1.06 (18-render-loop.js). */
+  (function(){
+    var BADGE={working:["WORKING","شغال","#5ee1ff"],running:["WORKING","شغال","#5ee1ff"],asking:["NEEDS YOU","محتاجك","#ffb454"],hold:["NEEDS YOU","محتاجك","#ffb454"],waiting:["NEEDS YOU","محتاجك","#ffb454"],
+      blocked:["BLOCKED","واقف","#ff7d86"],stopped:["STOPPED","متوقف","#ff7d86"],done:["DONE","خلص","#b4ddff"],queued:["QUEUED","في الطابور","#9fb3c2"]};
+    var CACHE={};
+    function uiBadgeTex(key){var ar=(typeof LANG!=="undefined"&&LANG==="ar"),ck=key+(ar?":ar":"");if(CACHE[ck])return CACHE[ck];var b=BADGE[key],c=document.createElement("canvas");c.width=256;c.height=64;var g=c.getContext("2d");
+      g.fillStyle="rgba(20,38,50,.88)";roundRect(g,4,8,248,48,24);g.fill();g.lineWidth=2;g.strokeStyle=b[2];roundRect(g,5,9,246,46,23);g.stroke();
+      g.fillStyle=b[2];g.font=ar?"600 28px GE,sans-serif":"600 24px 'JetBrains Mono',ui-monospace,monospace";g.textAlign="center";g.textBaseline="middle";g.fillText(ar?b[1]:b[0],128,34);
+      var t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;return CACHE[ck]=t;}
+    function uiBadge(code,state){var n=nodes[code];if(!n||!n.label||typeof THREE==="undefined")return;
+      if(!BADGE[state]){if(n.uiBadge)n.uiBadge.visible=false;return;}
+      if(!n.uiBadge){var m=new THREE.SpriteMaterial({transparent:true,depthWrite:false,opacity:0}),sp=new THREE.Sprite(m);sp.scale.set(.36,.29,1);sp.position.set(0,.62,0);sp.renderOrder=(n.label.renderOrder||0)+1;
+        sp.onBeforeRender=function(){m.opacity=n.label.material.opacity;};n.label.add(sp);n.uiBadge=sp;}
+      n.uiBadge.material.map=uiBadgeTex(state);n.uiBadge.material.needsUpdate=true;n.uiBadge.visible=true;}
+    try{var uiSetState0=setState;setState=function(code,state,text){uiSetState0(code,state,text);try{uiBadge(code,state);}catch(_){}};}catch(_){}
+    var V=null,W=null;
+    setInterval(function(){try{if(typeof camera==="undefined"||!camera||typeof nodes==="undefined"||typeof THREE==="undefined")return;V=V||new THREE.Vector3();W=W||new THREE.Vector3();
+      var th=Math.tan(camera.fov*Math.PI/360),items=[];
+      Object.keys(nodes).forEach(function(k){var n=nodes[k];if(!n||!n.label)return;n.label.getWorldPosition(V);var d=camera.position.distanceTo(V);W.copy(V).project(camera);
+        if(W.z>1||n.label.material.opacity<.05&&!n.uiHide){n.uiHide=false;return;}
+        var hpx=n.label.scale.y/(2*d*th)*innerHeight*.6,wpx=hpx*2.6,x=(W.x+1)/2*innerWidth,y=(1-W.y)/2*innerHeight,st=n.state||"idle";
+        var pr=(k===(typeof focusCode!=="undefined"?focusCode:null)||k===(typeof hovered!=="undefined"?hovered:null))?3:(/asking|hold|waiting|blocked|stopped|working|running/.test(st)?2:1);
+        items.push({n:n,pr:pr,d:d,l:x-wpx/2,r:x+wpx/2,t:y-hpx/2,b:y+hpx/2});});
+      items.sort(function(a,b){return b.pr-a.pr||a.d-b.d;});var kept=[];
+      items.forEach(function(it){var hit=kept.some(function(o){return it.l<o.r+4&&it.r>o.l-4&&it.t<o.b+2&&it.b>o.t-2;});it.n.uiHide=hit&&it.pr<3;if(!it.n.uiHide)kept.push(it);});
+    }catch(_){}},200);
+  })();
