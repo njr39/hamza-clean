@@ -130,6 +130,8 @@
   function stageShow(p){p=p||{};var act=String(p.action||""),code=findCode(p.agent);try{orbBump("move",2800,act.replace(/_/g," "));}catch(_){}
     if(act==="set_scene"||act==="scene"||act==="switch_scene"||p.scene)return (window.HamzaScene&&HamzaScene.say)?HamzaScene.say(p.scene||p.id||p.name||p.target||p.item):"The scene switcher is not loaded.";   // v1.47
     if(act==="usage_card"||act==="usage")return window.__hamza.usageCard(p);
+    if(act==="tweaks"||act==="tweak")return window.__hamza.tweaks(p);
+    if(act==="pitch_ui"||act==="pitch_tweak"||act==="tweak")return wspuVoice(p);   // v1.60 (Wasla): Pitch Studio card and tweaks panel by voice
     if(act==="env_ui"||act==="world_card")return wsecVoice(p);   // v1.51 (Wasla): voice reach for the world cards
     if(act==="focus_agent"){if(!code)return "No agent called "+p.agent;focus(code);hzHand(code,"showing "+nodes[code].agent.name);return "Showing "+nodes[code].agent.name+" on the stage.";}
     if(act==="close"){closeCard();goFree();$("dock").classList.add("off");try{mwFsClose();}catch(_){}try{Object.keys(HQ.st).forEach(function(k){hqClose(k);});}catch(_){}hzHand(null,"");return "Closed. The stage is clear.";}

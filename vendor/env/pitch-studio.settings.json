@@ -1,0 +1,251 @@
+{
+ "id": "pitch-studio",
+ "note": "Edit value; default is the shipped value. The scene reads this file when it loads and on every hot swap. Colours use the locked palette.",
+ "objects": [
+  {
+   "id": "headline.kicker",
+   "type": "text",
+   "label": "Headline kicker",
+   "default": "SPATIAL PITCH STUDIO",
+   "value": "SPATIAL PITCH STUDIO"
+  },
+  {
+   "id": "headline.title",
+   "type": "text",
+   "label": "Headline title",
+   "default": "Hold the Core.",
+   "value": "Hold the Core."
+  },
+  {
+   "id": "headline.detail",
+   "type": "text",
+   "label": "Headline detail",
+   "default": "Take the HAMZA Core between your hands. Pull it open, move a node on its tether, and put it back together.",
+   "value": "Take the HAMZA Core between your hands. Pull it open, move a node on its tether, and put it back together."
+  },
+  {
+   "id": "node1.name",
+   "type": "text",
+   "label": "Node 1 name",
+   "default": "Intent",
+   "value": "Intent"
+  },
+  {
+   "id": "node1.detail",
+   "type": "text",
+   "label": "Node 1 detail",
+   "default": "A client's intent comes in as one plain sentence. Karsa reads it and proposes the first draft.",
+   "value": "A client's intent comes in as one plain sentence. Karsa reads it and proposes the first draft."
+  },
+  {
+   "id": "node2.name",
+   "type": "text",
+   "label": "Node 2 name",
+   "default": "Context",
+   "value": "Context"
+  },
+  {
+   "id": "node2.detail",
+   "type": "text",
+   "label": "Node 2 detail",
+   "default": "Evidence is gathered and each claim is labelled sourced or assumed. Nothing is invented.",
+   "value": "Evidence is gathered and each claim is labelled sourced or assumed. Nothing is invented."
+  },
+  {
+   "id": "node3.name",
+   "type": "text",
+   "label": "Node 3 name",
+   "default": "Blueprint",
+   "value": "Blueprint"
+  },
+  {
+   "id": "node3.detail",
+   "type": "text",
+   "label": "Node 3 detail",
+   "default": "The pitch is laid out as scenes and an owner for every step. Proposed, not approved.",
+   "value": "The pitch is laid out as scenes and an owner for every step. Proposed, not approved."
+  },
+  {
+   "id": "node4.name",
+   "type": "text",
+   "label": "Node 4 name",
+   "default": "Build",
+   "value": "Build"
+  },
+  {
+   "id": "node4.detail",
+   "type": "text",
+   "label": "Node 4 detail",
+   "default": "The scene is built on the shared engine and shown on the stage as a draft.",
+   "value": "The scene is built on the shared engine and shown on the stage as a draft."
+  },
+  {
+   "id": "node5.name",
+   "type": "text",
+   "label": "Node 5 name",
+   "default": "Validate",
+   "value": "Validate"
+  },
+  {
+   "id": "node5.detail",
+   "type": "text",
+   "label": "Node 5 detail",
+   "default": "Gates and an audit run. A rendered scene is never proof of readiness.",
+   "value": "Gates and an audit run. A rendered scene is never proof of readiness."
+  },
+  {
+   "id": "node6.name",
+   "type": "text",
+   "label": "Node 6 name",
+   "default": "Operate",
+   "value": "Operate"
+  },
+  {
+   "id": "node6.detail",
+   "type": "text",
+   "label": "Node 6 detail",
+   "default": "The approved pitch is handed on. Only Tarek approves; nothing is sent automatically.",
+   "value": "The approved pitch is handed on. Only Tarek approves; nothing is sent automatically."
+  },
+  {
+   "id": "color.core",
+   "type": "colour",
+   "label": "Core colour",
+   "default": "#4A7FC0",
+   "value": "#4A7FC0"
+  },
+  {
+   "id": "color.node",
+   "type": "colour",
+   "label": "Node colour",
+   "default": "#7DB4FF",
+   "value": "#7DB4FF"
+  },
+  {
+   "id": "color.rim",
+   "type": "colour",
+   "label": "Glass rim colour",
+   "default": "#7FE9FF",
+   "value": "#7FE9FF"
+  },
+  {
+   "id": "color.floor",
+   "type": "colour",
+   "label": "Pitch table colour",
+   "default": "#3A6FB0",
+   "value": "#3A6FB0"
+  },
+  {
+   "id": "shader.coreDrift",
+   "type": "number",
+   "label": "Core surface drift speed",
+   "default": 0.22,
+   "value": 0.22
+  },
+  {
+   "id": "shader.coreAtmosphere",
+   "type": "number",
+   "label": "Core atmosphere strength",
+   "default": 0.72,
+   "value": 0.72
+  },
+  {
+   "id": "shader.coreScale",
+   "type": "number",
+   "label": "Core size",
+   "default": 1.0,
+   "value": 1.0
+  },
+  {
+   "id": "shader.nodeScale",
+   "type": "number",
+   "label": "Node size",
+   "default": 0.9,
+   "value": 0.9
+  },
+  {
+   "id": "shader.floorPulse",
+   "type": "number",
+   "label": "Table pulse speed",
+   "default": 0.35,
+   "value": 0.35
+  },
+  {
+   "id": "shader.dust",
+   "type": "number",
+   "label": "Dust count",
+   "default": 360,
+   "value": 360
+  },
+  {
+   "id": "post.bloom",
+   "type": "number",
+   "label": "Bloom strength (stage pass, capped by the stage)",
+   "default": 0.5,
+   "value": 0.5
+  },
+  {
+   "id": "post.grain",
+   "type": "number",
+   "label": "Film grain (stage pass, capped by the stage)",
+   "default": 0.03,
+   "value": 0.03
+  },
+  {
+   "id": "physics.spread",
+   "type": "number",
+   "label": "How open the Core rests (0 closed, 1 open)",
+   "default": 0.5,
+   "value": 0.5
+  },
+  {
+   "id": "physics.stiffness",
+   "type": "number",
+   "label": "Tether stiffness",
+   "default": 40,
+   "value": 40
+  },
+  {
+   "id": "physics.neighbour",
+   "type": "number",
+   "label": "Neighbour spring",
+   "default": 16,
+   "value": 16
+  },
+  {
+   "id": "physics.spin",
+   "type": "number",
+   "label": "Core spin speed",
+   "default": 0.1,
+   "value": 0.1
+  },
+  {
+   "id": "camera.filmSeconds",
+   "type": "number",
+   "label": "Camera film length (seconds)",
+   "default": 16,
+   "value": 16
+  },
+  {
+   "id": "camera.filmEnabled",
+   "type": "toggle",
+   "label": "Play the camera film on arrival",
+   "default": true,
+   "value": true
+  },
+  {
+   "id": "camera.backdrop",
+   "type": "toggle",
+   "label": "Allow the mirrored webcam backdrop",
+   "default": true,
+   "value": true
+  },
+  {
+   "id": "floor.visible",
+   "type": "toggle",
+   "label": "Show the pitch table",
+   "default": true,
+   "value": true
+  }
+ ]
+}

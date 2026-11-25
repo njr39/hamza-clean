@@ -110,3 +110,6 @@
       setHome:setHome,impulse:impulse,has:has,pin:pin,grab:grab,release:release,offset:offset,position:position,step:step,
       setEnabled:setEnabled,get enabled(){return enabled},isSleeping:isSleeping};
   })();
+  /* v1.60 (Wasla, 25 Nov 2026): gsap.min.js exports its own easing named Elastic onto window, which replaced this spring field the moment a world loaded gsap
+     (Elastic.addEnvironment is not a function, drag-settle and world rebuilds broke). The field is now fixed on window: a later write is ignored. */
+  try{var wsElasticField=window.Elastic;Object.defineProperty(window,"Elastic",{configurable:false,enumerable:true,get:function(){return wsElasticField;},set:function(){}});}catch(_){}

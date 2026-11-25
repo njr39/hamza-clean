@@ -1,0 +1,223 @@
+{
+ "id": "showclock",
+ "note": "Edit value; default is the shipped value. Control map: workspace/RS_events_env/RS_events_controls.json. Colours use locked tokens; amber cue is flagged. Status is set only by a named human action.",
+ "objects": [
+  {
+   "id": "headline.kicker",
+   "type": "text",
+   "label": "Headline kicker",
+   "default": "SHOW CLOCK",
+   "value": "SHOW CLOCK"
+  },
+  {
+   "id": "headline.title",
+   "type": "text",
+   "label": "Headline title",
+   "default": "One cue runs the room.",
+   "value": "One cue runs the room."
+  },
+  {
+   "id": "station1.title",
+   "type": "text",
+   "label": "Station 1 title",
+   "default": "Purpose, audience and budget",
+   "value": "Purpose, audience and budget"
+  },
+  {
+   "id": "station1.owner",
+   "type": "text",
+   "label": "Station 1 owner label",
+   "default": "Event director",
+   "value": "Event director"
+  },
+  {
+   "id": "station1.bar",
+   "type": "colour",
+   "label": "Station 1 bar colour",
+   "default": "#5EE1FF",
+   "value": "#5EE1FF"
+  },
+  {
+   "id": "station2.title",
+   "type": "text",
+   "label": "Station 2 title",
+   "default": "Site and supplier plan",
+   "value": "Site and supplier plan"
+  },
+  {
+   "id": "station2.owner",
+   "type": "text",
+   "label": "Station 2 owner label",
+   "default": "Executive producer",
+   "value": "Executive producer"
+  },
+  {
+   "id": "station2.bar",
+   "type": "colour",
+   "label": "Station 2 bar colour",
+   "default": "#5EE1FF",
+   "value": "#5EE1FF"
+  },
+  {
+   "id": "station3.title",
+   "type": "text",
+   "label": "Station 3 title",
+   "default": "Programme and run of show",
+   "value": "Programme and run of show"
+  },
+  {
+   "id": "station3.owner",
+   "type": "text",
+   "label": "Station 3 owner label",
+   "default": "Executive producer",
+   "value": "Executive producer"
+  },
+  {
+   "id": "station3.bar",
+   "type": "colour",
+   "label": "Station 3 bar colour",
+   "default": "#5EE1FF",
+   "value": "#5EE1FF"
+  },
+  {
+   "id": "station4.title",
+   "type": "text",
+   "label": "Station 4 title",
+   "default": "Risk and contingency review",
+   "value": "Risk and contingency review"
+  },
+  {
+   "id": "station4.owner",
+   "type": "text",
+   "label": "Station 4 owner label",
+   "default": "Event director",
+   "value": "Event director"
+  },
+  {
+   "id": "station4.bar",
+   "type": "colour",
+   "label": "Station 4 bar colour",
+   "default": "#5EE1FF",
+   "value": "#5EE1FF"
+  },
+  {
+   "id": "station5.title",
+   "type": "text",
+   "label": "Station 5 title",
+   "default": "Readiness rehearsal and go/no-go",
+   "value": "Readiness rehearsal and go/no-go"
+  },
+  {
+   "id": "station5.owner",
+   "type": "text",
+   "label": "Station 5 owner label",
+   "default": "Event director",
+   "value": "Event director"
+  },
+  {
+   "id": "station5.bar",
+   "type": "colour",
+   "label": "Station 5 bar colour",
+   "default": "#5EE1FF",
+   "value": "#5EE1FF"
+  },
+  {
+   "id": "station6.title",
+   "type": "text",
+   "label": "Station 6 title",
+   "default": "Live issue coordination and debrief",
+   "value": "Live issue coordination and debrief"
+  },
+  {
+   "id": "station6.owner",
+   "type": "text",
+   "label": "Station 6 owner label",
+   "default": "Executive producer",
+   "value": "Executive producer"
+  },
+  {
+   "id": "station6.bar",
+   "type": "colour",
+   "label": "Station 6 bar colour",
+   "default": "#5EE1FF",
+   "value": "#5EE1FF"
+  },
+  {
+   "id": "shader.haze",
+   "type": "number",
+   "label": "Haze strength",
+   "default": 0.55,
+   "value": 0.55,
+   "min": 0,
+   "max": 1
+  },
+  {
+   "id": "shader.cueSpeed",
+   "type": "number",
+   "label": "Cue seconds per station",
+   "default": 3.2,
+   "value": 3.2,
+   "min": 1,
+   "max": 8
+  },
+  {
+   "id": "shader.floorRough",
+   "type": "number",
+   "label": "Floor roughness",
+   "default": 0.35,
+   "value": 0.35,
+   "min": 0.1,
+   "max": 0.8
+  },
+  {
+   "id": "shader.rimStrength",
+   "type": "number",
+   "label": "Status rim strength",
+   "default": 1.0,
+   "value": 1.0,
+   "min": 0,
+   "max": 2
+  },
+  {
+   "id": "shader.bloom",
+   "type": "number",
+   "label": "Bloom",
+   "default": 0.6,
+   "value": 0.6,
+   "min": 0,
+   "max": 1
+  },
+  {
+   "id": "shader.grain",
+   "type": "number",
+   "label": "Film grain",
+   "default": 0.02,
+   "value": 0.02,
+   "min": 0,
+   "max": 0.035
+  },
+  {
+   "id": "shader.dof",
+   "type": "number",
+   "label": "Focus pull to active station",
+   "default": 0.5,
+   "value": 0.5,
+   "min": 0,
+   "max": 1
+  },
+  {
+   "id": "cue.colour",
+   "type": "colour",
+   "label": "Cue pulse colour (amber flagged for Tarek)",
+   "default": "#FFB454",
+   "value": "#FFB454"
+  },
+  {
+   "id": "cue.loop",
+   "type": "toggle",
+   "label": "Cue loops",
+   "default": true,
+   "value": true
+  }
+ ]
+}

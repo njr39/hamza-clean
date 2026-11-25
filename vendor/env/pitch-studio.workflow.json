@@ -1,0 +1,34 @@
+{
+ "steps": [
+  {
+   "title": "Intent",
+   "detail": "A client's intent comes in as one plain sentence. Karsa reads it and proposes the first draft.",
+   "agent": "Karsa"
+  },
+  {
+   "title": "Context",
+   "detail": "Evidence is gathered and each claim is labelled sourced or assumed. Nothing is invented.",
+   "agent": "Bilal"
+  },
+  {
+   "title": "Blueprint",
+   "detail": "The pitch is laid out as scenes and an owner for every step. Proposed, not approved.",
+   "agent": "Fakir"
+  },
+  {
+   "title": "Build",
+   "detail": "The scene is built on the shared engine and shown on the stage as a draft.",
+   "agent": "Banna"
+  },
+  {
+   "title": "Validate",
+   "detail": "Gates and an audit run. A rendered scene is never proof of readiness.",
+   "agent": "Grandy"
+  },
+  {
+   "title": "Operate",
+   "detail": "The approved pitch is handed on. Only Tarek approves; nothing is sent automatically.",
+   "agent": "Zebda"
+  }
+ ]
+}

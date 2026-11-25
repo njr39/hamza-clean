@@ -389,6 +389,7 @@
   var hqRepT=null;function hqReport(){clearTimeout(hqRepT);hqRepT=setTimeout(function(){var panels=[];
       HQORDER.forEach(function(k){var w=HQ.st[k];if(!w)return;panels.push({id:k,title:L(HQLAB[k]?HQLAB[k][0]:k,""),state:w.open?(w.min?"min":"open"):"hidden",focus:w.open&&HQ.order[HQ.order.length-1]===k,detail:k==="project"&&w.open?HQ.el.project.querySelector(".tt b").textContent:k==="crew"&&w.open&&w.opts.code?hqAgent(w.opts.code):(w.opts&&w.opts.tab)||""});});
       try{[["pfw","الإذاعة والتلفزيون (showreel)"],["mdw","المحتوي الشيك (tarek)"]].forEach(function(x){var m=MW[x[0]];if(m)panels.push({id:x[0]==="pfw"?"showreel":"tarek",title:x[1],state:m.hidden?"hidden":(m.min?"min":"open")});});}catch(e){}
+      try{window.__hamza.pitchPanels().forEach(function(x){panels.push(x);});}catch(e){}
       panels.push({id:"live",title:"Live",state:$("live").classList.contains("min")?"min":"open"},{id:"hamza",title:"Hamza",state:$("hzw").classList.contains("show")?"open":"hidden"});
       var pw=HQ.st.project,snap=null;try{snap=stSnap();}catch(_){}send({type:"stage_state",panels:panels,selected:{project:pw&&pw.open?pw.opts.id:null,agent:HQ.st.crew&&HQ.st.crew.open?HQ.st.crew.opts.code:(cardCode||null)},snap:snap});},500);}
   var hqTellT=0,hqTellQ=[];
