@@ -106,8 +106,10 @@
           files = { wasmLoaderPath: URL.createObjectURL(new Blob([ldr], { type: "text/javascript" })), wasmBinaryPath: URL.createObjectURL(new Blob([wsm], { type: "application/wasm" })) };
         } catch (e) { throw fail("wasm (hand engine)", e); }
         // STEP 4 model: downloaded here, with progress, then handed to the engine as a buffer
-        var local = "./vendor/mediapipe/hand_landmarker.task", url = MODEL_REMOTE;
-        try { var h = await fetch(local, { method: "HEAD" }); if (h.ok) url = local; } catch (e) {}
+        // The model (Google's MediaPipe hand_landmarker, float16 v1, Apache License 2.0) is served from this Mac so a visit downloads it from here, once (the brain sends it with a one-year cache header).
+        // If the file is missing, the Google address is the fallback. The file is not in git (.gitignore *.task); it is fetched from MODEL_REMOTE once into vendor/models/.
+        var url = MODEL_REMOTE, locals = ["./vendor/models/hand_landmarker.task", "./vendor/mediapipe/hand_landmarker.task"];
+        for (var li = 0; li < locals.length; li++) { try { var h = await fetch(locals[li], { method: "HEAD" }); if (h.ok) { url = locals[li]; break; } } catch (e) {} }
         say("Step 4 of 5: downloading the hand model", "model download");
         var buf; try { buf = await getBytes(url, "Step 4 of 5: downloading the hand model", "model download", 7819105); } catch (e) { throw fail("model download", e); }
         // STEP 5 init. iPhone and iPad start on the CPU and fall back to the GPU; other devices the other way round. Each try has its own timeout and its own error in the report.

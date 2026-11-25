@@ -28,6 +28,9 @@ node_modules/
 .hamza*
 *.bak
 *.pem
+# MediaPipe hand model (Apache 2.0), downloaded from storage.googleapis.com/mediapipe-models; served from vendor/models with a long cache header, never committed
+*.task
+/.pw-browsers/
 *.key
 *.tgz
 *.zip

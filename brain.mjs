@@ -477,6 +477,8 @@ function handle(req, res) {
   if (st) {   // v1.27 byte ranges: Safari will not play a video (the El Generator hologram) from a server that cannot send part of a file
     // 25 Nov 2026 (iPad: the hand engine took too long over the funnel): the MediaPipe engine is 9.5 MB. It is sent gzipped (about 2.9 MB) and may be cached for a day, so the first
     // camera start downloads a third of the bytes and later starts none. X-Raw-Length tells the page the real size for its progress numbers.
+    // the hand model: 7.8 MB that never changes at this address (rename the file to update it), so the iPad keeps it for a year. Only this file, not the stage or the other models.
+    if (st.file && url === "/vendor/models/hand_landmarker.task") st.headers = { ...st.headers, "Cache-Control": "public, max-age=31536000, immutable" };
     if (st.file && url.startsWith("/vendor/mediapipe/")) {
       st.headers = { ...st.headers, "Cache-Control": "public, max-age=86400" };
       if (!req.headers.range && /\.(wasm|js|mjs)$/i.test(st.file) && /\bgzip\b/.test(String(req.headers["accept-encoding"] || ""))) {
