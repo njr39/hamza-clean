@@ -4,8 +4,8 @@
      Read-only over the stage: nothing here changes a 3D model, a camera, or an approval. The state is the agents' own (ENVCP / stepState), polled each second.
      Voice: stageShow action "env_ui" (ops select, enter, leave, next, prev, close) so the ElevenLabs layer drives it. Gesture: every control is a real button,
      so the hand pinch-click in 17-hands.js presses it; thumbs and fist behaviour are untouched. No WebGL: cards dock in a column and the tether is hidden. */
-  var WSEC={ids:["hamza-film-studio","wonderlab","young-and-human","eea-awards-sphere","showcase-arc"],layer:null,svg:null,cards:{},sel:null,step:0,last:{},v:GL_OK?new THREE.Vector3():null,t:0};
-  var WSEC_N={"hamza-film-studio":["Film Studio","ستوديو الأفلام"],"wonderlab":["Wonderlab","وندرلاب"],"young-and-human":["Young and Human","يانج آند هيومن"],"eea-awards-sphere":["EEA Awards","جوائز EEA"],"showcase-arc":["Arc Showcase","عرض القوس"]};
+  var WSEC={ids:["eea-awards-sphere"],   /* 25 Nov 2026 Tarek removed Film Studio, Wonderlab, Young and Human and Arc Showcase */layer:null,svg:null,cards:{},sel:null,step:0,last:{},v:GL_OK?new THREE.Vector3():null,t:0};
+  var WSEC_N={"eea-awards-sphere":["EEA Awards","جوائز EEA"]};
   var WSEC_B={on:{},ph:["T-2 preview","Stations","Brief to workflow"]};
   function wsecEsc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   function wsecEnv(id){return (window.__envList||[]).filter(function(e){return e.id===id;})[0]||null;}

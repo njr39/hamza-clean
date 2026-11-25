@@ -1,7 +1,7 @@
 // UNMADE shows El Generator's workflow as a second set of cards (25 Nov 2026). Real brain (stub agents) and real stage in Chromium.
 // Checks: the brain serves the linked workflow from El Generator's own file; UNMADE keeps its 10 stations; 14 cards on a raised tier inside the
 // glass sphere and clear of the UNMADE logo; a real mouse click on a card opens that El Generator step without leaving UNMADE; the El Generator
-// world is still there; reloading a world never doubles the cards. Needs Playwright; without it the test says so.  Run: node test-linked-cards.mjs
+// world was removed on 25 Nov (its steps live on here); reloading a world never doubles the cards. Needs Playwright; without it the test says so.  Run: node test-linked-cards.mjs
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { readFileSync, mkdtempSync, rmSync } from "node:fs"; import os from "node:os"; import path from "node:path";
@@ -54,7 +54,7 @@ try {
   const own = await p.evaluate(() => { const el = document.getElementById("envph"); return el ? el.querySelector(".sub").textContent : ""; });
   ok(/^UNMADE/.test(own), "UNMADE's own steps still open as UNMADE's");
   const eg = await p.evaluate(() => window.__hamza.stageCommand({ action: "inventory" }));
-  ok(eg.inventory && eg.inventory.worlds.includes("Elgenerator"), "the El Generator world is still on the stage");
+  ok(eg.inventory && !eg.inventory.worlds.includes("Elgenerator") && eg.inventory.worlds.includes("UNMADE"), "the El Generator world is removed (25 Nov); its 14 steps live on in UNMADE");
   ok(errs.length === 0, "no page errors" + (errs.length ? ": " + errs.slice(0, 2).join(" | ") : ""));
 } catch (e) { ok(false, "the stage part ran to the end (" + e.message + ")"); }
 await b.close(); brain.kill("SIGKILL"); rmSync(DELIV, { recursive: true, force: true });

@@ -32,7 +32,7 @@ try {
   // R4 the inventory comes from the stage, not from memory
   const inv = await cmd({ action: "inventory" });
   const built = await p.evaluate(() => (window.__envList || []).filter((e) => e.scene).length);
-  ok(inv.status === "done" && inv.inventory && inv.inventory.worlds_built === built && built >= 7 && new RegExp(`There are ${built} built worlds`).test(inv.say), `R4 inventory_from_stage: ${built} built worlds, read live`);
+  ok(inv.status === "done" && inv.inventory && inv.inventory.worlds_built === built && built >= 4 && new RegExp(`There are ${built} built worlds`).test(inv.say), `R4 inventory_from_stage: ${built} built worlds, read live`);
 
   // R1 the agent card: card_visible only when it is really on screen (Karsa, and Grandy as control)
   const k = await timed({ action: "widget", widget: "card", op: "show", item: "Karsa", requestId: "r1-karsa" });
@@ -54,11 +54,11 @@ try {
   ok(late.status === "duplicate" && late.first_status === "arrived" && /Say nothing new/.test(late.say), "a repeated requestId is a duplicate and leads to no narration");
 
   // a newer command replaces an older one: the older answers interrupted, never "arrived"
-  const both = await p.evaluate(async () => { const a = window.__hamza.stageCommand({ action: "fly_to", target: "Wonderlab" }); const c = window.__hamza.stageCommand({ action: "fly_to", target: "Young and Human" }); return [await a, await c]; });
-  ok(both[0].status === "interrupted" && /Say nothing about this one/.test(both[0].say) && both[1].status === "arrived" && both[1].world === "young-and-human", "a superseded command answers interrupted; only the newest arrives");
+  const both = await p.evaluate(async () => { const a = window.__hamza.stageCommand({ action: "fly_to", target: "EEA Awards" }); const c = window.__hamza.stageCommand({ action: "fly_to", target: "Dialogue Table" }); return [await a, await c]; });
+  ok(both[0].status === "interrupted" && /Say nothing about this one/.test(both[0].say) && both[1].status === "arrived" && both[1].world === "dialogue-table", "a superseded command answers interrupted; only the newest arrives");
 
   // Tarek takes the camera: the pending command is interrupted
-  const user = await p.evaluate(async () => { const pr = window.__hamza.stageCommand({ action: "fly_to", target: "Elgenerator" }); await new Promise((r) => setTimeout(r, 300));
+  const user = await p.evaluate(async () => { const pr = window.__hamza.stageCommand({ action: "fly_to", target: "El Batron Talent" }); await new Promise((r) => setTimeout(r, 300));
     document.getElementById("gl").dispatchEvent(new WheelEvent("wheel", { deltaY: 40, bubbles: true, cancelable: true })); return pr; });
   ok(user.status === "interrupted" && /moved the camera himself/.test(user.why || ""), "a wheel on the stage interrupts Hamza's pending move");
 
