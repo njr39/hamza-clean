@@ -87,7 +87,7 @@
     var env=bnScEnv(),am=bnScGet(env);   // the lens and tone map follow the world the camera is in, and only that world's own mode
     if(BNSC.cinEnv!==env){BNSC.cinEnv=env;if(BNSC.lensSet!=null){if(typeof HZLENS!=="undefined")HZLENS=null;BNSC.lensSet=null;}}
     var want=THREE.AgXToneMapping||THREE.ACESFilmicToneMapping;
-    if(renderer.toneMapping!==want){renderer.toneMapping=want;renderer.toneMappingExposure=1.05;}
+    if(renderer.toneMapping!==want){renderer.toneMapping=want;renderer.toneMappingExposure=1.0;}
     if(typeof HZLENS==="undefined"||typeof mode==="undefined")return;
     var f=BNSC_FOV[am]||50,ours=BNSC.lensSet!=null&&HZLENS===BNSC.lensSet;
     if(mode==="free"&&(HZLENS==null||ours)){HZLENS=f;BNSC.lensSet=f;}

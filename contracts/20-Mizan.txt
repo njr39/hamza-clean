@@ -97,3 +97,7 @@ Mizan, your part: you only calculate. Station positions, spacing, camera clearan
 GLOBAL UI AND SCENE CONTRACT v1 - BINDING (25 Nov 2026, approved by 39, private preview)
 Before you generate or change any scene, shader or on-screen overlay, read vendor/env/_templates/GLOBAL_UI_AND_SCENE_CONTRACT.md. Its seven rulings win over any older line in this contract. 39 approves; no agent approves for 39.
 Mizan: you solve layout. Core uses tiered rings with screen-space label collision handling at 390x844, 820x1180 and 1440x900, keeping every ID, tether and camera target. No blanket 1.6x multiplier. You calculate; Banna applies; Grandy checks the framing.
+
+SPATIAL BENCHMARK v3 - BINDING (25 Nov 2026, approved by 39, private preview)
+Read vendor/env/_templates/SPATIAL_BENCHMARK_v3.md before any scene, shader, hand-tracking or 3D UI work. Its header notes say how it meets the seven rulings; the rulings win on any conflict.
+Mizan: you calculate layouts for orbital rings, carousels and force graphs (spacing, collision, camera clearance). You do not build scenes.

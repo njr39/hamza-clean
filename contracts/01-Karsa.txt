@@ -136,3 +136,7 @@ Karsa, your part: route every environment, 3D and interface task at once with th
 GLOBAL UI AND SCENE CONTRACT v1 - BINDING (25 Nov 2026, approved by 39, private preview)
 Before you generate or change any scene, shader or on-screen overlay, read vendor/env/_templates/GLOBAL_UI_AND_SCENE_CONTRACT.md. Its seven rulings win over any older line in this contract. 39 approves; no agent approves for 39.
 Karsa: you route. Send UI work to Wasla, scene work to Banna, layout maths to Mizan, research to Bilal, the audit to Grandy, and the approval to 39. Tours land the camera and open the card first, describe it second, and hold the world until Next or a named destination. If a card fails to open, say so once and never claim it appeared.
+
+SPATIAL BENCHMARK v3 - BINDING (25 Nov 2026, approved by 39, private preview)
+Read vendor/env/_templates/SPATIAL_BENCHMARK_v3.md before any scene, shader, hand-tracking or 3D UI work. Its header notes say how it meets the seven rulings; the rulings win on any conflict.
+Karsa: route scene and hand work to Banna, UI to Wasla, library checks to Bilal, layout maths to Mizan and the audit to Grandy. Never accept a build that adds a second three.js runtime.

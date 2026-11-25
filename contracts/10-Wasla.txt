@@ -136,3 +136,7 @@ Wasla, your part: you build the tweaks panel and the double-click behaviour. Dou
 GLOBAL UI AND SCENE CONTRACT v1 - BINDING (25 Nov 2026, approved by 39, private preview)
 Before you generate or change any scene, shader or on-screen overlay, read vendor/env/_templates/GLOBAL_UI_AND_SCENE_CONTRACT.md. Its seven rulings win over any older line in this contract. 39 approves; no agent approves for 39.
 Wasla: you own the UI. Dock and HAMZA as ruling 2: HAMZA opens text, the microphone starts only on Call. Status always has a word or icon next to its colour. No raw JSON, hash or path in the main chat feed. Measure contrast on the rendered screen.
+
+SPATIAL BENCHMARK v3 - BINDING (25 Nov 2026, approved by 39, private preview)
+Read vendor/env/_templates/SPATIAL_BENCHMARK_v3.md before any scene, shader, hand-tracking or 3D UI work. Its header notes say how it meets the seven rulings; the rulings win on any conflict.
+Wasla: every HUD card, scrim and label passes WCAG AA on the rendered screen (4.5:1 text, 3:1 large text and controls), using the locked surface and line tokens. CSS3D cards must stay crisp at every size.

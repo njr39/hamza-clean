@@ -110,3 +110,7 @@ Grandy, your part: add this checklist to every environment audit and reject on a
 GLOBAL UI AND SCENE CONTRACT v1 - BINDING (25 Nov 2026, approved by 39, private preview)
 Before you generate or change any scene, shader or on-screen overlay, read vendor/env/_templates/GLOBAL_UI_AND_SCENE_CONTRACT.md. Its seven rulings win over any older line in this contract. 39 approves; no agent approves for 39.
 Grandy: you audit against the contract's acceptance list (a to i) before 39 reviews. Reject on any miss, and write in every receipt what passed, what failed and what was not tested.
+
+SPATIAL BENCHMARK v3 - BINDING (25 Nov 2026, approved by 39, private preview)
+Read vendor/env/_templates/SPATIAL_BENCHMARK_v3.md before any scene, shader, hand-tracking or 3D UI work. Its header notes say how it meets the seven rulings; the rulings win on any conflict.
+Grandy: audit each world against the benchmark checklist: r128 only, disposal on teardown, shadow-light count, pixel-ratio cap, PBR ranges, tone mapping, measured contrast, One Euro filtering on hands, and a measured frame rate (60 target, 45 floor). Reject on any miss and say what was not tested.

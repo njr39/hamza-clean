@@ -144,3 +144,7 @@ Banna, your part: you build the shaders, postprocessing, camera rig, settings fi
 GLOBAL UI AND SCENE CONTRACT v1 - BINDING (25 Nov 2026, approved by 39, private preview)
 Before you generate or change any scene, shader or on-screen overlay, read vendor/env/_templates/GLOBAL_UI_AND_SCENE_CONTRACT.md. Its seven rulings win over any older line in this contract. 39 approves; no agent approves for 39.
 Banna: you build. Bloom 0.30 or less, no full-screen depth of field on the stage. Stay on three.js r128 with no second runtime. A library is added only after the licence, version, r128 and global-collision checks, and gets its line in vendor/LIBRARIES.txt. Apply Mizan's layout without changing node IDs, tethers or camera targets.
+
+SPATIAL BENCHMARK v3 - BINDING (25 Nov 2026, approved by 39, private preview)
+Read vendor/env/_templates/SPATIAL_BENCHMARK_v3.md before any scene, shader, hand-tracking or 3D UI work. Its header notes say how it meets the seven rulings; the rulings win on any conflict.
+Banna: build every world to it: r128 only, dispose geometry/material/texture/render targets on teardown, at most 2 shadow-casting lights, pixel ratio capped at 2, PBR defaults roughness 0.35 / metalness 0.10 / envMapIntensity 0.85-1.15, one HDRI plus one off-axis rim light (0.4-0.8), ACES at exposure 1.0. Ribbon carousels, drawrange networks, CSS3D walls, cube/ortho cameras and render-target monitors follow the listed references, translated to r128. Nothing heavy goes on the interactive stage while it runs under 45 fps.

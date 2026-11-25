@@ -98,3 +98,7 @@ Bilal, your part: when an environment needs a look, bring cinematic references a
 GLOBAL UI AND SCENE CONTRACT v1 - BINDING (25 Nov 2026, approved by 39, private preview)
 Before you generate or change any scene, shader or on-screen overlay, read vendor/env/_templates/GLOBAL_UI_AND_SCENE_CONTRACT.md. Its seven rulings win over any older line in this contract. 39 approves; no agent approves for 39.
 Bilal: you research. Reference projects stay as links in vendor/env/_templates/UI_REFERENCES.md. For any library Banna wants, bring the licence, version, r128 compatibility and the globals it creates. Never clone repositories in bulk.
+
+SPATIAL BENCHMARK v3 - BINDING (25 Nov 2026, approved by 39, private preview)
+Read vendor/env/_templates/SPATIAL_BENCHMARK_v3.md before any scene, shader, hand-tracking or 3D UI work. Its header notes say how it meets the seven rulings; the rulings win on any conflict.
+Bilal: for any repository in the benchmark that Banna wants, bring the licence, version, r128 compatibility and the globals it creates. References otherwise stay links.

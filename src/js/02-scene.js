@@ -32,7 +32,7 @@
     // In r128 it runs inside every built-in material (node bodies, glow sprites, labels, world models) but not inside the custom shaders
     // (core, shells, sky, tethers), so half the scene was graded and half was not: dim emissive hues were crushed and desaturated, and
     // bright parts were pressed under the bloom threshold. The yellow flip it was added for is held by the grade cap in 18-render-loop.js and the ice rim below.
-    renderer.toneMapping=THREE.AgXToneMapping||THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.08;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;   // v1.95 BN: AgX when the engine has it (r128 does not, so ACES), exposure 1.08, soft shadows
+    renderer.toneMapping=THREE.AgXToneMapping||THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.0;   /* v3 benchmark 25 Nov 2026: exposure 1.0 */renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;   // v1.95 BN: AgX when the engine has it (r128 does not, so ACES), exposure 1.08, soft shadows
     scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(BN_SKY_VOID?BN_VOID:0x6f7f9a,GLASS?0.012:0.016);   // v1.41: far parts fade into the dusk haze, not into black, under the sunset dome
     camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,0.1,400);
     raycaster=new THREE.Raycaster(); mouse=new THREE.Vector2();
