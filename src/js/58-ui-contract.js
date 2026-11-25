@@ -46,3 +46,20 @@
       items.forEach(function(it){var hit=kept.some(function(o){return it.l<o.r+4&&it.r>o.l-4&&it.t<o.b+2&&it.b>o.t-2;});it.n.uiHide=hit&&it.pr<3;if(!it.n.uiHide)kept.push(it);});
     }catch(_){}},200);
   })();
+
+  /* S5 (25 Nov 2026, 39; contract S5): the review / handoff card.
+     1. A handoff line under the header: sender avatar -> 39, with one plain sentence of what is asked.
+     2. Chain ids and receipt numbers leave the header and fold into "View System Receipt" at the end of the body. */
+  (function(){
+    var ASK={approval:["Sent to you for approval.","مستني موافقتك."],question:["Asks you a question.","عنده سؤال ليك."],blocked:["Is blocked and needs you.","واقف ومحتاجك."],eyes:["Wants your eyes on it.","محتاج تبص عليه."]};
+    function uiHandoff(card){if(!card||card.getAttribute("data-ui"))return;card.setAttribute("data-ui","1");
+      var kind=(card.className.match(/k-([a-z]+)/)||[])[1]||"approval",code=(card.querySelector(".wsav b")||{}).textContent||"",who=(card.querySelector(".tt b")||{}).textContent||"";
+      var hd=card.querySelector("header");if(hd&&code){var row=document.createElement("div");row.className="uiho";
+        row.innerHTML='<span class="uiav">'+esc(code)+'</span><span class="uiar" aria-hidden="true">→</span><span class="uiav uime">39</span><span class="uihs"></span>';
+        row.querySelector(".uihs").textContent=(who?who+" ":"")+L((ASK[kind]||ASK.approval)[0],(ASK[kind]||ASK.approval)[1]).replace(/^./,function(c){return who?c.toLowerCase():c;});
+        row.setAttribute("aria-label",(who||code)+" to 39");hd.after(row);}
+      var sm=card.querySelector(".tt small"),sc=card.querySelector(".sc");if(sm&&sc&&sm.textContent.trim()){var d=document.createElement("details");d.className="uirc";
+        d.innerHTML='<summary>'+esc(L("View System Receipt","اعرض إيصال النظام"))+'</summary><code></code>';d.querySelector("code").textContent=sm.textContent.trim();sc.append(d);sm.style.setProperty("display","none","important");}}
+    function uiScan(){var B=document.getElementById("wsB");if(B)B.querySelectorAll(".wsbc:not([data-ui])").forEach(uiHandoff);}
+    try{new MutationObserver(function(){try{uiScan();}catch(_){}}).observe(document.body,{childList:true,subtree:true});}catch(_){setInterval(uiScan,800);}
+  })();

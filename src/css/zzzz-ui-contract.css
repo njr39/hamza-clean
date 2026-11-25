@@ -13,3 +13,18 @@
 @media (max-width:640px){.uiempty{align-items:stretch}}
 #envhud .eh{flex-wrap:wrap;row-gap:2px}
 #envhud .eh .st{white-space:nowrap}
+
+/* S5: handoff line and folded receipt in the review card */
+.uiho{display:flex;align-items:center;gap:8px;margin:6px 0 2px;min-height:32px}
+.uiho .uiav{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--hz-line);background:rgba(20,38,50,.88);color:var(--hz-ice);font:600 11px var(--hz-mono);flex:0 0 auto}
+.uiho .uiav.uime{border-color:#ffb454;color:#ffb454}
+.uiar{color:var(--hz-dim);font-size:14px}
+.uihs{font-size:13px;line-height:1.35;color:var(--hz-text);min-width:0}
+.uirc{margin-top:10px;border-top:1px solid var(--hz-line);padding-top:8px}
+.uirc summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-size:12px;color:var(--hz-dim);list-style:none}
+.uirc summary::after{content:" \25BE";margin-left:4px}
+.uirc[open] summary::after{content:" \25B4"}
+.uirc summary:hover,.uirc summary:focus-visible{color:var(--hz-cyan);outline:none}
+.uirc code{display:block;margin-top:6px;font:400 11px/1.5 var(--hz-mono);color:var(--hz-dim);word-break:break-all}
+#wsB .uiho .uiav{color:var(--hz-ice)!important;background:rgba(20,38,50,.88)!important}
+#wsB .uiho .uiav.uime{color:#ffb454!important;border-color:#ffb454!important}
