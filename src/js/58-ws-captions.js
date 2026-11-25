@@ -65,8 +65,8 @@
     var ar=isAr(w.join(" ")),now=performance.now(),key=k+":"+u.id+":"+p0+":"+p+":"+ar,fresh=shown!==key||!box,rowOf=function(i){return i<pg.rows[0]?0:1;};
     if(fresh||!cur||cur.u!==u.id||cur.idx!==idx)cur={u:u.id,idx:idx,start:now,hold:0};cur.hold=holdMs(w);
     if(fresh){layer.textContent="";box=document.createElement("div");box.className="hzc"+(ar?" ar":"")+(S.light?" onlight":"");box.lang=ar?"ar":"en";box.dir=ar?"rtl":"ltr";
-     var wh=document.createElement("div");wh.className="hzc-who"+(k==="hamza"?" hamza":"");wh.dir="ltr";wh.innerHTML="<u></u><b></b><i></i>";wh.children[1].textContent=(o.names&&o.names[k])||k;bar=wh.children[2];box.appendChild(wh);
-     box.style.left=S.x+"px";box.style.top=S.y+"px";layer.appendChild(box);rows.length=0;shown=key;S.who=(o.names&&o.names[k])||k;S.whoKey=k;S.ar=ar;}
+     var wh=document.createElement("div");wh.className="hzc-who"+(k==="hamza"?" hamza":"");wh.dir="ltr";wh.innerHTML="<u></u><b></b><i></i>";wh.children[1].textContent=(o.names&&o.names[k])||k;bar=wh.children[2];if(o.names&&o.names[k]==="")wh.style.display="none";box.appendChild(wh);
+     box.style.left=S.x+"px";box.style.top=S.y+"px";layer.appendChild(box);rows.length=0;shown=key;S.who=(o.names&&o.names[k]==="")?"":((o.names&&o.names[k])||k);S.whoKey=k;S.ar=ar;}
     var flat=[];rows.forEach(function(r){r.forEach(function(x){flat.push(x);});});var added=0;
     w.forEach(function(word,i){var ri=rowOf(i),hit=hitOf(word);
      if(i<flat.length){if(flat[i].w!==word){flat[i].w=word;flat[i].el.textContent=word;}flat[i].hit=hit;flat[i].el.classList.toggle("hit",hit);return;}
@@ -87,11 +87,10 @@
    /* 26 Nov 2026: centred on the stage, in the lower part, resting on top of the command bar (#wsD) and the safe area, never over the Call Hamza button (#hz) */
    var lastPlace=0,safeEl=null;
    function safeBottom(){if(!safeEl){safeEl=document.createElement("div");safeEl.setAttribute("aria-hidden","true");safeEl.style.cssText="position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none";document.body.appendChild(safeEl);}return safeEl.offsetHeight||0;}
-   function place(){var w=S.w,h=S.h,cx=o.centerX?o.centerX():innerWidth/2,x=Math.max(12,Math.min(innerWidth-w-12,cx-w/2)),floor=innerHeight-safeBottom()-12,i,el,r,cs;
-    var tops=["#wsD","#dock"];for(i=0;i<tops.length;i++){el=document.querySelector(tops[i]);if(!el)continue;cs=getComputedStyle(el);if(cs.display==="none"||cs.visibility==="hidden"||+cs.opacity<.05)continue;r=el.getBoundingClientRect();
-     if(r.width>40&&r.height>10&&r.bottom>innerHeight*.5&&r.top<innerHeight&&r.right>x&&r.left<x+w)floor=Math.min(floor,r.top-14);}
-    var call=document.getElementById("hz");if(call){cs=getComputedStyle(call);r=call.getBoundingClientRect();   // the Call button sits on the left: only matters when the caption reaches it
-     if(cs.display!=="none"&&cs.visibility!=="hidden"&&r.width>10&&r.top>innerHeight*.5&&r.right>x-8&&r.left<x+w+8)x=Math.min(innerWidth-w-12,Math.max(x,r.right+12));}
+   function place(){var w=S.w,h=S.h,cx=o.centerX?o.centerX():innerWidth/2,x=Math.max(12,Math.min(innerWidth-w-12,cx-w/2)),floor=innerHeight-safeBottom()-12,i,el,r,cs,
+     lows=o.floorEls||["#wsD","#dock","#hzopen"];   // the command bar, the dock and the Call button: the caption rests above whichever it would touch. It never moves sideways: always centred.
+    for(i=0;i<lows.length;i++){el=document.querySelector(lows[i]);if(!el)continue;cs=getComputedStyle(el);if(cs.display==="none"||cs.visibility==="hidden"||+cs.opacity<.05)continue;r=el.getBoundingClientRect();
+     if(r.width>10&&r.height>10&&r.bottom>innerHeight*.5&&r.top<innerHeight&&r.right>x-8&&r.left<x+w+8)floor=Math.min(floor,r.top-14);}
     S.x=x;S.y=Math.max(60,floor-h);box.style.left=S.x+"px";box.style.top=S.y+"px";lastSample=0;}
    /* call once per frame, after the picture is drawn */
    function frame(now){if(!box||!S.on)return;
@@ -104,10 +103,10 @@
    function draw(g,W,H,now){if(!S.on||!rows.length)return;var k=W/innerWidth,fs=S.fs*k,lh=fs*(S.ar?1.28:.98),ink=S.light?"#05090E":"#eef4f7",boxc=S.light?"#142632":"#b4ddff",boxink=S.light?"#eef4f7":"#05090E",hitc=S.light?"#3a6fb0":"#ffb454";
     var fam=S.ar?(o.fontAr||"sans-serif"):(o.font||"sans-serif"),wt=S.ar?"700 ":"800 ",gap=fs*.38,x0=S.x*k,y0=S.y*k,bw=S.w*k;
     var sh=function(on){g.shadowColor=on?(S.light?"rgba(238,244,247,.5)":"rgba(5,9,14,.62)"):"transparent";g.shadowBlur=on?(S.light?14:26)*k:0;g.shadowOffsetY=on&&!S.light?3*k:0;};
-    g.textBaseline="middle";g.textAlign="left";g.font="500 "+12*k+"px "+(o.mono||"monospace");var lab0=String(S.who).toUpperCase(),labW=26*k+g.measureText(lab0).width+72*k,xl=x0+Math.max(0,(bw-labW)/2);sh(true);g.fillStyle=S.whoKey==="hamza"?"#5ee1ff":"#ffb454";g.beginPath();g.arc(xl+5*k,y0+6*k,4*k,0,7);g.fill();
-    g.fillStyle=ink;try{g.letterSpacing=(2.6*k)+"px";}catch(_){}g.fillText(String(S.who).toUpperCase(),xl+18*k,y0+6*k);var ww=g.measureText(String(S.who).toUpperCase()).width;try{g.letterSpacing="0px";}catch(_){}
-    g.fillRect(xl+26*k+ww,y0+5*k,72*k*S.fill,2*k);
-    var top=y0+12*k+fs*.5,lastRow=rows[rows.length-1];
+    g.textBaseline="middle";g.textAlign="left";g.font="500 "+12*k+"px "+(o.mono||"monospace");var lab0=String(S.who).toUpperCase(),labW=26*k+g.measureText(lab0).width+72*k,xl=x0+Math.max(0,(bw-labW)/2);sh(true);var ww=0;if(S.who){g.fillStyle=S.whoKey==="hamza"?"#5ee1ff":"#ffb454";g.beginPath();g.arc(xl+5*k,y0+6*k,4*k,0,7);g.fill();
+    g.fillStyle=ink;try{g.letterSpacing=(2.6*k)+"px";}catch(_){}g.fillText(String(S.who).toUpperCase(),xl+18*k,y0+6*k);ww=g.measureText(String(S.who).toUpperCase()).width;try{g.letterSpacing="0px";}catch(_){}
+    g.fillRect(xl+26*k+ww,y0+5*k,72*k*S.fill,2*k);}
+    var top=y0+(S.who?12*k:0)+fs*.5,lastRow=rows[rows.length-1];
     rows.forEach(function(r,ri){var ws=r.map(function(q){var t=S.ar?q.w:q.w.toUpperCase();g.font=(q.hit?"italic ":"")+wt+fs+"px "+fam;return {t:t,w:g.measureText(t).width,q:q};}),tw=0;ws.forEach(function(q){tw+=q.w;});tw+=gap*(ws.length-1);
      var x=x0+(bw-tw)/2,y=top+lh*(ri+.5);if(S.ar)ws.reverse();
      ws.forEach(function(q,wi){var a=Math.max(0,Math.min(1,(now-q.q.born)/160)),act=r===lastRow&&q.q===r[r.length-1];if(a>0){g.globalAlpha=a;var yy=y+(1-a)*fs*.3;

@@ -3,3 +3,6 @@
    This file loads after it (zz-zz-z...), so zz-zz-system.css itself is not edited. The expand / full screen view keeps contain, so the whole
    frame can still be seen there. To go back to letterboxing, delete this file. */
 html body .mp .mpm video,html body .mp .mpm img{object-fit:cover;object-position:center;background:#05090e}
+
+/* 26 Nov 2026: the stage toolbar's full screen button when full screen is not available (iPhone, blocked embeds): dimmed; pressing it explains why (32-ws-hud.js) */
+html body.wshud #wsA #wsxfull.off{opacity:.5}

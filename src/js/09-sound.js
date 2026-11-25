@@ -34,7 +34,7 @@
     o.connect(g);g.connect(master);o.start(t);o.stop(t+1);}
   $("snd").onclick=function(){soundOn=!soundOn;try{localStorage.setItem("cerebro.sound",soundOn?"on":"off");}catch(e){}if(soundOn){audioInit();if(AC&&AC.state==="suspended")AC.resume();if(AC)tone(440,AC.currentTime,.3,"sine",.1);}
     else Object.keys(hums).forEach(humStop);$("snd").textContent=L("Sound: ","الصوت: ")+(soundOn?L("on","شغال"):L("off","مقفول"));};
-  $("full").onclick=function(){if(document.fullscreenElement)document.exitFullscreen();else(document.documentElement.requestFullscreen||function(){}).call(document.documentElement);};
+  $("full").onclick=function(){var d=document,e=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d);else{var r=(e.requestFullscreen||e.webkitRequestFullscreen||function(){}).call(e);if(r&&r.catch)r.catch(function(){});}}catch(x){}};   // 26 Nov: webkit fallback for iPad
 
 
   // v1.21 sound is on by default. Browsers only allow audio after one touch or key, so it wakes on the first one,

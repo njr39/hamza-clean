@@ -188,12 +188,16 @@
     ["wsA","wsB","wsC","wsChat","wsD","wsKs","wsKt"].forEach(function(id){var x=$(id);if(x)x.remove();});}
   // v1.47 full screen toggle for Zone A: same behaviour as #full (09-sound.js), with the webkit prefix as a fallback; icon follows the real state
   function wsxFullOn(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
+  // 26 Nov 2026: where element full screen does not exist (iPhone allows it for video only) or the page is embedded without allow="fullscreen", the button is dimmed and says so instead of doing nothing
+  function wsxFullOk(){var d=document,e=d.documentElement;return !!((d.fullscreenEnabled||d.webkitFullscreenEnabled)&&(e.requestFullscreen||e.webkitRequestFullscreen));}
+  function wsxFullNote(){toast(L("Full screen is not available here. iPhone only allows it for video, and embedded pages can block it. Open the stage in its own tab on an iPad or a computer.","ملء الشاشة مش متاح هنا. الأيفون بيسمح بيه للفيديو بس، والصفحات المدمجة ممكن تمنعه. افتح المنصة في تاب لوحدها من iPad أو كمبيوتر."));}
   function wsxFull(){var d=document,e=d.documentElement;try{
+    if(!wsxFullOk()){wsxFullNote();return;}
     if(wsxFullOn()){(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d);}
-    else{var r=(e.requestFullscreen||e.webkitRequestFullscreen||function(){}).call(e);if(r&&r.catch)r.catch(function(){});}}catch(x){}
-    setTimeout(wsxFullSync,120);}
-  function wsxFullSync(){var f=$("wsxfull");if(!f)return;var on=wsxFullOn(),t=on?L("Exit full screen","اخرج من ملء الشاشة"):L("Full screen","ملء الشاشة");
-    f.classList.toggle("on",on);f.setAttribute("aria-pressed",on?"true":"false");if(f.title!==t){f.title=t;f.setAttribute("aria-label",t);}}
+    else{var r=(e.requestFullscreen||e.webkitRequestFullscreen||function(){}).call(e);if(r&&r.catch)r.catch(function(){wsxFullNote();});}}catch(x){wsxFullNote();}
+    [120,450,1000].forEach(function(ms){setTimeout(wsxFullSync,ms);});}   // the browser enters or leaves full screen a moment later; the fullscreenchange event also syncs it
+  function wsxFullSync(){var f=$("wsxfull");if(!f)return;var on=wsxFullOn(),ok=wsxFullOk(),t=!ok?L("Full screen is not available here","ملء الشاشة مش متاح هنا"):on?L("Exit full screen","اخرج من ملء الشاشة"):L("Full screen","ملء الشاشة");
+    f.classList.toggle("on",on);f.classList.toggle("off",!ok);if(!ok)f.setAttribute("aria-disabled","true");else f.removeAttribute("aria-disabled");f.setAttribute("aria-pressed",on?"true":"false");if(f.title!==t){f.title=t;f.setAttribute("aria-label",t);}}
   function wsOrbitSync(){var b=$("wsorbit");if(!b)return;var on=!!autoOrbit,t=on?L("Auto-orbit on","الدوران التلقائي شغال"):L("Auto-orbit off","الدوران التلقائي مقفول");
     b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");b.setAttribute("aria-label",t);b.title=t;}
   function wsEnvMenuPlace(){var menu=$("wsenvmenu"),trigger=$("wsenvtoggle");if(!menu||!trigger||!WSH.envOpen)return;
