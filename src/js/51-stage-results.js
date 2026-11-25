@@ -90,6 +90,7 @@
   // ---------- the check for one plan, every frame until it holds, fails or runs out of time
   function srCheck(w){var pl=w.plan,f=SR.f,now=performance.now();
     if(SR.userAt>w.at&&pl.expect!=="done")return {status:"interrupted",why:"Tarek moved the camera himself."};
+    var lb=window.__hzLab;if(lb&&pl.world&&lb.id===pl.world&&lb.at>=w.at-50)return {status:lb.state==="opened"?"opened_tab":"held_tab"};   // v1.61: this world opens its own page in a new tab
     if(pl.expect==="arrived"){if(pl.world){if(srFilmOn(pl.world))return {status:"arrived",film:"playing"};if(HZORB&&HZORB.id===pl.world&&srSettled())return {status:"arrived"};
         if(!HZORB&&now-w.at>2500)return {status:"interrupted",why:"The camera left before reaching "+pl.label+"."};}
       else if(!HZORB&&srSettled())return {status:"arrived"};return null;}
@@ -115,6 +116,8 @@
   // ---------- the answer Hamza gets: one status, the envelope, and exactly what he may say
   function srAnswer(w,res){var pl=w.plan||{},lab=pl.label||"",st=res.status,say;
     if(st==="arrived")say=pl.world?(res.film?"You may say we are in "+lab+". Its arrival film is playing: let it play, keep your line short.":"You may now say we are in "+lab+"."):"You may say we are back on the whole stage.";
+    else if(st==="opened_tab")say="It opened in its own new tab. Say it opened in a new tab and the stage stays as it is. Do not say we are inside it on the stage.";
+    else if(st==="held_tab")say="The browser needs one press. A button is on the screen for Tarek to press. Say that, and do not say it opened.";
     else if(st==="focused")say="You may now talk about "+lab+"; it is on screen."+(res.card==="visible"?" Its card is open.":res.card?" Its card did not come up: do not say here is the card; explain the role in one line.":"");
     else if(st==="card_visible")say="You may now say here is "+(lab||"the card")+".";
     else if(st==="moved")say="The camera moved. You may describe it in plain words.";
