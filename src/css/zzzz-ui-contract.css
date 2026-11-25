@@ -1,13 +1,15 @@
 /* UI contract v1 (25 Nov 2026, 39): S1 breadcrumb and S3 empty state in the world bar. Locked tokens only. */
 #envhud .eh b{display:flex;align-items:center;gap:4px;min-width:0}
-.uicr-root{min-height:44px;margin:-8px 0;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--hz-dim);font:inherit;cursor:pointer}
+.uicr-root{white-space:nowrap;flex:0 0 auto;min-height:44px;margin:-8px 0;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--hz-dim);font:inherit;cursor:pointer}
 .uicr-root:hover,.uicr-root:focus-visible{color:var(--hz-cyan);outline:none}
 .uicr-sep{color:var(--hz-dim)}
 .uicr-here{color:var(--hz-ice);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #envhud .st.uihide{display:none}
-.uiempty{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 4px;padding:12px 14px;border:1px solid var(--hz-line);border-radius:14px;background:rgba(20,38,50,.6)}
+.uiempty{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:8px 0 4px;padding:12px 14px;border:1px solid var(--hz-line);border-radius:14px;background:rgba(20,38,50,.6)}
 .uiempty[hidden]{display:none}
 .uiempty p{margin:0;font-size:13px;line-height:1.4;color:var(--hz-text)}
 .uiempty-go{flex:0 0 auto;min-height:44px;padding:0 16px;border:1px solid var(--hz-cyan);border-radius:999px;background:rgba(58,111,176,.32);color:var(--hz-text);font-size:13px;font-weight:600;cursor:pointer}
 .uiempty-go:hover,.uiempty-go:focus-visible{background:rgba(58,111,176,.5);outline:none}
-@media (max-width:640px){.uiempty{flex-direction:column;align-items:stretch}}
+@media (max-width:640px){.uiempty{align-items:stretch}}
+#envhud .eh{flex-wrap:wrap;row-gap:2px}
+#envhud .eh .st{white-space:nowrap}
