@@ -1,0 +1,114 @@
+/* ================= SPATIAL UI LAYER (contract v2 Part II, Phase 5; 25 Nov 2026, approved by 39) =================
+   Loads last. Locked tokens restored, depth-slab material, camera-coupled tilt, tactile press, micro-Z chat, tour callout,
+   tethers, keyboard-safe dock. Driven by 60-spatial-ui.js and 59-stage-aware.js. ?flat=1 removes html.sa3d. */
+
+/* Ruling 1: the locked accents. Amber, red and cobalt had all been set to the navy surface, and dim text to ice. */
+:root{--hz-cobalt:#3a6fb0;--hz-amber:#ffb454;--hz-red:#ff7d86;--hz-dim:#9fb3c2;--hz-surface:rgba(20,38,50,.88);
+  --sa-rot:0 0 1 0deg;--sa-lx:50%;--sa-ly:0%;--sa-kb:0px;
+  --sa-sx:0px;--sa-sy:1px;
+  --sa-bevel:inset var(--sa-sx) var(--sa-sy) 0 rgba(238,244,247,.16),inset 0 0 0 1px rgba(180,221,255,.22),inset 0 -10px 18px -12px rgba(0,0,0,.55),0 1px 0 rgba(180,221,255,.06),0 22px 48px -14px rgba(0,0,0,.6),0 0 24px -10px rgba(94,225,255,.22);}
+@media (prefers-reduced-transparency:reduce){:root{--hz-surface:rgba(20,38,50,.97)}}
+
+/* one shared perspective for every slab */
+html.sa3d{perspective:1600px;perspective-origin:50% 45%}
+
+/* depth slabs: panels, cards, sheets, the Hamza widget, station cards, the review queue (media players stay full bleed) */
+html.sa3d body .mw.hq,html.sa3d body #acard,html.sa3d body #hzw,html.sa3d body #envph,html.sa3d body .panel,html.sa3d body #rvq .rvc,
+html.sa3d body #more,html.sa3d body #hqlaunch,html.sa3d body #wsChat{
+  box-shadow:var(--sa-bevel)!important;
+  rotate:var(--sa-rot);transform-style:flat;backface-visibility:hidden;
+  transition:rotate .12s linear,box-shadow .25s ease;
+}
+/* the specular edge follows the scene light: the top highlight slides with --sa-sx / --sa-sy (set by 60-spatial-ui.js) */
+
+/* tactile buttons, pills and chips: lift on hover, press in on click (individual properties, existing transforms untouched) */
+html.sa3d body :is(button,[role=button],[role=tab],.pill,.chip,.hqbtn,.wsbtn):not(:disabled){
+  transition:translate .16s cubic-bezier(.2,.8,.2,1),scale .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s ease,filter .16s ease;
+}
+@media (hover:hover) and (pointer:fine){
+  html.sa3d body :is(button,[role=button],.pill,.chip,.hqbtn,.wsbtn):not(:disabled):hover{
+    translate:0 -1px;scale:1.06;box-shadow:0 8px 18px -8px rgba(0,0,0,.65),0 0 0 1px rgba(94,225,255,.35),0 0 16px -4px rgba(94,225,255,.45);
+  }
+}
+html.sa3d body :is(button,[role=button],[role=tab],.pill,.chip,.hqbtn,.wsbtn):not(:disabled):active{
+  translate:0 1px;scale:.96;box-shadow:inset 0 2px 6px rgba(0,0,0,.55),0 0 0 1px rgba(94,225,255,.4)!important;filter:brightness(1.08);
+}
+@media (pointer:coarse){
+  html.sa3d body :is(#dock,#hzw,#acard,.mw.hq,#envph) :is(button,[role=button],[role=tab]){min-height:44px;min-width:44px}
+}
+.saspark{position:fixed;z-index:120;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#eef4f7 0,#5ee1ff 40%,rgba(94,225,255,0) 70%);animation:saSpark .5s cubic-bezier(.2,.8,.2,1) forwards}
+.saspark.am{background:radial-gradient(circle,#eef4f7 0,#ffb454 40%,rgba(255,180,84,0) 70%)}
+@keyframes saSpark{0%{scale:.4;opacity:1}100%{scale:5;opacity:0}}
+
+/* chat: micro-Z planes. Your bubbles: cobalt at .32, raised. Agent bubbles: the surface, one plane lower. */
+html.sa3d body #hztx .ln.you,html.sa3d body #wsChat .wsme{
+  background:rgba(58,111,176,.32)!important;border:1px solid rgba(180,221,255,.22)!important;border-left-width:1px!important;
+  box-shadow:inset 0 1px 0 rgba(238,244,247,.12),0 10px 20px -10px rgba(0,0,0,.7)!important;translate:0 -1px;
+}
+html.sa3d body #hztx .ln.hamza,html.sa3d body #wsChat .wsd{
+  background:rgba(20,38,50,.88)!important;border:1px solid rgba(180,221,255,.16)!important;
+  box-shadow:inset 0 1px 0 rgba(238,244,247,.06),0 4px 10px -6px rgba(0,0,0,.6)!important;
+}
+html.sa3d body #hztx,html.sa3d body #wsChat .wsfeed{scroll-behavior:smooth;overscroll-behavior:contain}
+
+/* tethers from a 3D owner to its panel */
+#satether{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:39;overflow:visible}
+#satether .sat{fill:none;stroke:url(#satg);stroke-width:1.6;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(94,225,255,.55));stroke-dasharray:2 7;animation:saFlow 1.2s linear infinite}
+#satether .sad{fill:#5ee1ff;filter:drop-shadow(0 0 6px rgba(94,225,255,.9))}
+#satether .sad.e{fill:#b4ddff}
+@keyframes saFlow{to{stroke-dashoffset:-18}}
+html:not(.sa3d) #satether{display:none}
+
+/* tour callout: bold spatial title in a glass slab, flies in on Z, caption under it (WCAG AA on the surface) */
+#hztc{position:fixed;left:50%;bottom:calc(132px + env(safe-area-inset-bottom,0px));z-index:56;width:min(680px,calc(100vw - 32px));translate:-50% 0;pointer-events:none;perspective:900px}
+#hztc .hztc-in{background:rgba(20,38,50,.88);-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2);border-radius:22px;padding:16px 20px 18px;
+  box-shadow:var(--sa-bevel);opacity:0;transform:translateZ(-160px) rotateX(18deg);transform-origin:50% 100%}
+#hztc.show .hztc-in{animation:saCallIn .7s cubic-bezier(.16,1,.3,1) forwards}
+#hztc .hztc-pill{display:inline-block;font:500 12px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.12em;color:#5ee1ff;border:1px solid rgba(94,225,255,.4);border-radius:999px;padding:5px 10px;margin-bottom:10px}
+#hztc .hztc-t{display:block;font:700 clamp(24px,3.2vw,34px)/1.1 Vonca,system-ui,sans-serif;color:#eef4f7;letter-spacing:-.01em;margin-bottom:8px;
+  background:linear-gradient(90deg,#eef4f7 0,#b4ddff 60%,#5ee1ff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#hztc .hztc-s{margin:0;font:400 15px/1.5 Vonca,system-ui,sans-serif;color:#eef4f7}
+#hztc.ar .hztc-t,#hztc.ar .hztc-s{font-family:"GE","Vonca",sans-serif}
+@keyframes saCallIn{0%{opacity:0;transform:translateZ(-160px) rotateX(18deg)}60%{opacity:1}100%{opacity:1;transform:translateZ(0) rotateX(0)}}
+@media (max-width:640px){#hztc{bottom:calc(150px + env(safe-area-inset-bottom,0px))}#hztc .hztc-s{font-size:14px}}
+
+/* on-screen keyboard: the dock, the command input and the Hamza sheet ride above it (S6, gate f) */
+html.sakb body #dock{bottom:calc(var(--sa-kb) + 8px)!important;transition:bottom .18s ease}
+@media (max-width:1024px){
+  html.sakb body #hzw.show{bottom:var(--sa-kb)!important;max-height:calc(100dvh - var(--sa-kb) - max(56px,env(safe-area-inset-top,0px)))!important}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html.sa3d body *{rotate:none!important}
+  #hztc.show .hztc-in{animation:none;opacity:1;transform:none}
+  #satether .sat{animation:none}
+  .saspark{animation-duration:.01s}
+}
+
+/* Ruling 1, zero tolerance: the gold ring on active top buttons (zz-zz-zcinematic.css) becomes cyan; the cinematic card uses the locked surface */
+:root{--cin-ring-gold:#5ee1ff;--cin-ring-gold-soft:rgba(94,225,255,.34);--cin-ring-fill:rgba(94,225,255,.10);--cin-card:rgba(20,38,50,.88)}
+html body #top>button[aria-pressed="true"],html body.wshud.camon #wsA #handsb,html body.wshud #wsA #handsb[aria-pressed="true"],
+html body #wsA .wsp.on,html body.wshud #wsD #hzopen.on,html body #top>#snd.on,html body #top>#roll.on{box-shadow:0 0 0 1px rgba(94,225,255,.34),0 0 14px rgba(94,225,255,.22)!important}
+
+/* S1 on phones: the view switch gets its own centred row under the bar, fullscreen leaves the bar (no use on a phone),
+   and every small top icon keeps a 44 px touch area without growing visually (gate f) */
+@media (max-width:640px){
+  html body .wshardware #uiview{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 100px);left:50%;translate:-50% 0;z-index:47;rotate:none}
+  html body .wshardware #wsxfull{display:none!important}
+}
+@media (pointer:coarse){
+  html body .wshardware>button,html body #wsA>button,html body #wsA .wsp{position:relative}
+  html body .wshardware>button::after,html body #wsA>button::after{content:"";position:absolute;inset:-8px;border-radius:inherit}
+}
+/* the Core pill took the core's orange and yellow hue inline: back to the locked cyan / ice (Ruling 1) */
+html body #wscore{--pc:#5ee1ff!important;--pr:#b4ddff!important}
+
+/* S0 for world transitions (contract v2 3.2): one loader for every world, glass on the locked surface, 2px cyan bar, .45 s fade */
+#hzworld{position:fixed;left:50%;top:38%;translate:-50% -50%;z-index:57;width:min(340px,calc(100vw - 32px));padding:20px 22px 18px;border-radius:22px;text-align:center;pointer-events:none;
+  background:rgba(20,38,50,.88);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:var(--sa-bevel);opacity:0;scale:.96;transition:opacity .45s cubic-bezier(.22,1,.36,1),scale .45s cubic-bezier(.22,1,.36,1)}
+#hzworld.show{opacity:1;scale:1}
+#hzworld b{display:block;font:700 24px/1.1 Vonca,GE,system-ui,sans-serif;color:#eef4f7;margin-bottom:6px}
+#hzworld span{display:block;font:400 13px/1.4 Vonca,GE,system-ui,sans-serif;color:#9fb3c2}
+#hzworld i{display:block;height:2px;margin-top:14px;border-radius:2px;background:rgba(180,221,255,.14);overflow:hidden}
+#hzworld u{display:block;height:100%;width:10%;background:#5ee1ff;box-shadow:0 0 8px rgba(94,225,255,.6)}

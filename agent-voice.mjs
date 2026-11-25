@@ -47,11 +47,11 @@ export function makeAgentVoice({ root, roster, keyFn, base = process.env.CEREBRO
     let body = ""; for await (const c of req) { body += c; if (body.length > 20000) return fail(413, "Too much text."); }
     let j; try { j = JSON.parse(body || "{}"); } catch { return fail(400, "Send JSON: { code, text }."); }
     const code = String(j.code || "").toUpperCase(), text = String(j.text || "").replace(/\s+/g, " ").trim().slice(0, TTS_MAX_CHARS);
-    if (!agents.some((a) => a.code === code)) return fail(400, "No agent with the code " + (code || "(none)") + ".");
+    if (!agents.some((a) => a.code === code) && code !== "HZ") return fail(400, "No agent with the code " + (code || "(none)") + ".");
     if (!text) return fail(400, "Nothing to say.");
     const key = keyFn(); if (!key) return fail(503, "The voice key is not set on this Mac. Run npm run voice-key, then restart the brain.");
     try {
-      const vf = await voices(key), vid = vf.voices[code].voice_id;
+      const vf = await voices(key), vid = vf.voices[code] && vf.voices[code].voice_id; if (!vid) return fail(400, "No voice on file for " + code + ".");
       const hash = createHash("sha256").update([vid, model, text].join("\n")).digest("hex").slice(0, 40), cf = path.join(cacheDir, hash + ".mp3");
       if (existsSync(cf)) { res.writeHead(200, { "Content-Type": "audio/mpeg", "Cache-Control": "no-store", "X-Voice-Cache": "hit" }); return res.end(readFileSync(cf)); }
       const u = readJson(usageFile, {}); const used = u.day === today() ? u.chars || 0 : 0;

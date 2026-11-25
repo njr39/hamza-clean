@@ -65,3 +65,12 @@
 #uipip.min video,#uipip.min .mn{display:none}
 #uipip.min .orb{display:block;position:absolute;inset:0;margin:auto;width:12px;height:12px;border-radius:50%;background:#5ee1ff;box-shadow:0 0 10px rgba(94,225,255,.7);cursor:pointer}
 @media (max-width:640px){#uipip{width:120px;height:90px}}
+
+/* v1.48 Wasla: immersive view, the fallback when the browser has no page full screen (iPhone, blocked iframe). Hides the HUD, keeps the stage and Zone A so the user can leave. */
+html body.wsfs-imm #brand,html body.wsfs-imm #langb,html body.wsfs-imm #wsB,html body.wsfs-imm #wsC,html body.wsfs-imm #wsD,
+html body.wsfs-imm #wsChat,html body.wsfs-imm #wsKs,html body.wsfs-imm #wsKt,html body.wsfs-imm #top{opacity:0!important;pointer-events:none!important;transition:opacity .24s ease}
+@media (prefers-reduced-motion:reduce){html body.wsfs-imm #brand,html body.wsfs-imm #wsB,html body.wsfs-imm #wsC{transition:none}}
+#wsfsexit{display:none}
+html body.wsfs-imm #wsfsexit{display:block;position:fixed;z-index:99999;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);min-height:44px;padding:0 20px;border-radius:22px;
+  background:rgba(20,38,50,.94);color:#eef4f7;border:1px solid rgba(180,221,255,.22);font:500 14px Vonca,GE,sans-serif;backdrop-filter:blur(20px) saturate(145%);cursor:pointer}
+html body.wsfs-imm #wsfsexit:focus-visible{outline:2px solid #5ee1ff;outline-offset:2px}

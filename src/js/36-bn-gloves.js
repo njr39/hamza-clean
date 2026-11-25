@@ -176,7 +176,7 @@
     if(f.xh==null){f.xh=x;f.dxh=0;return x;}
     f.dxh+=al(1.0)*((x-f.xh)/dt-f.dxh);
     // v1.59 (Banna): Hamza's own hands (h.direct) are synthetic, noise-free landmarks: a high cutoff so the drawn fingertip is not left behind the point it was sent to
-    f.xh+=al(fast?14+.4*Math.abs(f.dxh):1.2+.05*Math.abs(f.dxh))*(x-f.xh);return f.xh;}
+    f.xh+=al(fast?14+.4*Math.abs(f.dxh):.9+.05*Math.abs(f.dxh))*(x-f.xh);return f.xh;}   // v2 4.1 (25 Nov 2026): minCutoff 1.2 -> .9, steadier at rest
   function bngSample(S,h,now){
     var lm=h.landmarks,vw=(handVideo&&handVideo.videoWidth)||640,vh=(handVideo&&handVideo.videoHeight)||480,dt=Math.max(.008,Math.min(.1,(now-S.ts)/1000||.033));S.ts=now;
     var sp=[],j;for(j=0;j<21;j++)sp.push(h.direct?{x:(1-lm[j].x)*innerWidth,y:lm[j].y*innerHeight}:gloves.toScreen(lm[j]));
@@ -186,6 +186,10 @@
     if(!S.kz)return;
     var p=[];for(j=0;j<21;j++){var zr=useW?-(wl[j].z-wl[0].z)*S.kz:-(lm[j].z-lm[0].z)*vw*S.kz,F=S.f[j];
       p.push([bngOne(F[0],sp[j].x,dt,h.direct),bngOne(F[1],sp[j].y,dt,h.direct),bngOne(F[2],zr,dt,h.direct)]);}
+    // v2 4.1 (25 Nov 2026): soft dead zone. A joint that moves less than 2% of a palm length eases by (d/dz)^2, so a still hand stays still
+    // and a real move passes through with no step. Hamza's synthetic hands (h.direct) skip it.
+    if(!h.direct&&S.Lp>0){var dz=.02*S.Lp;if(!S.hold)S.hold=[];for(j=0;j<21;j++){var hp=S.hold[j];if(!hp){S.hold[j]=p[j].slice();continue;}
+      var ddx=p[j][0]-hp[0],ddy=p[j][1]-hp[1],ddz=p[j][2]-hp[2],dd=Math.sqrt(ddx*ddx+ddy*ddy+ddz*ddz);if(dd<dz){var ks=(dd/dz)*(dd/dz);p[j]=[hp[0]+ddx*ks,hp[1]+ddy*ks,hp[2]+ddz*ks];}S.hold[j]=p[j].slice();}}
     var Lp=Math.sqrt(Math.pow(p[9][0]-p[0][0],2)+Math.pow(p[9][1]-p[0][1],2)+Math.pow(p[9][2]-p[0][2],2));if(Lp<6)return;
     S.Lp=S.Lp?S.Lp+(Lp-S.Lp)*.2:Lp;
     // rigid bones: each child sits at parent + (filtered direction) * (anatomical length * palm). Fingers hinge at the knuckles and never stretch.
@@ -242,7 +246,7 @@
     if(GEL)GEL.forEach(function(E){E.d.style.display="none";});
     var touch=null,push=[],now=performance.now(),any=false,cam=gloves&&gloves.toScreen;
     B.hands.slice(0,2).forEach(function(S,i){var h=hs&&hs[i],ok=!!(h&&h.landmarks&&h.landmarks.length>=21&&cam),sc=ok?(h.score!=null?h.score:(h.confidence!=null?h.confidence:1)):0;ok=ok&&sc>=.5;
-      if(ok){if(!S.active||now-S.t>350){S.f.forEach(function(F){F.forEach(function(a){a.xh=null;});});S.lm=null;S.kz=0;S.Lp=0;S.ts=now-33;}
+      if(ok){if(!S.active||now-S.t>350){S.f.forEach(function(F){F.forEach(function(a){a.xh=null;});});S.lm=null;S.hold=null;S.kz=0;S.Lp=0;S.ts=now-33;}
         if(h.landmarks!==S.lm){S.lm=h.landmarks;S.handLabel=h.handed;try{bngSample(S,h,now);}catch(e){}}S.active=true;S.t=now;S.on=Math.min(1,S.on+dt/.2);}
       else{S.active=false;S.on=Math.max(0,S.on-dt/.2);}   // confidence lost: fade out over 200 ms, never snap or freeze
       if(S.on<=0||!S.c){S.grp.visible=false;S.tn.c=null;S.contact+=(0-S.contact)*Math.min(1,dt*8);return;}
@@ -268,7 +272,7 @@
   function bnHamzaUpdate(list,dt){
     var B=bngInit();if(!B)return false;var now=performance.now(),vis=false;
     [2,3].forEach(function(si,i){var S=B.hands[si],h=list&&list[i],ok=!!(h&&h.landmarks&&h.landmarks.length>=21);
-      if(ok){if(!S.active||now-S.t>350){S.f.forEach(function(F){F.forEach(function(a){a.xh=null;});});S.lm=null;S.kz=0;S.Lp=0;S.ts=now-33;}
+      if(ok){if(!S.active||now-S.t>350){S.f.forEach(function(F){F.forEach(function(a){a.xh=null;});});S.lm=null;S.hold=null;S.kz=0;S.Lp=0;S.ts=now-33;}
         if(h.landmarks!==S.lm){S.lm=h.landmarks;try{bngSample(S,h,now);}catch(e){}}S.active=true;S.t=now;S.on=Math.min(1,S.on+dt/.25);}
       else{S.active=false;S.on=Math.max(0,S.on-dt/.35);}
       if(S.on<=0||!S.c){S.grp.visible=false;return;}

@@ -261,7 +261,7 @@
       if(m.stale.length)h+=sec(L("GONE QUIET (7 DAYS)","هادي من ٧ أيام"),m.stale,function(x){return '<button type="button" class="hqline btn" data-p="'+hqE(x.id)+'">'+hqPill("Stale")+' '+hqE(x.name)+'</button>';});
       b.innerHTML=h;b.querySelectorAll("[data-p]").forEach(function(x){x.onclick=function(){hqOpen("project",{id:x.getAttribute("data-p"),tab:"Overview"},"tarek");};});
       b.querySelector('[data-a="read"]').onclick=function(){if(HZ.conv){try{HZ.conv.sendUserMessage("Read me my morning brief.");}catch(e){HZ.conv.sendContextualUpdate("Tarek pressed 'read me the morning brief' on the stage. Call morning_brief and read it to him, short.");}}
-        else{toast(L("Calling Hamza for your brief…","بكلّم همزة عشان الموجز…"));HQ.briefAsk=true;hzStart();}};
+        else{try{hzShow(true);hzSubmit(L("Read me my morning brief.","اقرالي الموجز بتاع الصبح."));}catch(e){toast(L("Open Hamza and ask for the morning brief.","افتح همزة واطلب الموجز."));}}};   // ruling 2 (contract v2): the brief opens in text; the microphone starts only on Call
     },function(e){hqFail(b,e);});}
 
   /* ---------- CALENDAR ---------- */
@@ -305,7 +305,8 @@
     b.querySelectorAll("[data-ch]").forEach(function(x){x.onclick=function(){HQ.mediaCh=x.getAttribute("data-ch");o.i=0;rMedia(b,o);};});
     b.querySelectorAll("[data-i]").forEach(function(x){x.onclick=function(){o.i=+x.getAttribute("data-i");o.auto=true;rMedia(b,o);};});
     b.querySelectorAll("[data-g]").forEach(function(x){x.onclick=function(){hqMediaGo(+x.getAttribute("data-g"));};});
-    var fs=b.querySelector("[data-fs]");if(fs)fs.onclick=function(){var s=b.querySelector(".scr");try{(s.requestFullscreen||s.webkitRequestFullscreen).call(s);}catch(e){}};}
+    var fs=b.querySelector("[data-fs]");if(fs)fs.onclick=function(){var s=b.querySelector(".scr"),v=s.querySelector("video");function hqv(){try{if(v&&v.webkitEnterFullscreen)v.webkitEnterFullscreen();else toast(L("Full screen is not available in this browser.","ملء الشاشة مش متاح في المتصفح ده."));}catch(e){}}
+    try{var f=s.requestFullscreen||s.webkitRequestFullscreen;if(f){var r=f.call(s);if(r&&r.catch)r.catch(hqv);}else hqv();}catch(e){hqv();}};}
   function hqMediaGo(d){var w=HQ.st.media;if(!w||!w.open)return;var n=hqMediaList().filter(function(x){return HQ.mediaCh==="all"||x.src===HQ.mediaCh;}).length;if(!n)return;w.opts.i=((w.opts.i||0)+d+n)%n;w.opts.auto=true;rMedia(HQ.el.media.querySelector(".hqb"),w.opts);}
 
   /* ---------- FILE VIEWER ---------- */

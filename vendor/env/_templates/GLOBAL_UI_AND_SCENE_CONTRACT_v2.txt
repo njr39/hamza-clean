@@ -1,0 +1,195 @@
+GLOBAL UI AND SCENE CONTRACT v2
+(HAMZA / CEREBRO)
+Approval & Governance: Approved by 39 on 25 Nov 2026 (Private Preview Only). This
+document supersedes V1, the raw Global UI/UX Standards brief, and
+UI_AND_SCENE_SPEC.md wherever any conflict exists.
+Mandatory Agent Binding & Awareness: This contract is strictly bound into the operational
+instructions of Karsa (routes), Wasla (owns UI), Banna (builds), Bilal (researches), Mizan
+(solves layout), Grandy (audits), and Hamza (stage narration). Every agent must read and
+enforce every ruling in this contract on every task. No agent may approve work on behalf of 39.
+(Note: HAMZA's HQ voice guidance is maintained separately and is not part of this file.)
+
+
+Part I: The Seven Core Rulings
+Ruling 1 — Locked Palette & Measured Contrast
+  ●​ Locked Design Tokens Only:
+       ○​ Surface: #142632 at 0.88 opacity
+       ○​ Hairline / Border: rgba(180, 221, 255, 0.22)
+       ○​ Primary Text: #eef4f7 | Dim / Metadata Text: #9fb3c2
+       ○​ Accent & State Tokens: Cyan #5ee1ff, Ice #b4ddff, Cobalt #3a6fb0, Amber
+            #ffb454, Red #ff7d86
+  ●​ Chat Bubbles: User messages use Cobalt (#3a6fb0) at ~0.32 opacity; agent messages
+     use the locked Surface token.
+  ●​ Agent Status Indicators (Color + Label/Icon Required):
+       ○​ Ready: Ice (#b4ddff) paired with the text label "Ready"
+       ○​ Working: Amber (#ffb454) paired with the text label "Working"
+       ○​ Speaking: Cyan (#5ee1ff) paired with an animated waveform icon
+       ○​ Blocked: Red (#ff7d86) paired with the text label "Blocked"
+  ●​ Strictly Banned Colors: Royal blue, bright green, gold, brown, and purple are prohibited.
+     The automated palette gate enforces zero tolerance.
+  ●​ Measured Rendered Contrast: Contrast must be verified on the actual rendered
+     screen—never assumed from CSS values. Text over 3D scenes or imagery must pass
+     WCAG AA (4.5:1 for body text, 3:1 for large text), utilizing a dark scrim wherever
+     required.
+
+Ruling 2 — Dock & HAMZA Interaction
+  ●​ Text-First Activation: Tapping HAMZA opens the text chat interface while keeping the
+     microphone off. Voice capture begins strictly when the user explicitly presses Call.
+  ●​ Required Dock Controls:
+       ○​ Call Control: Transforms into a live call pill displaying an active timer, Mute toggle,
+           and End button.
+      ○​ Command Input: Typing @ triggers an inline agent directory displaying each
+          agent's avatar, role, and live status.
+      ○​ Workspace Pill: Displays and switches active workspace context.
+ ●​ Synchronized Governance: The dock layout and UI guardian rules must evolve
+    together; neither may be modified in isolation.
+
+Ruling 3 — Spatial Spacing on Core
+ ●​ Tiered Rings & Collision Handling: Organize Core entities using tiered spatial rings with
+    dynamic screen-space label collision detection. Overlapping labels must be smoothly
+    offset or faded based on priority.
+ ●​ Immutable Identifiers: Keep every node ID, tether connection, and camera target
+    unchanged.
+ ●​ No Blanket Scaling: Never apply a blanket 1.6x spacing multiplier.
+ ●​ Multi-Viewport Framing Gate: A single world may be retuned only after verifying framing
+    across 390×844, 820×1180, and 1440×900. Mizan calculates layout geometry; Banna
+    implements it.
+
+Ruling 4 — Postprocessing on the Interactive Stage
+ ●​ Selective Bloom Cap: Strength must remain at 0.30 or less, with a luminance threshold
+    of 0.88 or higher.
+ ●​ No Full-Screen Depth of Field: Full-screen DOF is prohibited to preserve crisp spatial
+    legibility.
+ ●​ Subtle Film Finish: Grain and vignette effects must remain subtle.
+ ●​ Mandatory World Craft: Custom shaders and an eased camera rig are mandatory in
+    every world.
+
+Ruling 5 — Real Agent Roster & Authority
+
+Agent                          Locked Responsibility           Authority Boundary
+
+
+Karsa                          Routes tasks, manages           Cannot approve builds or
+                               orchestration & environment     alter visual tokens
+                               links
+
+Wasla                          Owns UI architecture, spatial   Cannot bypass Grandy's
+                               UX flows & contract             audit or 39's sign-off
+                               compliance
+
+Banna                          Builds shaders, 3D scenes,      Must build strictly to Mizan's
+                               spatial components &            layout & contract specs
+                               gesture code
+
+Bilal                          Researches libraries,           Cannot inject unverified
+                               licenses, benchmarks &          runtime dependencies
+ Agent                           Locked Responsibility            Authority Boundary
+
+
+                                 references
+
+ Mizan                           Solves responsive & spatial      Layout sign-off required prior
+                                 layout math across               to world retuning
+                                 breakpoints
+
+ Grandy                          Audits all deliverables          Blocks non-compliant builds;
+                                 against Acceptance Criteria      generates system receipts
+                                 (a–i)
+
+ 39                              Final Executive Approver         No agent may approve on
+                                                                  behalf of 39
+
+Ruling 6 — Runtime & Library Governance
+  ●​ Locked Three.js Runtime: Remain strictly on three.js r128 with vanilla JavaScript. Never
+     load a second Three.js runtime.
+  ●​ Reference Links Only: Reference projects remain stored as links in
+     vendor/env/_templates/UI_REFERENCES.md. Bulk repository cloning is prohibited.
+  ●​ Four-Gate Dependency Check: A new dependency may be added only after passing all
+     four checks and being logged in vendor/LIBRARIES.txt:
+        1.​ License compatibility verified
+        2.​ Exact version locked and verified
+        3.​ Tested cleanly on three.js r128
+        4.​ Global namespace diff verified (comparing window before and after load; e.g.,
+            preventing incidents like GSAP 3 overwriting global Elastic and freezing stage drag)
+
+Ruling 7 — Typography & Scale
+  ●​ Font Families: Vonca for English, GE for Arabic, and JetBrains Mono for numbers and
+     telemetry. The brand display font is restricted exclusively to the wordmark.
+  ●​ Type Scale: Titles 16px, Metadata 13px, Chat body 14px–15px.
+
+Part II: 3D Spatial Materiality & Component
+Architecture (Mandatory Across All UI)
+Flat 2D CSS overlays pasted on top of the canvas are strictly prohibited. Every widget, panel,
+chat box, card, and button must adhere to the following 3D spatial grammar:
+  ●​ True 3D Depth & Frosted Glass Materiality: All panels, chat boxes, and cards are built
+      as 3D depth slabs featuring the locked surface (#142632 at 0.88), frosted glass diffusion,
+      1px specular ice-cyan rim bevels (rgba(180,221,255,0.22)), subtle environmental light
+      response, and camera-coupled 3D parallax tilt.
+  ●​ Object-Anchored Spawning & Luminous Tethers: Contextual panels and cards must
+     open directly from the 3D agent, world node, or station step they belong to—linked by a
+     flexible spatial tether—rather than detached top-level menus.
+  ●​ Tactile Z-Depth Press Physics: Buttons, pills, and action chips possess physical
+     Z-thickness: hovering lifts them along +Z with a rim glow (1.06x scale on desktop; slow
+     pulse ring on touch), while clicking or pinching depresses them along -Z with an
+     amber/cyan focus spark, audio click, and haptic pulse.
+  ●​ Spatial Chat Boxes & Handoff Slabs: Chat containers render as beveled 3D frosted
+     panels with user bubbles (Cobalt #3a6fb0 at 0.32) and agent bubbles (Surface #142632
+     at 0.88) separated onto micro-Z depth planes. Handoff cards render as elevated 3D slabs
+     with Sender → Receiver, one-sentence summary, and recessed Approve / Details
+     buttons.
+
+Part III: Spatial Screen Specifications (S0 – S6)
+Execution Rule: Screen modules S0 through S6 are built and deployed only after spatial layout
+and contrast rehearsals pass.
+  ●​ S0 — Cinematic Loader & Motion-Graph Explainer Intro: A frosted 3D glass card on
+      the locked surface over a dark radial gradient (never a pure black frame). Displays the
+      emblem, "Initializing <world>...", a 2px progress bar, and synchronized motion-graph
+      explainer titles that introduce the experience like an explainer movie. Fades out smoothly
+      over 0.45s once the first 3D frame and spatial labels have mounted.
+  ●​ S1 — Top Bar: Displays the emblem and spatial breadcrumb pill (e.g., Sphere Core >
+      The Studio > Step 03), a segmented view switcher (Spatial | Flat | Overview), a live
+      telemetry status pill (Live + FPS), and 36px round utility buttons for EN/AR, Audio, and
+      Camera with full 44px touch targets.
+  ●​ S2 — Core Stage & Agent Widgets: Tiered rings with screen-space label collision
+      handling (Ruling 3). Billboarded 3D glass avatar rings are rendered once to texture and
+      redrawn only on state change (zero per-frame canvas work), featuring state-driven rim
+      auras and magnetic hand-proximity ripples.
+  ●​ S3 — Station Interior (UNMADE Ribbon): A curved 3D step carousel built on the
+      existing UNMADE ribbon, anchored by stable step IDs rather than array indices. Each 3D
+      glass card features a dark readability scrim, step pill, 16px title, 13px summary, and a
+      single contextual 3D action chip. Empty states render as a spatial glass card with one
+      clear sentence and "+ Start New Brief".
+  ●​ S4 — Hand Tracking & Spatial Rig: The webcam feed renders inside a glass squircle
+      (22px border radius) that collapses into a 40px status orb. Supports full 42-point tracking
+      (21 landmarks per hand) with One Euro smoothing, 170 ms stabilization, and contextual
+      1-hand/2-hand grab, lift, and 360° rotation anchored to owned 3D objects. Rigged hand
+      meshes are prototyped on an isolated page first without a second Three.js instance.
+  ●​ S5 — Agents & Spatial Chat: Contextual 3D profile header featuring a 56px avatar, role
+      pill, one-line bio, stat strip, and Chat | Tasks | Outputs tabs. Raw JSON, hashes, and file
+      paths are strictly banned from the main chat feed and isolated inside "View System
+      Receipt". Handoff slabs enforce that only the authorized reviewer can approve the exact
+      revision displayed.
+  ●​ S6 — Responsive Safe-Area Dock: Implements Ruling 2 inside device safe areas with
+      44×44px minimum touch targets. Chat input and Send remain unobstructed and
+      reachable when the virtual keyboard is open in both portrait and landscape orientations.
+Part IV: Mandatory Acceptance Gates (Grandy
+Pre-Review Checklist)
+Grandy must audit and verify all nine gates before submitting any build to 39:
+  a.​ Zero Black Frames: No pure black frame on initial load or during world transitions.
+  b.​ 10-Minute Stability: Zero console or page errors after 10 minutes of continuous
+      interaction; dragging, pinching, 360° object manipulation, and agent chat remain
+      responsive.
+  c.​ Zero Label Collisions: No overlapping labels at 390×844, 820×1180, and 1440×900.
+  d.​ Verified WCAG AA Contrast: Measured contrast passes AA standards on all text
+      rendered over 3D scenes and imagery.
+  e.​ Palette & Typography Gates: 100% compliance with locked color tokens and Vonca /
+      GE / JetBrains Mono font rules.
+  f.​ Mobile Safe Areas & Keyboard Clearance: Safe areas respected, 44px targets
+      enforced, and chat/Send reachable with virtual keyboard active in portrait and landscape.
+  g.​ Clean Conversational Feed: Zero raw logs, JSON payloads, or file paths in the main
+      chat feed.
+  h.​ Library Registry Compliance: Every dependency is documented in
+      vendor/LIBRARIES.txt with license, r128 compatibility, and global namespace verification.
+  i.​ Transparent System Receipts: Every receipt explicitly lists what passed, what failed,
+      and what was not tested.
+

@@ -1,0 +1,192 @@
+HAMZA / CEREBRO — Consolidated
+Master Fix & Spatial Rebuild Instructions
+(V2)
+Approved by: 39 | Date: November 25, 2026 | Status: Mandatory Execution Directive
+(Supersedes V1)
+Bound Roster: Karsa (Routes), Wasla (Owns UI), Banna (Builds), Bilal (Researches), Mizan
+(Solves Layout), Grandy (Audits), Hamza (Voice & Stage Tour).
+
+
+Executive Context & Mandate
+This document consolidates all critical system fixes, 42-point spatial gesture integrations, and
+the complete 3D Spatial UI/UX Rebuild across Cerebro and the UNMADE seven-station
+journey. Flat 2D CSS cards and surface patches are rejected. Every agent must inspect the live
+environment state before acting, enforce every ruling in GLOBAL UI AND SCENE CONTRACT
+v2, and verify all deliverables against the acceptance gates before presenting work to 39.
+
+
+Phase 1: Stage Awareness & Synchronized
+Show-and-Tell Tours
+1.1 Live Environment & Stage Awareness (Hamza & Karsa)
+  ●​ Mandatory Pre-Speech Stage Check: Hamza must never speak abstractly or narrate a
+     station that is not currently loaded. Before initiating any explanation, tour, or response,
+     Hamza must query the active stage state to retrieve the exact environment name, active
+     node IDs, assigned owners, and current build/review status.
+  ●​ Dynamic Environment Ingestion: Whenever a new environment or station is loaded or
+     added to the stage, the environment loader must automatically inject its metadata (name,
+     step IDs, node coordinates, owners, and status) into Hamza's active context.
+
+1.2 Synchronized Bilingual Show-and-Tell Tours (Hamza & Banna)
+  ●​ Camera-Locked Narration: Pre-written tour scripts in both Arabic (GE font) and
+     English (Vonca font) must be bound line-by-line to specific node IDs.
+  ●​ Eased Camera Choreography: As each line of the tour triggers, the eased camera rig
+     must smoothly fly to the corresponding node target and hold framing while Hamza
+     speaks.
+  ●​ Tour Content Scope: The tour must clearly explain what UNMADE does, how the
+     seven-station journey operates, and what each station delivers, synchronized with bold
+     3D spatial typography and motion-graph callouts.
+Phase 2: Connectivity & Service Stability
+2.1 Email & Calendar Integration Recovery (Karsa & Banna)
+ ●​ Online Mode & OAuth Verification: Resolve the server errors on Email and login failures
+    on Calendar by verifying that the agent runtime is operating in active online mode and that
+    the Google Workspace OAuth token/link has not dropped.
+ ●​ End-to-End Retest: Execute a live read/write verification test for both Gmail and Google
+    Calendar endpoints and log the pass/fail receipt under View System Receipt.
+
+Phase 3: Visual Fidelity, Shaders & Cinematic
+Motion-Graph Loader
+3.1 World Lighting, PBR Materials & Postprocessing (Banna)
+ ●​ Eliminate Pixelated & Pale Shaders: Retune lighting rigs and PBR materials across
+    every individual world so surfaces exhibit depth, realistic specular response, and rich
+    contrast.
+ ●​ Postprocessing Caps: Enforce selective bloom at ≤ 0.30 strength with a threshold of ≥
+    0.88 to prevent washout and pixelation. Disable full-screen depth of field, and keep grain
+    and vignette subtle.
+
+3.2 Unified Cinematic S0 Loader & Motion-Graph Explainer Intro
+(Wasla & Banna)
+ ●​ Replace Scattered Loading States: Consolidate all scattered loading screens into a
+    single, unified cinematic S0 Loader over a dark radial gradient on the locked surface
+    (#142632 at 0.88 opacity). Never render a pure black frame on startup or world
+    transitions.
+ ●​ Motion-Graph Explainer Movie Sequence: Integrate the emblem, "Initializing <world>..."
+    status, a crisp 2px cyan progress bar, and bold typographic motion-graph titles that
+    introduce the experience like a short explainer movie before smoothly fading out over
+    0.45s once the first 3D frame and spatial labels have mounted.
+
+Phase 4: 42-Point Hand Tracking & Spatial Gesture
+Integration
+4.1 Calming & Stabilizing Existing Gestures (hands.js)
+ ●​ Anti-Jitter & Dead Zone: Tune the One Euro filter and pose/render smoothing alongside
+    a spatial dead zone so the 3D anatomical gloves and particle skin remain rock-steady
+    without micro-jumping.
+ ●​ Preserved Core Rules: Maintain the 42-point MediaPipe engine (21 landmarks per
+    hand), pinch detection at < 0.32 normalized hand size (release hysteresis at 0.48), 170
+      ms stabilization buffer, and 900 ms repeated-action cooldown.
+
+4.2 Implementing Advanced 3D Manipulation Gestures (hands.js &
+src/js/17-hands.js)
+Wire the following advanced spatial manipulation behaviors into the production stage while
+enforcing the One Gesture, One Owner rule:
+
+ Gesture                         Detection & Math                 Spatial Behavior & Visual
+                                 Specification                    Hook
+
+
+ Grab & Lift (1-Hand)            Average normalized distance      Locks activeOwner to the
+                                 from palm center (landmarks      intersected 3D mesh or
+                                 0, 5, 9, 13, 17) to fingertips   spatial panel, suppresses
+                                 (4, 8, 12, 16, 20) < 0.45        background camera orbit,
+                                 (release hysteresis > 0.60),     and maps filtered XYZ
+                                 passed through the 170 ms        centroid deltas directly to
+                                 stabilization buffer.            object world translation.
+                                                                  Triggers amber contact glow
+                                                                  and fingertip tethers in
+                                                                  36-bn-gloves.js.
+
+ 360° Object Rotation            Compute local hand basis         Allows continuous 360°
+ (1-Hand)                        vectors from Wrist (0) to        multi-axis inspection of the
+                                 Middle MCP (9) and Index         grabbed 3D object without
+                                 MCP (5) to Pinky MCP (17),       gimbal lock.
+                                 or map continuous XY
+                                 centroid deltas to incremental
+                                 quaternions.
+
+ Two-Hand 360° Twist &           Both hands actively              Tracks delta angles of the
+ Scale                           pinching/grabbing the same       inter-hand vector (P_right -
+                                 owned object simultaneously.     P_left) across XY, XZ, and
+                                                                  YZ planes for 3-axis 360°
+                                                                  rotation, uses midpoint for
+                                                                  XYZ lift, and maps hand
+                                                                  spread/contract distance to
+                                                                  zoom/assembly radius.
+
+ Tracking Loss Safety            MediaPipe confidence drop        Immediately clears
+                                 during an active grab or         activeOwner, zeroes velocity
+                                 pinch.                           (unless intentional flick/throw
+                                                                  is active), fades the 3D glove
+                                                                  smoothly, and never triggers
+                                                                  an accidental click.
+
+Phase 5: Full 3D Spatial UI/UX Audit & Component
+Rebuild (Item 10)
+5.1 Complete Replacement of 2D Cards with True 3D Spatial
+Components (Wasla, Mizan & Banna)
+Audit and rebuild every widget, panel, chat box, card, and button so they exist as cohesive,
+tactile 3D spatial elements inside the scene:
+
+ UI Component                    3D Spatial Style & Shader         Spatial Behavior &
+                                 Specification                     Interaction Physics
+
+
+ Agent Widgets & Orbital         Billboarded 3D frosted glass      Hover lifts forward on the
+ Nodes (S2)                      rings with specular ice-cyan      Z-axis and scales 1.06x on
+                                 rim bevels                        desktop (slow pulse ring on
+                                 (rgba(180,221,255,0.22)),         touch). Open-hand proximity
+                                 subtle world-light reflections,   produces gentle physical
+                                 and state-driven inner aura       repulsion and cyan contact
+                                 (Ice Ready, Amber Working,        ripples.
+                                 Cyan waveform Speaking,
+                                 Red Blocked).
+
+ Floating Spatial Panels &       True 3D depth slabs with          Object-Bound Spawning:
+ Station Cards (S3)              frosted glass surface             Panels never open from
+                                 (#142632 at 0.88), specular       detached menus; they spawn
+                                 top/edge highlights, dark         directly from their parent 3D
+                                 inner readability scrim           agent, node, or station step
+                                 (WCAG AA ≥ 4.5:1), and            connected by a flexible
+                                 camera-coupled 3D parallax        luminous tether. Can be
+                                 tilt. Station cards sit on a      grabbed, moved, or scrolled
+                                 curved 3D ribbon anchored         in 3D space.
+                                 by stable step IDs.
+
+ Spatial Chat Boxes &            Depth-beveled 3D frosted          Smooth inertial scroll; raw
+ Handoff Cards (S5)              glass container with micro-Z      JSON, hashes, and paths
+                                 layered message bubbles:          are stripped from the main
+                                 user bubbles in Cobalt            feed and housed inside
+                                 (#3a6fb0 at 0.32), agent          "View System Receipt".
+                                 bubbles in Surface (#142632
+                                 at 0.88). Handoff cards
+                                 render as elevated 3D slabs
+                                 with Sender → Receiver,
+                                 summary, and recessed
+                                 action buttons.
+
+ Tactile 3D Buttons, Pills &     Beveled glass pills with          Hover elevates along +Z with
+ Chips                           subtle Z-thickness, hairline      edge glow; click/pinch
+UI Component                   3D Spatial Style & Shader       Spatial Behavior &
+                               Specification                   Interaction Physics
+
+
+                               specular borders, and crisp     depresses along -Z with an
+                               Vonca/GE/JetBrains Mono         amber/cyan focus spark,
+                               typography.                     audio click, and haptic pulse.
+
+5.2 Mobile & Tablet Responsive Layout Overhaul (Mizan & Banna)
+ ●​ Zero Overlaps & Safe Areas: Calculate and verify layouts across 390×844 (mobile
+    portrait), 820×1180 (tablet), and 1440×900 (desktop) before tuning.
+ ●​ Keyboard & Dock Clearance: Ensure the S6 Dock stays strictly inside device safe
+    areas, chat input and Send remain fully reachable when the virtual keyboard opens, and
+    all touch targets meet the 44×44px minimum.
+
+Phase 6: Live Multi-Device Verification & Grandy
+Acceptance Audit
+ 1.​ Isolated Prototypes First: Verify rigged hand meshes and 3D spatial UI shaders on
+     isolated test pages without loading a second Three.js runtime.
+ 2.​ Live Hardware Testing: Conduct physical live tests across iPhone (Safari), iPad, and
+     Desktop browsers covering camera mode, hand tracking stability, Arabic/English tours,
+     and virtual keyboard behavior.
+ 3.​ Grandy Gate Sign-Off: Grandy must audit all nine acceptance criteria (a through i) and
+     generate a transparent receipt detailing what passed, what failed, and what remains
+     untested before 39 grants final approval.
+

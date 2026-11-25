@@ -9,7 +9,7 @@
   --hz-void:#050505;--hz-obsidian:#05090E;--hz-glass:#142632;--hz-glass-deep:#101D27;
   --hz-surface:rgba(20,38,50,.88);--hz-surface2:rgba(20,38,50,.94);--hz-in:rgba(180,221,255,.06);--hz-in2:rgba(180,221,255,.12);
   --hz-line:rgba(180,221,255,.22);--hz-line2:rgba(180,221,255,.14);--hz-blur:blur(20px);
-  --hz-text:#eef4f7;--hz-dim:#b4ddff;--hz-cyan:#5ee1ff;--hz-ice:#b4ddff;--hz-cobalt:#142632;--hz-amber:#142632;--hz-red:#142632;
+  --hz-text:#eef4f7;--hz-dim:#9fb3c2;--hz-cyan:#5ee1ff;--hz-ice:#b4ddff;--hz-cobalt:#3a6fb0;--hz-amber:#ffb454;--hz-red:#ff7d86;
   --hz-shadow:0 18px 50px rgba(0,0,0,.42);--hz-mono:"JetBrains Mono",ui-monospace,monospace;
   /* the older names now point at the same tokens */
   --glass:var(--hz-surface);--glass2:var(--hz-surface);--line:var(--hz-line);--blur:var(--hz-blur);
@@ -1747,11 +1747,11 @@ html body #brand span{text-shadow:none!important}
   --hz-obsidian:#05090E;
   --hz-glass:#142632;
   --hz-glass-deep:#101D27;
-  --hz-cobalt:#142632;
+  --hz-cobalt:#3a6fb0;
   --hz-cyan:#5ee1ff;
   --hz-ice:#b4ddff;
-  --hz-amber:#142632;
-  --hz-red:#142632;
+  --hz-amber:#ffb454;
+  --hz-red:#ff7d86;
 }
 
 /* Amber and red are not palette accents; blocked/question/waiting states use ice or cyan instead. */

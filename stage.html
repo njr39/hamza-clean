@@ -17,6 +17,15 @@
 #hzboot .c{width:min(320px,calc(100vw - 32px));padding:26px 24px 22px;border-radius:24px;background:rgba(20,38,50,.88);border:1px solid rgba(180,221,255,.22);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);text-align:center;color:#eef4f7;font:500 14px/1.4 Vonca,-apple-system,"Segoe UI",sans-serif}
 #hzboot .e{font-weight:600;font-size:13px;letter-spacing:.32em;color:#b4ddff;margin-bottom:14px}
 #hzboot .t{color:#9fb3c2;font-size:13px;min-height:1.4em}
+/* contract v2 S0: motion-graph explainer titles above the card, one line at a time */
+#hzboot .c{width:min(360px,calc(100vw - 32px));box-shadow:inset 0 1px 0 rgba(238,244,247,.16),0 22px 48px -14px rgba(0,0,0,.6),0 0 24px -10px rgba(94,225,255,.22)}
+#hzboot .m{height:44px;margin:0 0 14px;position:relative;overflow:hidden}
+#hzboot .m b{position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(22px,5.4vw,28px)/1.1 Vonca,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em;opacity:0;transform:translateY(16px);background:linear-gradient(90deg,#eef4f7,#b4ddff 60%,#5ee1ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#hzboot .m b{animation:hzbT .8s cubic-bezier(.16,1,.3,1) both}
+#hzboot .m b:nth-child(1){animation-delay:.15s}#hzboot .m b:nth-child(2){animation-delay:.95s}#hzboot .m b:nth-child(3){animation:hzbL .6s cubic-bezier(.16,1,.3,1) 1.75s both}
+@keyframes hzbT{0%{opacity:0;transform:translateY(16px)}25%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
+@keyframes hzbL{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#hzboot .m b{animation:none!important}#hzboot .m b:nth-child(3){opacity:1;transform:none}}
 #hzboot .b{height:2px;margin-top:16px;border-radius:2px;background:rgba(180,221,255,.14);overflow:hidden}
 #hzboot .b i{display:block;height:100%;width:8%;background:#5ee1ff;box-shadow:0 0 8px rgba(94,225,255,.6);transition:width .6s cubic-bezier(.22,1,.36,1)}
 @media (prefers-reduced-motion:reduce){#hzboot,#hzboot .b i{transition:none}}
@@ -24,7 +33,7 @@
 <link rel="stylesheet" href="dist/stage.css">
 </head>
 <body class="wshud">
-<div id="hzboot" role="status" aria-live="polite"><div class="c"><div class="e">HAMZA</div><div class="t" id="hzboott">Initializing Sphere Core…</div><div class="b"><i id="hzbootb"></i></div></div></div>
+<div id="hzboot" role="status" aria-live="polite"><div class="c"><div class="e">HAMZA</div><div class="m" id="hzbootm" aria-hidden="true"><b>One brief goes in.</b><b>The team builds it.</b><b>You approve every step.</b></div><div class="t" id="hzboott">Initializing Sphere Core…</div><div class="b"><i id="hzbootb"></i></div></div></div>
 <main id="stagemain" class="app-viewport" aria-label="Hamza agent stage">
 <canvas id="gl" role="img" aria-label="3D view of the Hamza agent sphere. A text list of every agent and its state follows."></canvas>
 <div class="hud-layer">
@@ -110,15 +119,21 @@
 <script src="vendor/thinking-orbs.js"></script>
 <script src="dist/boot.js"></script>
 <script src="vendor/three-extras.js"></script>
+<script src="vendor/lib/three-r128/environments/RoomEnvironment.js"></script><!-- v3 IBL, 25 Nov 2026: r128's own file, same licence and version (vendor/LIBRARIES.txt) -->
 <script src="hands.js"></script>
 <script src="vendor/crb-gloves.js" defer></script>
 <script src="vendor/omggif.js"></script>
 <script src="dist/stage.js"></script>
+<script src="vendor/sm-audio.js"></script><script src="vendor/sm-audio-wire.js"></script><!-- SM spatial audio, 25 Nov 2026: native Web Audio, no library, shares the stage AudioContext -->
 <script>/* S0 loader: hides after the stage has drawn real frames (camera live + 3 frames), or after 15 s whatever happens; an early script error hands over to boot.js's own fallback */
 (function(){var el=document.getElementById("hzboot"),t=document.getElementById("hzboott"),b=document.getElementById("hzbootb"),t0=Date.now(),done=false;if(!el)return;
   function step(p,txt){if(b)b.style.width=p+"%";if(txt&&t)t.textContent=txt;}
-  function hide(){if(done)return;done=true;step(100);el.classList.add("out");setTimeout(function(){try{el.remove();}catch(_){}},600);}
-  step(35,"Initializing Sphere Core…");window.addEventListener("error",function(){if(Date.now()-t0<15000)hide();});setTimeout(hide,15000);
+  var t1=(window.performance&&performance.timing&&performance.timing.responseStart)||t0;   // the titles run in CSS from the first paint; the loader stays at least 2.6 s from then
+  function hide(){if(done)return;if(Date.now()-t1<2600&&!hide.forced)return void setTimeout(hide,2600-(Date.now()-t1));done=true;step(100);el.classList.add("out");setTimeout(function(){try{el.remove();}catch(_){}},600);}
+  setTimeout(function(){try{el.style.pointerEvents="none";}catch(_){}},2500);   // v1.48 Wasla: the loader never eats a click after 2.5 s
+  var noGL=false;try{var cv=document.createElement("canvas");noGL=!(cv.getContext("webgl")||cv.getContext("experimental-webgl"));}catch(_){noGL=true;}
+  if(noGL)setTimeout(function(){hide.forced=true;hide();},3000);   // no WebGL: the DOM fallback is the stage, do not wait for a camera
+  step(35,"Initializing Sphere Core…");window.addEventListener("error",function(){if(Date.now()-t0<15000){hide.forced=true;hide();}});setTimeout(function(){hide.forced=true;hide();},15000);
   (function wait(){if(done)return;var H=window.__hamza,ok=H&&typeof H.camera==="function"&&H.camera()&&document.getElementById("gl");
     if(!ok){step(Math.min(70,35+(Date.now()-t0)/120),"Building the stage…");return setTimeout(wait,120);}
     step(85,"Placing the team…");var n=0;(function f(){if(++n<4)return requestAnimationFrame(f);hide();})();})();
