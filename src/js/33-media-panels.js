@@ -213,7 +213,8 @@
   function mpYield(){var blocks=[];try{[].forEach.call(document.querySelectorAll(MPYSEL),function(el){if(el.closest(".mp"))return;var cs=getComputedStyle(el);if(cs.display==="none"||cs.visibility==="hidden"||parseFloat(cs.opacity||"1")<.2)return;
         var r=el.getBoundingClientRect();if(r.width>40&&r.height>40)blocks.push({x:r.left,y:r.top,w:r.width,h:r.height});});
       if(document.body.classList.contains("refson")){var rf=document.getElementById("refs"),rr=rf&&rf.getBoundingClientRect();if(rr&&rr.width>40)blocks.push({x:rr.left,y:rr.top,w:rr.width,h:rr.height});}}catch(_){}
-    MPDEF.forEach(function(d){var p=MP[d.id];if(!p||!p.open||p.x==null)return;var me=mpRect(p),hit=blocks.some(function(b){return me.x<b.x+b.w&&b.x<me.x+me.w&&me.y<b.y+b.h&&b.y<me.y+me.h;});
+    var intro=document.body.classList.contains("jyfilm");   // the introduction film hides every media panel (and pauses its video)
+    MPDEF.forEach(function(d){var p=MP[d.id];if(!p||!p.open||p.x==null)return;var me=mpRect(p),hit=intro||blocks.some(function(b){return me.x<b.x+b.w&&b.x<me.x+me.w&&me.y<b.y+b.h&&b.y<me.y+me.h;});
       if(hit===!!p.away)return;p.away=hit;p.el.classList.toggle("away",hit);var v=p.media;
       if(v&&v.pause){if(hit){p.wasPlaying=!v.paused;try{v.pause();}catch(_){}}else if(p.wasPlaying){var r=v.play();if(r&&r.catch)r.catch(function(){});}}});}
   setInterval(function(){try{mpYield();}catch(_){}},350);

@@ -243,3 +243,11 @@ body.jyfilm #jyh{border-bottom-color:transparent;padding-left:0;padding-right:0}
 html.look-glass body.partner #top,html body.partner #top,html.look-glass body.partner #hint,html.look-glass body.partner #live,html.look-glass body.partner #hzw{display:none!important}
 /* v1.29 the open door: the owner's way in, and the way back */
 #jy #jyback{margin-top:4px;min-height:44px;font-size:13px;background:transparent}
+
+/* 26 Nov 2026 (Tarek's order): while the introduction film runs, only the verse, the sphere and the stage toolbar stay.
+   Hidden: the route label with the "Example work" pill and the Owner / Skip bar (#jyh), the chapter label, dots, Pause and progress line (.jyhud),
+   the "tap anywhere for sound" note, and the media panels. Everything comes back by itself when the film ends or is skipped (body.jyfilm goes away).
+   Controls without buttons: Esc skips, Space or P pauses, hold a finger or the mouse on the stage to pause (release plays), double-tap to skip (see 31-journey.js). */
+body.jyfilm #jyh,body.jyfilm #jy .jyhud,body.jyfilm #jy .jysndnote{display:none!important}
+body.jyfilm .mp{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+body.jyfilm #jy{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

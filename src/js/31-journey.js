@@ -15,7 +15,10 @@
   function journey(w,keyInLink){
     JY.on=true;document.body.classList.add("jyon");$("jy").classList.add("show");
     // the stage's own shortcuts (V, W, F, H ...) must not fire behind the journey
-    if(!JY.keys){JY.keys=true;window.addEventListener("keydown",function(e){if(JY.on)e.stopPropagation();},true);}
+    if(!JY.keys){JY.keys=true;window.addEventListener("keydown",function(e){if(!JY.on)return;
+      if(JYF.on&&document.body.classList.contains("jyfilm")){   // the film has no buttons on screen: Esc skips, Space or P pauses
+        if(e.key==="Escape"){e.preventDefault();jySkipFilm();}else if(e.key===" "||e.key==="Spacebar"||e.key==="p"||e.key==="P"){e.preventDefault();if(JYF.pp)JYF.pp.click();}}
+      e.stopPropagation();},true);}
     jyShow("jyload");
     jyLoader(function(){
       if(w.scope==="partner"){JY.route=w.route;return jyPartner();}
@@ -88,7 +91,7 @@
   /* ---------- 3b. partner ---------- */
   function jyPartner(){
     JY.scope="partner";document.body.classList.add("partner");jyShow("jypartner");$("jylabel").textContent=JY_LABEL;
-    $("jyskip").onclick=function(){var at=JYF.ch;jyAsk();JYF.resume=at;jyAskIntro();};$("jyvoice").onclick=jyVoiceToggle;
+    $("jyskip").onclick=jySkipFilm;$("jyvoice").onclick=jyVoiceToggle;
     Promise.all([jyApi("/api/public/route").then(function(r){if(!r.ok)throw new Error("closed");return r.json();}),
                  jyApi("/api/public/roster").then(function(r){return r.ok?r.json():{agents:[]};}).catch(function(){return {agents:[]};})])
     .then(function(a){JY.info=a[0];JY.roster=a[1].agents||[];$("jyroute").textContent=JY.info.open?"HAMZA":String(JY.info.name||JY.route||"").toUpperCase();
@@ -127,7 +130,7 @@
   var JY_RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   function jySnd(){return soundOn&&AC&&AC.state==="running";}
   function jyPad(freqs,vol){   // one slow three-voice pad for the whole film; chapters retune it, the pause silences it
-    if(!jySnd()){return;}var t=AC.currentTime;
+    JYF.padWant=[freqs,vol];if(!jySnd()){return;}var t=AC.currentTime;
     if(!JYF.pad){var g=AC.createGain();g.gain.value=.0001;g.connect(master);JYF.pad={g:g,o:[0,1,2].map(function(i){var o=AC.createOscillator();o.type=i?"sine":"triangle";o.frequency.value=freqs[i]||110;o.connect(g);o.start();return o;})};}
     JYF.pad.o.forEach(function(o,i){if(freqs[i])o.frequency.setTargetAtTime(freqs[i],t,.9);});JYF.pad.g.gain.setTargetAtTime(Math.max(.0001,vol),t,vol>.001?1.1:.35);}
   function jyPadStop(){if(!JYF.pad)return;var p=JYF.pad;JYF.pad=null;try{p.g.gain.setTargetAtTime(.0001,AC.currentTime,.25);setTimeout(function(){p.o.forEach(function(o){try{o.stop();}catch(e){}});try{p.g.disconnect();}catch(e){}},1200);}catch(e){}}
@@ -177,6 +180,25 @@
     jyBeat(c);JYF.el.fill.style.transform="scaleX("+Math.min(1,JYF.t/c.d)+")";
     if(JYF.t>=c.d){if(JYF.ch<JY_FILM.length-1)jyChapter(JYF.ch+1);else{JYF.resume=0;jyAsk();}}
   }
+  /* ---------- 26 Nov 2026: the film's own controls (its buttons are hidden, see zz-journey.css) ----------
+     Esc = skip, Space or P = pause or play. On a touch screen: a single tap only wakes the sound (as before), hold a finger on the stage to pause
+     (let go to play), double-tap to skip. A mouse works the same way. The first tap, press or key also unlocks the sound and starts the music. */
+  function jySkipFilm(){var at=JYF.ch;jyAsk();JYF.resume=at;jyAskIntro();}
+  function jyPadAgain(){if(JYF.on&&jySnd()&&!JYF.pad&&JYF.padWant&&!JYF.paused)jyPad(JYF.padWant[0],JYF.padWant[1]);}
+  function jyWake(){if(!JYF.on)return;try{audioInit();}catch(e){}
+    try{if(AC&&AC.state!=="running"){var r=AC.resume();if(r&&r.then)r.then(jyPadAgain,function(){});setTimeout(jyPadAgain,200);}else jyPadAgain();}catch(e){}
+    try{if(window.CerebroSpaceAudio)window.CerebroSpaceAudio.unlock();}catch(e){}}
+  function jyInputOnce(){if(JY.inp)return;JY.inp=true;
+    ["pointerdown","pointerup","touchend","click","keydown"].forEach(function(ev){window.addEventListener(ev,jyWake,true);});   // iOS unlocks audio on touchend, pointerup or click
+    var ov=$("jy"),hold=0,held=false,paused=false,sx=0,sy=0,lastT=0,lx=0,ly=0,live=function(){return JYF.on&&document.body.classList.contains("jyfilm");};
+    ov.addEventListener("pointerdown",function(e){if(!live())return;held=false;sx=e.clientX;sy=e.clientY;clearTimeout(hold);
+      hold=setTimeout(function(){hold=0;if(!live()||JYF.paused)return;held=true;paused=true;if(JYF.pp)JYF.pp.click();},550);});
+    ov.addEventListener("pointermove",function(e){if(hold&&Math.hypot(e.clientX-sx,e.clientY-sy)>24){clearTimeout(hold);hold=0;}});
+    ov.addEventListener("pointerup",function(e){clearTimeout(hold);hold=0;if(!live())return;
+      if(held){held=false;if(paused&&JYF.paused&&JYF.pp)JYF.pp.click();paused=false;return;}
+      var now=performance.now();if(now-lastT<380&&Math.hypot(e.clientX-lx,e.clientY-ly)<40){lastT=0;jySkipFilm();}else{lastT=now;lx=e.clientX;ly=e.clientY;}});
+    ov.addEventListener("pointercancel",function(){clearTimeout(hold);hold=0;if(held&&paused&&JYF.paused&&JYF.pp)JYF.pp.click();held=false;paused=false;});
+    ov.addEventListener("contextmenu",function(e){if(live())e.preventDefault();});}
   function jyFilmStop(){if(!JYF.on)return;JYF.on=false;cancelAnimationFrame(JYF.raf);jyPadStop();document.body.classList.remove("jyfilm","jystill");jyHome();
     if(GL_OK){Object.keys(nodes).forEach(function(k){var n=nodes[k];if(n.group&&n.jyHome)n.group.position.copy(n.jyHome);});try{hzRelease();hzCamera("overview");}catch(e){}}}
   function jyTour(from){
@@ -187,7 +209,7 @@
     JY_FILM.forEach(function(c,i){var d=jyBtn("","",function(){jyChapter(i);});d.setAttribute("aria-label",(i+1)+". "+c.name);d.title=c.name;dots.append(d);});
     bar.append(fill);var meta=jyEl("div","jymeta");meta.append(name,num);hud.append(meta,dots,pp,bar);b.append(aux,cap,hud);
     if(!jySnd()&&soundOn)b.append(jyEl("small","jysndnote","Tap anywhere for sound. The narration is not recorded yet, so the story runs as captions."));
-    JYF.el={aux:aux,cap:cap,name:name,num:num,dots:dots,fill:fill};JYF.on=true;JYF.paused=false;JYF.last=performance.now();
+    JYF.pp=pp;jyInputOnce();JYF.el={aux:aux,cap:cap,name:name,num:num,dots:dots,fill:fill};JYF.on=true;JYF.paused=false;JYF.last=performance.now();
     jyChapter(Math.max(0,Math.min(JY_FILM.length-1,from||0)));JYF.raf=requestAnimationFrame(jyFrame);
   }
 
