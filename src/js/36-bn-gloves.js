@@ -210,6 +210,11 @@
     // Hamza's pointing loop (26-hamza-control.js) steers on this, not on the input landmark, so the fingertip lands on the target.
     try{var tv8=V[8].clone().applyMatrix4(camera.projectionMatrix),tvm=V[4].clone().add(V[8]).multiplyScalar(.5).applyMatrix4(camera.projectionMatrix);
       S.tip8={x:rect.left+(tv8.x+1)/2*rect.width,y:rect.top+(1-tv8.y)/2*rect.height};S.tipMid={x:rect.left+(tvm.x+1)/2*rect.width,y:rect.top+(1-tvm.y)/2*rect.height};}catch(_){}
+    // S4 rigged hands (36-bn-rig-hands.js): one skinned mesh draws the hand; the primitives and the particle skin stay hidden. ?hands=glove turns it off.
+    var RIGD=false;try{RIGD=typeof rigHandsDraw==="function"&&rigHandsDraw(S,V);}catch(_){RIGD=false;}
+    var hid0=function(m){m.visible=false;};
+    if(RIGD){S.bones.forEach(hid0);S.joints.forEach(hid0);S.tips.forEach(hid0);S.wrist.visible=false;S.palm.visible=false;if(S.sk&&S.sk.pts)S.sk.pts.visible=false;S.rigHid=true;var nrm=S.tmp.set(0,0,1);}
+    else{if(S.rigHid){S.rigHid=false;if(typeof rigHandsHide==="function")rigHandsHide(S);S.joints.forEach(function(m){m.visible=true;});S.tips.forEach(function(m){m.visible=true;});S.wrist.visible=true;S.palm.visible=true;if(S.sk&&S.sk.pts)S.sk.pts.visible=true;}
     BNG_DRAW.forEach(function(d,i){var m=S.bones[i],a=V[d[0]],b=V[d[1]],dir=S.tmp.copy(b).sub(a),len=dir.length();if(len<1e-5){m.visible=false;return;}m.visible=true;
       S.q.setFromUnitVectors(B.Y,dir.multiplyScalar(1/len));m.quaternion.copy(S.q);m.position.copy(a).add(b).multiplyScalar(.5);m.scale.set(L*visualScale,len*1.03,L*visualScale);});
     BNG_JOINTS.forEach(function(d,i){var m=S.joints[i];m.position.copy(V[d[0]]);m.scale.set(d[1]*L*visualScale,d[1]*L*.86*visualScale,d[1]*L*.94*visualScale);});
@@ -222,12 +227,13 @@
     var t=.075*L*visualScale,pos=S.palm.geometry.attributes.position.array;
     var put=function(i,v,o){pos[i*3]=v.x+nrm.x*o;pos[i*3+1]=v.y+nrm.y*o;pos[i*3+2]=v.z+nrm.z*o;};
     put(0,cen,t*1.5);put(9,cen,-t*1.5);for(k=0;k<8;k++){put(1+k,pts[k],t*.8);put(10+k,pts[k],-t*.8);}
-    S.palm.geometry.attributes.position.needsUpdate=true;S.palm.geometry.computeVertexNormals();
+    S.palm.geometry.attributes.position.needsUpdate=true;S.palm.geometry.computeVertexNormals();}
     // pinch focus ring and spark between landmarks 4 and 8
     var mid=V[4].clone().add(V[8]).multiplyScalar(.5),gap=V[4].distanceTo(V[8]);
     S.ring.position.copy(mid);S.ring.scale.setScalar(Math.max(.05*L*visualScale,(gap*.5+.1*L*(1-S.pa))*visualScale));S.ring.material.opacity=S.on*S.pa*(S.pin?1:.55);
     S.spark.position.copy(mid);S.spark.scale.setScalar(.06*L*(1+S.pa)*visualScale);S.spark.material.opacity=S.on*(S.pin?.95:0);
-    var uo=S.on*.93;S.matB.uniforms.uOp.value=uo;S.matT.uniforms.uOp.value=uo;S.matP.uniforms.uOp.value=uo;try{bngSkin(S,V,L*visualScale,nrm,performance.now()/1000,H/(2*Math.tan(camera.fov*Math.PI/360))*Math.min(2,window.devicePixelRatio||1));}catch(_){}
+    try{if(typeof grabTethers==="function"&&BNG)grabTethers(S,V,BNG.hands.indexOf(S));}catch(_){}   // grab: amber tethers from the fingertips to the held agent
+    var uo=S.on*.93;S.matB.uniforms.uOp.value=uo;S.matT.uniforms.uOp.value=uo;S.matP.uniforms.uOp.value=uo;if(!RIGD)try{bngSkin(S,V,L*visualScale,nrm,performance.now()/1000,H/(2*Math.tan(camera.fov*Math.PI/360))*Math.min(2,window.devicePixelRatio||1));}catch(_){}
     var tmn=performance.now()/1000,kk=3/Math.max(.01,L*visualScale);[S.matB,S.matT,S.matP].forEach(function(m){m.uniforms.uTime.value=tmn;m.uniforms.uK.value=kk;});
     S.matB.uniforms.uGlow.value=S.contact*.5;S.matP.uniforms.uGlow.value=S.contact*.85;S.matT.uniforms.uGlow.value=Math.min(1,Math.max(S.contact*.95,S.pa));}
   function bnGloveUpdate(hs,dt){
@@ -237,7 +243,7 @@
     var touch=null,push=[],now=performance.now(),any=false,cam=gloves&&gloves.toScreen;
     B.hands.slice(0,2).forEach(function(S,i){var h=hs&&hs[i],ok=!!(h&&h.landmarks&&h.landmarks.length>=21&&cam),sc=ok?(h.score!=null?h.score:(h.confidence!=null?h.confidence:1)):0;ok=ok&&sc>=.5;
       if(ok){if(!S.active||now-S.t>350){S.f.forEach(function(F){F.forEach(function(a){a.xh=null;});});S.lm=null;S.kz=0;S.Lp=0;S.ts=now-33;}
-        if(h.landmarks!==S.lm){S.lm=h.landmarks;try{bngSample(S,h,now);}catch(e){}}S.active=true;S.t=now;S.on=Math.min(1,S.on+dt/.2);}
+        if(h.landmarks!==S.lm){S.lm=h.landmarks;S.handLabel=h.handed;try{bngSample(S,h,now);}catch(e){}}S.active=true;S.t=now;S.on=Math.min(1,S.on+dt/.2);}
       else{S.active=false;S.on=Math.max(0,S.on-dt/.2);}   // confidence lost: fade out over 200 ms, never snap or freeze
       if(S.on<=0||!S.c){S.grp.visible=false;S.tn.c=null;S.contact+=(0-S.contact)*Math.min(1,dt*8);return;}
       any=true;S.grp.visible=true;
@@ -253,7 +259,7 @@
           if(h.g&&h.g.name==="open"&&Math.hypot(x-S.c[9][0],y-S.c[9][1])<Math.max(120,S.Lp*1.5))push.push(k);});
         var T2=S.tn;if(hit!==T2.c){T2.c=hit;T2.t=0;T2.done=false;}else T2.t+=dt;if(hit&&!touch)touch=hit;
         if(hit&&!T2.done&&T2.t>=.8&&!S.pin){T2.done=true;if(mode==="tour")stopTour();openCard(hit,"focus");gest(L("opened ","فتحت ")+nodes[hit].agent.name);}}
-      S.contact+=((hit?1:0)-S.contact)*Math.min(1,dt*10);
+      S.contact+=((hit||(typeof grabHeld==="function"&&grabHeld(i))?1:0)-S.contact)*Math.min(1,dt*10);
       try{bngDraw(S,dt);}catch(e){S.grp.visible=false;}});
     B.root.visible=any||B.hands[2].grp.visible||B.hands[3].grp.visible;
     return {touch:touch,push:push};}

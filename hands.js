@@ -27,7 +27,13 @@
     else if (n === 0 && thumbOut && lm[4].y > lm[0].y + size * 0.15) name = "thumbs_down";
     else if (n === 0) name = "fist";
     if (name === "open") cursor = palm;
-    return { name: name, pinch: pinchRatio, size: size, cursor: cursor, palm: palm };
+    /* Grab (25 Nov 2026, Advanced Spatial Gestures): the cupped / claw hand that holds an object.
+       curl = mean distance from the palm centre (0,5,9,13,17) to the five tips (4,8,12,16,20), divided by the hand size (0 to 9).
+       The name is NOT changed here, so fist (hold to close) and every older gesture read exactly as before;
+       17-hands.js / 17-grab.js decide whether a curled hand is a grab (entry under 0.45, release over 0.60, 170 ms stable, only on a target). */
+    var pc = { x: 0, y: 0, z: 0 };[0, 5, 9, 13, 17].forEach(function (k) { pc.x += lm[k].x / 5; pc.y += lm[k].y / 5; pc.z += (lm[k].z || 0) / 5; });
+    var curl = 0;[4, 8, 12, 16, 20].forEach(function (k) { curl += d(lm[k], pc) / size / 5; });
+    return { name: name, pinch: pinchRatio, size: size, cursor: cursor, palm: palm, curl: curl, grab: curl < 0.45 };
   }
 
   // Smooths noisy labels: a gesture only counts once it has been seen steadily for `ms` milliseconds (and 2 readings),

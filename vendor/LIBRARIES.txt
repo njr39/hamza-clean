@@ -1,0 +1,18 @@
+VENDORED LIBRARIES AND ASSETS (HAMZA / CEREBRO)
+Rule (GLOBAL UI AND SCENE CONTRACT v1, ruling 6): a dependency is added only after its licence, its version, an r128 test and a global-collision check (window keys before and after load). One line block per entry. No bulk cloning.
+
+three.js r128 (vendor/three.min.js, vendor/lib/three-r128/)
+- Licence: MIT. Version: r128. The only three.js runtime on the stage.
+- Examples used from the same r128 tree (same licence, same version, no new runtime): loaders/GLTFLoader.js, loaders/RGBELoader.js, environments/RoomEnvironment.js.
+- Globals: THREE, plus THREE.GLTFLoader / THREE.RGBELoader / THREE.RoomEnvironment on the THREE namespace only.
+
+GSAP 3 (vendor/lib/gsap.min.js and plugins)
+- Licence: GreenSock standard licence (see vendor/lib/GSAP-README.md).
+- Known collision (25 Nov 2026): GSAP's global "Elastic" ease overwrote the stage's spring system and froze dragging. Guarded in src/js/29-env-scenes.js (envScript keeps and restores window.Elastic).
+
+WebXR generic hand meshes (vendor/lib/webxr-hands/)
+- Source: npm @webxr-input-profiles/assets 1.0.20, dist/profiles/generic-hand/left.glb, right.glb, profile.json. Fetched 25 Nov 2026 with npm pack (one package, not a repository clone).
+- Licence: MIT, Copyright (c) 2019 Amazon (LICENSE.md kept next to the files).
+- Content: one skinned mesh per hand (lambert material, no textures, no extensions), 25 joints with WebXR joint names, flat skeleton under "Armature", about 94 KB per hand.
+- r128: loads with r128's own GLTFLoader (no extension needed). Test page: hands-rig-lab.html.
+- Globals: none (data files only).

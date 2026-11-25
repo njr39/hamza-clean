@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hands Lab · rigged hands</title>
+<!-- S4 step 2 (25 Nov 2026, 39 approved; SPATIAL_BENCHMARK_v3 §3). Isolated page: the stage is not touched.
+     Mesh: @webxr-input-profiles/assets 1.0.20, generic-hand left/right.glb (MIT, (c) 2019 Amazon), vendored in vendor/lib/webxr-hands/.
+     Loader: three.js r128's own GLTFLoader (vendor/lib/three-r128). No second three.js, no new global beyond THREE.GLTFLoader.
+     One skinned mesh per hand = one draw call per hand (the primitive lab used about 84).
+     Bones are driven from MediaPipe WORLD landmarks (metres, One Euro filtered here), not the 2D ones:
+       each bone's orientation = (live finger basis) x (rest offset measured from the GLB's own bind pose),
+       so the thumb twist and the WebXR axis convention come from the model itself, not from guesses.
+     Keys: H swaps left/right meshes if they ever come out inside-out; D toggles the debug joints. -->
+<style>
+  :root{color-scheme:dark}
+  html,body{margin:0;height:100%;background:#05090e;color:#eef4f7;font:500 14px/1.4 Vonca,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #ui{position:fixed;left:16px;top:16px;max-width:min(420px,calc(100vw - 32px));padding:14px 16px;border-radius:18px;background:rgba(20,38,50,.88);border:1px solid rgba(180,221,255,.22);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+  #ui b{display:block;color:#b4ddff;letter-spacing:.18em;font-size:12px;margin-bottom:6px}
+  #st{color:#9fb3c2;font-size:13px}
+  #go{margin-top:10px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #5ee1ff;background:rgba(58,111,176,.32);color:#eef4f7;font:600 13px inherit;cursor:pointer}
+  #fps{position:fixed;right:16px;top:16px;font:500 12px "JetBrains Mono",ui-monospace,monospace;color:#9fb3c2;background:rgba(20,38,50,.88);border:1px solid rgba(180,221,255,.22);border-radius:999px;padding:6px 12px;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui"><b>HANDS LAB · RIGGED</b><div id="st">Loading the hand meshes…</div><button id="go" type="button" disabled>Start camera</button></div>
+<div id="fps">— fps</div>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/lib/three-r128/loaders/GLTFLoader.js"></script>
+<script src="vendor/lib/three-r128/environments/RoomEnvironment.js"></script>
+<script src="hands.js"></script>
+<script>
+(function(){
+  "use strict";
+  var cv=document.getElementById("c"),st=document.getElementById("st"),fpsEl=document.getElementById("fps"),go=document.getElementById("go");
+  var DPR_MAX=Math.min(window.devicePixelRatio||1,2),dpr=DPR_MAX;
+  var renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false,powerPreference:"high-performance"});
+  renderer.setPixelRatio(dpr);renderer.setClearColor(0x05090e,1);
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;renderer.outputEncoding=THREE.sRGBEncoding;
+  var scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(40,1,.1,100);camera.position.set(0,0,6);
+  // v3 lighting: image-based light from r128's own RoomEnvironment (no HDR file), hemisphere fill, key, and one off-axis rim
+  var pmrem=new THREE.PMREMGenerator(renderer),envTex=pmrem.fromScene(new THREE.RoomEnvironment(),.04).texture;scene.environment=envTex;
+  scene.add(new THREE.HemisphereLight(0xb4ddff,0x0a1620,.25));
+  var key=new THREE.DirectionalLight(0xffffff,.6);key.position.set(2,3,4);scene.add(key);
+  var rim=new THREE.DirectionalLight(0x5ee1ff,.6);rim.position.set(-3,1.5,-4);scene.add(rim);
+  function size(){var w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+  size();addEventListener("resize",size);
+
+  // WebXR joint name -> MediaPipe landmark index (-1 = metacarpal base, interpolated from the bind pose)
+  var FING=[["thumb",["metacarpal","phalanx-proximal","phalanx-distal","tip"],[1,2,3,4]],
+            ["index-finger",["metacarpal","phalanx-proximal","phalanx-intermediate","phalanx-distal","tip"],[-1,5,6,7,8]],
+            ["middle-finger",["metacarpal","phalanx-proximal","phalanx-intermediate","phalanx-distal","tip"],[-1,9,10,11,12]],
+            ["ring-finger",["metacarpal","phalanx-proximal","phalanx-intermediate","phalanx-distal","tip"],[-1,13,14,15,16]],
+            ["pinky-finger",["metacarpal","phalanx-proximal","phalanx-intermediate","phalanx-distal","tip"],[-1,17,18,19,20]]];
+  var V=function(){return new THREE.Vector3();},T1=V(),T2=V(),T3=V(),NX=V(),NY=V(),NZ=V(),M=new THREE.Matrix4(),Q=new THREE.Quaternion();
+  // basis: -Z points from this joint toward the next one, +Y follows the hand normal
+  function basis(p,next,prev,n,out){if(next)NZ.subVectors(p,next);else NZ.subVectors(prev,p);NZ.normalize();
+    NY.copy(n).addScaledVector(NZ,-n.dot(NZ));if(NY.lengthSq()<1e-10)NY.set(0,1,0);NY.normalize();NX.crossVectors(NY,NZ).normalize();
+    M.makeBasis(NX,NY,NZ);return out.setFromRotationMatrix(M);}
+  function handNormal(w,idx,pky,out){T1.subVectors(idx,w);T2.subVectors(pky,w);return out.crossVectors(T1,T2).normalize();}
+
+  var mat=new THREE.MeshPhysicalMaterial({color:0x41576a,roughness:.38,metalness:.1,clearcoat:.3,clearcoatRoughness:.4,envMapIntensity:.85,skinning:true});
+  var loader=new THREE.GLTFLoader(),RIG={};
+  function build(side,g){
+    var root=g.scene,bones={},mesh=null;root.traverse(function(o){if(o.isBone||(o.name&&/^(wrist|thumb-|index-|middle-|ring-|pinky-)/.test(o.name)))bones[o.name]=o;if(o.isSkinnedMesh)mesh=o;});
+    if(!mesh)throw new Error(side+" hand has no skinned mesh");
+    mesh.material=mat;mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=false;
+    // joint list in a fixed order with rest data: J[k]={bone,mp,next,prev,t,base,restPos,offset}
+    var J=[],W={bone:bones.wrist,mp:0};J.push(W);
+    FING.forEach(function(f){var prev=W;f[1].forEach(function(nm,i){var j={bone:bones[f[0]+"-"+nm],mp:f[2][i],prev:prev,base:f[0]};if(!j.bone)throw new Error(side+" hand is missing "+f[0]+"-"+nm);prev.next=prev.next||j;J.push(j);prev=j;});});
+    W.next=J.filter(function(j){return j.base==="middle-finger"&&j.mp===9;})[0];
+    J.forEach(function(j){j.rest=j.bone.position.clone();j.restQ=j.bone.quaternion.clone();j.live=V();});
+    function mpRest(mp){for(var k=0;k<J.length;k++)if(J[k].mp===mp)return J[k].rest;}
+    var rn=handNormal(mpRest(0),mpRest(5),mpRest(17),V()),bq=new THREE.Quaternion();
+    J.forEach(function(j){
+      basis(j.rest,j.next&&j.next.rest,j.prev&&j.prev.rest,rn,bq);j.offset=bq.clone().invert().multiply(j.restQ);   // rest offset
+      if(j===W)j.frame=bq.clone();
+    });
+    // metacarpal bases (no MediaPipe landmark): keep their bind offset from the wrist, expressed in the wrist's own frame
+    var wInv=W.frame.clone().invert();J.forEach(function(j){if(j.mp<0)j.metaOff=j.rest.clone().sub(W.rest).applyQuaternion(wInv);});
+    var palmRest=mpRest(0).distanceTo(mpRest(9));
+    var holder=new THREE.Group();holder.add(root);holder.visible=false;scene.add(holder);
+    return {holder:holder,J:J,palmRest:palmRest,k:0,filt:null,mesh:mesh,dbg:null};
+  }
+  function load(side){return new Promise(function(ok,no){loader.load("vendor/lib/webxr-hands/"+side+".glb",function(g){try{ok(RIG[side]=build(side,g));}catch(e){no(e);}},undefined,function(e){no(new Error(side+".glb did not load"));});});}
+
+  // One Euro filter for the world landmarks (hands.js only smooths the 2D ones)
+  function euro(f,x,t){if(f.t==null){f.t=t;f.x=x;f.dx=0;return x;}var dt=Math.max(1e-3,(t-f.t)/1000);f.t=t;var dx=(x-f.x)/dt,aD=1/(1+1/(2*Math.PI*dt));f.dx+=aD*(dx-f.dx);
+    var cut=1.0+0.42*Math.abs(f.dx),a=1/(1+1/(2*Math.PI*cut*dt));f.x+=a*(x-f.x);return f.x;}
+  function freshF(){var f=[];for(var i=0;i<63;i++)f.push({t:null});return f;}
+
+  function toWorld(p,out){var vh=2*Math.tan(camera.fov*Math.PI/360)*camera.position.z,vw=vh*camera.aspect;return out.set((.5-p.x)*vw,(.5-p.y)*vh,0);}
+  var LW=[],LI=[];for(var i=0;i<21;i++){LW.push(V());LI.push(V());}
+  var CW=V(),CI=V(),HN=V(),q=new THREE.Quaternion();
+  function drive(R,d,tNow){
+    var w=d.world,lm=d.landmarks;if(!w||!lm)return false;
+    if(!R.filt)R.filt=freshF();
+    // world (metres, camera frame) -> mirrored like the 2D view: x flips, y up, z toward the viewer
+    for(var i=0;i<21;i++){LW[i].set(-euro(R.filt[i*3],w[i].x,tNow),-euro(R.filt[i*3+1],w[i].y,tNow),-euro(R.filt[i*3+2],w[i].z,tNow));toWorld(lm[i],LI[i]);}
+    // screen scale: compare the spread of both sets in the image plane, so foreshortening cancels out
+    CW.set(0,0,0);CI.set(0,0,0);for(i=0;i<21;i++){CW.add(LW[i]);CI.add(LI[i]);}CW.multiplyScalar(1/21);CI.multiplyScalar(1/21);
+    var sw=0,si=0;for(i=0;i<21;i++){sw+=Math.hypot(LW[i].x-CW.x,LW[i].y-CW.y);si+=Math.hypot(LI[i].x-CI.x,LI[i].y-CI.y);}
+    if(sw<1e-6)return false;var k=si/sw;R.k=R.k?R.k+(k-R.k)*.25:k;
+    var u=R.palmRest/Math.max(1e-4,LW[0].distanceTo(LW[9]));   // keep the mesh's own proportions
+    var J=R.J;
+    J.forEach(function(j){if(j.mp>=0)j.live.copy(LW[j.mp]).multiplyScalar(u);});
+    handNormal(J[0].live,LW[5].clone().multiplyScalar(u),LW[17].clone().multiplyScalar(u),HN);
+    basis(J[0].live,J[0].next.live,null,HN,q);
+    J.forEach(function(j){if(j.mp<0)j.live.copy(j.metaOff).applyQuaternion(q).add(J[0].live);});
+    J.forEach(function(j){basis(j.live,j.next&&j.next.live,j.prev&&j.prev.live,HN,q);j.bone.quaternion.copy(q).multiply(j.offset);j.bone.position.copy(j.live);});
+    var s=R.k/u;R.holder.scale.setScalar(s);R.holder.position.set(CI.x-CW.x*u*s,CI.y-CW.y*u*s,0);R.holder.visible=true;
+    if(R.dbg){R.dbg.visible=true;J.forEach(function(j,ji){R.dbg.children[ji].position.copy(j.live);});}
+    return true;
+  }
+  var swap=false,showDbg=false;
+  function setDbg(){Object.keys(RIG).forEach(function(s){var R=RIG[s];if(showDbg&&!R.dbg){R.dbg=new THREE.Group();var g=new THREE.SphereGeometry(.004,8,6),m=new THREE.MeshBasicMaterial({color:0xffb454});R.J.forEach(function(){R.dbg.add(new THREE.Mesh(g,m));});R.holder.add(R.dbg);}if(R.dbg)R.dbg.visible=showDbg;});}
+  addEventListener("keydown",function(e){if(e.key==="h"||e.key==="H"){swap=!swap;st.textContent=swap?"Left and right swapped (H to undo).":"Left and right as detected.";}if(e.key==="d"||e.key==="D"){showDbg=!showDbg;setDbg();}});
+
+  var hands=[],trk=0,frames=0,t0=performance.now(),slow=0;
+  function loop(){requestAnimationFrame(loop);var tNow=performance.now(),seen={left:false,right:false};
+    for(var i=0;i<hands.length;i++){var d=hands[i],lab=String(d.handed||"").toLowerCase();var side=lab==="left"?"left":lab==="right"?"right":(i?"right":"left");
+      if(swap)side=side==="left"?"right":"left";if(seen[side]||!RIG[side])continue;if(drive(RIG[side],d,tNow))seen[side]=true;}
+    ["left","right"].forEach(function(s){if(RIG[s]&&!seen[s]){RIG[s].holder.visible=false;RIG[s].filt=null;RIG[s].k=0;}});
+    renderer.render(scene,camera);frames++;
+    if(tNow-t0>1000){var f=Math.round(frames*1000/(tNow-t0));
+      // adaptive resolution: under 50 fps for 2 s steps the pixel ratio down (2 -> 1.5 -> 1.25), never below 1
+      if(f<50&&dpr>1){if(++slow>=2){dpr=dpr>1.5?1.5:dpr>1.25?1.25:1;renderer.setPixelRatio(dpr);size();slow=0;}}else slow=0;
+      fpsEl.textContent=f+" fps · track "+trk+" Hz · dpr "+dpr+" · "+renderer.info.render.calls+" draws";frames=0;trk=0;t0=tNow;}}
+  window.__rigLab={RIG:RIG};   // lab only: lets a test read the bones
+  Promise.all([load("left"),load("right")]).then(function(){st.textContent="Rigged hands ready. Video stays on this Mac.";go.disabled=false;loop();})
+    .catch(function(e){st.textContent="The hand meshes did not load: "+e.message;});
+  go.onclick=function(){go.disabled=true;
+    if(!window.CerebroHands||!CerebroHands.startTracker){st.textContent="The hand tracker did not load.";return;}
+    CerebroHands.startTracker({onStatus:function(s){st.textContent=s;},onHands:function(hs){hands=hs||[];trk++;}});};
+  addEventListener("pagehide",function(){try{Object.keys(RIG).forEach(function(s){RIG[s].mesh.geometry.dispose();});mat.dispose();envTex.dispose();pmrem.dispose();renderer.dispose();}catch(_){}});
+})();
+</script>
+</body>
+</html>
