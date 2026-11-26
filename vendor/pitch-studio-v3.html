@@ -5592,8 +5592,9 @@ var key=new THREE.PointLight(0x4cc9f0,2.2,60);
 var rim=new THREE.DirectionalLight(0x4cc9f0,1.8);rim.position.set(-10,8,-6);scene.add(rim);
 scene.add(new THREE.HemisphereLight(0x142632,0x050505,.45));
 /* V3 fixes v2 feature flags (key hz-pitch-v3-cinema-v1, a JSON object; legacy hz-pitch-v3a is never touched). Each changed subsystem reads its flag here: set a flag to false to return that subsystem to baseline V3. */
-var CINEMA=window.__hzCinema={bloom:true,pick:true};
+var CINEMA=window.__hzCinema={bloom:true,pick:true,tat:true};
 try{var cjs=JSON.parse(localStorage.getItem("hz-pitch-v3-cinema-v1")||"null");if(cjs&&typeof cjs==="object")for(var ck in cjs)if(ck in CINEMA)CINEMA[ck]=!!cjs[ck];}catch(_){}
+CINEMA.maskReady=false;CINEMA.tatOptIn=false;   /* no validated hand-only mask exists in this build (see V3-07): in cinema the tattoos stay off until the owner turns them on, because nothing can keep them off the face */
 var composer=null,bloom=null,lens=null;
 if(WANT_COMPOSER)try{
  var wsRT=null;try{if(renderer.capabilities&&renderer.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget){var wsPr=renderer.getPixelRatio();wsRT=new THREE.WebGLMultisampleRenderTarget(Math.round(W()*wsPr),Math.round(H()*wsPr),{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat});wsRT.samples=4;}}catch(_){wsRT=null;}
@@ -6637,10 +6638,12 @@ function tSetUV(h,side,pal){var left=side==="left",ar=pal?3:0,pg=h.palm.geometry
  var gg=h.fm.geometry,gu=gg.attributes.uv,gf=gg.attributes.aFlow;
  for(var f=0;f<5;f++)for(var b=0;b<3;b++)for(var s=0;s<4;s++){i=(f*3+b)*4+s;uv=tUV(1,s&1,(b+(s>>1))/3);gu.setXY(i,uv[0],uv[1]);gf.setX(i,(b+(s>>1))/3);}   /* every phalanx owns one third of the strip: the glyphs stay on their bone */
  [pg,fg,fl,ff,fa,gu,gf].forEach(function(a){a.needsUpdate=true;});h.side=side;h.pal=pal;}
+function tatSafe(){return !!CINEMA.tat&&cinOn();}   /* cinema safety: no estimated forearm, no ghost trails, no orbit disc, opacity capped at .52 */
+function tatOk(){return !tatSafe()||!!CINEMA.maskReady||!!CINEMA.tatOptIn;}
 function tatFrame(dt,t){var ink=INK[TATS.ink][1];
- handT.forEach(function(tr,k){var h=TH[k],on=TATS.on&&tr.visible&&!!tr.d&&mode!=="home"&&mode!=="preview";h.vis+=((on?1:0)-h.vis)*(1-Math.exp(-dt*(on?14:16)));   /* fades out in about 0.2 s when tracking is lost */
+ handT.forEach(function(tr,k){var h=TH[k],on=TATS.on&&tatOk()&&tr.visible&&!!tr.d&&mode!=="home"&&mode!=="preview";h.vis+=((on?1:0)-h.vis)*(1-Math.exp(-dt*(on?14:16)));   /* fades out in about 0.2 s when tracking is lost */
   if(!on&&h.vis<.01){h.g.visible=false;h.init=false;h.hist.length=0;return;}
-  [h.mat,h.omat,h.gmat].forEach(function(m){m.uniforms.uT.value=t;m.uniforms.uColor.value.setHex(ink);m.uniforms.uPh.value=h.ph;m.uniforms.uA.value=h.vis*(TATS.low?1:.94+.06*Math.sin(t*1.7+h.ph*5));});
+  [h.mat,h.omat,h.gmat].forEach(function(m){m.uniforms.uT.value=t;m.uniforms.uColor.value.setHex(ink);m.uniforms.uPh.value=h.ph;m.uniforms.uA.value=h.vis*(TATS.low?1:.94+.06*Math.sin(t*1.7+h.ph*5))*(tatSafe()?.52:1);});
   if(!tr.d){h.g.visible=h.vis>.01;return;}h.g.visible=true;
   var lm=tr.d.landmarks,P=h.P,i;
   for(i=0;i<21;i++){tA.set((.5-lm[i].x)*VW*AX,(.5-lm[i].y)*VH*AY,.012);P[i].copy(tA);}   /* the hand's own landmarks, this frame, no extra smoothing: the ink cannot lag */
@@ -6664,9 +6667,9 @@ function tatFrame(dt,t){var ink=INK[TATS.ink][1];
   /* the orbit layer: a disc on the back of the hand, centred between wrist and knuckles */
   tC2.copy(P[0]).lerp(tK,.5);tU.normalize();tD.subVectors(tK,P[0]).normalize();var R2=P[5].distanceTo(P[17])*.55;
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(cr,i){op.setXYZ(i,tC2.x+tU.x*R2*cr[0]+tD.x*R2*cr[1],tC2.y+tU.y*R2*cr[0]+tD.y*R2*cr[1],.014);});
-  pp.needsUpdate=fp.needsUpdate=gp.needsUpdate=op.needsUpdate=true;h.fore.visible=!pal;h.orb.visible=!pal;
+  pp.needsUpdate=fp.needsUpdate=gp.needsUpdate=op.needsUpdate=true;h.fore.visible=!pal&&!tatSafe();h.orb.visible=!pal&&!tatSafe();
   /* trail: three frames back, drawn dimmer, only while the hand moves fast */
-  h.hist.push([pp.array.slice(),fp.array.slice(),gp.array.slice()]);if(h.hist.length>5)h.hist.shift();var old=h.hist[0],gv=h.spd>.12&&h.hist.length>=4&&!TATS.low;h.gp.visible=h.gf.visible=h.gg.visible=gv;
+  h.hist.push([pp.array.slice(),fp.array.slice(),gp.array.slice()]);if(h.hist.length>5)h.hist.shift();var old=h.hist[0],gv=h.spd>.12&&h.hist.length>=4&&!TATS.low&&!tatSafe();h.gp.visible=h.gf.visible=h.gg.visible=gv;
   if(gv){h.gp.geometry.attributes.position.array.set(old[0]);h.gf.geometry.attributes.position.array.set(old[1]);h.gg.geometry.attributes.position.array.set(old[2]);[h.gp,h.gf,h.gg].forEach(function(m){m.geometry.attributes.position.needsUpdate=true;});h.gf.visible=!pal;h.gmat.uniforms.uAlt.value=(pal?.5:1)*h.spd*.5;}});}
 var TATAPI={S:TATS,INK:INK,GLY:GLY,paint:tPaint,atlas:TATC,orbit:ORBC,dbg:function(k){var h=TH[k],gp=h.fm.geometry.attributes.position;return {vis:+h.vis.toFixed(2),spd:+h.spd.toFixed(2),pal:h.pal,side:h.side,tip:[+gp.getX(1*12+11).toFixed(3),+gp.getY(1*12+11).toFixed(3)],lm8:[+((.5-handT[k].d.landmarks[8].x)*VW*AX).toFixed(3),+((.5-handT[k].d.landmarks[8].y)*VH*AY).toFixed(3)]};},
  setInk:function(i){TATS.ink=((i%INK.length)+INK.length)%INK.length;},setGly:function(i){TATS.gly=((i%GLY.length)+GLY.length)%GLY.length;tPaint();},
@@ -7235,12 +7238,12 @@ function setPMode(m,quiet){var was=cin();PMODE=m==="LEGACY_V3"?"LEGACY_V3":"CINE
  COPT.car=COPT.hud=COPT.bun=0;$("bMode").textContent="Mode: "+(cin()?"Cinema":"Legacy V3");onoff($("bMode"),cin());document.body.classList.toggle("cin",cin());applyPrefs();if(!quiet)tip(cin()?"Cinema: one hero, nothing else on screen.":"Legacy V3: your saved layout is back.");}
 function applyPrefs(){core.OPT.glove=0;core.OPT.fx=PREF.fx?1:0;core.PHYS.mode=PREF.phys==="gravity"?"gravity":"zero";try{core.toggles();}catch(_){}
  core.BUN.on=eff("bun");onoff($("bBun"),eff("bun"));$("bQ").textContent="Quality: "+(PREF.low?"Low":"High");onoff($("bQ"),PREF.low);core.CAR.on=eff("car");onoff($("bCar"),eff("car"));core.HUD.on=eff("hud");onoff($("bHud"),eff("hud"));
- var T=core.TAT;T.S.on=!!PREF.tat;T.S.swap=!!PREF.swap;T.S.low=!!PREF.low;T.setInk(PREF.ink);if(T.S.gly!==PREF.gly)T.setGly(PREF.gly);
- $("bGlove").textContent="Tattoos: "+(PREF.tat?"On":"Off");onoff($("bGlove"),PREF.tat);onoff($("bFx"),PREF.fx);
+ var T=core.TAT,HC=window.__hzCinema,tsafe=!!HC.tat&&cin(),tshow=tsafe?!!(HC.tatOptIn||(HC.maskReady&&PREF.tat)):!!PREF.tat;T.S.on=tsafe?tshow:!!PREF.tat;T.S.swap=!!PREF.swap;T.S.low=!!PREF.low;T.setInk(PREF.ink);if(T.S.gly!==PREF.gly)T.setGly(PREF.gly);
+ $("bGlove").textContent="Tattoos: "+(tshow?"On":"Off");onoff($("bGlove"),tshow);onoff($("bFx"),PREF.fx);
  var ic=T.INK[T.S.ink],hx="#"+("000000"+ic[1].toString(16)).slice(-6);$("inkT").textContent=ic[0];$("inkDot").style.background=hx;$("bGly").textContent=T.GLY[T.S.gly];onoff($("bAuto"),PREF.auto);
  if(!PREF.auto)document.body.classList.remove("chromeoff");
  $("bPhys").textContent="Physics: "+(PREF.phys==="gravity"?"Gravity":"Zero-G");onoff($("bPhys"),PREF.phys==="gravity");onoff($("bSnd"),PREF.snd);}
-$("bGlove").onclick=function(){PREF.tat=PREF.tat?0:1;prefSave();applyPrefs();};
+$("bGlove").onclick=function(){var HC=window.__hzCinema;if(HC.tat&&cin()){HC.tatOptIn=!HC.tatOptIn;applyPrefs();tip(HC.tatOptIn?"Tattoos on. There is no hand mask in this build, so keep your hands away from your face.":"Tattoos off.",5200);return;}PREF.tat=PREF.tat?0:1;prefSave();applyPrefs();};
 $("bInk").onclick=function(){PREF.ink=(PREF.ink+1)%core.TAT.INK.length;prefSave();applyPrefs();};
 $("bGly").onclick=function(){PREF.gly=(PREF.gly+1)%core.TAT.GLY.length;prefSave();applyPrefs();};
 $("bFx").onclick=function(){PREF.fx=PREF.fx?0:1;prefSave();applyPrefs();};
