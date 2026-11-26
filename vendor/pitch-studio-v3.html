@@ -5592,7 +5592,7 @@ var key=new THREE.PointLight(0x4cc9f0,2.2,60);
 var rim=new THREE.DirectionalLight(0x4cc9f0,1.8);rim.position.set(-10,8,-6);scene.add(rim);
 scene.add(new THREE.HemisphereLight(0x142632,0x050505,.45));
 /* V3 fixes v2 feature flags (key hz-pitch-v3-cinema-v1, a JSON object; legacy hz-pitch-v3a is never touched). Each changed subsystem reads its flag here: set a flag to false to return that subsystem to baseline V3. */
-var CINEMA=window.__hzCinema={bloom:true,pick:true,tat:true,glass:true};
+var CINEMA=window.__hzCinema={bloom:true,pick:true,tat:true,glass:true,hero:true};
 try{var cjs=JSON.parse(localStorage.getItem("hz-pitch-v3-cinema-v1")||"null");if(cjs&&typeof cjs==="object")for(var ck in cjs)if(ck in CINEMA)CINEMA[ck]=!!cjs[ck];}catch(_){}
 CINEMA.maskReady=false;CINEMA.tatOptIn=false;   /* no validated hand-only mask exists in this build (see V3-07): in cinema the tattoos stay off until the owner turns them on, because nothing can keep them off the face */
 var composer=null,bloom=null,lens=null;
@@ -6867,10 +6867,13 @@ function frame(now){frameId=requestAnimationFrame(frame);if(document.hidden){las
  if(mode==="studio")studioFrame(now,dt,t);
  else{coreFrame(t,dt,mode==="home");if(isCore()){if(mode==="core")coreInput(now);else coreInputPtr();coreHUD();}simulate(dt);drawNodes(dt);}
  driveGloves(now);drawCursors();handFXFrame(dt,t);tatFrame(dt,t);if(camTex&&!camPlane.visible&&OPT.cam&&mode!=="home")backdrop();if(mode==="studio"){sky.material.uniforms.uTime.value=t;if(lens)lens.uniforms.uTime.value=t%100;liveT+=dt;}
- towersFrame(dt,t);carFrame(dt,t);gifTick(performance.now());hudFrame2(dt,t,performance.now());bunFrame(dt,t,performance.now());
+ towersFrame(dt,t);carFrame(dt,t);gifTick(performance.now());hudFrame2(dt,t,performance.now());bunFrame(dt,t,performance.now());netMask();
  if(composer)composer.render();else renderer.render(scene,camera);
  if(HOOK.after)try{HOOK.after(now,dt,t);}catch(_e){console.warn(_e);}
  frames++;if(now-f0>1000){var f=frames*1000/(now-f0);if(f<45&&DPR>1){if(++slow>=2){DPR=DPR>1.5?1.5:DPR>1.25?1.25:1;renderer.setPixelRatio(DPR);size();slow=0;}}else slow=0;frames=0;f0=now;}}
+/* V3 fixes v2 (V3-02): in cinema the Core is the one hero. The agent network (the six pitch nodes, the 20 agents, the four world globes and every tether) stays hidden until the Core is opened. */
+function netMask(){var hide=!!CINEMA.hero&&cinOn()&&mode==="core"&&!WORLD&&S.spread<.5&&S.spreadA<.12;
+ if(netMask.h===hide)return;netMask.h=hide;nodes.forEach(function(n){n.g.visible=!hide;});wires.visible=!hide;sxAgents.forEach(function(a){a.g.visible=!hide;});sxGlobes.forEach(function(gl){gl.g.visible=!hide;});}
 function coreInputPtr(){var downs=tracks().filter(function(t){return t.down;});if(downs.length>=2||pair)coreInput(performance.now());}
 /* ---------- the stage's agents and worlds, added to Pitch Studio (Tarek, 25 Nov 2026: "copy all the env and nodes into the new one") ----------
    Agents: the stage roster (contracts/, codes and hues from src/js/00-core.js ACOL) sit on an outer Fibonacci shell around the Core, next to the
