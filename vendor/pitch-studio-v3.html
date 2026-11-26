@@ -5592,7 +5592,7 @@ var key=new THREE.PointLight(0x4cc9f0,2.2,60);
 var rim=new THREE.DirectionalLight(0x4cc9f0,1.8);rim.position.set(-10,8,-6);scene.add(rim);
 scene.add(new THREE.HemisphereLight(0x142632,0x050505,.45));
 /* V3 fixes v2 feature flags (key hz-pitch-v3-cinema-v1, a JSON object; legacy hz-pitch-v3a is never touched). Each changed subsystem reads its flag here: set a flag to false to return that subsystem to baseline V3. */
-var CINEMA=window.__hzCinema={bloom:true,pick:true,tat:true,glass:true,hero:true,truth:true,media:true,safe:true};
+var CINEMA=window.__hzCinema={bloom:true,pick:true,tat:true,glass:true,hero:true,truth:true,media:true,safe:true,cam:true};
 try{var cjs=JSON.parse(localStorage.getItem("hz-pitch-v3-cinema-v1")||"null");if(cjs&&typeof cjs==="object")for(var ck in cjs)if(ck in CINEMA)CINEMA[ck]=!!cjs[ck];}catch(_){}
 CINEMA.maskReady=false;CINEMA.tatOptIn=false;   /* no validated hand-only mask exists in this build (see V3-07): in cinema the tattoos stay off until the owner turns them on, because nothing can keep them off the face */
 var composer=null,bloom=null,lens=null;
@@ -7215,7 +7215,7 @@ $("bTow").onclick=function(){setTowers(!(TW&&TW.on));};
 var lens=core.lens,lookI=0;
 try{var sl=+localStorage.getItem("hz-pitch-look");if(sl>=0&&sl<LOOKS.length)lookI=sl;}catch(_){}
 function setLook(i){lookI=(i+LOOKS.length)%LOOKS.length;var L=LOOKS[lookI],g=L[1],on=L[0]!=="Off";
- if(lens){var u=lens.uniforms;u.uWarm.value=g.warm;u.uCon.value=g.con;u.uSat.value=g.sat;u.uGrain.value=g.grain;u.uVig.value=g.vig;u.uSplit.value=g.split;u.uCurve.value=g.curve;}
+ if(lens){var u=lens.uniforms;u.uWarm.value=g.warm;u.uCon.value=g.con;u.uSat.value=g.sat;u.uGrain.value=g.grain;u.uVig.value=(window.__hzCinema.cam&&cin())?0:g.vig;   /* V3-13: no vignette over the presenter in cinema (the camera grade stays on the camera plane) */u.uSplit.value=g.split;u.uCurve.value=g.curve;}
  var b=$("bGrade");b.textContent="Grade · "+L[0];b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));try{localStorage.setItem("hz-pitch-look",String(lookI));}catch(_){}}
 $("bGrade").onclick=function(){if(!lens){say("Grade needs the post-processing pass, which did not start on this device.");return;}setLook(lookI+1);};
 /* ---------- camera film look and dimmer: the camera picture only (the maths is in the camera plane's material) ---------- */
@@ -7249,7 +7249,7 @@ function eff(k){return cin()?!!COPT[k]:!!PREF[k];}
 function setPMode(m,quiet){var was=cin();PMODE=m==="LEGACY_V3"?"LEGACY_V3":"CINEMATIC_HERO";window.__hzCinema.presentationMode=PMODE;
  try{var o=JSON.parse(localStorage.getItem("hz-pitch-v3-cinema-v1")||"null")||{};o.presentationMode=PMODE;localStorage.setItem("hz-pitch-v3-cinema-v1",JSON.stringify(o));}catch(_){}
  if(was&&!cin())setTowers(towLegacy);if(!was&&cin()){towLegacy=TW?TW.on:true;setTowers(false);}
- COPT.car=COPT.hud=COPT.bun=0;$("bMode").textContent="Mode: "+(cin()?"Cinema":"Legacy V3");onoff($("bMode"),cin());document.body.classList.toggle("cin",cin());applyPrefs();if(!quiet)tip(cin()?"Cinema: one hero, nothing else on screen.":"Legacy V3: your saved layout is back.");}
+ COPT.car=COPT.hud=COPT.bun=0;$("bMode").textContent="Mode: "+(cin()?"Cinema":"Legacy V3");onoff($("bMode"),cin());document.body.classList.toggle("cin",cin());applyPrefs();setLook(lookI);if(!quiet)tip(cin()?"Cinema: one hero, nothing else on screen.":"Legacy V3: your saved layout is back.");}
 function applyPrefs(){core.OPT.glove=0;core.OPT.fx=PREF.fx?1:0;core.PHYS.mode=PREF.phys==="gravity"?"gravity":"zero";try{core.toggles();}catch(_){}
  core.BUN.on=eff("bun");onoff($("bBun"),eff("bun"));$("bQ").textContent="Quality: "+(PREF.low?"Low":"High");onoff($("bQ"),PREF.low);core.CAR.on=eff("car");onoff($("bCar"),eff("car"));core.HUD.on=eff("hud");onoff($("bHud"),eff("hud"));
  var T=core.TAT,HC=window.__hzCinema,tsafe=!!HC.tat&&cin(),tshow=tsafe?!!(HC.tatOptIn||(HC.maskReady&&PREF.tat)):!!PREF.tat;T.S.on=tsafe?tshow:!!PREF.tat;T.S.swap=!!PREF.swap;T.S.low=!!PREF.low;T.setInk(PREF.ink);if(T.S.gly!==PREF.gly)T.setGly(PREF.gly);
@@ -7487,17 +7487,17 @@ $("svX").onclick=function(){$("saver").style.display="none";};
 $("bRec").onclick=function(){if(REC.on)recStop();else recStart();};
 
 /* ---------- one hook after every rendered frame ---------- */
-core.hook.after=function(now){RF.n++;if(now-RF.t0>=1000){RF.fps=RF.t0?Math.round(RF.n*1000/(now-RF.t0)):0;RF.n=0;RF.t0=now;}if(core.isCore())handTaps(now);placeSel();CAPS.frame(now);CAPV.frame(now);if(REC.on)recFrame(now);};
+core.hook.after=function(now){if(RF.last){RF.dts.push(now-RF.last);if(RF.dts.length>300)RF.dts.shift();}RF.last=now;RF.n++;if(now-RF.t0>=1000){RF.fps=RF.t0?Math.round(RF.n*1000/(now-RF.t0)):0;RF.n=0;RF.t0=now;if(RF.dts.length>20){var sd=RF.dts.slice().sort(function(a,b){return a-b;});RF.p95=Math.round(sd[Math.floor(sd.length*.95)]);}}if(core.isCore())handTaps(now);placeSel();CAPS.frame(now);CAPV.frame(now);if(REC.on)recFrame(now);};
 /* V3 gestures that the Core reports */
 core.hook.tap=function(x,y){var s=core.pickAny(x,y,1.2);if(!s)return;select(s);if(s.type==="screen")light(s.key);else if(s.type==="node")light(s.name.toLowerCase());tick(340,.07,x,y);};   // air-tap: a poke toward the camera
 core.hook.swipe=function(dir){if(card.style.display==="flex"&&sel){cycle(dir);}else cycle(dir);tick(220,.12);};                                                              // open-hand swipe: next or previous asset
 core.hook.bloom=function(x,y){var s=core.pickAny(x,y,1.2);if(s&&s.type!=="core"){select(s);tick(260,.1);}};                                                                // a hand opening over a node or a screen opens its card
 core.hook.lock=function(kind,x,y){if(PREF.snd)window.__hzSnd("tick",kind==="grasp"?80:110,x,y);};   // Phase E: a tactile micro-tick at the hand
 var tele=$("tele");tele.onclick=function(){var o=!tele.classList.contains("open");tele.classList.toggle("open",o);tele.setAttribute("aria-expanded",String(o));};
-var DBG=/[?&]debug\b/.test(location.search),RF={n:0,t0:0,fps:0};   /* RF: measured render frames a second, shown only in the ?debug telemetry */
+var DBG=/[?&]debug\b/.test(location.search),RF={n:0,t0:0,fps:0,last:0,dts:[],p95:0};   /* RF: measured render frames a second, shown only in the ?debug telemetry */
 setInterval(function(){var on=core.mode==="core"&&(DBG||!cin());tele.style.display=on?"flex":"none";if(!on)return;var t=core.tel(),h=t.hands;tele.classList.toggle("live",h.length>0);
  $("teleA").textContent=t.fps+" inference fps · "+(h.length?"handedness "+t.conf+"%":"no hand");
- $("teleB").textContent="Recent hand presence "+t.lock+"% · handedness score "+t.conf+"% · render "+RF.fps+" fps";
+ $("teleB").textContent="Recent hand presence "+t.lock+"% · handedness score "+t.conf+"% · render "+RF.fps+" fps · p95 frame "+RF.p95+" ms";
  $("teleC").textContent="Gesture "+(h.length?h.map(function(x){return x.state;}).join(" / "):"NONE");
  $("teleD").textContent="Target "+(h.map(function(x){return x.target;}).filter(Boolean).join(" / ")||"none");},250);
 
