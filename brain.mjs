@@ -417,12 +417,14 @@ function staticResponse(url) {
   return { status: 200, headers: { "Content-Type": type, "Cache-Control": "no-cache", "Accept-Ranges": "bytes" }, file: real };
 }
 function handle(req, res) {
+  { const u = (req.url || "").split("?")[0];
+    // Hamza HQ (ElevenLabs) calls these server to server with its own key (X-Hamza-Key, checked in the handler); they are not part of the stage.
+    // 26 Nov 2026 fix: this runs BEFORE the partner gate. With the guest door open, a cookie-less online request counts as a "guest" partner,
+    // so every Hamza tool call (stage_state, give_task, status...) was refused with 403 "Not available on a partner session".
+    if (u.startsWith("/hamza/")) return HAMZA ? HAMZA.handler(req, res, u.slice(7).replace(/[^a-z_]/g, "")) : (res.writeHead(503), res.end()); }
   const PARTNER = partnerOf(req);
   // ONE check for everything a partner session touches: if it is not on the allowlist it is refused here, before any route runs.
   if (PARTNER && !partnerMay(req.method, (req.url || "/").split("?")[0])) { res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }); return res.end("Not available on a partner session"); }
-  { const u = (req.url || "").split("?")[0];
-    // Hamza HQ (ElevenLabs) calls these with its own key; they are not part of the stage.
-    if (u.startsWith("/hamza/")) return HAMZA ? HAMZA.handler(req, res, u.slice(7).replace(/[^a-z_]/g, "")) : (res.writeHead(503), res.end()); }
   const url = (req.url || "/").split("?")[0];
   if (req.cerebroOnline) {
     res.setHeader("Content-Security-Policy", `frame-ancestors ${FRAME_ANCESTORS}`);

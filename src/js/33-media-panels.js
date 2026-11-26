@@ -136,7 +136,9 @@
       v.onplay=v.onpause=v.onvolumechange=function(){mpSync(p);};v.onerror=function(){mpSync(p);if(n>1)setTimeout(function(){if(MP[p.id]&&MP[p.id].media===v&&v.error)mpGo(p,p.i+1);},1500);};
       if(it.kind==="audio"){var ph=document.createElement("div");ph.className="ph";ph.textContent="AUDIO";box.append(ph);}
       v.addEventListener("loadedmetadata",function(){mpFitAR(p,v.videoWidth,v.videoHeight);});
-      box.append(v);p.media=v;mt.disabled=false;var pr=v.play();if(pr&&pr.catch)pr.catch(function(){if(!v.muted){v.muted=true;var p2=v.play();if(p2&&p2.catch)p2.catch(function(){});}mpSync(p);});}
+      box.append(v);p.media=v;mt.disabled=false;var pr=v.play();if(pr&&pr.catch)pr.catch(function(){if(!v.muted){v.muted=true;var p2=v.play();if(p2&&p2.catch)p2.catch(function(){});}mpSync(p);});
+      (function(vv,tries){var chk=function(){if(!vv.isConnected||p.media!==vv||!p.open||p.hold||vv.ended)return;if(!vv.paused&&vv.readyState>=2)return;if(tries++>=2)return;   // 26 Nov: not playing after 3 s, reload once and play muted
+        try{if(vv.readyState<2){var t=vv.currentTime;vv.load();if(t)vv.currentTime=t;}}catch(_){}vv.muted=true;var r3=vv.play();if(r3&&r3.catch)r3.catch(function(){});mpSync(p);setTimeout(chk,3000);};setTimeout(chk,3000);})(v,0);}
     else{var im=document.createElement("img");im.alt=it.name||"";im.decoding="async";im.onload=function(){mpFitAR(p,im.naturalWidth,im.naturalHeight);};im.src=mpUrl(it.url);box.append(im);mt.disabled=true;pp.disabled=true;}
     mpSync(p);}
   function mpSync(p){var v=p.media,pp=p.el.querySelector(".pp"),mt=p.el.querySelector(".mt"),playing=!!(v&&!v.paused&&!v.ended);

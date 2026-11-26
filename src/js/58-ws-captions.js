@@ -134,7 +134,23 @@
   function wscapWords(t){return String(t||"").replace(/\s+/g," ").trim().split(" ").filter(Boolean);}
   function wscapAr(t){return (t.match(/[\u0600-\u06ff]/g)||[]).length>(t.match(/[A-Za-z]/g)||[]).length;}
   function wscapStopHamza(clear){clearInterval(WSCAP.tm);WSCAP.tm=0;WSCAP.q=[];WSCAP.n=0;if(clear&&WSCAP.eng&&WSCAP.eng.state.whoKey==="hamza")WSCAP.eng.clear("hamza");}
-  function wscapHamza(text){var w=wscapWords(text);if(!w.length)return;var e=wscapEng(),inCall=HZ.state!=="off";
+  /* 26 Nov 2026 fix: captions locked to Hamza's voice. The voice client reports, as each audio chunk starts playing, the start time of every
+     character in it. Each word is shown at the moment its first letter is heard, so the caption can never run ahead or lag. Once a call has
+     sent timing, the old estimate (about 3 words a second) is switched off for that call. A cut-off reply stops at the last word heard. */
+  var WSAL={call:-1,words:[],cur:"",curAt:0,timers:[],last:0};
+  function wscapAlignStop(){WSAL.timers.forEach(clearTimeout);WSAL.timers=[];}
+  function wscapAlign(ev){if(!WSCAP.on)return;var a=ev&&ev.alignment,ch=a&&(a.chars||a.characters),st=a&&(a.char_start_times_ms||a.character_start_times_ms);if(!ch||!st||!ch.length)return;
+   var e=wscapEng(),now=performance.now();WSCAP.alignCall=HZ.run;clearInterval(WSCAP.tm);WSCAP.tm=0;WSCAP.q=[];
+   if(now-WSAL.last>1200||WSAL.call!==HZ.run){wscapAlignStop();WSAL.words=[];WSAL.cur="";e.reset("hamza");WSAL.call=HZ.run;}
+   var show=function(w,ms){WSAL.timers.push(setTimeout(function(){if(!WSCAP.on||HZ.state==="off")return;WSAL.words.push(w);e.say("hamza",WSAL.words.slice());},Math.max(0,ms)));};
+   for(var i=0;i<ch.length;i++){var c=ch[i],t=st[i]||0;
+    if(/\s/.test(c)){if(WSAL.cur){show(WSAL.cur,WSAL.curAt-(performance.now()-now));WSAL.cur="";}}
+    else{if(!WSAL.cur)WSAL.curAt=t;WSAL.cur+=c;}}
+   var lastT=st[st.length-1]||0;WSAL.last=now+lastT;
+   if(WSAL.cur){var w0=WSAL.cur,at=WSAL.curAt;WSAL.timers.push(setTimeout(function(){if(WSAL.cur===w0){WSAL.cur="";show(w0,0);}},Math.max(0,lastT+250)));WSAL.curAt=at-lastT;}}   // a word split across two chunks waits for the rest
+  var wsalQuiet=0;setInterval(function(){if(HZ.state==="speaking"){wsalQuiet=0;return;}if(!wsalQuiet)wsalQuiet=performance.now();if(WSAL.timers.length&&performance.now()-wsalQuiet>300)wscapAlignStop();},100);   // interrupted (voice stopped for 300 ms): drop the words not yet heard
+  function wscapHamza(text){if(WSCAP.alignCall===HZ.run&&HZ.state!=="off")return;   // this call sends exact timing: the estimate stays off
+   var w=wscapWords(text);if(!w.length)return;var e=wscapEng(),inCall=HZ.state!=="off";
    if(!WSCAP.tm){WSCAP.q=[];WSCAP.n=0;e.reset("hamza");WSCAP.started=performance.now();WSCAP.spoke=0;}
    WSCAP.q=WSCAP.q.concat(w);var rate=inCall?(wscapAr(text)?2.5:2.95):6;
    var step=function(){if(inCall){if(HZ.state==="speaking")WSCAP.spoke=performance.now();

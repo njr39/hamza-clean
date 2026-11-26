@@ -83,10 +83,17 @@
       v.preload="auto";v.src=mwUrl(it.web||it.url);if(it.poster)v.poster=mwUrl(it.poster);
       v.onplay=function(){if(tarek)w.el.classList.remove("audio-blocked");};v.onerror=function(){if(tarek)w.el.classList.add("audio-blocked");};
       v.onended=function(){if(n>1&&!w.paused&&!w.hover&&MW[id].i===i)mwGo(id,i+1);};
-      cur.append(v);var pp=v.play();if(pp&&pp.catch)pp.catch(function(){if(tarek)w.el.classList.add("audio-blocked");});}
+      cur.append(v);var pp=v.play();if(pp&&pp.catch)pp.catch(function(){if(tarek)w.el.classList.add("audio-blocked");mwMutedPlay(v);});   // 26 Nov: a refused audible start plays muted at once; sound comes back on the next tap (mwAudioResume)
+      mwWatch(v,id,i);}
     Array.prototype.forEach.call(el.querySelectorAll(".seg i"),function(s,k){s.classList.toggle("done",k<i);var u=s.querySelector("u");u.style.transition="none";u.style.width=k<i?"100%":"0";});
     if(user){w.paused=true;clearTimeout(w.rt);w.rt=setTimeout(function(){w.paused=false;mwSched(id);},12000);userInput();}
     mwSched(id);}
+  /* 26 Nov 2026 fix: a panel never stays frozen. Refused sound: play muted. Still not playing after 3 s (slow link, a stalled load): reload once, muted. */
+  function mwMutedPlay(v){try{v.muted=true;v.defaultMuted=true;v.setAttribute("muted","");var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(_){}}
+  function mwWatch(v,id,i){var tries=0;var chk=function(){var w=MW[id];if(!v.isConnected||!w||w.hidden||w.min||MW[id].i!==i||w.paused)return;
+      if(!v.paused&&v.readyState>=2)return;if(tries++>=2){w.el.classList.add("audio-blocked");return;}
+      try{if(v.readyState<2){var t=v.currentTime;v.load();if(t)v.currentTime=t;}}catch(_){}mwMutedPlay(v);setTimeout(chk,3000);};
+    setTimeout(chk,3000);}
   function mwBarEl(w){return w.el.querySelectorAll(".seg i u")[w.i];}
   function mwPause(id){var w=MW[id];clearTimeout(w.t);var u=mwBarEl(w);if(u){var cw=getComputedStyle(u).width;u.style.transition="none";u.style.width=cw;}}
   function mwSched(id){var w=MW[id];clearTimeout(w.t);var u=mwBarEl(w);
@@ -163,7 +170,7 @@
     var old=m.querySelector("video");if(old){old.pause();old.removeAttribute("src");old.load();}m.innerHTML="";f.classList.remove("muted");
     if(it.kind==="video"){var v=document.createElement("video");v.controls=true;v.playsInline=true;v.setAttribute("playsinline","");v.autoplay=true;v.muted=id==="mdw"?!soundOn:false;if(v.muted)v.setAttribute("muted","");v.src=mwUrl(it.web||it.url);if(it.poster)v.poster=mwUrl(it.poster);
       v.onended=function(){if(n>1)mwFs(id,i+1,false);};m.append(v);
-      v.play().catch(function(){if(id==="mdw"){f.classList.add("muted");}else{v.muted=true;f.classList.add("muted");v.play().catch(function(){});}});}
+      v.play().catch(function(){f.classList.add("muted");v.muted=true;v.setAttribute("muted","");v.play().catch(function(){});});}   // 26 Nov: Tarek's full screen plays muted too when sound is refused; the sound button unmutes
     else{var im=document.createElement("img");im.alt=it.name;im.src=mwUrl(it.url);m.append(im);}
     if(!f.classList.contains("show")){f.classList.add("show");mwDuck(true);
       if(user&&f.requestFullscreen&&!document.fullscreenElement){try{f.requestFullscreen().catch(function(){});}catch(e){}}
