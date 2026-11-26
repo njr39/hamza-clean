@@ -5592,7 +5592,7 @@ var key=new THREE.PointLight(0x4cc9f0,2.2,60);
 var rim=new THREE.DirectionalLight(0x4cc9f0,1.8);rim.position.set(-10,8,-6);scene.add(rim);
 scene.add(new THREE.HemisphereLight(0x142632,0x050505,.45));
 /* V3 fixes v2 feature flags (key hz-pitch-v3-cinema-v1, a JSON object; legacy hz-pitch-v3a is never touched). Each changed subsystem reads its flag here: set a flag to false to return that subsystem to baseline V3. */
-var CINEMA=window.__hzCinema={bloom:true,pick:true,tat:true,glass:true,hero:true,truth:true,media:true};
+var CINEMA=window.__hzCinema={bloom:true,pick:true,tat:true,glass:true,hero:true,truth:true,media:true,safe:true};
 try{var cjs=JSON.parse(localStorage.getItem("hz-pitch-v3-cinema-v1")||"null");if(cjs&&typeof cjs==="object")for(var ck in cjs)if(ck in CINEMA)CINEMA[ck]=!!cjs[ck];}catch(_){}
 CINEMA.maskReady=false;CINEMA.tatOptIn=false;   /* no validated hand-only mask exists in this build (see V3-07): in cinema the tattoos stay off until the owner turns them on, because nothing can keep them off the face */
 var composer=null,bloom=null,lens=null;
@@ -5930,7 +5930,7 @@ function towerMove(tr,g){var q=TWS[g.tower],k=(camera.position.z-TW_Z)/camera.po
  q.off.x=g.bx+dx*VW*k/W();q.off.y=g.by-dy*VH*k/H();
  if(tr.kind==="hand"){q.mul=cl(g.bm*cl(tr.size/g.bsize,.6,1.7),.45,2);q.yawAdd=cl(g.byaw+Math.atan2(Math.sin(tr.angle-g.bang),Math.cos(tr.angle-g.bang)),-1.3,1.3);}}
 function towerGrab(tr,i){var q=TWS[i];q.held++;tr.grab={tower:i,sx:tr.px,sy:tr.py,bx:q.off.x,by:q.off.y,bm:q.mul,bsize:tr.size,bang:tr.angle,byaw:q.yawAdd,t0:performance.now(),moved:0};}
-function towerRelease(tr){var g=tr.grab,q=TWS[g.tower];q.held=Math.max(0,q.held-1);if(performance.now()-g.t0<350&&g.moved<28)towerTap(g.tower,g.sx,g.sy);}
+function towerRelease(tr,reason){var g=tr.grab,q=TWS[g.tower];q.held=Math.max(0,q.held-1);if(!(CINEMA.safe&&reason==="tracking_lost")&&performance.now()-g.t0<350&&g.moved<28)towerTap(g.tower,g.sx,g.sy);}
 function towerPair(p,a,b,dist,ang){var q=TWS[p.tw],k=(camera.position.z-TW_Z)/camera.position.z;
  q.mul=cl(p.mul*dist/p.dist,.45,2);q.yawAdd=cl(p.yaw+Math.atan2(Math.sin(ang-p.ang),Math.cos(ang-p.ang)),-1.3,1.3);
  q.off.x=p.x+((a.px+b.px)/2-p.mx)*VW*k/W();q.off.y=p.y-((a.py+b.py)/2-p.my)*VH*k/H();}
@@ -6198,7 +6198,8 @@ function panelGrab(tr,p){p.held++;p.fly=false;p.rc=null;tr.grab={panel:p,sx:tr.p
 function panelMove(tr,g){var p=g.panel,now=performance.now();p.ox=g.ox+tr.px-g.sx;p.oy=g.oy+tr.py-g.sy;g.hist.push({t:now,x:p.ox,y:p.oy});while(g.hist.length>8||(g.hist.length>2&&now-g.hist[0].t>200))g.hist.shift();
  if(tr.kind==="hand"){p.mul=cl(g.m0*cl(tr.size/g.s0,.7,1.5),.5,2.4);   /* toward the camera makes it bigger */
   if(g.grasp){p.ry=cl(g.ry0-(tr.hYaw-g.hy),-1.1,1.1);p.rx=cl(g.rx0+(tr.hPitch-g.hp),-.8,.8);p.rz=g.rz0+Math.atan2(Math.sin(tr.angle-g.ang),Math.cos(tr.angle-g.ang));}}}   /* a whole-hand grasp also turns it, six degrees of freedom */
-function panelRelease(tr){var g=tr.grab,p=g.panel;p.held=Math.max(0,p.held-1);var h=g.hist,n=h.length;if(n>=2){var a=h[0],b=h[n-1],dt=(b.t-a.t)/1000;if(dt>.03){var vx=(b.x-a.x)/dt,vy=(b.y-a.y)/dt,sp=Math.hypot(vx,vy);if(sp>520){var k=Math.min(1,2600/sp);p.vx=vx*k;p.vy=vy*k;p.fly=true;if(window.__hzSnd)window.__hzSnd("whoosh",sp,tr.px,tr.py);}}}}
+function panelRelease(tr,reason){var g=tr.grab,p=g.panel;p.held=Math.max(0,p.held-1);if(CINEMA.safe&&reason==="tracking_lost")return;var h=g.hist;if(CINEMA.safe&&h.length){var tl=h[h.length-1].t;h=h.filter(function(x){return tl-x.t<=140;});}var n=h.length;   /* V3-12: momentum only from an intentional release and the last 140 ms of tracked samples */
+ if(n>=2){var a=h[0],b=h[n-1],dt=(b.t-a.t)/1000;if(dt>.03){var vx=(b.x-a.x)/dt,vy=(b.y-a.y)/dt,sp=Math.hypot(vx,vy);if(sp>520){var k=Math.min(1,2600/sp);p.vx=vx*k;p.vy=vy*k;p.fly=true;if(window.__hzSnd)window.__hzSnd("whoosh",sp,tr.px,tr.py);}}}}
 function nodeThrow(n,tr){if(tr.kind!=="hand"||!n)return;var sp=Math.hypot(tr.vx||0,tr.vy||0);if(sp<520)return;T2.set((tr.vx||0)*VW/W(),-(tr.vy||0)*VH/H(),0).multiplyScalar(.55);T2.clampLength(0,7);asm.getWorldQuaternion(GQ).invert();T2.applyQuaternion(GQ).divideScalar(Math.max(.3,S.zoomA));
  n.v.add(T2);n.thr=1.1;n.free=true;if(window.__hzSnd)window.__hzSnd("whoosh",sp,tr.px,tr.py);}
 /* aim: the V3 magnetic ring, now also on the data panels and the cards */
@@ -6208,7 +6209,7 @@ var RCL=[];
 function recallFrame(now,dt){handT.forEach(function(tr){tr.szh=tr.szh||[];if(tr.visible){tr.szh.push({t:now,s:tr.size});while(tr.szh.length&&now-tr.szh[0].t>420)tr.szh.shift();}else tr.szh.length=0;
   if(!tr.visible||tr.down||pair||mode!=="core")return;var am=tr.aim;if(!am||(am.type!=="hud"&&am.type!=="node")||now-(tr.rcAt||0)<1400)return;
   for(var i=0;i<RCL.length;i++)if(RCL[i].tr===tr)return;var h0=tr.szh[0];if(!h0||now-h0.t<150)return;
-  if(tr.size/h0.s>1.16){tr.rcAt=now;RCL.push({tr:tr,am:am,t0:now,from:null,spun:false,w:false});if(window.__hzSnd)window.__hzSnd("lock",1,tr.palmX,tr.palmY);}});
+  if(tr.size/h0.s>1.16&&(!CINEMA.safe||now-(tr.aimSince||now)>=300)){tr.rcAt=now;RCL.push({tr:tr,am:am,t0:now,from:null,spun:false,w:false});if(window.__hzSnd)window.__hzSnd("lock",1,tr.palmX,tr.palmY);}});
  for(var i=RCL.length-1;i>=0;i--){var r=RCL[i],tr=r.tr,t=(now-r.t0)/1000,hud=r.am.type==="hud",p=hud?r.am.p:null,n=hud?null:nodes[r.am.node],drop=!tr.visible||(t>.9&&(tr.down||tr.name==="fist"));
   if(!drop){
    if(t<.45){if(hud)p.shake=(1-t/.45)*9*Math.sin(t*75);else if(!r.spun){n.w=8;r.spun=true;}}
@@ -6300,7 +6301,7 @@ handT.forEach(function(t){t.stab=new Stab(90);});
 function tracks(){var a=handT.filter(function(t){return t.visible;});for(var k in ptrT)a.push(ptrT[k]);return a;}
 function anyHeld(){return !!pair||tracks().some(function(t){return t.down&&t.grab;});}
 function release(tr,reason){var g=tr.grab;if(CINEMA.pick){tr.lock=null;tr.relReason=typeof reason==="string"?reason:"released";tr.coolUntil=performance.now()+120;}   /* V3 fixes v2: the owner is cleared and the track rests 120 ms before it can capture again */
- if(g&&g.tower!=null)towerRelease(tr);if(g&&g.panel)panelRelease(tr);if(g&&g.car)carRelease(tr.px,tr.py);if(g&&g.node!=null){var n=nodes[g.node];nodeThrow(n,tr);n.target=null;n.held=false;}tr.grab=null;tr.down=false;tr.blocked=false;}
+ if(g&&g.tower!=null)towerRelease(tr,reason);if(g&&g.panel)panelRelease(tr,reason);if(g&&g.car)carRelease(tr.px,tr.py);if(g&&g.node!=null){var n=nodes[g.node];if(!(CINEMA.safe&&reason==="tracking_lost"))nodeThrow(n,tr);n.target=null;n.held=false;}tr.grab=null;tr.down=false;tr.blocked=false;}
 function releaseAll(){handT.forEach(release);for(var k in ptrT)release(ptrT[k]);nodes.forEach(function(n){n.target=null;n.held=false;});}
 function corePx(){asm.getWorldPosition(T1);return worldToPx(T1);}
 function reachPx(){return (reach(S.spreadA)*1.07+.2)*S.zoomA*H()/VH;}
@@ -6369,10 +6370,12 @@ function updateHandTracks(now){
    tr.lD=d;tr.lT=now;tr.lpX=tr.palmX;tr.lpY=tr.palmY;}
   /* magnetic aim: what the hand would take, with a 20% pad */
   tr.aim=null;if(mode==="core"&&!tr.down&&!pair)try{tr.aim=tr.name==="point"?pickAim(tr.tipX,tr.tipY,1.2):pickAim(tr.px,tr.py,1.2);}catch(_){}
-  var ak=tr.aim?tr.aim.type+":"+(tr.aim.node!=null?tr.aim.node:tr.aim.key||(tr.aim.p&&tr.aim.p.id)||(tr.aim.q&&tr.aim.q.i)||tr.aim.tower||""):"";if(ak&&ak!==tr.aimK&&window.__hzSnd)window.__hzSnd("lock",1,tr.px,tr.py);tr.aimK=ak;   /* Phase E: a glass click when the aim locks onto something */
+  var ak=tr.aim?tr.aim.type+":"+(tr.aim.node!=null?tr.aim.node:tr.aim.key||(tr.aim.p&&tr.aim.p.id)||(tr.aim.q&&tr.aim.q.i)||tr.aim.tower||""):"";if(ak&&ak!==tr.aimK&&window.__hzSnd)window.__hzSnd("lock",1,tr.px,tr.py);if(ak!==tr.aimK)tr.aimSince=now;tr.aimK=ak;   /* Phase E: a glass click when the aim locks onto something */
  });
  handT.forEach(function(tr,k){if(!seen[k]&&tr.visible){tr.fall=tr.down;release(tr,"tracking_lost");tr.visible=false;tr.name="none";tr.state="NONE";tr.grip="";tr.aim=null;tr.d=null;}else if(!seen[k])tr.fall=false;});
 }
+/* V3-12: a transform that ends because tracking was lost goes back to the state captured when the second hand landed (no half-scaled panel, no jump) */
+function pairRollback(pr){if(pr.pn){pr.pn.mul=pr.mul;pr.pn.rz=pr.rz;pr.pn.ox=pr.x;pr.pn.oy=pr.y;}else if(pr.tw!=null){var q=TWS[pr.tw];q.mul=pr.mul;q.yawAdd=pr.yaw;q.off.x=pr.x;q.off.y=pr.y;}else{S.spread=pr.spread;S.roll=pr.roll;S.x=pr.x;S.y=pr.y;S.zoom=pr.zoom;}}
 function coreInput(now){
  var downs=tracks().filter(function(t){return t.down;});
  if(downs.length>=2){var a=downs[0],b=downs[1],dx=b.px-a.px,dy=b.py-a.py,dist=Math.max(20,Math.hypot(dx,dy)),ang=Math.atan2(dy,dx);
@@ -6389,7 +6392,7 @@ function coreInput(now){
    var trl=pair.roll+Math.atan2(Math.sin(ang-pair.ang),Math.cos(ang-pair.ang));S.roll+=(trl-S.roll)*LP;
    var tx2=cl(pair.x+((a.px+b.px)/2-pair.mx)*VW/W(),-VW*.36,VW*.36),ty2=cl(pair.y-((a.py+b.py)/2-pair.my)*VH/H(),-VH*.3,VH*.3);S.x+=(tx2-S.x)*LP;S.y+=(ty2-S.y)*LP;
    if(a.kind==="hand"&&b.kind==="hand"&&pair.sz){var tz2=cl(pair.zoom*cl((a.size+b.size)/pair.sz,.6,1.7),.45,1.7);S.zoom+=(tz2-S.zoom)*LP;}}   // both hands toward the camera pull it closer
- }else if(pair){if(pair.tw!=null)TWS[pair.tw].held=Math.max(0,TWS[pair.tw].held-1);if(pair.pn)pair.pn.held=Math.max(0,pair.pn.held-2);pair=null;}
+ }else if(pair){if(CINEMA.safe&&(!pair.a.visible||!pair.b.visible))pairRollback(pair);if(pair.tw!=null)TWS[pair.tw].held=Math.max(0,TWS[pair.tw].held-1);if(pair.pn)pair.pn.held=Math.max(0,pair.pn.held-2);pair=null;}
  if(!pair)handT.forEach(function(tr){if(!tr.visible)return;if(tr.rise)capture(tr);if(tr.down)moveCapture(tr);});
  /* one open palm held over the Core opens it, a fist closes it */
  var vis=handT.filter(function(t){return t.visible;});
