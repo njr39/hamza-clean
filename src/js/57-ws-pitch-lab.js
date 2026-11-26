@@ -38,3 +38,25 @@
     var ua=navigator.userActivation;
     if(ua&&!ua.isActive&&!(plabWin&&!plabWin.closed)){plabShow(l);window.__hzLab={id:l.id,at:performance.now(),state:"held"};return;}   // no real press: show the button instead of a blocked tab
     plabOpen(l);};
+
+  /* ================= v1.62 PITCH STUDIO BUTTON (26 Nov 2026, Tarek: "nothing I see there allows me to click to open") =================
+     The world orb was the only way in: a small orb in the sphere (owner stage only; a partner or guest session has no world list at all) and a row in the globe menu.
+     An always-visible button now sits at the top of the stage, and the same entry is the first row of the mobile menu sheet. Both are real links
+     (target _blank), so a browser or an embed that blocks window.open still opens the page; when window.open works the new tab goes full screen on the first press, as before.
+     It is hidden only while the intro film runs and while the access screens cover the stage. The world entry above still works. Palette: locked tokens. */
+  (function(){
+    var URL_=PLAB["pitch-studio"].url,ICON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+    function css(){if(document.getElementById("pstudio-css"))return;var s=document.createElement("style");s.id="pstudio-css";
+      s.textContent="#pstudio{position:fixed;top:calc(max(env(safe-area-inset-top),0px) + 104px);left:50%;transform:translateX(-50%);z-index:45;display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:0 20px;border-radius:999px;"+
+        "background:rgba(20,38,50,.88);border:1px solid rgba(180,221,255,.22);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#eef4f7;font-weight:600;font-size:14px;line-height:1;font-family:inherit;text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 12px 34px rgba(0,0,0,.35)}"+
+        "#pstudio svg,.pstudio-row svg{color:#5ee1ff;flex:none}#pstudio:focus-visible,.pstudio-row:focus-visible{outline:2px solid #5ee1ff;outline-offset:2px}body.jyfilm #pstudio{display:none}"+
+        ".pstudio-row{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 16px;margin:0 0 10px;border-radius:14px;background:rgba(20,38,50,.88);border:1px solid rgba(180,221,255,.22);color:#eef4f7;font-weight:600;font-size:14px;line-height:1;font-family:inherit;text-decoration:none;box-sizing:border-box}";
+      document.head.appendChild(s);}
+    function go(ev){var w=null;try{if(plabWin&&!plabWin.closed){plabWin.focus();ev.preventDefault();return;}w=window.open(URL_,"_blank");}catch(_){}
+      if(w){plabWin=w;try{w.focus();}catch(_){}plabHook(w);ev.preventDefault();}}   // no window handle (blocked or embedded): the link itself opens the tab
+    function make(cls,id){var a=document.createElement("a");if(id)a.id=id;a.className=cls||"";a.href=URL_;a.target="_blank";a.rel="noopener";a.innerHTML=ICON+"<span>"+L("Pitch Studio","Pitch Studio")+"</span>";
+      a.setAttribute("aria-label",L("Open Pitch Studio in a new tab","افتح Pitch Studio في تاب جديد"));a.addEventListener("click",go);a.addEventListener("pointerdown",function(e){e.stopPropagation();});return a;}
+    function mount(){if(!document.body)return;css();if(!document.getElementById("pstudio"))document.body.appendChild(make("","pstudio"));
+      var sh=document.getElementById("wsmSheet");if(sh&&!sh.querySelector(".pstudio-row"))sh.insertBefore(make("pstudio-row"),sh.firstChild);}
+    mount();setInterval(mount,1500);   // the mobile sheet is built later and may be rebuilt; this keeps both entries present
+  })();
