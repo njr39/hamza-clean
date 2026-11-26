@@ -5798,14 +5798,15 @@ function setHomes(sp){var R=reach(sp);nodes.forEach(function(n){n.home.copy(n.di
 /* V3 (25 Nov 2026) physics. Zero-G (default): a node you move stays where you leave it (n.free), with velocity damping 0.88 and spin damping 0.90 per 1/60 s;
    nodes you have not touched keep riding the Core as it opens and closes. Gravity: every node falls (world down), hangs on its tether like a rope,
    and bumps the Core and the other nodes. Reset sends everything home. */
-var PHYS={mode:"zero"},FREE_MAX=3.4,G_ACC=5.2,GV=V(),GQ=new THREE.Quaternion(),D88=Math.pow(.88,.5);
+var PHYS={mode:"zero"},FREE_MAX=3.4,G_ACC=5.2,GV=V(),GQ=new THREE.Quaternion(),D88=Math.pow(.88,.5),D97=Math.pow(.97,.5);
 function simStep(h){var N=nodes.length,i,k,n,m,grav=PHYS.mode==="gravity";
  if(grav){asm.getWorldQuaternion(GQ).invert();GV.set(0,-G_ACC,0).applyQuaternion(GQ);}
  for(i=0;i<N;i++){n=nodes[i];n.f=n.f||V();n.f.set(0,0,0);
   if(grav)n.f.add(GV);else if(!n.free)n.f.copy(n.home).sub(n.p).multiplyScalar(K_HOME).addScaledVector(n.v,-C_HOME);
   if(n.target){n.f.addScaledVector(F.copy(n.target).sub(n.p),K_DRAG).addScaledVector(n.v,-C_DRAG);}}
  if(!grav)for(i=0;i<N;i++){n=nodes[i];m=nodes[(i+1)%N];if(n.free||m.free)continue;F.copy(m.p).sub(n.p).sub(m.home).add(n.home).multiplyScalar(K_NEAR);n.f.add(F);m.f.sub(F);}
- for(i=0;i<N;i++){n=nodes[i];n.v.addScaledVector(n.f,h);if((grav||n.free)&&!n.target)n.v.multiplyScalar(D88);n.p.addScaledVector(n.v,h);}
+ for(i=0;i<N;i++){n=nodes[i];n.v.addScaledVector(n.f,h);if((grav||n.free)&&!n.target)n.v.multiplyScalar(n.thr>0?D97:D88);n.p.addScaledVector(n.v,h);
+  if(n.thr>0){n.thr-=h;var pl0=n.p.length();if(pl0>FREE_MAX){n.p.multiplyScalar(FREE_MAX/pl0);n.v.multiplyScalar(-.45);}}}   /* Phase D: a thrown node keeps its momentum for about a second and bounces softly off the edge of its room */
  if(grav){var NR=U*.66,CR=U*1.42+NR,ROPE=reach(1)*1.3,d2,dd,ov;
   for(i=0;i<N;i++){n=nodes[i];dd=n.p.length()||1e-6;
    if(dd<CR){n.p.multiplyScalar(CR/dd);ov=n.v.dot(n.p)/(CR*CR);if(ov<0)n.v.addScaledVector(n.p,-1.35*ov);}
@@ -5946,6 +5947,8 @@ function pickAny(px,py,pad){var i,j,h;pad=pad||1;
 function boundsOf(sl){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,add=function(v){var p=worldToPx(v);x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y);};
  if(sl.type==="screen"){var m=TWS[sl.tower].screens[sl.screen].mesh;[[-.43,-.26],[.43,-.26],[-.43,.26],[.43,.26]].forEach(function(c){add(m.localToWorld(T1.set(c[0],c[1],0)));});}
  else if(sl.type==="tower"){var hq=TWS[sl.tower].hit,ww=TW_W*.575,hh=TW_H*.525;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(c){add(hq.localToWorld(T1.set(c[0]*ww,c[1]*hh,0)));});}
+ else if(sl.type==="hud"){var hr=sl.p.rect||{x:0,y:0,w:0,h:0};return {x:hr.x-hr.w/2,y:hr.y-hr.h/2,w:hr.w,h:hr.h};}
+ else if(sl.type==="card"){var cq=sl.q;return {x:cq.x-cq.w/2,y:cq.y-cq.h/2,w:cq.w,h:cq.h};}
  else{var o=sl.type==="node"?nodes[sl.node].g:asm;o.getWorldPosition(T1);var p=worldToPx(T1),r=(sl.type==="node"?U*.7:U*1.5)*S.zoomA*H()/VH;return {x:p.x-r,y:p.y-r,w:2*r,h:2*r};}
  return {x:x0,y:y0,w:x1-x0,h:y1-y0};}
 function setPick(sl){nodes.forEach(function(n){n.pick=0;});TWS.forEach(function(q){q.screens.forEach(function(sc){sc.pick=0;});});if(!sl)return;
@@ -6107,20 +6110,55 @@ var HDEF=[["a",hudDrawA,512,300],["b",hudDrawB,320,320],["c",hudDrawC,430,300]];
 var HK=.7;   /* the panels are drawn in design units (512 wide and so on) onto canvases at 70% size: a lighter texture for the iPad */
 HUD.panels=HDEF.map(function(d){var cvp=document.createElement("canvas");cvp.width=Math.round(d[2]*HK);cvp.height=Math.round(d[3]*HK);var tex=new THREE.CanvasTexture(cvp);tex.minFilter=THREE.LinearFilter;tex.generateMipmaps=false;
  var m=new THREE.Mesh(new THREE.PlaneGeometry(1,d[3]/d[2]),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false,toneMapped:false,fog:false}));m.renderOrder=57;m.frustumCulled=false;m.visible=false;scene.add(m);
- return {id:d[0],draw:d[1],cv:cvp,g:cvp.getContext("2d"),tex:tex,m:m,cw:d[2],ch:d[3],ox:0,oy:0,rect:null,last:0,ph:Math.random()*8};});
+ return {id:d[0],draw:d[1],cv:cvp,g:cvp.getContext("2d"),tex:tex,m:m,cw:d[2],ch:d[3],ox:0,oy:0,rect:null,last:0,mul:1,held:0,vx:0,vy:0,fly:false,shake:0,rx:0,ry:0,rz:0,rc:null,ph:Math.random()*8};});
 function hudSet(text){HUD.text=String(text||"");HUD.cfg=hudParse(HUD.text);HUD.panels.forEach(function(p){p.sv=null;p.dv=0;});return HUD.cfg;}
 hudSet(HUDS[0]);
 var HUDZ=-.2;
 function hudFrame2(dt,t,now){var vis=HUD.on&&mode!=="home";HUD.panels.forEach(function(p){p.m.visible=vis;});if(!vis){HUD.panels.forEach(function(p){p.rect=null;});return;}
  var Wp=W(),Hp=H(),k=(camera.position.z-HUDZ)/camera.position.z,wpp=VH*k/Hp,hh=cl(Hp*.15,84,150),gap=cl(Wp*.016,12,22),rel=[1.7,1,1.43],tot=hh*(rel[0]+rel[1]+rel[2])+gap*2,sc=Math.min(1,(Wp-28)/tot);hh*=sc;gap*=sc;
  var right=Wp-16,bottom=Hp-Math.max(132,(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hz-safe-bottom"))||0)+124),x=right;
- for(var i=2;i>=0;i--){var p=HUD.panels[i],w=hh*rel[i],h=w*p.ch/p.cw,cx=x-w/2+p.ox,cy=bottom-h/2+p.oy+Math.sin(t*.8+p.ph)*3;x-=w+gap;
-  pxToWorld(cx,cy,HUDZ,CARP);p.m.position.copy(CARP);p.m.scale.set(w*wpp,w*wpp,1);p.m.rotation.y=-.1;p.rect={x:cx,y:cy,w:w,h:h};
+ for(var i=2;i>=0;i--){var p=HUD.panels[i],w0=hh*rel[i],w=w0*p.mul,h=w*p.ch/p.cw,cx=x-w0/2+p.ox,cy=bottom-h/2+p.oy+Math.sin(t*.8+p.ph)*3;x-=w0+gap;
+  if(p.fly){p.ox+=p.vx*dt;p.oy+=p.vy*dt;var dec=Math.exp(-dt*2.2);p.vx*=dec;p.vy*=dec;cx+=p.vx*dt;cy+=p.vy*dt;   /* Phase D: a thrown panel keeps its momentum, bounces softly off the screen edges and settles */
+   var ex0=cx-w/2-6,ex1=cx+w/2-(Wp-6),ey0=cy-h/2-(top),ey1=cy+h/2-(Hp-6);if(ex0<0){p.ox-=ex0;cx-=ex0;p.vx=Math.abs(p.vx)*.6;}if(ex1>0){p.ox-=ex1;cx-=ex1;p.vx=-Math.abs(p.vx)*.6;}if(ey0<0){p.oy-=ey0;cy-=ey0;p.vy=Math.abs(p.vy)*.6;}if(ey1>0){p.oy-=ey1;cy-=ey1;p.vy=-Math.abs(p.vy)*.6;}
+   if(Math.hypot(p.vx,p.vy)<25)p.fly=false;}
+  if(p.shake){cx+=p.shake;}
+  pxToWorld(cx,cy,HUDZ,CARP);p.m.position.copy(CARP);p.m.scale.set(w*wpp,w*wpp,1);p.m.rotation.set(p.rx,-.1+p.ry,p.rz);p.rect={x:cx,y:cy,w:w,h:h};
   if(now-p.last>=(TATS.low?100:50)){p.last=now;p.g.setTransform(HK,0,0,HK,0,0);p.draw(p,p.g,p.cw,p.ch,reduced?0:t,HUD.cfg);p.tex.needsUpdate=true;}}}
-function hudHit(px,py){if(!HUD.on||mode==="home")return null;for(var i=0;i<HUD.panels.length;i++){var r=HUD.panels[i].rect;if(r&&Math.abs(px-r.x)<r.w/2&&Math.abs(py-r.y)<r.h/2)return HUD.panels[i];}return null;}
+function hudHit(px,py,pad){if(!HUD.on||mode==="home")return null;pad=pad||1;for(var i=0;i<HUD.panels.length;i++){var r=HUD.panels[i].rect;if(r&&Math.abs(px-r.x)<r.w/2*pad&&Math.abs(py-r.y)<r.h/2*pad)return HUD.panels[i];}return null;}
 addEventListener("pointerdown",function(e){if(e.target!==cv||e.button||CAR.drag)return;var p=hudHit(e.clientX,e.clientY);if(!p)return;HUD.drag={p:p,id:e.pointerId,x0:e.clientX,y0:e.clientY,ox:p.ox,oy:p.oy,t:performance.now(),moved:0};e.stopPropagation();try{cv.setPointerCapture(e.pointerId);}catch(_){}},true);
 addEventListener("pointermove",function(e){var D=HUD.drag;if(!D||D.id!==e.pointerId)return;e.stopPropagation();D.moved=Math.max(D.moved,Math.hypot(e.clientX-D.x0,e.clientY-D.y0));D.p.ox=D.ox+e.clientX-D.x0;D.p.oy=D.oy+e.clientY-D.y0;},true);
-["pointerup","pointercancel"].forEach(function(ev){addEventListener(ev,function(e){var D=HUD.drag;if(!D||D.id!==e.pointerId)return;e.stopPropagation();HUD.drag=null;if(D.moved<8&&performance.now()-D.t<400){var now=performance.now();if(D.p.tap&&now-D.p.tap<420){D.p.ox=D.p.oy=0;}D.p.tap=now;}},true);});
+["pointerup","pointercancel"].forEach(function(ev){addEventListener(ev,function(e){var D=HUD.drag;if(!D||D.id!==e.pointerId)return;e.stopPropagation();HUD.drag=null;if(D.moved<8&&performance.now()-D.t<400){var now=performance.now();if(D.p.tap&&now-D.p.tap<420){D.p.ox=D.p.oy=0;D.p.mul=1;D.p.rx=D.p.ry=D.p.rz=0;D.p.fly=false;}D.p.tap=now;}},true);});
+
+/* ---------- Phase D: the hand engine reaches the new panels ----------
+   Reused from V3 as it was: the 50 ms debounce, precision pinch (on under 0.22 of the palm, off over 0.34), whole-hand grasp (on under 0.42, off over 0.56, five-finger centre),
+   the magnetic aim ring with a 20% pad, two-hand scaling. New: the data panels, the carousel and the arc take part in all of them, and
+   pull-to-recall (aim, pull toward you, the panel shakes, then lands above your open palm), velocity throws (panels and nodes), and pinch-to-adjust for the on-screen sliders. */
+function panelPick(px,py){var q=hudHit(px,py,1.2);if(q)return {panel:q};var h=carHit(px,py);if(h&&h.kind==="card")return {card:h};if(h&&h.kind==="arc")return {arc:h};return null;}
+function panelGrab(tr,p){p.held++;p.fly=false;p.rc=null;tr.grab={panel:p,sx:tr.px,sy:tr.py,ox:p.ox,oy:p.oy,hist:[],ry0:p.ry,rx0:p.rx,rz0:p.rz,hy:tr.hYaw,hp:tr.hPitch,ang:tr.angle,m0:p.mul,s0:tr.size,grasp:tr.grip==="grasp"};}
+function panelMove(tr,g){var p=g.panel,now=performance.now();p.ox=g.ox+tr.px-g.sx;p.oy=g.oy+tr.py-g.sy;g.hist.push({t:now,x:p.ox,y:p.oy});while(g.hist.length>8||(g.hist.length>2&&now-g.hist[0].t>200))g.hist.shift();
+ if(tr.kind==="hand"){p.mul=cl(g.m0*cl(tr.size/g.s0,.7,1.5),.5,2.4);   /* toward the camera makes it bigger */
+  if(g.grasp){p.ry=cl(g.ry0-(tr.hYaw-g.hy),-1.1,1.1);p.rx=cl(g.rx0+(tr.hPitch-g.hp),-.8,.8);p.rz=g.rz0+Math.atan2(Math.sin(tr.angle-g.ang),Math.cos(tr.angle-g.ang));}}}   /* a whole-hand grasp also turns it, six degrees of freedom */
+function panelRelease(tr){var g=tr.grab,p=g.panel;p.held=Math.max(0,p.held-1);var h=g.hist,n=h.length;if(n>=2){var a=h[0],b=h[n-1],dt=(b.t-a.t)/1000;if(dt>.03){var vx=(b.x-a.x)/dt,vy=(b.y-a.y)/dt,sp=Math.hypot(vx,vy);if(sp>520){var k=Math.min(1,2600/sp);p.vx=vx*k;p.vy=vy*k;p.fly=true;if(window.__hzSnd)window.__hzSnd("whoosh",sp);}}}}
+function nodeThrow(n,tr){if(tr.kind!=="hand"||!n)return;var sp=Math.hypot(tr.vx||0,tr.vy||0);if(sp<520)return;T2.set((tr.vx||0)*VW/W(),-(tr.vy||0)*VH/H(),0).multiplyScalar(.55);T2.clampLength(0,7);asm.getWorldQuaternion(GQ).invert();T2.applyQuaternion(GQ).divideScalar(Math.max(.3,S.zoomA));
+ n.v.add(T2);n.thr=1.1;n.free=true;if(window.__hzSnd)window.__hzSnd("whoosh",sp);}
+/* aim: the V3 magnetic ring, now also on the data panels and the cards */
+function pickAim(px,py,pad){var a=pickAny(px,py,pad);if(a)return a;var h=hudHit(px,py,pad||1.2);if(h)return {type:"hud",p:h,name:"Panel "+h.id.toUpperCase()};var c=carHit(px,py);if(c&&c.kind==="card")return {type:"card",q:c.q,name:c.q.c.t};return null;}
+/* pull-to-recall */
+var RCL=[];
+function recallFrame(now,dt){handT.forEach(function(tr){tr.szh=tr.szh||[];if(tr.visible){tr.szh.push({t:now,s:tr.size});while(tr.szh.length&&now-tr.szh[0].t>420)tr.szh.shift();}else tr.szh.length=0;
+  if(!tr.visible||tr.down||pair||mode!=="core")return;var am=tr.aim;if(!am||(am.type!=="hud"&&am.type!=="node")||now-(tr.rcAt||0)<1400)return;
+  for(var i=0;i<RCL.length;i++)if(RCL[i].tr===tr)return;var h0=tr.szh[0];if(!h0||now-h0.t<150)return;
+  if(tr.size/h0.s>1.16){tr.rcAt=now;RCL.push({tr:tr,am:am,t0:now,from:null,spun:false});if(window.__hzSnd)window.__hzSnd("lock",1);}});
+ for(var i=RCL.length-1;i>=0;i--){var r=RCL[i],tr=r.tr,t=(now-r.t0)/1000,hud=r.am.type==="hud",p=hud?r.am.p:null,n=hud?null:nodes[r.am.node],drop=!tr.visible||(t>.9&&(tr.down||tr.name==="fist"));
+  if(!drop){
+   if(t<.45){if(hud)p.shake=(1-t/.45)*9*Math.sin(t*75);else if(!r.spun){n.w=8;r.spun=true;}}
+   else{if(hud){p.shake=0;p.fly=false;var rc=p.rect||{x:tr.palmX,y:tr.palmY,w:1,h:1},kk=1-Math.exp(-dt*(t<.85?7:16));   /* it flies to, then rides, just above the open palm */
+     p.ox+=(tr.palmX-rc.x)*kk;p.oy+=(tr.palmY-rc.h*.62-rc.y)*kk;p.mul+=(.9-p.mul)*.1;}
+    else{n.free=true;n.held=true;n.g.getWorldPosition(T1);pxToWorld(tr.palmX,tr.palmY-40,T1.z,T2);asm.worldToLocal(T2);if(T2.length()>FREE_MAX)T2.setLength(FREE_MAX);n.target=(n.target||V()).copy(T2);}}}
+  else{if(hud){p.shake=0;}else{n.target=null;n.held=false;}RCL.splice(i,1);}}}
+/* precision pinch adjusts an on-screen slider (the dimmer, the prompter's speed and size) */
+function sliderAt(px,py){var e=document.elementFromPoint(px,py);if(e&&e.tagName==="INPUT"&&e.type==="range"&&!e.disabled)return e;return null;}
+function sliderMove(tr,g){var el=g.slider,r=el.getBoundingClientRect(),u=cl((tr.px-r.left)/Math.max(1,r.width),0,1),mn=+el.min||0,mx=+el.max||100,st=+el.step||1,v=Math.round((mn+(mx-mn)*u)/st)*st;if(String(v)!==el.value){el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}));}}
 
 /* ---------- input: hands and pointers share one track shape ---------- */
 /* V3 (25 Nov 2026) hand engine, plan 6.2. Every threshold is a ratio of the palm (S = |point 0 - point 9| on screen), so it reads the same at any distance.
@@ -6137,19 +6175,22 @@ var Stab=window.CerebroHands&&CerebroHands.Stabilizer||function(){this.stable="n
 handT.forEach(function(t){t.stab=new Stab(90);});
 function tracks(){var a=handT.filter(function(t){return t.visible;});for(var k in ptrT)a.push(ptrT[k]);return a;}
 function anyHeld(){return !!pair||tracks().some(function(t){return t.down&&t.grab;});}
-function release(tr){if(tr.grab&&tr.grab.tower!=null)towerRelease(tr);if(tr.grab&&tr.grab.node!=null){var n=nodes[tr.grab.node];n.target=null;n.held=false;}tr.grab=null;tr.down=false;tr.blocked=false;}
+function release(tr){var g=tr.grab;if(g&&g.tower!=null)towerRelease(tr);if(g&&g.panel)panelRelease(tr);if(g&&g.car)carRelease(tr.px,tr.py);if(g&&g.node!=null){var n=nodes[g.node];nodeThrow(n,tr);n.target=null;n.held=false;}tr.grab=null;tr.down=false;tr.blocked=false;}
 function releaseAll(){handT.forEach(release);for(var k in ptrT)release(ptrT[k]);nodes.forEach(function(n){n.target=null;n.held=false;});}
 function corePx(){asm.getWorldPosition(T1);return worldToPx(T1);}
 function reachPx(){return (reach(S.spreadA)*1.07+.2)*S.zoomA*H()/VH;}
 function pick(px,py){var best=-1,bd=1e9;
  if(S.spreadA>.26)nodes.forEach(function(n,i){n.g.getWorldPosition(T1);var p=worldToPx(T1),d=Math.hypot(p.x-px,p.y-py),lim=(U*.62*S.zoomA*H()/VH+22)*1.2;if(d<lim&&d<bd){bd=d;best=i;}});   // V3: +20% magnetic pad
- if(best>=0)return {node:best};var c=corePx();if(Math.hypot(c.x-px,c.y-py)<reachPx())return {asm:true};var tw=towerAt(px,py);return tw>=0?{tower:tw}:null;}
-function capture(tr){if(tr.blocked||tr.grab)return;var hit=pick(tr.px,tr.py);
+ if(best>=0)return {node:best};var c=corePx();if(Math.hypot(c.x-px,c.y-py)<reachPx())return {asm:true};var tw=towerAt(px,py);if(tw>=0)return {tower:tw};return panelPick(px,py);}
+function capture(tr){if(tr.blocked||tr.grab)return;if(tr.kind==="hand"&&tr.grip==="pinch"){var sl=sliderAt(tr.px,tr.py);if(sl){tr.grab={slider:sl};sliderMove(tr,tr.grab);return;}}var hit=pick(tr.px,tr.py);
  if(hit&&hit.node!=null){var n=nodes[hit.node];if(n.held)return;n.g.getWorldPosition(T1);pxToWorld(tr.px,tr.py,T1.z,T2);n.held=true;tr.grab={node:hit.node,z:T1.z,off:T1.clone().sub(T2),bsize:tr.size,bang:tr.angle,pa:0};}
  else if(hit&&hit.tower!=null)towerGrab(tr,hit.tower);
+ else if(hit&&hit.panel)panelGrab(tr,hit.panel);
+ else if(hit&&(hit.card||hit.arc)){if(tr.grip==="pinch"&&carPress(tr.px,tr.py,tr.id))tr.grab={car:true};}   /* the arc and the cards answer a precision pinch (under 0.22 of the palm) only */
  else if(hit)tr.grab={asm:true,sx:tr.px,sy:tr.py,bx:S.x,by:S.y,bz:S.zoom,bsize:tr.size,bang:tr.angle,broll:S.roll,byaw:S.yaw,bpitch:S.pitch,hy:tr.hYaw,hp:tr.hPitch,grasp:tr.grip==="grasp"};
  else if(tr.kind==="ptr")tr.grab={orbit:true,sx:tr.px,sy:tr.py,byaw:S.yaw,bpitch:S.pitch};}
 function moveCapture(tr){var g=tr.grab;if(!g||tr.blocked)return;
+ if(g.panel){panelMove(tr,g);return;}if(g.car){carMove(tr.px,tr.py);return;}if(g.slider){sliderMove(tr,g);return;}
  if(g.node!=null){var n=nodes[g.node],hand=tr.kind==="hand",zz=g.z+(hand?cl((tr.size/g.bsize-1)*1.8,-1.4,1.4):0);   // V3: the hand moving toward or away from the camera moves the node in depth
   pxToWorld(tr.px,tr.py,zz,T2).add(g.off);asm.worldToLocal(T2);if(T2.length()>FREE_MAX)T2.setLength(FREE_MAX);if(PHYS.mode==="zero")n.free=true;
   if(hand){var da=Math.atan2(Math.sin(tr.angle-g.bang),Math.cos(tr.angle-g.bang));n.w=cl((da-g.pa)*60,-9,9);g.pa=da;}
@@ -6198,24 +6239,27 @@ function updateHandTracks(now){
      tr.z8=z8;tr.ltX=tr.tipX;tr.ltY=tr.tipY;}else tr.z8=null;}
    tr.lD=d;tr.lT=now;tr.lpX=tr.palmX;tr.lpY=tr.palmY;}
   /* magnetic aim: what the hand would take, with a 20% pad */
-  tr.aim=null;if(mode==="core"&&!tr.down&&!pair)try{tr.aim=tr.name==="point"?pickAny(tr.tipX,tr.tipY,1.2):pickAny(tr.px,tr.py,1.2);}catch(_){}
+  tr.aim=null;if(mode==="core"&&!tr.down&&!pair)try{tr.aim=tr.name==="point"?pickAim(tr.tipX,tr.tipY,1.2):pickAim(tr.px,tr.py,1.2);}catch(_){}
  });
  handT.forEach(function(tr,k){if(!seen[k]&&tr.visible){tr.fall=tr.down;release(tr);tr.visible=false;tr.name="none";tr.state="NONE";tr.grip="";tr.aim=null;tr.d=null;}else if(!seen[k])tr.fall=false;});
 }
 function coreInput(now){
  var downs=tracks().filter(function(t){return t.down;});
  if(downs.length>=2){var a=downs[0],b=downs[1],dx=b.px-a.px,dy=b.py-a.py,dist=Math.max(20,Math.hypot(dx,dy)),ang=Math.atan2(dy,dx);
-  var ha=a.grab&&a.grab.tower!=null?{tower:a.grab.tower}:pick(a.px,a.py),hb=b.grab&&b.grab.tower!=null?{tower:b.grab.tower}:pick(b.px,b.py),ta=ha&&ha.tower!=null?ha.tower:-1,tb=hb&&hb.tower!=null?hb.tower:-1;
+  var ha=a.grab&&a.grab.tower!=null?{tower:a.grab.tower}:a.grab&&a.grab.panel?{panel:a.grab.panel}:pick(a.px,a.py),hb=b.grab&&b.grab.tower!=null?{tower:b.grab.tower}:b.grab&&b.grab.panel?{panel:b.grab.panel}:pick(b.px,b.py),ta=ha&&ha.tower!=null?ha.tower:-1,tb=hb&&hb.tower!=null?hb.tower:-1,pa=ha&&ha.panel||null,pb=hb&&hb.panel||null;
   if(!pair&&ta>=0&&ta===tb){[a,b].forEach(function(t){if(t.grab&&t.grab.tower!=null)TWS[t.grab.tower].held=Math.max(0,TWS[t.grab.tower].held-1);t.grab=null;t.blocked=true;});
    var q=TWS[ta];q.held++;pair={tw:ta,a:a,b:b,dist:dist,ang:ang,mul:q.mul,yaw:q.yawAdd,x:q.off.x,y:q.off.y,mx:(a.px+b.px)/2,my:(a.py+b.py)/2};}
-  if(!pair&&ta<0&&tb<0&&(a.grab||b.grab||ha||hb)){[a,b].forEach(function(t){if(t.grab&&t.grab.node!=null){nodes[t.grab.node].target=null;nodes[t.grab.node].held=false;}t.grab=null;t.blocked=true;});
+  if(!pair&&pa&&pa===pb){[a,b].forEach(function(t){if(t.grab&&t.grab.panel)t.grab.panel.held=Math.max(0,t.grab.panel.held-1);t.grab=null;t.blocked=true;});   /* both hands on one data panel: it scales with the distance between them */
+   pa.held+=2;pa.fly=false;pair={pn:pa,a:a,b:b,dist:dist,ang:ang,mul:pa.mul,rz:pa.rz,x:pa.ox,y:pa.oy,mx:(a.px+b.px)/2,my:(a.py+b.py)/2};}
+  if(!pair&&ta<0&&tb<0&&!pa&&!pb&&(a.grab||b.grab||ha||hb)){[a,b].forEach(function(t){if(t.grab&&t.grab.node!=null){nodes[t.grab.node].target=null;nodes[t.grab.node].held=false;}t.grab=null;t.blocked=true;});
    pair={a:a,b:b,dist:dist,ang:ang,spread:S.spread,roll:S.roll,x:S.x,y:S.y,mx:(a.px+b.px)/2,my:(a.py+b.py)/2,sz:a.size+b.size,zoom:S.zoom};}
   if(pair&&pair.tw!=null){if(pair.a===a&&pair.b===b)towerPair(pair,a,b,dist,ang);}
+  else if(pair&&pair.pn){if(pair.a===a&&pair.b===b){var PP=pair.pn;PP.mul=cl(pair.mul*dist/pair.dist,.5,2.4);PP.rz=pair.rz+Math.atan2(Math.sin(ang-pair.ang),Math.cos(ang-pair.ang));PP.ox=pair.x+((a.px+b.px)/2-pair.mx);PP.oy=pair.y+((a.py+b.py)/2-pair.my);}}
   else if(pair&&pair.a===a&&pair.b===b){var LP=.18,tsp=cl(pair.spread+(dist-pair.dist)/(Math.min(W(),H())*.43),0,1);if(tsp<.05)tsp=0;S.spread+=(tsp-S.spread)*LP;if(!tsp&&S.spread<.02)S.spread=0;   // V3: every two-hand value eases at 0.18
    var trl=pair.roll+Math.atan2(Math.sin(ang-pair.ang),Math.cos(ang-pair.ang));S.roll+=(trl-S.roll)*LP;
    var tx2=cl(pair.x+((a.px+b.px)/2-pair.mx)*VW/W(),-VW*.36,VW*.36),ty2=cl(pair.y-((a.py+b.py)/2-pair.my)*VH/H(),-VH*.3,VH*.3);S.x+=(tx2-S.x)*LP;S.y+=(ty2-S.y)*LP;
    if(a.kind==="hand"&&b.kind==="hand"&&pair.sz){var tz2=cl(pair.zoom*cl((a.size+b.size)/pair.sz,.6,1.7),.45,1.7);S.zoom+=(tz2-S.zoom)*LP;}}   // both hands toward the camera pull it closer
- }else if(pair){if(pair.tw!=null)TWS[pair.tw].held=Math.max(0,TWS[pair.tw].held-1);pair=null;}
+ }else if(pair){if(pair.tw!=null)TWS[pair.tw].held=Math.max(0,TWS[pair.tw].held-1);if(pair.pn)pair.pn.held=Math.max(0,pair.pn.held-2);pair=null;}
  if(!pair)handT.forEach(function(tr){if(!tr.visible)return;if(tr.rise)capture(tr);if(tr.down)moveCapture(tr);});
  /* one open palm held over the Core opens it, a fist closes it */
  var vis=handT.filter(function(t){return t.visible;});
@@ -6321,7 +6365,8 @@ var handFX=[0,1].map(function(k){var g=new THREE.Group();g.visible=false;scene.a
  var flare=glowSprite(0xe6f6ff,.2,0);flare.material.depthTest=false;flare.material.fog=false;flare.renderOrder=44;g.add(flare);var aim=fxArc(.94,TAU*.82,C.ice,0);g.add(aim);
  var P=[];for(var i=0;i<21;i++)P.push(V());return {g:g,pp:pp,lp:lp,pts:pts,lines:lines,w1:w1,w2:w2,w3:w3,palm:palm,burst:burst,tips:tips,ten:ten,flare:flare,aim:aim,P:P,bt:1,ft:1,pa:0,ta:0,st:"",touch:null,sn:0};});
 function fxTarget(tr,out){var g=tr.grab;if(mode==="studio")return 0;
- if(pair&&(pair.a===tr||pair.b===tr)){if(pair.tw!=null){TWS[pair.tw].hit.getWorldPosition(out);out.y=pxToWorld(tr.px,tr.py,TW_Z,FXO).y;}else asm.getWorldPosition(out);return 2;}
+ if(pair&&(pair.a===tr||pair.b===tr)){if(pair.tw!=null){TWS[pair.tw].hit.getWorldPosition(out);out.y=pxToWorld(tr.px,tr.py,TW_Z,FXO).y;}else if(pair.pn&&pair.pn.rect)pxToWorld(pair.pn.rect.x,pair.pn.rect.y,0,out);else asm.getWorldPosition(out);return 2;}
+ if(tr.down&&g&&g.panel&&g.panel.rect){pxToWorld(g.panel.rect.x,g.panel.rect.y,0,out);return 2;}   /* Phase D: the tethers run to the panel in the hand */
  if(tr.down&&g){if(g.node!=null){nodes[g.node].g.getWorldPosition(out);return 2;}if(g.tower!=null){TWS[g.tower].hit.getWorldPosition(out);out.y=pxToWorld(tr.px,tr.py,TW_Z,FXO).y;return 2;}if(g.asm){asm.getWorldPosition(out);return 2;}}
  if(mode==="core"&&tr.name==="open"){var c=corePx();if(Math.hypot(tr.palmX-c.x,tr.palmY-c.y)<reachPx()*2.4){asm.getWorldPosition(out);return 1;}}
  return 0;}
@@ -6652,6 +6697,7 @@ var frames=0,f0=performance.now(),slow=0,fakeHands=null,HOOK={after:null,tap:nul
 function frame(now){frameId=requestAnimationFrame(frame);if(document.hidden){last=now;return;}
  var dt=Math.min(.05,Math.max(0,(now-last)/1000)),t=now/1000;last=now;   // never negative: the first frame time can be earlier than the clock read at start-up
  if(fakeHands){hands=fakeHands;handsAt=now;}if(mode!=="home"&&mode!=="preview")updateHandTracks(now);
+ recallFrame(now,dt);
  if(mode==="studio")studioFrame(now,dt,t);
  else{coreFrame(t,dt,mode==="home");if(isCore()){if(mode==="core")coreInput(now);else coreInputPtr();coreHUD();}simulate(dt);drawNodes(dt);}
  driveGloves(now);drawCursors();handFXFrame(dt,t);tatFrame(dt,t);if(camTex&&!camPlane.visible&&OPT.cam&&mode!=="home")backdrop();if(mode==="studio"){sky.material.uniforms.uTime.value=t;if(lens)lens.uniforms.uTime.value=t%100;liveT+=dt;}
