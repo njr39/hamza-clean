@@ -5592,7 +5592,7 @@ var key=new THREE.PointLight(0x4cc9f0,2.2,60);
 var rim=new THREE.DirectionalLight(0x4cc9f0,1.8);rim.position.set(-10,8,-6);scene.add(rim);
 scene.add(new THREE.HemisphereLight(0x142632,0x050505,.45));
 /* V3 fixes v2 feature flags (key hz-pitch-v3-cinema-v1, a JSON object; legacy hz-pitch-v3a is never touched). Each changed subsystem reads its flag here: set a flag to false to return that subsystem to baseline V3. */
-var CINEMA=window.__hzCinema={bloom:true,pick:true,tat:true};
+var CINEMA=window.__hzCinema={bloom:true,pick:true,tat:true,glass:true};
 try{var cjs=JSON.parse(localStorage.getItem("hz-pitch-v3-cinema-v1")||"null");if(cjs&&typeof cjs==="object")for(var ck in cjs)if(ck in CINEMA)CINEMA[ck]=!!cjs[ck];}catch(_){}
 CINEMA.maskReady=false;CINEMA.tatOptIn=false;   /* no validated hand-only mask exists in this build (see V3-07): in cinema the tattoos stay off until the owner turns them on, because nothing can keep them off the face */
 var composer=null,bloom=null,lens=null;
@@ -6127,8 +6127,8 @@ function hudParse(text){var src=String(text||"").replace(/\s+/g," ").trim(),part
  return {title:(items[0]?items[0].label:"Insights"),source:src,waveform:{title:"Trend tracker",trend:tr>0?1:tr<0?-1:0,series:series,freq:2+Math.round(R()*3)},
   gauge:{title:gi.label,value:cl(Math.round(gaugeVal),0,100),unit:"%",rings:rings.map(function(v){return cl(v,0,100);})},
   insight:{title:"Readout",kpis:items.slice(0,3),bars:vals.length>=3?vals.slice(0,8):base.slice(0,8)}};}
-var HC={bg:"rgba(20,38,50,.84)",line:"rgba(180,221,255,.3)",ice:"#b4ddff",cy:"#5ee1ff",am:"#ffb454",rd:"#ff7d86",tx:"#eef4f7",dim:"#9fb3c2"};
-function hudFrame(p,g,w,h,t,tag){g.clearRect(0,0,w,h);carRoundRect(g,3,3,w-6,h-6,22);g.fillStyle=HC.bg;g.fill();g.lineWidth=2.5;g.strokeStyle="rgba(180,221,255,"+(.28+.14*Math.sin(t*1.6+p.ph)).toFixed(3)+")";g.stroke();
+var HC={bg:"rgba(20,38,50,.84)",bgG:"rgba(20,38,50,.40)",line:"rgba(180,221,255,.3)",ice:"#b4ddff",cy:"#5ee1ff",am:"#ffb454",rd:"#ff7d86",tx:"#eef4f7",dim:"#9fb3c2"};
+function hudFrame(p,g,w,h,t,tag){g.clearRect(0,0,w,h);carRoundRect(g,3,3,w-6,h-6,22);g.fillStyle=(CINEMA.glass&&cinOn())?HC.bgG:HC.bg;g.fill();g.lineWidth=(CINEMA.glass&&cinOn())?1.5:2.5;g.strokeStyle="rgba(180,221,255,"+(.28+.14*Math.sin(t*1.6+p.ph)).toFixed(3)+")";g.stroke();
  g.strokeStyle=HC.cy;g.lineWidth=3;[[16,16,1,1],[w-16,16,-1,1],[16,h-16,1,-1],[w-16,h-16,-1,-1]].forEach(function(c){g.beginPath();g.moveTo(c[0],c[1]+c[3]*16);g.lineTo(c[0],c[1]);g.lineTo(c[0]+c[2]*16,c[1]);g.stroke();});
  g.fillStyle=HC.dim;g.font="500 15px 'JetBrains Mono',monospace";g.textAlign="left";g.textBaseline="alphabetic";g.letterSpacing="2px";g.fillText(tag,30,38);g.letterSpacing="0px";
  g.fillStyle=HC.cy;g.globalAlpha=.55+.45*Math.sin(t*3+p.ph);g.beginPath();g.arc(w-34,32,4,0,TAU);g.fill();g.globalAlpha=1;}
@@ -6159,17 +6159,20 @@ function hudDrawC(p,g,w,h,t,cfg){hudFrame(p,g,w,h,t,"C · INSIGHT");var I=cfg.in
  var sx=bx+((t*.4+p.ph*.1)%1)*bw;g.fillStyle="rgba(180,221,255,.16)";g.fillRect(sx,by-bh-48,3,bh+48);
  if(Math.floor(t*2)%2===0){g.fillStyle=HC.cy;g.fillRect(w-44,h-20,12,3);}}
 var HDEF=[["a",hudDrawA,512,300],["b",hudDrawB,320,320],["c",hudDrawC,430,300]];
-var HK=.7;   /* the panels are drawn in design units (512 wide and so on) onto canvases at 70% size: a lighter texture for the iPad */
+var HK=CINEMA.glass?1:.7;   /* cinema glass: full-size canvases so charts and text stay crisp (was 70%); */
+/* the panels are drawn in design units (512 wide and so on) onto canvases at 70% size: a lighter texture for the iPad */
 HUD.panels=HDEF.map(function(d){var cvp=document.createElement("canvas");cvp.width=Math.round(d[2]*HK);cvp.height=Math.round(d[3]*HK);var tex=new THREE.CanvasTexture(cvp);tex.minFilter=THREE.LinearFilter;tex.generateMipmaps=false;
  var m=new THREE.Mesh(new THREE.PlaneGeometry(1,d[3]/d[2]),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false,toneMapped:false,fog:false}));m.renderOrder=57;m.frustumCulled=false;m.visible=false;scene.add(m);
  return {id:d[0],draw:d[1],cv:cvp,g:cvp.getContext("2d"),tex:tex,m:m,cw:d[2],ch:d[3],ox:0,oy:0,rect:null,last:0,mul:1,held:0,vx:0,vy:0,fly:false,shake:0,rx:0,ry:0,rz:0,rc:null,ph:Math.random()*8};});
 function hudSet(text){HUD.text=String(text||"");HUD.cfg=hudParse(HUD.text);HUD.panels.forEach(function(p){p.sv=null;p.dv=0;});return HUD.cfg;}
 hudSet(HUDS[0]);
 var HUDZ=-.2;
-function hudFrame2(dt,t,now){var vis=HUD.on&&mode!=="home";HUD.panels.forEach(function(p){p.m.visible=vis;});if(!vis){HUD.panels.forEach(function(p){p.rect=null;});return;}
+function hudFrame2(dt,t,now){var vis=HUD.on&&mode!=="home",cg=!!CINEMA.glass&&cinOn(),CL=cg?(W()>H()?[0,2]:[2]):[0,1,2];   /* cinema: at most 2 requested panels in widescreen, 1 in portrait (the invented gauge panel is not one of them), in the right column outside the presenter's keep-out */
+ HUD.panels.forEach(function(p,pi){p.m.visible=vis&&CL.indexOf(pi)>=0;});if(!vis){HUD.panels.forEach(function(p){p.rect=null;});return;}
  var Wp=W(),Hp=H(),k=(camera.position.z-HUDZ)/camera.position.z,wpp=VH*k/Hp,hh=cl(Hp*.15,84,150),gap=cl(Wp*.016,12,22),rel=[1.7,1,1.43],tot=hh*(rel[0]+rel[1]+rel[2])+gap*2,sc=Math.min(1,(Wp-28)/tot);hh*=sc;gap*=sc;
  var right=Wp-16,bottom=Hp-Math.max(132,(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hz-safe-bottom"))||0)+124),x=right;
- for(var i=2;i>=0;i--){var p=HUD.panels[i],w0=hh*rel[i],w=w0*p.mul,h=w*p.ch/p.cw,cx=x-w0/2+p.ox,cy=bottom-h/2+p.oy+Math.sin(t*.8+p.ph)*3;x-=w0+gap;
+ for(var i=2;i>=0;i--){var p=HUD.panels[i];if(CL.indexOf(i)<0){p.rect=null;continue;}var w0=hh*rel[i],w=w0*p.mul,h=w*p.ch/p.cw,cx=x-w0/2+p.ox,cy=bottom-h/2+p.oy+Math.sin(t*.8+p.ph)*3;x-=w0+gap;
+  if(cg){var jc=CL.indexOf(i),wc=cl(Wp*(Wp>Hp?.22:.7),190,340);w=wc*p.mul;h=w*p.ch/p.cw;if(Wp>Hp){cx=Wp*.84+p.ox;cy=Hp*.2+jc*(wc*p.ch/p.cw+16)+h/2+p.oy+Math.sin(t*.8+p.ph)*3;}else{cx=Wp*.5+p.ox;cy=Hp*.78+p.oy+Math.sin(t*.8+p.ph)*3;}}
   if(p.fly){p.ox+=p.vx*dt;p.oy+=p.vy*dt;var dec=Math.exp(-dt*2.2);p.vx*=dec;p.vy*=dec;cx+=p.vx*dt;cy+=p.vy*dt;   /* Phase D: a thrown panel keeps its momentum, bounces softly off the screen edges and settles */
    var ex0=cx-w/2-6,ex1=cx+w/2-(Wp-6),ey0=cy-h/2-(top),ey1=cy+h/2-(Hp-6);if(ex0<0){p.ox-=ex0;cx-=ex0;p.vx=Math.abs(p.vx)*.6;}if(ex1>0){p.ox-=ex1;cx-=ex1;p.vx=-Math.abs(p.vx)*.6;}if(ey0<0){p.oy-=ey0;cy-=ey0;p.vy=Math.abs(p.vy)*.6;}if(ey1>0){p.oy-=ey1;cy-=ey1;p.vy=-Math.abs(p.vy)*.6;}
    if(Math.hypot(p.vx,p.vy)<25)p.fly=false;}
