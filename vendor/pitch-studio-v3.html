@@ -6466,102 +6466,141 @@ function handFXFrame(dt,t){GLV.t.value=t;var anyPinch=0;
    Nothing is drawn outside those hand and forearm shapes, so the face is never touched. The same atlas is used for both hands (mirrored for the left). */
 var INK=[["Blue",0x4aa8ff],["Red",0xff4d5e],["Green",0x4dff88],["Gold",0xffc24d],["Emerald",0x1fd6a2],["Violet",0xa98bff]],GLY=["Wedjat","Lotus","Scarab","Hieroglyphs"];
 var TATS={on:true,ink:0,gly:0,swap:false,low:false,vis:0};
+/* Style (26 Nov 2026, from the owner's references): fine single-weight lines, dotted guide lines, crosshair ticks, small glyph clusters, orbit arcs, binary columns.
+   The glyphs are drawn here from scratch as simple line icons (wedjat, ankh, scarab, lotus, pyramids, was, djed, waves, sun disc, orbits): no figure portraits, nothing traced.
+   Dotted guides are painted in RED in the atlas and the shader reads them as "guide": they march. Solid lines get a slow light pulse. */
 var TATC=document.createElement("canvas");TATC.width=TATC.height=1024;var TATX=TATC.getContext("2d");
 var TATTEX=new THREE.CanvasTexture(TATC);TATTEX.minFilter=THREE.LinearFilter;TATTEX.generateMipmaps=false;
+var ORBC=document.createElement("canvas");ORBC.width=ORBC.height=256;var ORBTEX=new THREE.CanvasTexture(ORBC);ORBTEX.minFilter=THREE.LinearFilter;ORBTEX.generateMipmaps=false;
 function tPl(g,p,c){g.beginPath();g.moveTo(p[0][0],p[0][1]);for(var i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);if(c)g.closePath();g.stroke();}
 function tQ(g,a,b,c,d,e,f){g.beginPath();g.moveTo(a,b);g.quadraticCurveTo(c,d,e,f);g.stroke();}
 function tC(g,x,y,r,fill){g.beginPath();g.arc(x,y,r,0,TAU);if(fill)g.fill();else g.stroke();}
+function tArc(g,x,y,r,a0,a1){g.beginPath();g.arc(x,y,r,a0,a1);g.stroke();}
 function tSp(g,x,y,r0,r1,turns,a0){g.beginPath();for(var i=0;i<=40;i++){var u=i/40,a=(a0||0)+u*turns*TAU,r=r0+(r1-r0)*u;g[i?"lineTo":"moveTo"](x+Math.cos(a)*r,y+Math.sin(a)*r);}g.stroke();}
-function tPetal(g,x,y,ang,len,w){var s=Math.sin(ang),c=Math.cos(ang),tx=x+s*len,ty=y-c*len,mx=x+s*len*.55,my=y-c*len*.55,px=c*w,py=s*w;
- tQ(g,x,y,mx-px,my-py,tx,ty);tQ(g,x,y,mx+px,my+py,tx,ty);tPl(g,[[x+s*len*.18,y-c*len*.18],[x+s*len*.78,y-c*len*.78]]);}
-function tInk(g,fn){g.save();g.lineCap="round";g.lineJoin="round";g.strokeStyle="#fff";g.fillStyle="#fff";g.globalAlpha=.26;g.lineWidth=8;fn(g);g.globalAlpha=1;g.lineWidth=2.6;fn(g);g.restore();}
-function tEdge(g){for(var i=0;i<10;i++){var y=70+i*40;tPl(g,[[34,y],[46,y]]);tPl(g,[[478,y],[466,y]]);}tQ(g,70,486,256,516,442,486);tQ(g,96,470,256,498,416,470);}
+function tPetal(g,x,y,ang,len,w){var s=Math.sin(ang),c=Math.cos(ang),tx=x+s*len,ty=y-c*len,mx=x+s*len*.55,my=y-c*len*.55,px=c*w,py=s*w;tQ(g,x,y,mx-px,my-py,tx,ty);tQ(g,x,y,mx+px,my+py,tx,ty);}
+var TW=4.4;   /* line weight in atlas pixels: the finger strip is shrunk much more than the back of the hand, so it is drawn heavier */
+function tDots(g,x0,y0,x1,y1,gap){var n=Math.max(2,Math.round(Math.hypot(x1-x0,y1-y0)/gap)),f=g.fillStyle;g.fillStyle="#f00";for(var i=0;i<=n;i++){g.beginPath();g.arc(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,TW*.75,0,TAU);g.fill();}g.fillStyle=f;}
+function tDotArc(g,x,y,r,a0,a1,gap){var n=Math.max(3,Math.round(Math.abs(a1-a0)*r/gap)),f=g.fillStyle;g.fillStyle="#f00";for(var i=0;i<=n;i++){var a=a0+(a1-a0)*i/n;g.beginPath();g.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,TW*.75,0,TAU);g.fill();}g.fillStyle=f;}
+function tCross(g,x,y,s){tPl(g,[[x-s,y],[x-s*.3,y]]);tPl(g,[[x+s*.3,y],[x+s,y]]);tPl(g,[[x,y-s],[x,y-s*.3]]);tPl(g,[[x,y+s*.3],[x,y+s]]);}
+function tBin(g,x,y,rows,seed){g.save();g.font="700 20px 'JetBrains Mono',monospace";g.textAlign="center";g.textBaseline="middle";var a=seed*9301+49297;for(var i=0;i<rows;i++){a=(a*9301+49297)%233280;g.globalAlpha=.95-i/rows*.6;g.fillText(a%2?"1":"0",x,y+i*24);}g.restore();}
+function tAnk(g,x,y,s){g.beginPath();g.ellipse(x,y-s*.5,s*.26,s*.34,0,0,TAU);g.stroke();tPl(g,[[x,y-s*.16],[x,y+s*.7]]);tPl(g,[[x-s*.36,y+s*.08],[x+s*.36,y+s*.08]]);}
+function tWas(g,x,y,s){tPl(g,[[x,y-s*.7],[x,y+s*.55]]);tQ(g,x,y-s*.7,x+s*.3,y-s*.8,x+s*.22,y-s*.48);tPl(g,[[x,y+s*.55],[x-s*.22,y+s*.78]]);tPl(g,[[x,y+s*.55],[x+s*.22,y+s*.78]]);}
+function tDjed(g,x,y,s){tPl(g,[[x,y-s*.7],[x,y+s*.7]]);for(var i=0;i<4;i++){var w=s*(.34-i*.03);tPl(g,[[x-w,y-s*.58+i*s*.2],[x+w,y-s*.58+i*s*.2]]);}}
+function tWave(g,x,y,s){for(var i=0;i<3;i++){var yy=y-s*.3+i*s*.3;tPl(g,[[x-s*.45,yy],[x-s*.22,yy-s*.12],[x,yy],[x+s*.22,yy-s*.12],[x+s*.45,yy]]);}}
+function tSun(g,x,y,s){tC(g,x,y,s*.34);tC(g,x,y,s*.06,1);for(var a=0;a<8;a++){var an=a/8*TAU;tPl(g,[[x+Math.cos(an)*s*.46,y+Math.sin(an)*s*.46],[x+Math.cos(an)*s*.62,y+Math.sin(an)*s*.62]]);}}
+function tEye(g,x,y,s){tQ(g,x-s*.5,y,x,y-s*.5,x+s*.5,y);tQ(g,x-s*.5,y,x,y+s*.5,x+s*.5,y);tC(g,x,y,s*.14,1);}
+function tPyr(g,x,y,s){tPl(g,[[x-s,y],[x,y-s*.8],[x+s,y]],1);tPl(g,[[x,y-s*.8],[x+s*.18,y]]);tPl(g,[[x-s*.5,y-s*.4],[x+s*.44,y-s*.4]]);}
+function tCluster(g,x,y,s,k){var f=[tAnk,tEye,tWas,tWave,tSun,tDjed];for(var i=0;i<3;i++)f[(k+i)%6](g,x+i*s*1.5,y,s);}
+function tPlanet(g,x,y,r,ring){tC(g,x,y,r);if(ring){g.save();g.translate(x,y);g.rotate(-.4);g.beginPath();g.ellipse(0,0,r*1.9,r*.55,0,0,TAU);g.stroke();g.restore();}}
+function tInk(g,fn,w){TW=w||4.4;g.save();g.lineCap="round";g.lineJoin="round";g.strokeStyle="#fff";g.fillStyle="#fff";g.globalAlpha=.2;g.lineWidth=TW*2.6;fn(g);g.globalAlpha=1;g.lineWidth=TW;fn(g);g.restore();TW=4.4;}
 var DORS=[
- function(g){   /* Wedjat: the eye, the brow, the two falcon marks */
-  tQ(g,96,300,256,176,416,300);tQ(g,96,300,256,396,416,300);tC(g,264,296,40);tC(g,264,296,14,1);
-  tQ(g,112,238,256,150,404,226);for(var i=0;i<=8;i++){var u=i/8,x=(1-u)*(1-u)*112+2*u*(1-u)*256+u*u*404,y=(1-u)*(1-u)*238+2*u*(1-u)*150+u*u*226;tPl(g,[[x,y-6],[x,y-20+Math.abs(u-.5)*14]]);}
-  tPl(g,[[196,352],[196,414]]);tSp(g,196,432,2,17,1.7,-1.57);tQ(g,326,350,372,396,334,446);tSp(g,318,462,2,15,1.6,-.4);tEdge(g);},
- function(g){   /* Lotus */
-  var bx=256,by=372;tPetal(g,bx,by,0,200,56);tPetal(g,bx,by,.62,170,50);tPetal(g,bx,by,-.62,170,50);tPetal(g,bx,by,1.2,128,40);tPetal(g,bx,by,-1.2,128,40);
-  tQ(g,150,392,256,440,362,392);for(var a=-1.7;a<=1.71;a+=.34)tPl(g,[[bx+Math.sin(a)*214,by-Math.cos(a)*214],[bx+Math.sin(a)*228,by-Math.cos(a)*228]]);
-  tPl(g,[[256,430],[256,500]]);tQ(g,256,468,220,452,196,470);tQ(g,256,468,292,452,316,470);tC(g,256,96,4,1);tC(g,196,118,3,1);tC(g,316,118,3,1);tEdge(g);},
- function(g){   /* Scarab and sun disc */
-  g.beginPath();g.ellipse(256,322,72,98,0,0,TAU);g.stroke();tQ(g,200,236,256,196,312,236);tPl(g,[[256,224],[256,420]]);tQ(g,256,250,206,300,214,404);tQ(g,256,250,306,300,298,404);
-  tC(g,256,204,30);tPl(g,[[236,184],[226,170]]);tPl(g,[[276,184],[286,170]]);
-  [[-1,262],[-1,320],[-1,376],[1,262],[1,320],[1,376]].forEach(function(l,i){var s=l[0],y=l[1];tPl(g,[[256+s*70,y],[256+s*112,y-(i%3-1)*16+8],[256+s*128,y+(i%3-1)*30]]);});
-  tC(g,256,104,34);tC(g,256,104,8,1);for(var a=0;a<12;a++){var an=a/12*TAU;tPl(g,[[256+Math.cos(an)*44,104+Math.sin(an)*44],[256+Math.cos(an)*54,104+Math.sin(an)*54]]);}
-  tQ(g,206,104,150,70,96,102);tQ(g,206,116,150,90,110,128);tQ(g,306,104,362,70,416,102);tQ(g,306,116,362,90,402,128);tEdge(g);},
- function(g){   /* hieroglyph-style marks on a sacred-geometry ground */
-  tC(g,256,270,176);tC(g,256,270,120);tPl(g,[[256,100],[404,355],[108,355]],1);
-  function ank(x,y,s){g.beginPath();g.ellipse(x,y-s*.5,s*.26,s*.34,0,0,TAU);g.stroke();tPl(g,[[x,y-s*.16],[x,y+s*.7]]);tPl(g,[[x-s*.36,y+s*.08],[x+s*.36,y+s*.08]]);}
-  function was(x,y,s){tPl(g,[[x,y-s*.7],[x,y+s*.55]]);tQ(g,x,y-s*.7,x+s*.3,y-s*.8,x+s*.22,y-s*.48);tPl(g,[[x,y+s*.55],[x-s*.22,y+s*.78]]);tPl(g,[[x,y+s*.55],[x+s*.22,y+s*.78]]);}
-  function djed(x,y,s){tPl(g,[[x,y-s*.7],[x,y+s*.7]]);for(var i=0;i<4;i++){var w=s*(.34-i*.03);tPl(g,[[x-w,y-s*.58+i*s*.2],[x+w,y-s*.58+i*s*.2]]);}}
-  function wat(x,y,s){for(var i=0;i<3;i++){var yy=y-s*.3+i*s*.3;tPl(g,[[x-s*.45,yy],[x-s*.22,yy-s*.12],[x,yy],[x+s*.22,yy-s*.12],[x+s*.45,yy]]);}}
-  function sun(x,y,s){tC(g,x,y,s*.34);tC(g,x,y,s*.06,1);for(var a=0;a<8;a++){var an=a/8*TAU;tPl(g,[[x+Math.cos(an)*s*.46,y+Math.sin(an)*s*.46],[x+Math.cos(an)*s*.62,y+Math.sin(an)*s*.62]]);}}
-  function eye(x,y,s){tQ(g,x-s*.5,y,x,y-s*.5,x+s*.5,y);tQ(g,x-s*.5,y,x,y+s*.5,x+s*.5,y);tC(g,x,y,s*.14,1);}
-  var F=[ank,was,djed,wat,sun,eye,djed,ank,wat,was,eye,sun],k=0;for(var r=0;r<4;r++)for(var c=0;c<3;c++){F[k++](96+c*160,96+r*104,66);}
-  tPl(g,[[176,60],[176,460]]);tPl(g,[[336,60],[336,460]]);tQ(g,70,486,256,516,442,486);}];
-var TIPS=[
- function(g){for(var y=28;y<512;y+=56){tPl(g,[[128,y-12],[142,y],[128,y+12],[114,y],[128,y-12]]);tPl(g,[[116,y+22],[128,y+30],[140,y+22]]);}},
- function(g){for(var y=34;y<512;y+=56){tQ(g,128,y+10,112,y-6,128,y-16);tQ(g,128,y+10,144,y-6,128,y-16);tC(g,128,y+28,2.4,1);}},
- function(g){for(var y=28;y<512;y+=56){tC(g,128,y,6);tPl(g,[[112,y+22],[128,y+14],[144,y+22]]);tPl(g,[[116,y-10],[104,y-20]]);tPl(g,[[140,y-10],[152,y-20]]);}},
- function(g){for(var y=30;y<512;y+=56){var q=(y/56|0)%3;if(q===0){g.beginPath();g.ellipse(128,y-8,8,10,0,0,TAU);g.stroke();tPl(g,[[128,y+2],[128,y+20]]);tPl(g,[[120,y+8],[136,y+8]]);}else if(q===1){tPl(g,[[112,y],[120,y-8],[128,y],[136,y-8],[144,y]]);}else{tC(g,128,y,5);tC(g,128,y,1.6,1);}}}];
-function tPaint(){var g=TATX,gi=TATS.gly;g.clearRect(0,0,1024,1024);
+ function(g){   /* Horus: the eye, a broken orbit, two dotted guides, crosshairs, a glyph cluster */
+  tDots(g,64,46,64,466,12);tDots(g,448,46,448,466,12);tCross(g,448,104,15);tCross(g,64,412,15);
+  tArc(g,256,292,192,-2.75,-.25);tPlanet(g,256+Math.cos(-.25)*192,292+Math.sin(-.25)*192,6);tC(g,256+Math.cos(-2.75)*192,292+Math.sin(-2.75)*192,3,1);
+  tQ(g,116,292,256,190,396,292);tQ(g,116,292,256,386,396,292);tC(g,264,290,36);tC(g,264,290,12,1);tQ(g,128,236,256,168,388,226);
+  tPl(g,[[212,336],[212,394]]);tSp(g,212,412,2,16,1.7,-1.57);tQ(g,324,338,362,380,330,432);tCluster(g,170,452,17,0);},
+ function(g){   /* Lotus: a three-petal lotus, nested orbit arcs with planets, a binary column */
+  var bx=256,by=380;tPetal(g,bx,by,0,210,58);tPetal(g,bx,by,.66,176,50);tPetal(g,bx,by,-.66,176,50);tQ(g,160,396,256,436,352,396);tPl(g,[[256,436],[256,492]]);
+  [96,138,180].forEach(function(r,i){tArc(g,420,92,r,1.57+.1*i,3.14);});tPlanet(g,420-Math.cos(.5)*96,92+Math.sin(.9)*96,7,1);tPlanet(g,420-138,92,5);tC(g,420-180*Math.cos(.7),92+180*Math.sin(.7),3,1);
+  tDots(g,60,60,60,330,12);tBin(g,60,350,5,3);tDots(g,450,200,450,470,12);tCross(g,450,170,14);tCross(g,60,480,14);},
+ function(g){   /* Scarab: a small line scarab with a sun disc, simple wings, pyramids on the ground line */
+  g.beginPath();g.ellipse(256,300,62,84,0,0,TAU);g.stroke();tQ(g,208,232,256,198,304,232);tPl(g,[[256,218],[256,384]]);tQ(g,256,240,214,290,222,376);tQ(g,256,240,298,290,290,376);tC(g,256,196,24);
+  tC(g,256,112,30);tC(g,256,112,6,1);for(var a=0;a<10;a++){var an=a/10*TAU;tPl(g,[[256+Math.cos(an)*38,112+Math.sin(an)*38],[256+Math.cos(an)*46,112+Math.sin(an)*46]]);}
+  [-1,1].forEach(function(s){for(var i=0;i<3;i++){tQ(g,256+s*64,262+i*14,256+s*150,200+i*22,256+s*200,236+i*34);}[0,1,2].forEach(function(k){tPl(g,[[256+s*62,300+k*28],[256+s*104,314+k*32]]);});});
+  tPyr(g,120,462,38);tPyr(g,392,462,38);tPl(g,[[60,462],[452,462]]);tDots(g,60,40,60,420,12);tDots(g,452,40,452,420,12);tCross(g,452,60,14);},
+ function(g){   /* hieroglyph-style marks in two columns, an orbit, a binary column */
+  var F=[tAnk,tWas,tDjed,tWave,tSun,tEye];for(var r=0;r<3;r++){F[r*2%6](g,150,120+r*128,66);F[(r*2+1)%6](g,262,120+r*128,66);}
+  tDots(g,206,50,206,470,12);tDots(g,90,50,90,470,12);tArc(g,420,110,70,1.2,4.6);tPlanet(g,420+Math.cos(1.2)*70,110+Math.sin(1.2)*70,6,1);tC(g,420,110,3,1);
+  tBin(g,452,230,8,7);tCross(g,400,430,16);tCross(g,60,60,14);}];
+var TIPG=[
+ [function(g,y){tCross(g,128,y,14);},function(g,y){tPl(g,[[128,y-16],[142,y],[128,y+16],[114,y]],1);},function(g,y){tPl(g,[[112,y+8],[128,y-8],[144,y+8]]);tC(g,128,y+24,2.5,1);}],
+ [function(g,y){tC(g,128,y,5);},function(g,y){tQ(g,128,y+14,108,y,128,y-16);tQ(g,128,y+14,148,y,128,y-16);},function(g,y){tPl(g,[[112,y+8],[128,y-8],[144,y+8]]);tC(g,128,y+24,2.5,1);}],
+ [function(g,y){tCross(g,128,y,12);},function(g,y){tC(g,128,y,7);tPl(g,[[112,y+16],[128,y+8],[144,y+16]]);},function(g,y){tAnk(g,128,y+6,26);}],
+ [function(g,y){tWave(g,128,y,26);},function(g,y){tDjed(g,128,y,28);},function(g,y){tEye(g,128,y,28);}]];
+function tPaint(){var g=TATX,gi=TATS.gly,i;g.clearRect(0,0,1024,1024);
  g.save();g.beginPath();g.rect(0,0,512,512);g.clip();tInk(g,DORS[gi]);g.restore();
- g.save();g.translate(512,0);g.beginPath();g.rect(0,0,256,512);g.clip();tInk(g,function(h){tPl(h,[[128,0],[128,512]]);TIPS[gi](h);});g.restore();
- g.save();g.translate(0,512);g.beginPath();g.rect(0,0,512,512);g.clip();tInk(g,function(h){
-  [470,452].forEach(function(y){tPl(h,[[20,y],[492,y]]);});for(var x=24;x<490;x+=28)tPl(h,[[x,424],[x+14,444],[x+28,424]]);
-  tPl(h,[[256,420],[256,0]]);for(var y=360;y>40;y-=110){tPetal(h,256,y,0,46,15);tPetal(h,256,y,.7,38,13);tPetal(h,256,y,-.7,38,13);}
-  tQ(h,256,330,150,290,90,200);tQ(h,256,330,362,290,422,200);tQ(h,256,190,176,160,130,90);tQ(h,256,190,336,160,382,90);
-  h.save();h.translate(256,254);h.scale(.34,.34);h.translate(-256,-256);DORS[gi](h);h.restore();});g.restore();
- g.save();g.translate(512,512);g.beginPath();g.rect(0,0,512,512);g.clip();tInk(g,function(h){[190,150,112].forEach(function(r){tC(h,256,256,r);});
-  for(var a=0;a<8;a++){var an=a/8*TAU+.39;tPl(h,[[256+Math.cos(an)*112,256+Math.sin(an)*112],[256+Math.cos(an)*190,256+Math.sin(an)*190]]);}
-  var P=[];for(var i=0;i<8;i++){var a2=i/8*TAU;P.push([256+Math.cos(a2)*72*(i%2?.55:1),256+Math.sin(a2)*72*(i%2?.55:1)]);}tPl(h,P,1);tC(h,256,256,6,1);});g.restore();
+ g.save();g.translate(512,0);g.beginPath();g.rect(0,0,256,512);g.clip();tInk(g,function(h){   /* fingers: one element per phalanx, a dotted guide each side */
+  tDots(h,66,10,66,502,17);tDots(h,190,10,190,502,17);for(var b=0;b<3;b++){var y1=512-b*170.67,y0=y1-170.67;tPl(h,[[128,y0+22],[128,y1-22]]);TIPG[gi][b](h,(y0+y1)/2);}},9);g.restore();
+ g.save();g.translate(0,512);g.beginPath();g.rect(0,0,512,512);g.clip();tInk(g,function(h){   /* forearm: bracelet lines, a marching spine, glyph clusters, a binary column */
+  [478,462].forEach(function(y){tPl(h,[[24,y],[488,y]]);});for(var x=28;x<488;x+=30)tPl(h,[[x,436],[x+15,452],[x+30,436]]);
+  tDots(h,256,420,256,10,12);tDots(h,120,420,120,40,12);tDots(h,392,420,392,40,12);tCross(h,392,300,15);tCross(h,120,200,15);tBin(h,70,90,6,5);tCluster(h,170,340,18,gi);tCluster(h,170,150,18,gi+3);
+  h.save();h.translate(256,256);h.scale(.3,.3);h.translate(-256,-256);DORS[gi](h);h.restore();});g.restore();
+ g.save();g.translate(512,512);g.beginPath();g.rect(0,0,512,512);g.clip();tInk(g,function(h){[196,150,108].forEach(function(r){tC(h,256,256,r);});tDotArc(h,256,256,226,0,TAU,12);   /* the palm side: a lighter sigil */
+  for(var a=0;a<8;a++){var an=a/8*TAU+.39;tPl(h,[[256+Math.cos(an)*108,256+Math.sin(an)*108],[256+Math.cos(an)*196,256+Math.sin(an)*196]]);}
+  var P=[];for(i=0;i<8;i++){var a2=i/8*TAU;P.push([256+Math.cos(a2)*72*(i%2?.55:1),256+Math.sin(a2)*72*(i%2?.55:1)]);}tPl(h,P,1);tC(h,256,256,6,1);tCross(h,256,40,14);tCross(h,256,472,14);});g.restore();
  TATTEX.needsUpdate=true;}
-tPaint();
-var TATM=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
- uniforms:{uMap:{value:TATTEX},uColor:{value:new THREE.Color(INK[0][1])},uT:{value:0},uA:{value:0},uPh:{value:0}},
- vertexShader:"attribute float aFlow;attribute float aFade;varying vec2 vUv;varying float vF;varying float vFd;void main(){vUv=uv;vF=aFlow;vFd=aFade;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
- fragmentShader:"uniform sampler2D uMap;uniform vec3 uColor;uniform float uT,uA,uPh;varying vec2 vUv;varying float vF;varying float vFd;void main(){float a=texture2D(uMap,vUv).a;"+
-  "float sw=exp(-pow((fract(uT*.22+uPh)*1.5-.25-vF)*7.,2.));float br=.8+.2*sin(uT*2.1+vF*5.+uPh*6.)+sw*.9;gl_FragColor=vec4(uColor*br+vec3(.3)*sw*a,a*vFd*uA);}"});
+function tOrbPaint(){var g=ORBC.getContext("2d");g.clearRect(0,0,256,256);g.save();g.translate(128,128);g.lineCap="round";g.strokeStyle="#fff";g.fillStyle="#fff";
+ [[.15,.5],[1],[.5,1]];g.globalAlpha=.2;g.lineWidth=9;for(var p=0;p<2;p++){if(p){g.globalAlpha=1;g.lineWidth=3.4;}
+  g.beginPath();g.arc(0,0,108,.3,2.6);g.stroke();g.beginPath();g.arc(0,0,78,3.4,5.7);g.stroke();g.beginPath();g.arc(0,0,48,.9,4.1);g.stroke();
+  [[108,.3],[78,5.7],[48,4.1],[78,3.4]].forEach(function(q,i){var x=Math.cos(q[1])*q[0],y=Math.sin(q[1])*q[0];g.beginPath();g.arc(x,y,i%2?3.5:5.5,0,TAU);if(i%2)g.fill();else g.stroke();});
+  [0,1.5708,3.1416,4.7124].forEach(function(a){g.beginPath();g.moveTo(Math.cos(a)*118,Math.sin(a)*118);g.lineTo(Math.cos(a)*126,Math.sin(a)*126);g.stroke();});}
+ g.fillStyle="#f00";g.globalAlpha=1;for(var i=0;i<46;i++){var a=i/46*TAU;g.beginPath();g.arc(Math.cos(a)*92,Math.sin(a)*92,2.6,0,TAU);g.fill();}
+ g.restore();ORBTEX.needsUpdate=true;}
+tPaint();tOrbPaint();
+var TVS="attribute float aFlow;attribute float aFade;varying vec2 vUv;varying float vF;varying float vFd;void main(){vUv=uv;vF=aFlow;vFd=aFade;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}";
+var TFS="uniform sampler2D uMap;uniform vec3 uColor;uniform float uT,uA,uPh,uSpd,uAlt,uRot;varying vec2 vUv;varying float vF;varying float vFd;void main(){vec2 uv=vUv;"+
+ "if(uRot>.5){vec2 p=uv-.5;float a=uT*(.22+uSpd*.9);float c=cos(a),s=sin(a);uv=vec2(c*p.x-s*p.y,s*p.x+c*p.y)+.5;}"+   /* the orbit layer turns slowly, faster with the hand */
+ "vec4 s=texture2D(uMap,uv);float guide=step(.15,s.r-s.g)*s.a;float line=max(0.,s.a-guide);"+
+ "float march=.3+.7*smoothstep(.15,.85,fract((vUv.x+vUv.y)*(uRot>.5?10.:46.)-uT*.9));"+   /* dotted guides march */
+ "float sw=exp(-pow((fract(uT*.22+uPh)*1.5-.25-vF)*7.,2.));"+   /* a light pulse travelling along the lines */
+ "float shim=1.+uSpd*(.45+.55*sin(vF*40.-uT*18.));float br=(.8+.2*sin(uT*2.1+vF*5.+uPh*6.)+sw*.9)*shim*(1.+uSpd*.6);"+
+ "gl_FragColor=vec4(uColor*br+vec3(.3)*sw*line,(line+guide*march)*vFd*uA*uAlt);}";
+function tMat(map,rot){return new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+ uniforms:{uMap:{value:map},uColor:{value:new THREE.Color(INK[0][1])},uT:{value:0},uA:{value:0},uPh:{value:0},uSpd:{value:0},uAlt:{value:1},uRot:{value:rot?1:0}},vertexShader:TVS,fragmentShader:TFS});}
 function tGeo(nv,idx){var g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(nv*3),3));g.setAttribute("uv",new THREE.BufferAttribute(new Float32Array(nv*2),2));
  g.setAttribute("aFlow",new THREE.BufferAttribute(new Float32Array(nv),1));g.setAttribute("aFade",new THREE.BufferAttribute(new Float32Array(nv).fill(1),1));g.setIndex(idx);return g;}
 function tGrid(cols,rows){var ix=[];for(var r=0;r<rows-1;r++)for(var c=0;c<cols-1;c++){var a=r*cols+c;ix.push(a,a+1,a+cols,a+1,a+cols+1,a+cols);}return ix;}
+function tGhost(src){var g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(src.attributes.position.array.length),3));["uv","aFlow","aFade"].forEach(function(n){g.setAttribute(n,src.attributes[n]);});g.setIndex(src.index);return g;}
 var TAREA=[[0,0,512,512],[512,0,256,512],[0,512,512,512],[512,512,512,512]];
 function tUV(ar,u,v){var R=TAREA[ar];return [(R[0]+u*R[2])/1024,1-(R[1]+(1-v)*R[3])/1024];}
 var TFING=[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]];
 var TH=[0,1].map(function(k){var g=new THREE.Group();g.visible=false;scene.add(g);
- var palm=new THREE.Mesh(tGeo(28,tGrid(4,7)),TATM),fore=new THREE.Mesh(tGeo(15,tGrid(3,5)),TATM),fing=[];
- var fi=[];for(var f=0;f<5;f++)for(var n=0;n<3;n++){var a=f*8+n*2;fi.push(a,a+1,a+2,a+1,a+3,a+2);}var fm=new THREE.Mesh(tGeo(40,fi),TATM);
- [palm,fore,fm].forEach(function(m){m.frustumCulled=false;m.renderOrder=39;g.add(m);});
- var P=[];for(var i=0;i<21;i++)P.push(V());return {g:g,palm:palm,fore:fore,fm:fm,P:P,init:false,side:"",pal:null,vis:0,ph:k*.37};});
-var tA=V(),tB=V(),tU=V(),tD=V();
+ var mat=tMat(TATTEX,0),omat=tMat(ORBTEX,1),gmat=tMat(TATTEX,0);
+ var palmG=tGeo(28,tGrid(4,7)),foreG=tGeo(15,tGrid(3,5)),fi=[];for(var q=0;q<15;q++){var a=q*4;fi.push(a,a+1,a+2,a+1,a+3,a+2);}var fingG=tGeo(60,fi),orbG=tGeo(4,[0,1,2,1,3,2]);
+ var palm=new THREE.Mesh(palmG,mat),fore=new THREE.Mesh(foreG,mat),fm=new THREE.Mesh(fingG,mat),orb=new THREE.Mesh(orbG,omat),gp=new THREE.Mesh(tGhost(palmG),gmat),gf=new THREE.Mesh(tGhost(foreG),gmat),gg=new THREE.Mesh(tGhost(fingG),gmat);
+ [palm,fore,fm,orb,gp,gf,gg].forEach(function(m){m.frustumCulled=false;m.renderOrder=39;g.add(m);});
+ var ou=orbG.attributes.uv;[[0,0],[1,0],[0,1],[1,1]].forEach(function(c,i){ou.setXY(i,c[0],c[1]);});ou.needsUpdate=true;
+ var P=[];for(var i=0;i<21;i++)P.push(V());return {g:g,palm:palm,fore:fore,fm:fm,orb:orb,gp:gp,gf:gf,gg:gg,mat:mat,omat:omat,gmat:gmat,P:P,init:false,side:"",pal:null,vis:0,ph:k*.37,spd:0,prev:V(),hist:[]};});
+var tA=V(),tB=V(),tU=V(),tD=V(),tK=V(),tC2=V();
 function tSetUV(h,side,pal){var left=side==="left",ar=pal?3:0,pg=h.palm.geometry.attributes.uv,fg=h.fore.geometry.attributes.uv,fl=h.palm.geometry.attributes.aFlow,i,c,r,uv;
  for(r=0;r<7;r++)for(c=0;c<4;c++){i=r*4+c;var u=c/3;if(left)u=1-u;uv=tUV(ar,u,r/6);pg.setXY(i,uv[0],uv[1]);fl.setX(i,r/6);}
  var ff=h.fore.geometry.attributes.aFlow,fa=h.fore.geometry.attributes.aFade;
- for(r=0;r<5;r++)for(c=0;c<3;c++){i=r*3+c;var u2=c/2;if(left)u2=1-u2;uv=tUV(2,u2,r/4);fg.setXY(i,uv[0],uv[1]);ff.setX(i,r/4);fa.setX(i,pal?0:Math.min(1,(1-r/4)*2.6)*Math.min(1,.4+r*.6));}
- var gg=h.fm.geometry,gu=gg.attributes.uv,gf=gg.attributes.aFlow,ga=gg.attributes.aFade;
- for(var f=0;f<5;f++)for(var n=0;n<4;n++)for(var s=0;s<2;s++){i=f*8+n*2+s;uv=tUV(1,s,n/3);gu.setXY(i,uv[0],uv[1]);gf.setX(i,n/3);ga.setX(i,n===0?.5:1);}
- [pg,fg,fl,ff,fa,gu,gf,ga].forEach(function(a){a.needsUpdate=true;});h.side=side;h.pal=pal;}
-function tatFrame(dt,t){TATM.uniforms.uT.value=t;var ink=INK[TATS.ink][1];TATM.uniforms.uColor.value.setHex(ink);
- handT.forEach(function(tr,k){var h=TH[k],on=TATS.on&&tr.visible&&!!tr.d&&mode!=="home"&&mode!=="preview";h.vis+=((on?1:0)-h.vis)*(1-Math.exp(-dt*9));
-  if(!on&&h.vis<.01){h.g.visible=false;h.init=false;return;}if(!tr.d)return;h.g.visible=true;
-  var lm=tr.d.landmarks,P=h.P,i,e=h.init?1-Math.exp(-dt*(TATS.low?18:26)):1;
-  for(i=0;i<21;i++){tA.set((.5-lm[i].x)*VW*AX,(.5-lm[i].y)*VH*AY,.012);if(e>=1)P[i].copy(tA);else P[i].lerp(tA,e);}h.init=true;
+ for(r=0;r<5;r++)for(c=0;c<3;c++){i=r*3+c;var u2=c/2;if(left)u2=1-u2;uv=tUV(2,u2,r/4);fg.setXY(i,uv[0],uv[1]);ff.setX(i,r/4);fa.setX(i,Math.min(1,(1-r/4)*2.6)*Math.min(1,.4+r*.6));}
+ var gg=h.fm.geometry,gu=gg.attributes.uv,gf=gg.attributes.aFlow;
+ for(var f=0;f<5;f++)for(var b=0;b<3;b++)for(var s=0;s<4;s++){i=(f*3+b)*4+s;uv=tUV(1,s&1,(b+(s>>1))/3);gu.setXY(i,uv[0],uv[1]);gf.setX(i,(b+(s>>1))/3);}   /* every phalanx owns one third of the strip: the glyphs stay on their bone */
+ [pg,fg,fl,ff,fa,gu,gf].forEach(function(a){a.needsUpdate=true;});h.side=side;h.pal=pal;}
+function tatFrame(dt,t){var ink=INK[TATS.ink][1];
+ handT.forEach(function(tr,k){var h=TH[k],on=TATS.on&&tr.visible&&!!tr.d&&mode!=="home"&&mode!=="preview";h.vis+=((on?1:0)-h.vis)*(1-Math.exp(-dt*(on?14:16)));   /* fades out in about 0.2 s when tracking is lost */
+  if(!on&&h.vis<.01){h.g.visible=false;h.init=false;h.hist.length=0;return;}
+  [h.mat,h.omat,h.gmat].forEach(function(m){m.uniforms.uT.value=t;m.uniforms.uColor.value.setHex(ink);m.uniforms.uPh.value=h.ph;m.uniforms.uA.value=h.vis*(TATS.low?1:.94+.06*Math.sin(t*1.7+h.ph*5));});
+  if(!tr.d){h.g.visible=h.vis>.01;return;}h.g.visible=true;
+  var lm=tr.d.landmarks,P=h.P,i;
+  for(i=0;i<21;i++){tA.set((.5-lm[i].x)*VW*AX,(.5-lm[i].y)*VH*AY,.012);P[i].copy(tA);}   /* the hand's own landmarks, this frame, no extra smoothing: the ink cannot lag */
   var lab=String(tr.d.handed||"").toLowerCase(),side=lab==="left"?"left":lab==="right"?"right":(k?"right":"left");if(OPT.flip)side=side==="left"?"right":"left";
-  var cz=(P[5].x-P[0].x)*(P[17].y-P[0].y)-(P[5].y-P[0].y)*(P[17].x-P[0].x);   /* the sign tells which face of the hand the camera sees; a right hand shows its palm when this is negative */
+  var cz=(P[5].x-P[0].x)*(P[17].y-P[0].y)-(P[5].y-P[0].y)*(P[17].x-P[0].x);   /* which face the camera sees; a right hand shows its palm when this is negative */
   var pal=Math.abs(cz)<.0004?(h.pal==null?false:h.pal):(side==="right"?cz<0:cz>0);if(TATS.swap)pal=!pal;
   if(h.side!==side||h.pal!==pal)tSetUV(h,side,pal);
-  var hs=Math.max(.05,P[0].distanceTo(P[9])),pp=h.palm.geometry.attributes.position,fp=h.fore.geometry.attributes.position,gp=h.fm.geometry.attributes.position,c,r,n,f;
+  var hs=Math.max(.05,P[0].distanceTo(P[9]));
+  var sp=h.init?P[0].distanceTo(h.prev)/Math.max(.004,dt)/hs:0;h.prev.copy(P[0]);h.init=true;var tg=Math.min(1,sp/2.6);h.spd+=(tg-h.spd)*(tg>h.spd?.5:.1);   /* hand speed in palms per second: faster means brighter and a trail */
+  [h.mat,h.omat,h.gmat].forEach(function(m){m.uniforms.uSpd.value=h.spd;});h.mat.uniforms.uAlt.value=h.omat.uniforms.uAlt.value=pal?.65:1;
+  var pp=h.palm.geometry.attributes.position,fp=h.fore.geometry.attributes.position,gp=h.fm.geometry.attributes.position,op=h.orb.geometry.attributes.position,c,r,n,f,b;
   tU.subVectors(P[17],P[5]);var TP=[P[5],P[9],P[13],P[17]];
+  /* the back of the hand: wrist edge, then the four knuckles; rows blend between them (a quad warp that follows the wrist and the knuckle arc) */
   for(r=0;r<7;r++)for(c=0;c<4;c++){tA.copy(P[0]).addScaledVector(tU,(c/3-.5)*.84);tB.copy(TP[c]);tA.lerp(tB,r/6);pp.setXYZ(r*4+c,tA.x,tA.y,tA.z);}
-  tD.set(0,0,0);[5,9,13,17].forEach(function(q){tD.add(P[q]);});tD.multiplyScalar(.25).sub(P[0]);var L=tD.length()||1;tD.multiplyScalar(-1/L);   /* away from the fingers */
+  tK.set(0,0,0);[5,9,13,17].forEach(function(q){tK.add(P[q]);});tK.multiplyScalar(.25);tD.subVectors(tK,P[0]);var L=tD.length()||1;tD.multiplyScalar(-1/L);   /* wrist to knuckles, reversed: the forearm runs away from the fingers (an estimate) */
   for(r=0;r<5;r++)for(c=0;c<3;c++){var wd=(1+.18*r/4)*.84;tA.copy(P[0]).addScaledVector(tU,(c/2-.5)*wd).addScaledVector(tD,r/4*hs*1.5*(TATS.low?.8:1));fp.setXYZ(r*3+c,tA.x,tA.y,tA.z);}
-  for(f=0;f<5;f++){var ch=TFING[f],fw=hs*(f===0?.1:.09);for(n=0;n<4;n++){var p=P[ch[n]],a=P[ch[Math.max(0,n-1)]],b=P[ch[Math.min(3,n+1)]];tA.subVectors(b,a);var l2=tA.length()||1,hw=fw*(1-.3*n/3);
-    tB.set(-tA.y/l2*hw,tA.x/l2*hw,0);gp.setXYZ(f*8+n*2,p.x+tB.x,p.y+tB.y,p.z);gp.setXYZ(f*8+n*2+1,p.x-tB.x,p.y-tB.y,p.z);}}
-  pp.needsUpdate=fp.needsUpdate=gp.needsUpdate=true;h.fore.visible=!h.pal;
-  TATM.uniforms.uPh.value=h.ph;TATM.uniforms.uA.value=h.vis*(.92+(TATS.low?0:.08*Math.sin(t*1.7+h.ph*5)));});}
-var TATAPI={S:TATS,INK:INK,GLY:GLY,paint:tPaint,
+  /* fingers: each phalanx is its own quad in its own frame (along the bone, across the bone), so the pattern bends at every joint */
+  for(f=0;f<5;f++){var ch=TFING[f],fw=hs*(f===0?.105:.095);for(b=0;b<3;b++){var a0=P[ch[b]],a1=P[ch[b+1]];tA.subVectors(a1,a0);var ln=tA.length()||1,hw=fw*(1-.28*b/2),ex0=b===0?.04:.07,ex1=b===2?.1:.07;
+    var ux=tA.x/ln,uy=tA.y/ln,nx=-uy*hw,ny=ux*hw,sx=a0.x-ux*ln*ex0,sy=a0.y-uy*ln*ex0,ex=a1.x+ux*ln*ex1,ey=a1.y+uy*ln*ex1,q0=(f*3+b)*4;
+    gp.setXYZ(q0,sx+nx,sy+ny,a0.z);gp.setXYZ(q0+1,sx-nx,sy-ny,a0.z);gp.setXYZ(q0+2,ex+nx,ey+ny,a1.z);gp.setXYZ(q0+3,ex-nx,ey-ny,a1.z);}}
+  /* the orbit layer: a disc on the back of the hand, centred between wrist and knuckles */
+  tC2.copy(P[0]).lerp(tK,.5);tU.normalize();tD.subVectors(tK,P[0]).normalize();var R2=P[5].distanceTo(P[17])*.55;
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(cr,i){op.setXYZ(i,tC2.x+tU.x*R2*cr[0]+tD.x*R2*cr[1],tC2.y+tU.y*R2*cr[0]+tD.y*R2*cr[1],.014);});
+  pp.needsUpdate=fp.needsUpdate=gp.needsUpdate=op.needsUpdate=true;h.fore.visible=!pal;h.orb.visible=!pal;
+  /* trail: three frames back, drawn dimmer, only while the hand moves fast */
+  h.hist.push([pp.array.slice(),fp.array.slice(),gp.array.slice()]);if(h.hist.length>5)h.hist.shift();var old=h.hist[0],gv=h.spd>.12&&h.hist.length>=4&&!TATS.low;h.gp.visible=h.gf.visible=h.gg.visible=gv;
+  if(gv){h.gp.geometry.attributes.position.array.set(old[0]);h.gf.geometry.attributes.position.array.set(old[1]);h.gg.geometry.attributes.position.array.set(old[2]);[h.gp,h.gf,h.gg].forEach(function(m){m.geometry.attributes.position.needsUpdate=true;});h.gf.visible=!pal;h.gmat.uniforms.uAlt.value=(pal?.5:1)*h.spd*.5;}});}
+var TATAPI={S:TATS,INK:INK,GLY:GLY,paint:tPaint,atlas:TATC,orbit:ORBC,dbg:function(k){var h=TH[k],gp=h.fm.geometry.attributes.position;return {vis:+h.vis.toFixed(2),spd:+h.spd.toFixed(2),pal:h.pal,side:h.side,tip:[+gp.getX(1*12+11).toFixed(3),+gp.getY(1*12+11).toFixed(3)],lm8:[+((.5-handT[k].d.landmarks[8].x)*VW*AX).toFixed(3),+((.5-handT[k].d.landmarks[8].y)*VH*AY).toFixed(3)]};},
  setInk:function(i){TATS.ink=((i%INK.length)+INK.length)%INK.length;},setGly:function(i){TATS.gly=((i%GLY.length)+GLY.length)%GLY.length;tPaint();},
  voice:function(text){var s=String(text||"").toLowerCase(),hit=0,i;
   var W=[[0,/\bblue\b|أزرق|ازرق/],[1,/\bred\b|أحمر|احمر/],[2,/\bgreen\b|أخضر|اخضر/],[3,/\bgold(en)?\b|ذهبي|دهبي/],[4,/\bemerald\b|زمرد/],[5,/\bviolet\b|\bpurple\b|بنفسجي/]];
