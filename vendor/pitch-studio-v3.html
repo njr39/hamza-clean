@@ -5977,9 +5977,28 @@ var CARDS=[["operate","OPERATE",["all","video","fav"],0],["build","BUILD",["all"
 var CAR={on:true,cat:"all",pos:0,tgt:0,cards:[],list:[],drag:null,arcDirty:true,rects:[],arc:{x:0,y:0,s:300}};
 function carRoundRect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 function carArt(c,i){var g=c.getContext("2d"),warm=CARDS[i][3],gr=g.createLinearGradient(0,0,512,320);gr.addColorStop(0,warm?"#3a1b17":"#0c2238");gr.addColorStop(.55,warm?"#7a3a22":"#14456f");gr.addColorStop(1,warm?"#c46a3a":"#2f7fd0");g.fillStyle=gr;g.fillRect(0,0,512,320);
- g.globalAlpha=.16;g.strokeStyle="#fff";g.lineWidth=2;for(var k=0;k<9;k++){g.beginPath();g.arc(120+i*47,260,34+k*28,3.4,5.9);g.stroke();}g.globalAlpha=1;}
-function carLabel(c,i){var g=c.getContext("2d");g.clearRect(0,0,512,320);g.fillStyle="rgba(0,0,0,.3)";g.fillRect(0,214,512,106);g.fillStyle="#b4ddff";g.font="400 22px 'JetBrains Mono',monospace";g.fillText("0"+(i+1),24,40);
- g.fillStyle="#fff";g.font="400 48px JaapokkiSubtract,Vonca,sans-serif";g.fillText(CARDS[i][1],24,282);g.strokeStyle="rgba(180,221,255,.5)";g.lineWidth=3;carRoundRect(g,3,3,506,314,14);g.stroke();}
+ g.globalAlpha=.16;g.strokeStyle="#fff";g.lineWidth=2;for(var k=0;k<9;k++){g.beginPath();g.arc(120+i*47,260,34+k*28,3.4,5.9);g.stroke();}
+ g.globalAlpha=.07;g.strokeStyle="#ffe3a0";g.lineWidth=1;for(var y=6;y<320;y+=7){g.beginPath();g.moveTo(0,y+Math.sin(y*.9+i)*1.4);g.lineTo(512,y+Math.cos(y*.7+i)*1.4);g.stroke();}   /* papyrus fibre */
+ g.globalAlpha=1;g.fillStyle="rgba(255,226,160,.06)";g.fillRect(0,0,512,320);}
+/* the card as a glowing papyrus scroll: the rolled paper shades the top and bottom edges, a slim blue-and-gold holographic edge, and a gold end-rod with knobs on each side */
+function carLabel(c,i){var g=c.getContext("2d");g.clearRect(0,0,512,320);
+ var tg=g.createLinearGradient(0,0,0,30);tg.addColorStop(0,"rgba(70,44,8,.6)");tg.addColorStop(1,"rgba(70,44,8,0)");g.fillStyle=tg;g.fillRect(26,0,460,30);
+ var bg=g.createLinearGradient(0,290,0,320);bg.addColorStop(0,"rgba(70,44,8,0)");bg.addColorStop(1,"rgba(70,44,8,.6)");g.fillStyle=bg;g.fillRect(26,290,460,30);
+ g.fillStyle="rgba(0,0,0,.3)";g.fillRect(26,214,460,106);g.fillStyle="#b4ddff";g.font="400 22px 'JetBrains Mono',monospace";g.fillText("0"+(i+1),44,44);
+ g.fillStyle="#fff";g.font="400 46px JaapokkiSubtract,Vonca,sans-serif";g.fillText(CARDS[i][1],44,280);
+ var hl=g.createLinearGradient(26,0,486,0);hl.addColorStop(0,"#ffcf6a");hl.addColorStop(.5,"#6ec8ff");hl.addColorStop(1,"#ffcf6a");g.strokeStyle=hl;g.lineWidth=3;g.beginPath();g.moveTo(26,3);g.lineTo(486,3);g.moveTo(26,317);g.lineTo(486,317);g.stroke();
+ [6,486].forEach(function(x){g.save();g.shadowColor="rgba(255,200,90,.85)";g.shadowBlur=14;var rg=g.createLinearGradient(x,0,x+20,0);rg.addColorStop(0,"#7a5418");rg.addColorStop(.35,"#ffe29a");rg.addColorStop(.7,"#d49a2c");rg.addColorStop(1,"#6b4510");g.fillStyle=rg;carRoundRect(g,x,14,20,292,8);g.fill();
+  g.fillStyle="#f4c75a";g.beginPath();g.arc(x+10,10,11,0,TAU);g.fill();g.beginPath();g.arc(x+10,310,11,0,TAU);g.fill();g.restore();});}
+/* ambient decoration: a glowing hieroglyph column beside the front card, and soft light shafts behind the stack (additive, very quiet) */
+var CDECO=null;
+function carDeco(){var cc=document.createElement("canvas");cc.width=64;cc.height=320;var g=cc.getContext("2d");g.lineCap="round";g.lineJoin="round";g.strokeStyle="#ffd37a";g.fillStyle="#ffd37a";g.shadowColor="rgba(255,190,80,.9)";g.shadowBlur=8;g.lineWidth=3;
+ var F=[tAnk,tEye,tWas,tWave,tSun,tDjed];for(var k=0;k<6;k++)F[k](g,32,32+k*52,34);
+ var ct=new THREE.CanvasTexture(cc);ct.minFilter=THREE.LinearFilter;ct.generateMipmaps=false;
+ var col=new THREE.Mesh(new THREE.PlaneGeometry(.2,1),new THREE.MeshBasicMaterial({map:ct,transparent:true,blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false,toneMapped:false,fog:false}));col.renderOrder=56;col.frustumCulled=false;col.visible=false;scene.add(col);
+ var sc=document.createElement("canvas");sc.width=256;sc.height=256;var s=sc.getContext("2d");[[70,.9],[128,1],[188,.8]].forEach(function(b,i){var gr=s.createLinearGradient(0,0,0,256);gr.addColorStop(0,"rgba(255,214,140,"+(.34*b[1])+")");gr.addColorStop(1,"rgba(255,214,140,0)");s.fillStyle=gr;s.beginPath();s.moveTo(b[0]-14+i*4,0);s.lineTo(b[0]+14+i*4,0);s.lineTo(b[0]+52,256);s.lineTo(b[0]-50,256);s.closePath();s.fill();});
+ var st=new THREE.CanvasTexture(sc);st.minFilter=THREE.LinearFilter;st.generateMipmaps=false;
+ var sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:st,transparent:true,blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false,toneMapped:false,fog:false,opacity:.5}));sh.renderOrder=54;sh.frustumCulled=false;sh.visible=false;scene.add(sh);
+ CDECO={col:col,sh:sh,tex:ct};}
 function carPlayArt(c){var g=c.getContext("2d");g.clearRect(0,0,256,256);g.fillStyle="rgba(20,38,50,.78)";g.beginPath();g.arc(128,108,72,0,TAU);g.fill();g.strokeStyle="#b4ddff";g.lineWidth=4;g.stroke();
  g.fillStyle="#fff";g.beginPath();g.moveTo(108,74);g.lineTo(108,142);g.lineTo(164,108);g.closePath();g.fill();g.font="600 30px Vonca,sans-serif";g.textAlign="center";g.letterSpacing="4px";g.fillText("PLAY",128,224);}
 CAR.cards=CARDS.map(function(d,i){var art=document.createElement("canvas");art.width=512;art.height=320;carArt(art,i);var tex=new THREE.CanvasTexture(art);tex.minFilter=THREE.LinearFilter;tex.generateMipmaps=false;
@@ -6020,7 +6039,7 @@ function carArcDraw(){var g=CARCX,cx=512,cy=0,d2r=Math.PI/180,i;g.clearRect(0,0,
  CARCT.needsUpdate=true;CAR.arcDirty=false;}
 var CARZ=-.25,CARP=V();
 function carFrame(dt,t){var vis=CAR.on&&mode!=="home"&&mode!=="preview"?true:(CAR.on&&mode==="preview");CARM.visible=vis;
- if(!vis){CAR.cards.forEach(function(c){c.m.visible=false;});CAR.rects=[];return;}
+ if(!vis){CAR.cards.forEach(function(c){c.m.visible=false;});CAR.rects=[];if(CDECO)CDECO.col.visible=CDECO.sh.visible=false;return;}
  var Wp=W(),Hp=H(),k=(camera.position.z-CARZ)/camera.position.z,wpp=VH*k/Hp,S=cl(Math.min(Wp*.26,Hp*.34),190,300),cw=cl(Math.min(Wp*.17,Hp*.25),104,190),top=Math.max(64,parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hz-safe-top"))||0)+56;
  CAR.arc.x=Wp-10;CAR.arc.y=top;CAR.arc.s=S;pxToWorld(Wp-10-S/2,top+S/2,CARZ,CARP);CARM.position.copy(CARP);CARM.scale.set(S*wpp,S*wpp,1);
  if(CAR.arcDirty)carArcDraw();
@@ -6035,7 +6054,10 @@ function carFrame(dt,t){var vis=CAR.on&&mode!=="home"&&mode!=="preview"?true:(CA
   var showPlay=front&&(!mm||mm.kind==="image"||(vid&&mm.el.paused));c.pl.visible=showPlay;c.pl.material.opacity=a*(showPlay?1:0);
   if(c.flash>0){c.flash=Math.max(0,c.flash-dt*3);m.scale.multiplyScalar(1+c.flash*.06);}
   rects.push({c:c,i:i,x:x,y:y,w:w,h:w*.625,a:a});});
- CAR.rects=rects;}
+ CAR.rects=rects;
+ if(!CDECO)carDeco();var D=CDECO,fr=rects[0],tt=t;D.col.visible=D.sh.visible=!!fr;
+ if(fr){var cwp=fr.w;pxToWorld(fr.x-cwp*.72,fr.y,CARZ,CARP);D.col.position.copy(CARP);D.col.scale.set(cwp*1.5*.2*wpp,cwp*1.5*wpp,1);D.col.material.opacity=reduced?.5:.42+.22*Math.sin(tt*1.3);
+  pxToWorld(Wp*.8,top+S*.55+cw*.8,CARZ,CARP);D.sh.position.copy(CARP);D.sh.scale.set(Wp*.36*wpp,Hp*.5*wpp,1);D.sh.material.opacity=reduced?.4:.42+.12*Math.sin(tt*.6);}}
 /* pointer: a touch or a mouse press on the arc or on a card is the carousel's; everything else goes on to the Core as before */
 function carHit(px,py){if(!CAR.on||mode==="home")return null;var A=CAR.arc,dx=px-A.x,dy=py-A.y,sc=A.s/512,r=Math.hypot(dx,dy)/sc,th=Math.atan2(dy,dx)*180/Math.PI;
  if(dx<0&&dy>0&&r<510&&r>150&&th>=86&&th<=184){if(r>=362&&r<=458){var k=Math.round((th-102)/(68/6));if(k>=0&&k<CATS.length&&Math.abs(th-(102+k*(68/6)))<6)return {kind:"cat",k:k};}return {kind:"arc",th:th};}
@@ -6166,17 +6188,30 @@ function sliderMove(tr,g){var el=g.slider,r=el.getBoundingClientRect(),u=cl((tr.
    hops, sits, twitches its ears, grooms, walks over to sniff at the foot of the iron rack, and looks up and hops toward anything that lands nearby (a thrown panel or node).
    A soft contact shadow sits under it, and its lighting takes the average colour and brightness of the camera picture, once a second. */
 var BUN={on:true,g:null,P:{},x:0,y:0,hy:0,face:1,st:"idle",t:0,dur:1.5,tx:0,hopT:-1,hx0:0,hx1:0,next:"",look:0,tint:new THREE.Color(1,1,1),sampleAt:0,sc:null,sx:null,seen:{},shadow:null,rng:hudRand(20261126),ready:false};
-function bunMat(c,em){return new THREE.MeshStandardMaterial({color:c,roughness:.95,metalness:0,emissive:new THREE.Color(c).multiplyScalar(em||.22)});}
-function bunBuild(){var g=new THREE.Group(),P=BUN.P,body=bunMat(0xd9ccb7),pink=bunMat(0xe7aaa8,.3),white=bunMat(0xf5f2ea,.3),dark=new THREE.MeshBasicMaterial({color:0x151515}),mats=[body,pink,white];
- function sph(r,m,sx,sy,sz,x,y,z,par){var s=new THREE.Mesh(new THREE.SphereGeometry(r,12,8),m);s.scale.set(sx,sy,sz);s.position.set(x,y,z);(par||g).add(s);s.frustumCulled=false;return s;}
- P.body=sph(.32,body,1.25,.95,.95,0,.36,0);P.head=new THREE.Group();P.head.position.set(.34,.64,0);g.add(P.head);sph(.2,body,1.15,1,.95,0,0,0,P.head);
- sph(.03,dark,1,1,1,.17,.06,.1,P.head);sph(.03,dark,1,1,1,.17,.06,-.1,P.head);P.nose=sph(.035,pink,1,.9,1.1,.25,-.02,0,P.head);
- P.earL=new THREE.Group();P.earR=new THREE.Group();[P.earL,P.earR].forEach(function(e,i){e.position.set(-.02,.14,i?-.08:.08);P.head.add(e);sph(.075,body,.5,2.7,.8,0,.2,0,e);sph(.05,pink,.3,2.1,.5,.02,.19,0,e);});
- P.tail=sph(.09,white,1,1,1,-.42,.42,0);
- [-1,1].forEach(function(s){sph(.16,body,1.3,.95,.6,-.15,.2,s*.17);sph(.09,body,1.7,.5,.7,-.02,.06,s*.17);});
- P.armL=new THREE.Group();P.armR=new THREE.Group();[P.armL,P.armR].forEach(function(a,i){a.position.set(.22,.22,i?-.11:.11);g.add(a);var l=new THREE.Mesh(new THREE.CylinderGeometry(.04,.045,.22,6),body);l.position.y=-.1;a.add(l);l.frustumCulled=false;});
- g.visible=false;scene.add(g);BUN.g=g;BUN.mats=mats;
- var sc=document.createElement("canvas");sc.width=sc.height=64;var sg=sc.getContext("2d"),gr=sg.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,"rgba(0,0,0,.55)");gr.addColorStop(1,"rgba(0,0,0,0)");sg.fillStyle=gr;sg.fillRect(0,0,64,64);
+/* Pencil look (from the owner's sketch reference): paper-cream shading with soft diagonal graphite hatching in the shadows, a wobbling graphite outline (an inflated back-face shell), big dark eyes, whiskers.
+   The character is a plain generic bunny: round body, long upright ears, small front paws held up, a fluffy tail. */
+var BUNU={uTint:{value:new THREE.Color(1,1,1)},uT:{value:0}};
+function bunMat(c){return new THREE.ShaderMaterial({uniforms:{uBase:{value:new THREE.Color(c)},uTint:BUNU.uTint,uT:BUNU.uT},
+ vertexShader:"varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+ fragmentShader:"uniform vec3 uBase,uTint;uniform float uT;varying vec3 vN;void main(){vec3 n=normalize(vN);float l=dot(n,normalize(vec3(-.45,.65,.62)));float sh=smoothstep(-.35,.85,l);"+
+  "float hatch=step(.7,fract((gl_FragCoord.x+gl_FragCoord.y)*.2));float hatch2=step(.82,fract((gl_FragCoord.x-gl_FragCoord.y)*.26));"+
+  "vec3 c=uBase*uTint*(.8+.2*sh);c-=(1.-sh)*(.1*hatch+(sh<.3?.1*hatch2:0.));float rim=pow(1.-abs(n.z),2.4);c-=rim*.16;gl_FragColor=vec4(c,1.);}"});}
+var BUNO=new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{uT:BUNU.uT},vertexShader:"uniform float uT;void main(){vec3 p=position+normal*.045;p+=normal*.006*sin(uT*5.+position.y*40.+position.x*31.);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}",fragmentShader:"void main(){gl_FragColor=vec4(.2,.2,.22,1.);}"});
+function bunBuild(){var g=new THREE.Group(),P=BUN.P,body=bunMat(0xf2ede2),pink=bunMat(0xeab8b6),white=bunMat(0xfbf9f3),dark=new THREE.MeshBasicMaterial({color:0x101012});BUN.mats=[body,pink,white];
+ function sph(r,m,sx,sy,sz,x,y,z,par,noOut){var s=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m);s.scale.set(sx,sy,sz);s.position.set(x,y,z);(par||g).add(s);s.frustumCulled=false;
+  if(!noOut&&m!==dark){var o=new THREE.Mesh(s.geometry,BUNO);o.frustumCulled=false;s.add(o);}return s;}
+ P.body=sph(.34,body,1.02,1.18,1,0,.42,0);   /* round, sitting up */
+ P.head=new THREE.Group();P.head.position.set(.1,.98,0);g.add(P.head);sph(.23,body,1.08,1,1,0,0,0,P.head);
+ [.1,-.1].forEach(function(z){sph(.052,dark,.8,1.15,.7,.2,.03,z,P.head,true);sph(.014,white,1,1,1,.236,.062,z*1.05,P.head,true);});   /* big dark eyes with a spark */
+ P.nose=sph(.03,pink,1,.9,1.1,.26,-.04,0,P.head,true);
+ var wl=new THREE.LineBasicMaterial({color:0x4a4a4f}),pts=[];[.07,-.07].forEach(function(z){[-.06,0,.06].forEach(function(dy){pts.push(.24,-.05+dy*.3,z,.5,-.08+dy*1.2,z*3.2);});});
+ var wg=new THREE.BufferGeometry();wg.setAttribute("position",new THREE.Float32BufferAttribute(pts,3));var wh=new THREE.LineSegments(wg,wl);wh.frustumCulled=false;P.head.add(wh);
+ P.earL=new THREE.Group();P.earR=new THREE.Group();[P.earL,P.earR].forEach(function(e,i){e.position.set(-.04,.16,i?-.09:.09);P.head.add(e);sph(.08,body,.55,4.3,.8,0,.3,0,e);sph(.05,pink,.3,3.2,.5,.02,.28,0,e,true);});   /* long, upright */
+ P.tail=sph(.11,white,1,1,1,-.36,.2,0);
+ [-1,1].forEach(function(s){sph(.17,body,1.35,1,.62,-.14,.16,s*.2);sph(.1,body,1.8,.5,.7,.04,.05,s*.2);});
+ P.armL=new THREE.Group();P.armR=new THREE.Group();[P.armL,P.armR].forEach(function(a,i){a.position.set(.18,.52,i?-.13:.13);g.add(a);var l=sph(.05,body,.8,2.3,.8,.02,-.12,0,a);});
+ g.visible=false;scene.add(g);BUN.g=g;
+ var sc=document.createElement("canvas");sc.width=sc.height=64;var sg=sc.getContext("2d"),gr=sg.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,"rgba(0,0,0,.5)");gr.addColorStop(1,"rgba(0,0,0,0)");sg.fillStyle=gr;sg.fillRect(0,0,64,64);
  var sh=new THREE.Mesh(new THREE.PlaneGeometry(1,.28),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false,fog:false}));sh.visible=false;sh.renderOrder=3;scene.add(sh);BUN.shadow=sh;
  BUN.sc=document.createElement("canvas");BUN.sc.width=8;BUN.sc.height=6;BUN.sx=BUN.sc.getContext("2d",{willReadFrequently:true});BUN.ready=true;}
 function bunR(a,b){return a+(b-a)*BUN.rng();}
@@ -6205,10 +6240,10 @@ function bunFrame(dt,t,now){var vis=BUN.on&&mode!=="home"&&mode!=="preview"||(BU
  if(BUN.t>=BUN.dur&&BUN.st!=="hop")bunChoose();
  /* light from the room: the average colour of the camera picture, once a second */
  if(now-BUN.sampleAt>1000){BUN.sampleAt=now;try{if(camVideo&&camVideo.readyState>=2&&camVideo.videoWidth){BUN.sx.drawImage(camVideo,0,0,8,6);var d=BUN.sx.getImageData(0,0,8,6).data,r=0,g2=0,b=0;for(var q=0;q<d.length;q+=4){r+=d[q];g2+=d[q+1];b+=d[q+2];}var nn=d.length/4,lum=(r*.3+g2*.59+b*.11)/nn/255;BUN.tint.setRGB(.55+.7*(r/nn/255),.55+.7*(g2/nn/255),.55+.7*(b/nn/255)).multiplyScalar(.7+.5*lum);}}catch(_){}
-  BUN.mats.forEach(function(m){m.color.lerp(BUN.tint,.4);});}
- var gp=BUN.g,sy=hs*wpp;pxToWorld(BUN.x,floor-hop,Z,CARP);gp.position.copy(CARP);gp.scale.setScalar(sy);gp.rotation.set(0,BUN.face>0?-.5:Math.PI+.5,pitch*.6);
+  BUNU.uTint.value.lerp(BUN.tint,.4);}
+ BUNU.uT.value=t;var gp=BUN.g,sy=hs*wpp;pxToWorld(BUN.x,floor-hop,Z,CARP);gp.position.copy(CARP);gp.scale.setScalar(sy);gp.rotation.set(0,BUN.face>0?-.5:Math.PI+.5,pitch*.6);
  gp.scale.y=sy*(1+squash+breathe);gp.scale.x=gp.scale.z=sy*(1-squash*.5);
- P.earL.rotation.z=-.25+earA;P.earR.rotation.z=-.25+earA*.9;P.head.rotation.z=headA;P.nose.scale.set(1+noseT*.12,.9+noseT*.15,1.1);P.armL.rotation.z=armA;P.armR.rotation.z=armA;P.tail.position.y=.42+Math.sin(t*3)*.01;
+ P.earL.rotation.z=-.08+earA;P.earR.rotation.z=-.08+earA*.9;P.head.rotation.z=headA;P.nose.scale.set(1+noseT*.12,.9+noseT*.15,1.1);P.armL.rotation.z=armA;P.armR.rotation.z=armA;P.tail.position.y=.2+Math.sin(t*3)*.01;
  var shd=BUN.shadow;pxToWorld(BUN.x,floor+8,Z-.01,CARP);shd.position.copy(CARP);var sw=hs*1.15*(1-.35*hop/(hs*.34+1e-3))*wpp;shd.scale.set(sw,sw,1);shd.material.opacity=.9-.45*hop/(hs*.34+1e-3);}
 function bunSpawn(){BUN.x=0;}
 
