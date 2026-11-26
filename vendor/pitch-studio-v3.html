@@ -221,6 +221,7 @@ body.chromeoff #spx>*:not(.rec),body.chromeoff #rail,body.chromeoff #field,body.
  <button id="bCar" type="button" aria-pressed="true" class="on" title="The curved category arc and the stack of media cards at the upper right. While it is on, the right-hand tower steps aside. Drag the cards or the arc to scroll; tap a card to play it.">Cards</button>
  <button id="bHud" type="button" aria-pressed="true" class="on" title="Three separate data panels at the lower right: waveform and trend, radial gauge, insight readout. Drag one to move it, double-tap to put it back.">HUD</button>
  <button id="bIns" type="button" title="Paste plain-text insights (numbers, percentages, trends) and turn them into the three panels.">Insights…</button>
+ <button id="bBun" type="button" aria-pressed="true" class="on" title="A small stylised bunny that wanders along the floor on its own: hops, grooms, sniffs the foot of the rack, and looks at anything that lands nearby.">Bunny</button>
  <button id="bQ" type="button" title="Quality. Low turns the effects down for a slower device: fewer tattoo updates, no particle streams, the data panels redraw at 10 frames a second.">Quality: High</button>
  <button id="bAuto" type="button" aria-pressed="true" class="on" title="Hide these controls for a clean camera picture. They come back when you touch or move the pointer, and fade after about 3 seconds.">Auto-hide</button>
  <button id="bPhys" type="button" aria-pressed="false" title="Zero-G: things stay where you leave them. Gravity: nodes fall, hang on their tethers and bump into each other.">Physics: Zero-G</button>
@@ -6138,9 +6139,9 @@ function panelGrab(tr,p){p.held++;p.fly=false;p.rc=null;tr.grab={panel:p,sx:tr.p
 function panelMove(tr,g){var p=g.panel,now=performance.now();p.ox=g.ox+tr.px-g.sx;p.oy=g.oy+tr.py-g.sy;g.hist.push({t:now,x:p.ox,y:p.oy});while(g.hist.length>8||(g.hist.length>2&&now-g.hist[0].t>200))g.hist.shift();
  if(tr.kind==="hand"){p.mul=cl(g.m0*cl(tr.size/g.s0,.7,1.5),.5,2.4);   /* toward the camera makes it bigger */
   if(g.grasp){p.ry=cl(g.ry0-(tr.hYaw-g.hy),-1.1,1.1);p.rx=cl(g.rx0+(tr.hPitch-g.hp),-.8,.8);p.rz=g.rz0+Math.atan2(Math.sin(tr.angle-g.ang),Math.cos(tr.angle-g.ang));}}}   /* a whole-hand grasp also turns it, six degrees of freedom */
-function panelRelease(tr){var g=tr.grab,p=g.panel;p.held=Math.max(0,p.held-1);var h=g.hist,n=h.length;if(n>=2){var a=h[0],b=h[n-1],dt=(b.t-a.t)/1000;if(dt>.03){var vx=(b.x-a.x)/dt,vy=(b.y-a.y)/dt,sp=Math.hypot(vx,vy);if(sp>520){var k=Math.min(1,2600/sp);p.vx=vx*k;p.vy=vy*k;p.fly=true;if(window.__hzSnd)window.__hzSnd("whoosh",sp);}}}}
+function panelRelease(tr){var g=tr.grab,p=g.panel;p.held=Math.max(0,p.held-1);var h=g.hist,n=h.length;if(n>=2){var a=h[0],b=h[n-1],dt=(b.t-a.t)/1000;if(dt>.03){var vx=(b.x-a.x)/dt,vy=(b.y-a.y)/dt,sp=Math.hypot(vx,vy);if(sp>520){var k=Math.min(1,2600/sp);p.vx=vx*k;p.vy=vy*k;p.fly=true;if(window.__hzSnd)window.__hzSnd("whoosh",sp,tr.px,tr.py);}}}}
 function nodeThrow(n,tr){if(tr.kind!=="hand"||!n)return;var sp=Math.hypot(tr.vx||0,tr.vy||0);if(sp<520)return;T2.set((tr.vx||0)*VW/W(),-(tr.vy||0)*VH/H(),0).multiplyScalar(.55);T2.clampLength(0,7);asm.getWorldQuaternion(GQ).invert();T2.applyQuaternion(GQ).divideScalar(Math.max(.3,S.zoomA));
- n.v.add(T2);n.thr=1.1;n.free=true;if(window.__hzSnd)window.__hzSnd("whoosh",sp);}
+ n.v.add(T2);n.thr=1.1;n.free=true;if(window.__hzSnd)window.__hzSnd("whoosh",sp,tr.px,tr.py);}
 /* aim: the V3 magnetic ring, now also on the data panels and the cards */
 function pickAim(px,py,pad){var a=pickAny(px,py,pad);if(a)return a;var h=hudHit(px,py,pad||1.2);if(h)return {type:"hud",p:h,name:"Panel "+h.id.toUpperCase()};var c=carHit(px,py);if(c&&c.kind==="card")return {type:"card",q:c.q,name:c.q.c.t};return null;}
 /* pull-to-recall */
@@ -6148,17 +6149,68 @@ var RCL=[];
 function recallFrame(now,dt){handT.forEach(function(tr){tr.szh=tr.szh||[];if(tr.visible){tr.szh.push({t:now,s:tr.size});while(tr.szh.length&&now-tr.szh[0].t>420)tr.szh.shift();}else tr.szh.length=0;
   if(!tr.visible||tr.down||pair||mode!=="core")return;var am=tr.aim;if(!am||(am.type!=="hud"&&am.type!=="node")||now-(tr.rcAt||0)<1400)return;
   for(var i=0;i<RCL.length;i++)if(RCL[i].tr===tr)return;var h0=tr.szh[0];if(!h0||now-h0.t<150)return;
-  if(tr.size/h0.s>1.16){tr.rcAt=now;RCL.push({tr:tr,am:am,t0:now,from:null,spun:false});if(window.__hzSnd)window.__hzSnd("lock",1);}});
+  if(tr.size/h0.s>1.16){tr.rcAt=now;RCL.push({tr:tr,am:am,t0:now,from:null,spun:false,w:false});if(window.__hzSnd)window.__hzSnd("lock",1,tr.palmX,tr.palmY);}});
  for(var i=RCL.length-1;i>=0;i--){var r=RCL[i],tr=r.tr,t=(now-r.t0)/1000,hud=r.am.type==="hud",p=hud?r.am.p:null,n=hud?null:nodes[r.am.node],drop=!tr.visible||(t>.9&&(tr.down||tr.name==="fist"));
   if(!drop){
    if(t<.45){if(hud)p.shake=(1-t/.45)*9*Math.sin(t*75);else if(!r.spun){n.w=8;r.spun=true;}}
-   else{if(hud){p.shake=0;p.fly=false;var rc=p.rect||{x:tr.palmX,y:tr.palmY,w:1,h:1},kk=1-Math.exp(-dt*(t<.85?7:16));   /* it flies to, then rides, just above the open palm */
+   else{if(!r.w){r.w=true;if(window.__hzSnd)window.__hzSnd("whoosh",1700,tr.palmX,tr.palmY);}if(hud){p.shake=0;p.fly=false;var rc=p.rect||{x:tr.palmX,y:tr.palmY,w:1,h:1},kk=1-Math.exp(-dt*(t<.85?7:16));   /* it flies to, then rides, just above the open palm */
      p.ox+=(tr.palmX-rc.x)*kk;p.oy+=(tr.palmY-rc.h*.62-rc.y)*kk;p.mul+=(.9-p.mul)*.1;}
     else{n.free=true;n.held=true;n.g.getWorldPosition(T1);pxToWorld(tr.palmX,tr.palmY-40,T1.z,T2);asm.worldToLocal(T2);if(T2.length()>FREE_MAX)T2.setLength(FREE_MAX);n.target=(n.target||V()).copy(T2);}}}
   else{if(hud){p.shake=0;}else{n.target=null;n.held=false;}RCL.splice(i,1);}}}
 /* precision pinch adjusts an on-screen slider (the dimmer, the prompter's speed and size) */
 function sliderAt(px,py){var e=document.elementFromPoint(px,py);if(e&&e.tagName==="INPUT"&&e.type==="range"&&!e.disabled)return e;return null;}
 function sliderMove(tr,g){var el=g.slider,r=el.getBoundingClientRect(),u=cl((tr.px-r.left)/Math.max(1,r.width),0,1),mn=+el.min||0,mx=+el.max||100,st=+el.step||1,v=Math.round((mn+(mx-mn)*u)/st)*st;if(String(v)!==el.value){el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}));}}
+
+/* ---------- Phase E: an autonomous ambient bunny ----------
+   Built from about a dozen low-polygon primitives (no model, nothing borrowed from any character). It lives on its own along the floor of the picture:
+   hops, sits, twitches its ears, grooms, walks over to sniff at the foot of the iron rack, and looks up and hops toward anything that lands nearby (a thrown panel or node).
+   A soft contact shadow sits under it, and its lighting takes the average colour and brightness of the camera picture, once a second. */
+var BUN={on:true,g:null,P:{},x:0,y:0,hy:0,face:1,st:"idle",t:0,dur:1.5,tx:0,hopT:-1,hx0:0,hx1:0,next:"",look:0,tint:new THREE.Color(1,1,1),sampleAt:0,sc:null,sx:null,seen:{},shadow:null,rng:hudRand(20261126),ready:false};
+function bunMat(c,em){return new THREE.MeshStandardMaterial({color:c,roughness:.95,metalness:0,emissive:new THREE.Color(c).multiplyScalar(em||.22)});}
+function bunBuild(){var g=new THREE.Group(),P=BUN.P,body=bunMat(0xd9ccb7),pink=bunMat(0xe7aaa8,.3),white=bunMat(0xf5f2ea,.3),dark=new THREE.MeshBasicMaterial({color:0x151515}),mats=[body,pink,white];
+ function sph(r,m,sx,sy,sz,x,y,z,par){var s=new THREE.Mesh(new THREE.SphereGeometry(r,12,8),m);s.scale.set(sx,sy,sz);s.position.set(x,y,z);(par||g).add(s);s.frustumCulled=false;return s;}
+ P.body=sph(.32,body,1.25,.95,.95,0,.36,0);P.head=new THREE.Group();P.head.position.set(.34,.64,0);g.add(P.head);sph(.2,body,1.15,1,.95,0,0,0,P.head);
+ sph(.03,dark,1,1,1,.17,.06,.1,P.head);sph(.03,dark,1,1,1,.17,.06,-.1,P.head);P.nose=sph(.035,pink,1,.9,1.1,.25,-.02,0,P.head);
+ P.earL=new THREE.Group();P.earR=new THREE.Group();[P.earL,P.earR].forEach(function(e,i){e.position.set(-.02,.14,i?-.08:.08);P.head.add(e);sph(.075,body,.5,2.7,.8,0,.2,0,e);sph(.05,pink,.3,2.1,.5,.02,.19,0,e);});
+ P.tail=sph(.09,white,1,1,1,-.42,.42,0);
+ [-1,1].forEach(function(s){sph(.16,body,1.3,.95,.6,-.15,.2,s*.17);sph(.09,body,1.7,.5,.7,-.02,.06,s*.17);});
+ P.armL=new THREE.Group();P.armR=new THREE.Group();[P.armL,P.armR].forEach(function(a,i){a.position.set(.22,.22,i?-.11:.11);g.add(a);var l=new THREE.Mesh(new THREE.CylinderGeometry(.04,.045,.22,6),body);l.position.y=-.1;a.add(l);l.frustumCulled=false;});
+ g.visible=false;scene.add(g);BUN.g=g;BUN.mats=mats;
+ var sc=document.createElement("canvas");sc.width=sc.height=64;var sg=sc.getContext("2d"),gr=sg.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,"rgba(0,0,0,.55)");gr.addColorStop(1,"rgba(0,0,0,0)");sg.fillStyle=gr;sg.fillRect(0,0,64,64);
+ var sh=new THREE.Mesh(new THREE.PlaneGeometry(1,.28),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false,fog:false}));sh.visible=false;sh.renderOrder=3;scene.add(sh);BUN.shadow=sh;
+ BUN.sc=document.createElement("canvas");BUN.sc.width=8;BUN.sc.height=6;BUN.sx=BUN.sc.getContext("2d",{willReadFrequently:true});BUN.ready=true;}
+function bunR(a,b){return a+(b-a)*BUN.rng();}
+function bunSet(st,dur,next){BUN.st=st;BUN.t=0;BUN.dur=dur;BUN.next=next||"";}
+function bunChoose(){var r=BUN.rng(),rack=TWS[0]&&TWS[0].g.visible;
+ if(r<.38)bunGo(bunR(BUN.x0,BUN.x1),"idle");else if(r<.52)bunSet("ears",bunR(.8,1.2));else if(r<.72)bunSet("groom",bunR(1.8,2.6));
+ else if(r<.9&&rack){var p=worldToPx(TWS[0].g.position);bunGo(cl(p.x+innerHeight*.07,BUN.x0,BUN.x1),"sniff");}else bunSet("idle",bunR(1,2.2));}
+function bunGo(x,after){BUN.tx=x;BUN.after=after;BUN.st="hop";BUN.t=0;BUN.hopT=-1;BUN.dur=99;}
+function bunNotify(px,py){if(!BUN.on||!BUN.ready)return;BUN.look=1.2;BUN.lookX=px;if(BUN.st!=="hop"){BUN.face=px>=BUN.x?1:-1;}   /* it looks up at the landing, then hops over to sniff */
+ BUN.react=cl(px,BUN.x0,BUN.x1);BUN.reactAt=performance.now()+700;}
+function bunFrame(dt,t,now){var vis=BUN.on&&mode!=="home"&&mode!=="preview"||(BUN.on&&mode==="preview");if(!BUN.ready)bunBuild();if(!BUN.g)return;BUN.g.visible=BUN.shadow.visible=vis;if(!vis)return;
+ var Wp=W(),Hp=H(),hs=cl(Hp*.12,72,128),floor=Hp-Math.max(112,(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hz-safe-bottom"))||0)+104),Z=.9,k=(camera.position.z-Z)/camera.position.z,wpp=VH*k/Hp;
+ BUN.x0=Wp*.1;BUN.x1=Wp*.56;if(!BUN.x){BUN.x=Wp*.3;BUN.st="idle";BUN.dur=1;}
+ /* what lands nearby: a thrown panel that settles, a thrown node whose momentum ends */
+ HUD.panels.forEach(function(p,i){var f=!!p.fly,w=BUN.seen["h"+i];if(w&&!f&&p.rect)bunNotify(p.rect.x,p.rect.y);BUN.seen["h"+i]=f;});
+ nodes.forEach(function(n,i){var f=n.thr>0,w=BUN.seen["n"+i];if(w&&!f){n.g.getWorldPosition(T1);var q=worldToPx(T1);bunNotify(q.x,q.y);}BUN.seen["n"+i]=f;});
+ if(BUN.react!=null&&now>=BUN.reactAt){var rx=BUN.react;BUN.react=null;bunGo(rx,"sniff");}
+ BUN.t+=dt;var P=BUN.P,hop=0,pitch=0,squash=0,earA=0,headA=0,armA=0,noseT=0,breathe=Math.sin(t*2.2)*.02;
+ if(BUN.st==="hop"){if(BUN.hopT<0){var dx=BUN.tx-BUN.x;if(Math.abs(dx)<14){bunSet(BUN.after==="sniff"?"sniff":"idle",BUN.after==="sniff"?bunR(2,2.8):bunR(.8,1.8));}else{BUN.face=dx>0?1:-1;BUN.hx0=BUN.x;BUN.hx1=BUN.x+BUN.face*Math.min(Math.abs(dx),hs*bunR(.9,1.3));BUN.hopT=0;}}
+  if(BUN.hopT>=0){BUN.hopT+=dt/.36;var u=Math.min(1,BUN.hopT);BUN.x=BUN.hx0+(BUN.hx1-BUN.hx0)*u;hop=Math.sin(u*Math.PI)*hs*.34;pitch=(u<.5?.28:-.22)*BUN.face;squash=u<.15||u>.85?-.1:.08;earA=-.55*Math.sin(u*Math.PI);armA=-.5;if(u>=1){BUN.hopT=-1;BUN.t=-bunR(.04,.18);}}}
+ else if(BUN.st==="ears"){earA=Math.sin(BUN.t*26)*.45*(1-BUN.t/BUN.dur);P.earR.rotation.x=Math.sin(BUN.t*31)*.3;}
+ else if(BUN.st==="groom"){var gu=Math.sin(Math.min(1,BUN.t/BUN.dur)*Math.PI);headA=-.55*gu*BUN.face;armA=(-1.3+Math.sin(BUN.t*14)*.25)*gu;}
+ else if(BUN.st==="sniff"){headA=.18*BUN.face;noseT=Math.sin(BUN.t*22);var bob=Math.sin(BUN.t*7)*.06;pitch=(.12+bob)*BUN.face;}
+ if(BUN.look>0){BUN.look-=dt;earA+=-.2;headA+=-.25*BUN.face;}
+ if(BUN.st!=="ears")P.earR.rotation.x*=.8;
+ if(BUN.t>=BUN.dur&&BUN.st!=="hop")bunChoose();
+ /* light from the room: the average colour of the camera picture, once a second */
+ if(now-BUN.sampleAt>1000){BUN.sampleAt=now;try{if(camVideo&&camVideo.readyState>=2&&camVideo.videoWidth){BUN.sx.drawImage(camVideo,0,0,8,6);var d=BUN.sx.getImageData(0,0,8,6).data,r=0,g2=0,b=0;for(var q=0;q<d.length;q+=4){r+=d[q];g2+=d[q+1];b+=d[q+2];}var nn=d.length/4,lum=(r*.3+g2*.59+b*.11)/nn/255;BUN.tint.setRGB(.55+.7*(r/nn/255),.55+.7*(g2/nn/255),.55+.7*(b/nn/255)).multiplyScalar(.7+.5*lum);}}catch(_){}
+  BUN.mats.forEach(function(m){m.color.lerp(BUN.tint,.4);});}
+ var gp=BUN.g,sy=hs*wpp;pxToWorld(BUN.x,floor-hop,Z,CARP);gp.position.copy(CARP);gp.scale.setScalar(sy);gp.rotation.set(0,BUN.face>0?-.5:Math.PI+.5,pitch*.6);
+ gp.scale.y=sy*(1+squash+breathe);gp.scale.x=gp.scale.z=sy*(1-squash*.5);
+ P.earL.rotation.z=-.25+earA;P.earR.rotation.z=-.25+earA*.9;P.head.rotation.z=headA;P.nose.scale.set(1+noseT*.12,.9+noseT*.15,1.1);P.armL.rotation.z=armA;P.armR.rotation.z=armA;P.tail.position.y=.42+Math.sin(t*3)*.01;
+ var shd=BUN.shadow;pxToWorld(BUN.x,floor+8,Z-.01,CARP);shd.position.copy(CARP);var sw=hs*1.15*(1-.35*hop/(hs*.34+1e-3))*wpp;shd.scale.set(sw,sw,1);shd.material.opacity=.9-.45*hop/(hs*.34+1e-3);}
+function bunSpawn(){BUN.x=0;}
 
 /* ---------- input: hands and pointers share one track shape ---------- */
 /* V3 (25 Nov 2026) hand engine, plan 6.2. Every threshold is a ratio of the palm (S = |point 0 - point 9| on screen), so it reads the same at any distance.
@@ -6218,7 +6270,7 @@ function updateHandTracks(now){
   if(want!==tr.grip){if(tr.cand!==want){tr.cand=want;tr.candAt=now;}else if(now-tr.candAt>=DEB_MS){tr.grip=want;tr.cand=null;if(want)tr.down=true;else if(tr.down)release(tr);}}else tr.cand=null;
   if(tr.grip&&!tr.down)tr.grip="";   // something else let go (reset, a second hand): start clean
   if(tr.grip==="grasp"){tr.px=cx5;tr.py=cy5;}
-  tr.rise=tr.down&&!was;tr.fall=!tr.down&&was;if(tr.rise&&HOOK.lock)try{HOOK.lock(tr.grip);}catch(_){}
+  tr.rise=tr.down&&!was;tr.fall=!tr.down&&was;if(tr.rise&&HOOK.lock)try{HOOK.lock(tr.grip,tr.px,tr.py);}catch(_){}
   var nm=tr.stab.push(tr.grip==="pinch"?"pinch":(d.g?d.g.name:"none"),now);if(nm!==tr.name){tr.name=nm;tr.nameAt=now;tr.fired=false;}
   tr.state=tr.grip?(tr.grip==="grasp"?"GRASP_HOLD":"PINCH_HOLD"):String(tr.name||"none").toUpperCase();
   var ww=d.world;if(ww&&ww[17]){var ax=ww[5].x-ww[0].x,ay=ww[5].y-ww[0].y,az=ww[5].z-ww[0].z,bx=ww[17].x-ww[0].x,by=ww[17].y-ww[0].y,bz=ww[17].z-ww[0].z,nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx,nl=Math.hypot(nx,ny,nz)||1;
@@ -6240,6 +6292,7 @@ function updateHandTracks(now){
    tr.lD=d;tr.lT=now;tr.lpX=tr.palmX;tr.lpY=tr.palmY;}
   /* magnetic aim: what the hand would take, with a 20% pad */
   tr.aim=null;if(mode==="core"&&!tr.down&&!pair)try{tr.aim=tr.name==="point"?pickAim(tr.tipX,tr.tipY,1.2):pickAim(tr.px,tr.py,1.2);}catch(_){}
+  var ak=tr.aim?tr.aim.type+":"+(tr.aim.node!=null?tr.aim.node:tr.aim.key||(tr.aim.p&&tr.aim.p.id)||(tr.aim.q&&tr.aim.q.i)||tr.aim.tower||""):"";if(ak&&ak!==tr.aimK&&window.__hzSnd)window.__hzSnd("lock",1,tr.px,tr.py);tr.aimK=ak;   /* Phase E: a glass click when the aim locks onto something */
  });
  handT.forEach(function(tr,k){if(!seen[k]&&tr.visible){tr.fall=tr.down;release(tr);tr.visible=false;tr.name="none";tr.state="NONE";tr.grip="";tr.aim=null;tr.d=null;}else if(!seen[k])tr.fall=false;});
 }
@@ -6701,7 +6754,7 @@ function frame(now){frameId=requestAnimationFrame(frame);if(document.hidden){las
  if(mode==="studio")studioFrame(now,dt,t);
  else{coreFrame(t,dt,mode==="home");if(isCore()){if(mode==="core")coreInput(now);else coreInputPtr();coreHUD();}simulate(dt);drawNodes(dt);}
  driveGloves(now);drawCursors();handFXFrame(dt,t);tatFrame(dt,t);if(camTex&&!camPlane.visible&&OPT.cam&&mode!=="home")backdrop();if(mode==="studio"){sky.material.uniforms.uTime.value=t;if(lens)lens.uniforms.uTime.value=t%100;liveT+=dt;}
- towersFrame(dt,t);carFrame(dt,t);gifTick(performance.now());hudFrame2(dt,t,performance.now());
+ towersFrame(dt,t);carFrame(dt,t);gifTick(performance.now());hudFrame2(dt,t,performance.now());bunFrame(dt,t,performance.now());
  if(composer)composer.render();else renderer.render(scene,camera);
  if(HOOK.after)try{HOOK.after(now,dt,t);}catch(_e){console.warn(_e);}
  frames++;if(now-f0>1000){var f=frames*1000/(now-f0);if(f<45&&DPR>1){if(++slow>=2){DPR=DPR>1.5?1.5:DPR>1.25?1.25:1;renderer.setPixelRatio(DPR);size();slow=0;}}else slow=0;frames=0;f0=now;}}
@@ -6878,7 +6931,7 @@ addEventListener("pagehide",function(){stopHands();});
 window.__ironoj={S:S,nodes:nodes,get ws(){return ws;},get mode(){return mode;},boot:boot,stop:stop,setSpread:setSpread,call:call,RIG:RIG,lens:lens,bloom:bloom,OPT:OPT,get camVideo(){return camVideo;},get pair(){return pair;},get handT(){return handT;},get camera(){return camera;},get hands(){return hands;},
  towers:{light:towerLight,setVisible:function(v){towersOn=!!v;},get on(){return towersOn;},at:towerAt,list:TWS,setMedia:twSetMedia,clearMedia:twClearKey,resetOne:function(i){var q=TWS[i];q.off.x=q.off.y=0;q.mul=1;q.yawAdd=0;}},
  canvas:cv,hook:HOOK,PHYS:PHYS,toggles:function(){toggles();},tel:function(){return {fps:TEL.fps,conf:TEL.conf,lock:TEL.lock,hands:handT.filter(function(t){return t.visible;}).map(function(t){return {state:t.state,grip:t.grip,rgrip:t.rgrip,dpinch:t.dpinch,target:t.down&&t.grab?(t.grab.node!=null?nodes[t.grab.node].name:t.grab.tower!=null?(t.grab.tower?"Right tower":"Left tower"):t.grab.asm?"HAMZA Core":""):(t.aim?t.aim.name:"")};})};},
-stage:STAGEX,pickAny:pickAny,boundsOf:boundsOf,setPick:setPick,resetCore:function(){resetCore();},isCore:isCore,feed:function(h){fakeHands=h;},handFX:handFX,GLV:GLV,TAT:TATAPI,get scene(){return scene;},get camera3(){return camera;},CAR:CAR,HUD:HUD,hudSet:hudSet,hudParse:hudParse,HUDS:HUDS,carSetMedia:carSetMedia,carSetCat:carSetCat,setWidgetMedia:setWidgetMedia,gifLoad:gifLoad,loadMediaEl:loadMediaEl,gifs:GIFS};   // lab only: lets a test read the state
+stage:STAGEX,pickAny:pickAny,boundsOf:boundsOf,setPick:setPick,resetCore:function(){resetCore();},isCore:isCore,feed:function(h){fakeHands=h;},handFX:handFX,GLV:GLV,TAT:TATAPI,get scene(){return scene;},get camera3(){return camera;},CAR:CAR,BUN:BUN,HUD:HUD,hudSet:hudSet,hudParse:hudParse,HUDS:HUDS,carSetMedia:carSetMedia,carSetCat:carSetCat,setWidgetMedia:setWidgetMedia,gifLoad:gifLoad,loadMediaEl:loadMediaEl,gifs:GIFS};   // lab only: lets a test read the state
 resetCore();toggles();setHomes(.5);snapHome();errEl.textContent="";last=performance.now();frameId=requestAnimationFrame(frame);
 })();
 </script>
@@ -7060,11 +7113,11 @@ $("bGrade").onclick=function(){if(!lens){say("Grade needs the post-processing pa
   [150,450,1000].forEach(function(ms){setTimeout(sync,ms);});};
  ["fullscreenchange","webkitfullscreenchange"].forEach(function(ev){d.addEventListener(ev,sync);});sync();})();
 /* ---------- V3 controls: gloves, hand light, physics, sound. The choices are kept on this device. ---------- */
-var PREF={tat:1,ink:0,gly:0,swap:0,fx:1,auto:1,low:0,car:1,hud:1,phys:"zero",snd:0};try{var pv=JSON.parse(localStorage.getItem("hz-pitch-v3a")||"{}");for(var pk in PREF)if(pv[pk]!=null)PREF[pk]=pv[pk];}catch(_){}   /* v3a: the Phase A choices (tattoos, ink, pattern, tethers, auto-hide, quality) */
+var PREF={tat:1,ink:0,gly:0,swap:0,fx:1,auto:1,low:0,car:1,hud:1,bun:1,phys:"zero",snd:0};try{var pv=JSON.parse(localStorage.getItem("hz-pitch-v3a")||"{}");for(var pk in PREF)if(pv[pk]!=null)PREF[pk]=pv[pk];}catch(_){}   /* v3a: the Phase A choices (tattoos, ink, pattern, tethers, auto-hide, quality) */
 function prefSave(){try{localStorage.setItem("hz-pitch-v3a",JSON.stringify(PREF));}catch(_){}}
 function onoff(b,v){b.classList.toggle("on",!!v);b.setAttribute("aria-pressed",String(!!v));}
 function applyPrefs(){core.OPT.glove=0;core.OPT.fx=PREF.fx?1:0;core.PHYS.mode=PREF.phys==="gravity"?"gravity":"zero";try{core.toggles();}catch(_){}
- $("bQ").textContent="Quality: "+(PREF.low?"Low":"High");onoff($("bQ"),PREF.low);core.CAR.on=!!PREF.car;onoff($("bCar"),PREF.car);core.HUD.on=!!PREF.hud;onoff($("bHud"),PREF.hud);
+ core.BUN.on=!!PREF.bun;onoff($("bBun"),PREF.bun);$("bQ").textContent="Quality: "+(PREF.low?"Low":"High");onoff($("bQ"),PREF.low);core.CAR.on=!!PREF.car;onoff($("bCar"),PREF.car);core.HUD.on=!!PREF.hud;onoff($("bHud"),PREF.hud);
  var T=core.TAT;T.S.on=!!PREF.tat;T.S.swap=!!PREF.swap;T.S.low=!!PREF.low;T.setInk(PREF.ink);if(T.S.gly!==PREF.gly)T.setGly(PREF.gly);
  $("bGlove").textContent="Tattoos: "+(PREF.tat?"On":"Off");onoff($("bGlove"),PREF.tat);onoff($("bFx"),PREF.fx);
  var ic=T.INK[T.S.ink],hx="#"+("000000"+ic[1].toString(16)).slice(-6);$("inkT").textContent=ic[0];$("inkDot").style.background=hx;$("bGly").textContent=T.GLY[T.S.gly];onoff($("bAuto"),PREF.auto);
@@ -7086,6 +7139,7 @@ function hudRender(){var t=$("hudTx").value;core.hudSet(t);try{localStorage.setI
 $("bIns").onclick=function(){var o=!hed.classList.contains("open");hed.classList.toggle("open",o);if(o){$("hudTx").value=core.HUD.text;hudNote();$("hudTx").focus();}};
 $("hudGo").onclick=hudRender;$("hudSmp").onclick=function(){$("hudTx").value=core.HUDS[0];hudRender();};$("hudX").onclick=function(){hed.classList.remove("open");};
 $("bHud").onclick=function(){PREF.hud=PREF.hud?0:1;prefSave();applyPrefs();};
+$("bBun").onclick=function(){PREF.bun=PREF.bun?0:1;prefSave();applyPrefs();};
 $("bQ").onclick=function(){PREF.low=PREF.low?0:1;prefSave();applyPrefs();tip(PREF.low?"Quality: Low. Effects are turned down.":"Quality: High.");};
 window.hudFromText=function(t){core.hudSet(t);try{localStorage.setItem(HKEY,String(t));}catch(_){}return core.HUD.cfg;};
 $("bAuto").onclick=function(){PREF.auto=PREF.auto?0:1;prefSave();applyPrefs();wake();};
@@ -7106,7 +7160,26 @@ setInterval(function(){if(PREF.auto&&!$("spx").hidden&&!document.body.classList.
 $("bPhys").onclick=function(){PREF.phys=PREF.phys==="gravity"?"zero":"gravity";prefSave();applyPrefs();tip(PREF.phys==="gravity"?"Gravity on: nodes fall, hang on their tethers and bump. Reset sends them home.":"Zero-G: things stay where you leave them.");};
 /* quiet glass ticks: 180 to 420 Hz, never louder than -18 dB */
 var actx=null;
-function tick(hz,len){if(!PREF.snd)return;try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;actx=actx||new A();if(actx.state==="suspended")actx.resume();
+/* Phase E: spatialised cues. Each cue is placed at the hand (screen x and y map to a binaural PannerNode, listener at the centre facing the picture).
+   Low-frequency and quiet on purpose (master -16 dB): a glass click when a hand locks onto something, an air whoosh whose length and brightness follow the speed of a throw
+   or a recall, and a tactile micro-tick on pinch and grasp. They follow the Sound button, and the audio context is unlocked by the first touch, tap or key. */
+var SA={ctx:null,master:null,noise:null};
+function saCtx(){if(SA.ctx)return SA.ctx;var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{var c=new A();SA.ctx=c;SA.master=c.createGain();SA.master.gain.value=.16;SA.master.connect(c.destination);
+  var n=c.sampleRate,b=c.createBuffer(1,n,n),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;SA.noise=b;
+  if(c.listener){if(c.listener.positionX){c.listener.positionX.value=0;c.listener.positionY.value=0;c.listener.positionZ.value=0;c.listener.forwardZ.value=-1;}else if(c.listener.setPosition){c.listener.setPosition(0,0,0);c.listener.setOrientation(0,0,-1,0,1,0);}}}catch(_){SA.ctx=null;}return SA.ctx;}
+function saPan(px,py){var c=SA.ctx,p=c.createPanner();p.panningModel="HRTF";p.distanceModel="inverse";p.refDistance=1;p.rolloffFactor=.5;
+ var x=((px==null?innerWidth/2:px)/innerWidth-.5)*5,y=(.5-(py==null?innerHeight/2:py)/innerHeight)*3,z=-1.6;if(p.positionX){p.positionX.value=x;p.positionY.value=y;p.positionZ.value=z;}else p.setPosition(x,y,z);p.connect(SA.master);return p;}
+function saCue(kind,val,px,py,len){if(!PREF.snd)return;var c=saCtx();if(!c)return;if(c.state==="suspended")c.resume();var t0=c.currentTime,out=saPan(px,py);
+ function env(g,a,d,pk){g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(pk,t0+a);g.gain.exponentialRampToValueAtTime(.0005,t0+a+d);}
+ if(kind==="glass"){[[420,.9,.09],[1240,.4,.05],[2480,.18,.035]].forEach(function(q){var o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=q[0];env(g,.003,q[2],q[1]);o.connect(g);g.connect(out);o.start(t0);o.stop(t0+q[2]+.05);});}
+ else if(kind==="micro"){var o2=c.createOscillator(),g2=c.createGain();o2.type="sine";o2.frequency.setValueAtTime(val||110,t0);o2.frequency.exponentialRampToValueAtTime(60,t0+.03);env(g2,.002,.03,.9);o2.connect(g2);g2.connect(out);o2.start(t0);o2.stop(t0+.06);}
+ else if(kind==="whoosh"){var sp=Math.max(0,Math.min(1,(val-500)/2400)),dur=.22+.34*sp,s=c.createBufferSource(),f=c.createBiquadFilter(),g3=c.createGain();s.buffer=SA.noise;s.loop=true;f.type="bandpass";f.Q.value=.9;f.frequency.setValueAtTime(260+500*sp,t0);f.frequency.exponentialRampToValueAtTime(1300+1500*sp,t0+dur*.6);f.frequency.exponentialRampToValueAtTime(420,t0+dur);
+  env(g3,dur*.35,dur*.65,.5+.5*sp);s.connect(f);f.connect(g3);g3.connect(out);s.start(t0);s.stop(t0+dur+.05);}
+ else{var o3=c.createOscillator(),g4=c.createGain(),f2=c.createBiquadFilter();o3.type="sine";o3.frequency.setValueAtTime(Math.max(140,Math.min(420,val||300)),t0);o3.frequency.exponentialRampToValueAtTime(Math.max(120,(val||300)*.72),t0+(len||.09));f2.type="lowpass";f2.frequency.value=900;env(g4,.006,len||.09,.9);o3.connect(f2);f2.connect(g4);g4.connect(out);o3.start(t0);o3.stop(t0+(len||.09)+.03);}}
+window.__hzSnd=function(kind,val,px,py){saCue(kind==="lock"?"glass":kind==="tick"?"micro":kind,val,px,py);};
+["pointerdown","touchend","keydown"].forEach(function(ev){addEventListener(ev,function(){if(PREF.snd){var c=saCtx();if(c&&c.state==="suspended")c.resume();}},true);});
+function tick(hz,len,px,py){if(!PREF.snd)return;saCue("tone",hz,px,py,len);}
+function tick0(hz,len){if(!PREF.snd)return;try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;actx=actx||new A();if(actx.state==="suspended")actx.resume();
   var t0=actx.currentTime,o=actx.createOscillator(),g=actx.createGain(),f=actx.createBiquadFilter();o.type="sine";o.frequency.setValueAtTime(Math.max(180,Math.min(420,hz)),t0);o.frequency.exponentialRampToValueAtTime(Math.max(180,hz*.72),t0+(len||.09));
   f.type="lowpass";f.frequency.value=900;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.12,t0+.006);g.gain.exponentialRampToValueAtTime(.0006,t0+(len||.09));o.connect(f);f.connect(g);g.connect(actx.destination);o.start(t0);o.stop(t0+(len||.09)+.02);}catch(_){}}
 $("bSnd").onclick=function(){PREF.snd=PREF.snd?0:1;prefSave();applyPrefs();tick(300);};
@@ -7276,10 +7349,10 @@ $("bRec").onclick=function(){if(REC.on)recStop();else recStart();};
 /* ---------- one hook after every rendered frame ---------- */
 core.hook.after=function(now){if(core.isCore())handTaps(now);placeSel();CAPS.frame(now);CAPV.frame(now);if(REC.on)recFrame(now);};
 /* V3 gestures that the Core reports */
-core.hook.tap=function(x,y){var s=core.pickAny(x,y,1.2);if(!s)return;select(s);if(s.type==="screen")light(s.key);else if(s.type==="node")light(s.name.toLowerCase());tick(340,.07);};   // air-tap: a poke toward the camera
+core.hook.tap=function(x,y){var s=core.pickAny(x,y,1.2);if(!s)return;select(s);if(s.type==="screen")light(s.key);else if(s.type==="node")light(s.name.toLowerCase());tick(340,.07,x,y);};   // air-tap: a poke toward the camera
 core.hook.swipe=function(dir){if(card.style.display==="flex"&&sel){cycle(dir);}else cycle(dir);tick(220,.12);};                                                              // open-hand swipe: next or previous asset
 core.hook.bloom=function(x,y){var s=core.pickAny(x,y,1.2);if(s&&s.type!=="core"){select(s);tick(260,.1);}};                                                                // a hand opening over a node or a screen opens its card
-core.hook.lock=function(kind){tick(kind==="grasp"?200:300,.08);};
+core.hook.lock=function(kind,x,y){if(PREF.snd)window.__hzSnd("tick",kind==="grasp"?80:110,x,y);};   // Phase E: a tactile micro-tick at the hand
 var tele=$("tele");tele.onclick=function(){var o=!tele.classList.contains("open");tele.classList.toggle("open",o);tele.setAttribute("aria-expanded",String(o));};
 setInterval(function(){var on=core.mode==="core";tele.style.display=on?"flex":"none";if(!on)return;var t=core.tel(),h=t.hands;tele.classList.toggle("live",h.length>0);
  $("teleA").textContent=t.fps+" fps · "+(h.length?t.conf+"%":"no hand");
