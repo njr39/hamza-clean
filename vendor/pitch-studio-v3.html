@@ -5592,7 +5592,7 @@ var key=new THREE.PointLight(0x4cc9f0,2.2,60);
 var rim=new THREE.DirectionalLight(0x4cc9f0,1.8);rim.position.set(-10,8,-6);scene.add(rim);
 scene.add(new THREE.HemisphereLight(0x142632,0x050505,.45));
 /* V3 fixes v2 feature flags (key hz-pitch-v3-cinema-v1, a JSON object; legacy hz-pitch-v3a is never touched). Each changed subsystem reads its flag here: set a flag to false to return that subsystem to baseline V3. */
-var CINEMA=window.__hzCinema={bloom:true,pick:true,tat:true,glass:true,hero:true,truth:true};
+var CINEMA=window.__hzCinema={bloom:true,pick:true,tat:true,glass:true,hero:true,truth:true,media:true};
 try{var cjs=JSON.parse(localStorage.getItem("hz-pitch-v3-cinema-v1")||"null");if(cjs&&typeof cjs==="object")for(var ck in cjs)if(ck in CINEMA)CINEMA[ck]=!!cjs[ck];}catch(_){}
 CINEMA.maskReady=false;CINEMA.tatOptIn=false;   /* no validated hand-only mask exists in this build (see V3-07): in cinema the tattoos stay off until the owner turns them on, because nothing can keep them off the face */
 var composer=null,bloom=null,lens=null;
@@ -6035,7 +6035,7 @@ CAR.cards=CARDS.map(function(d,i){var art=document.createElement("canvas");art.w
  return {id:"card:"+d[0],k:d[0],t:d[1],cats:d[2],warm:d[3],i:i,m:m,lm:lm,pl:pl,art:tex,lc:lc,lt:lt,media:null,flash:0};});
 function carList(){CAR.list=CAR.cards.filter(function(c){return c.cats.indexOf(CAR.cat)>=0;});if(!CAR.list.length)CAR.list=CAR.cards.slice();CAR.arcDirty=true;}
 function carSetCat(k){if(CAR.cat===k)return;CAR.cat=k;carList();CAR.pos=CAR.tgt=0;}
-function carClear(c){if(!c.media)return;try{if(c.media.kind==="video")c.media.el.pause();if(c.media.kind==="gif")c.media.el.dispose();else c.media.tex.dispose();if(c.media.url)URL.revokeObjectURL(c.media.url);}catch(_){}c.media=null;c.m.material.map=c.art;c.m.material.needsUpdate=true;}
+function carClear(c){if(!c.media)return;try{if(c.media.kind==="video"){c.media.el.pause();c.media.tex.dispose();try{c.media.el.removeAttribute("src");c.media.el.load();}catch(_){}}else if(c.media.kind==="gif"){c.media.el.dispose();}else{c.media.tex.dispose();}if(c.media.url)URL.revokeObjectURL(c.media.url);}catch(_){}c.media=null;c.m.material.map=c.art;c.m.material.needsUpdate=true;}
 function carFit(c){var mm=c.media,ma=mm.w/mm.h,ca=1.6,t=mm.tex;t.repeat.set(ma>ca?ca/ma:1,ma>ca?1:ma/ca);t.offset.set((1-t.repeat.x)/2,(1-t.repeat.y)/2);}
 function carSetMedia(id,file){var c=null;CAR.cards.forEach(function(x){if(x.id===id||x.k===id)c=x;});if(!c)return Promise.resolve(false);
  return loadMediaEl(file).then(function(mm){carClear(c);c.media=mm;carFit(c);c.m.material.map=mm.kind==="video"?c.art:mm.tex;c.m.material.needsUpdate=true;c.arcDirty=CAR.arcDirty=true;return true;},function(){return false;});}
@@ -6076,7 +6076,7 @@ function carFrame(dt,t){var vis=CAR.on&&mode!=="home"&&mode!=="preview"?true:(CA
   var ro=60-Math.max(0,d)*1.2;m.renderOrder=ro;c.lm.renderOrder=ro+.01;c.pl.renderOrder=ro+.02;
   m.material.opacity=a;c.lm.material.opacity=a;var front=Math.abs(d)<.5,mm=c.media,vid=mm&&mm.kind==="video";
   if(vid&&!mm.live&&mm.el.readyState>=2){mm.live=true;m.material.map=mm.tex;m.material.needsUpdate=true;}
-  var showPlay=front&&(!mm||mm.kind==="image"||(vid&&mm.el.paused));c.pl.visible=showPlay;c.pl.material.opacity=a*(showPlay?1:0);
+  var showPlay=CINEMA.media?(front&&!!vid&&mm.el.paused):(front&&(!mm||mm.kind==="image"||(vid&&mm.el.paused)));   /* V3-10: no PLAY button over an empty card or a still picture */c.pl.visible=showPlay;c.pl.material.opacity=a*(showPlay?1:0);
   if(c.flash>0){c.flash=Math.max(0,c.flash-dt*3);m.scale.multiplyScalar(1+c.flash*.06);}
   rects.push({c:c,i:i,x:x,y:y,w:w,h:w*.625,a:a});});
  CAR.rects=rects;
@@ -7397,8 +7397,12 @@ $("bMedia").onclick=function(){chooseMedia(sel&&sel.type==="screen"?sel.key:null
 function panelFile(src){if(src instanceof Blob)return Promise.resolve(src);return fetch(String(src)).then(function(r){if(!r.ok)throw new Error("fetch");return r.blob();}).then(function(b){var nm=String(src).split("?")[0].split("/").pop()||"media";return new File([b],nm,{type:b.type||""});});}
 function replacePanelMedia(panelId,src){var id=String(panelId||"").replace(/^(screen|tower):/,"");
  return panelFile(src).then(function(f){if(/^widget:/.test(id))return core.setWidgetMedia(id.slice(7),f);if(/^card:/.test(id))return core.carSetMedia(id,f);
-  if(SCREENS.indexOf(id)>=0)return putMedia(id,f,true);return core.carSetMedia(id,f);}).catch(function(){return false;});}
+  if(SCREENS.indexOf(id)>=0)return putMedia(id,f,true);return core.carSetMedia(id,f);}).then(function(ok){if(ok===false&&window.__hzCinema.media)tip("That file could not be read as a picture, a clip or a GIF.");return ok;},function(){if(window.__hzCinema.media)tip("That media could not be loaded.");return false;});}
 window.replacePanelMedia=replacePanelMedia;core.replacePanelMedia=replacePanelMedia;
+/* V3-10: one manifest entry {id,type:"image"|"video"|"gif",source:Blob|https URL,poster?,aspectRatio?} for the tower screens, the carousel cards and the media widget. It validates, then goes through replacePanelMedia. */
+window.hzMediaManifest=function(m){m=m||{};var okType=/^(image|video|gif)$/.test(String(m.type||"")),src=m.source;
+ if(!m.id||!okType||!src||!(src instanceof Blob||/^(https:|blob:)/i.test(String(src)))){tip("That media entry is not valid: it needs an id, a type (image, video or gif) and a file or a trusted https address.",5200);return Promise.resolve(false);}
+ return replacePanelMedia(m.id,src);};
 idb().then(function(d){if(!d)return;try{var st=d.transaction("m").objectStore("m"),rk=st.getAllKeys(),rv=st.getAll();rv.onsuccess=function(){(rk.result||[]).forEach(function(k,i){if(SCREENS.indexOf(k)>=0&&rv.result[i])putMedia(k,rv.result[i],false);});};}catch(_){}});
 
 /* ---------- selection: every asset (the Core, the six nodes, both towers, all ten screens) ---------- */
