@@ -5579,11 +5579,15 @@ scene.add(new THREE.AmbientLight(0x1c2a40,0.12));var faceLight=new THREE.PointLi
 var key=new THREE.PointLight(0x4cc9f0,2.2,60);
 var rim=new THREE.DirectionalLight(0x4cc9f0,1.8);rim.position.set(-10,8,-6);scene.add(rim);
 scene.add(new THREE.HemisphereLight(0x142632,0x050505,.45));
+/* V3 fixes v2 feature flags (key hz-pitch-v3-cinema-v1, a JSON object; legacy hz-pitch-v3a is never touched). Each changed subsystem reads its flag here: set a flag to false to return that subsystem to baseline V3. */
+var CINEMA=window.__hzCinema={bloom:true};
+try{var cjs=JSON.parse(localStorage.getItem("hz-pitch-v3-cinema-v1")||"null");if(cjs&&typeof cjs==="object")for(var ck in cjs)if(ck in CINEMA)CINEMA[ck]=!!cjs[ck];}catch(_){}
 var composer=null,bloom=null,lens=null;
 if(WANT_COMPOSER)try{
  var wsRT=null;try{if(renderer.capabilities&&renderer.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget){var wsPr=renderer.getPixelRatio();wsRT=new THREE.WebGLMultisampleRenderTarget(Math.round(W()*wsPr),Math.round(H()*wsPr),{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat});wsRT.samples=4;}}catch(_){wsRT=null;}
  composer=wsRT?new THREE.EffectComposer(renderer,wsRT):new THREE.EffectComposer(renderer);composer.addPass(new THREE.RenderPass(scene,camera));
- bloom=new THREE.UnrealBloomPass(new THREE.Vector2(W(),H()),.30,.45,.85);   // V3 lock: strength .30, radius .45, threshold .85composer.addPass(bloom);
+ bloom=new THREE.UnrealBloomPass(new THREE.Vector2(W(),H()),.30,.45,.85);
+ if(CINEMA.bloom)composer.addPass(bloom); // V3 original strength .30 / radius .45 / threshold .85; the pass was swallowed by a // comment in the baseline
  lens=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},uTime:{value:0},uCA:{value:0},uGrain:{value:.025},uVig:{value:1.0},uWarm:{value:0},uCon:{value:1},uSat:{value:1},uLift:{value:0},uSplit:{value:0},uCurve:{value:0}},
   vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
   fragmentShader:"uniform sampler2D tDiffuse;uniform float uTime,uCA,uGrain,uVig,uWarm,uCon,uSat,uLift,uSplit,uCurve;varying vec2 vUv;"+
@@ -5639,8 +5643,9 @@ camPlane.material.onBeforeCompile=function(sh){sh.uniforms.uFilm=CAMG.film;sh.un
   float g=fract(sin(dot(gl_FragCoord.xy+uT*61.7,vec2(12.9898,78.233)))*43758.5453)-.5;c+=g*.13*f*(1.-.5*l2);   // heavy grain
   float fr=floor(uT*8.);float sx=fract(sin(fr*91.3)*437.58);float on=step(.55,fract(sin(fr*17.7)*91.7));c+=smoothstep(1.4,0.,abs(gl_FragCoord.x-sx*2000.))*on*.10*f;   // a thin scratch now and then
   c=(c-.5)*(1.-.5*uDim)+.5;c*=1.-.6*uDim;                                      // the dimmer
-  diffuseColor.rgb=clamp(c,0.,1.);}`);};
-camPlane.material.customProgramCacheKey=function(){return "camgrade1";};
+  c=clamp(c,0.,1.);float lb=dot(c,vec3(.299,.587,.114));if(lb>.84)c*=.84/lb;   // bloom safety: the webcam stays below the .85 bloom threshold, so only holograms glow
+  diffuseColor.rgb=c;}`);};
+camPlane.material.customProgramCacheKey=function(){return "camgrade2";};
 camPlane.onBeforeRender=function(){CAMG.time.value=(performance.now()%100000)/1000;};
 window.__hzCamGrade=CAMG;
 
