@@ -5585,7 +5585,7 @@ var key=new THREE.PointLight(0x4cc9f0,2.2,60);
 var rim=new THREE.DirectionalLight(0x4cc9f0,1.8);rim.position.set(-10,8,-6);scene.add(rim);
 scene.add(new THREE.HemisphereLight(0x142632,0x050505,.45));
 /* V3 fixes v2 feature flags (key hz-pitch-v3-cinema-v1, a JSON object; legacy hz-pitch-v3a is never touched). Each changed subsystem reads its flag here: set a flag to false to return that subsystem to baseline V3. */
-var CINEMA=window.__hzCinema={bloom:true};
+var CINEMA=window.__hzCinema={bloom:true,pick:true};
 try{var cjs=JSON.parse(localStorage.getItem("hz-pitch-v3-cinema-v1")||"null");if(cjs&&typeof cjs==="object")for(var ck in cjs)if(ck in CINEMA)CINEMA[ck]=!!cjs[ck];}catch(_){}
 var composer=null,bloom=null,lens=null;
 if(WANT_COMPOSER)try{
@@ -6186,7 +6186,7 @@ function panelRelease(tr){var g=tr.grab,p=g.panel;p.held=Math.max(0,p.held-1);va
 function nodeThrow(n,tr){if(tr.kind!=="hand"||!n)return;var sp=Math.hypot(tr.vx||0,tr.vy||0);if(sp<520)return;T2.set((tr.vx||0)*VW/W(),-(tr.vy||0)*VH/H(),0).multiplyScalar(.55);T2.clampLength(0,7);asm.getWorldQuaternion(GQ).invert();T2.applyQuaternion(GQ).divideScalar(Math.max(.3,S.zoomA));
  n.v.add(T2);n.thr=1.1;n.free=true;if(window.__hzSnd)window.__hzSnd("whoosh",sp,tr.px,tr.py);}
 /* aim: the V3 magnetic ring, now also on the data panels and the cards */
-function pickAim(px,py,pad){var a=pickAny(px,py,pad);if(a)return a;var h=hudHit(px,py,pad||1.2);if(h)return {type:"hud",p:h,name:"Panel "+h.id.toUpperCase()};var c=carHit(px,py);if(c&&c.kind==="card")return {type:"card",q:c.q,name:c.q.c.t};return null;}
+function pickAim(px,py,pad){if(CINEMA.pick&&cinOn()){var h0=hudHit(px,py,pad||1.2);if(h0)return {type:"hud",p:h0,name:"Panel "+h0.id.toUpperCase()};var c0=carHit(px,py);if(c0&&c0.kind==="card")return {type:"card",q:c0.q,name:c0.q.c.t};}var a=pickAny(px,py,pad);if(a)return a;var h=hudHit(px,py,pad||1.2);if(h)return {type:"hud",p:h,name:"Panel "+h.id.toUpperCase()};var c=carHit(px,py);if(c&&c.kind==="card")return {type:"card",q:c.q,name:c.q.c.t};return null;}
 /* pull-to-recall */
 var RCL=[];
 function recallFrame(now,dt){handT.forEach(function(tr){tr.szh=tr.szh||[];if(tr.visible){tr.szh.push({t:now,s:tr.size});while(tr.szh.length&&now-tr.szh[0].t>420)tr.szh.shift();}else tr.szh.length=0;
@@ -6283,14 +6283,19 @@ var Stab=window.CerebroHands&&CerebroHands.Stabilizer||function(){this.stable="n
 handT.forEach(function(t){t.stab=new Stab(90);});
 function tracks(){var a=handT.filter(function(t){return t.visible;});for(var k in ptrT)a.push(ptrT[k]);return a;}
 function anyHeld(){return !!pair||tracks().some(function(t){return t.down&&t.grab;});}
-function release(tr){var g=tr.grab;if(g&&g.tower!=null)towerRelease(tr);if(g&&g.panel)panelRelease(tr);if(g&&g.car)carRelease(tr.px,tr.py);if(g&&g.node!=null){var n=nodes[g.node];nodeThrow(n,tr);n.target=null;n.held=false;}tr.grab=null;tr.down=false;tr.blocked=false;}
+function release(tr,reason){var g=tr.grab;if(CINEMA.pick){tr.lock=null;tr.relReason=typeof reason==="string"?reason:"released";tr.coolUntil=performance.now()+120;}   /* V3 fixes v2: the owner is cleared and the track rests 120 ms before it can capture again */
+ if(g&&g.tower!=null)towerRelease(tr);if(g&&g.panel)panelRelease(tr);if(g&&g.car)carRelease(tr.px,tr.py);if(g&&g.node!=null){var n=nodes[g.node];nodeThrow(n,tr);n.target=null;n.held=false;}tr.grab=null;tr.down=false;tr.blocked=false;}
 function releaseAll(){handT.forEach(release);for(var k in ptrT)release(ptrT[k]);nodes.forEach(function(n){n.target=null;n.held=false;});}
 function corePx(){asm.getWorldPosition(T1);return worldToPx(T1);}
 function reachPx(){return (reach(S.spreadA)*1.07+.2)*S.zoomA*H()/VH;}
+function cinOn(){return !!(window.__hzCinema&&window.__hzCinema.presentationMode==="CINEMATIC_HERO");}
 function pick(px,py){var best=-1,bd=1e9;
+ if(CINEMA.pick&&cinOn()){var pp=panelPick(px,py);if(pp)return pp;var tw0=towerAt(px,py);if(tw0>=0)return {tower:tw0};}   /* cinema: a panel, card or screen in front of the Core wins; then nodes, then the Core */
  if(S.spreadA>.26)nodes.forEach(function(n,i){n.g.getWorldPosition(T1);var p=worldToPx(T1),d=Math.hypot(p.x-px,p.y-py),lim=(U*.62*S.zoomA*H()/VH+22)*1.2;if(d<lim&&d<bd){bd=d;best=i;}});   // V3: +20% magnetic pad
  if(best>=0)return {node:best};var c=corePx();if(Math.hypot(c.x-px,c.y-py)<reachPx())return {asm:true};var tw=towerAt(px,py);if(tw>=0)return {tower:tw};return panelPick(px,py);}
-function capture(tr){if(tr.blocked||tr.grab)return;if(tr.kind==="hand"&&tr.grip==="pinch"){var sl=sliderAt(tr.px,tr.py);if(sl){tr.grab={slider:sl};sliderMove(tr,tr.grab);return;}}var hit=pick(tr.px,tr.py);
+function lockOf(tr,now){var g=tr.grab,id=g.node!=null?"node:"+g.node:g.tower!=null?"tower:"+g.tower:g.panel?"panel:"+(g.panel.id||""):g.car?"car":g.asm?"core":g.slider?"slider":"other";return {targetId:id,t:now,state:tr.grip||"press",span0:tr.size,angle0:tr.angle};}
+function capture(tr){if(tr.blocked||tr.grab)return;var nowC=performance.now();if(CINEMA.pick&&nowC<(tr.coolUntil||0))return;capture0(tr);if(CINEMA.pick&&tr.grab&&!tr.lock)tr.lock=lockOf(tr,nowC);}   /* one target per press: the lock is explicit and nothing retargets while it stands */
+function capture0(tr){if(tr.blocked||tr.grab)return;if(tr.kind==="hand"&&tr.grip==="pinch"){var sl=sliderAt(tr.px,tr.py);if(sl){tr.grab={slider:sl};sliderMove(tr,tr.grab);return;}}var hit=pick(tr.px,tr.py);
  if(hit&&hit.node!=null){var n=nodes[hit.node];if(n.held)return;n.g.getWorldPosition(T1);pxToWorld(tr.px,tr.py,T1.z,T2);n.held=true;tr.grab={node:hit.node,z:T1.z,off:T1.clone().sub(T2),bsize:tr.size,bang:tr.angle,pa:0};}
  else if(hit&&hit.tower!=null)towerGrab(tr,hit.tower);
  else if(hit&&hit.panel)panelGrab(tr,hit.panel);
@@ -6350,7 +6355,7 @@ function updateHandTracks(now){
   tr.aim=null;if(mode==="core"&&!tr.down&&!pair)try{tr.aim=tr.name==="point"?pickAim(tr.tipX,tr.tipY,1.2):pickAim(tr.px,tr.py,1.2);}catch(_){}
   var ak=tr.aim?tr.aim.type+":"+(tr.aim.node!=null?tr.aim.node:tr.aim.key||(tr.aim.p&&tr.aim.p.id)||(tr.aim.q&&tr.aim.q.i)||tr.aim.tower||""):"";if(ak&&ak!==tr.aimK&&window.__hzSnd)window.__hzSnd("lock",1,tr.px,tr.py);tr.aimK=ak;   /* Phase E: a glass click when the aim locks onto something */
  });
- handT.forEach(function(tr,k){if(!seen[k]&&tr.visible){tr.fall=tr.down;release(tr);tr.visible=false;tr.name="none";tr.state="NONE";tr.grip="";tr.aim=null;tr.d=null;}else if(!seen[k])tr.fall=false;});
+ handT.forEach(function(tr,k){if(!seen[k]&&tr.visible){tr.fall=tr.down;release(tr,"tracking_lost");tr.visible=false;tr.name="none";tr.state="NONE";tr.grip="";tr.aim=null;tr.d=null;}else if(!seen[k])tr.fall=false;});
 }
 function coreInput(now){
  var downs=tracks().filter(function(t){return t.down;});
@@ -7026,7 +7031,7 @@ addEventListener("pagehide",function(){stopHands();});
 window.__ironoj={S:S,nodes:nodes,get ws(){return ws;},get mode(){return mode;},boot:boot,stop:stop,setSpread:setSpread,call:call,RIG:RIG,lens:lens,bloom:bloom,OPT:OPT,get camVideo(){return camVideo;},get pair(){return pair;},get handT(){return handT;},get camera(){return camera;},get hands(){return hands;},
  towers:{light:towerLight,setVisible:function(v){towersOn=!!v;},get on(){return towersOn;},at:towerAt,list:TWS,setMedia:twSetMedia,clearMedia:twClearKey,resetOne:function(i){var q=TWS[i];q.off.x=q.off.y=0;q.mul=1;q.yawAdd=0;}},
  canvas:cv,hook:HOOK,PHYS:PHYS,toggles:function(){toggles();},tel:function(){return {fps:TEL.fps,conf:TEL.conf,lock:TEL.lock,hands:handT.filter(function(t){return t.visible;}).map(function(t){return {state:t.state,grip:t.grip,rgrip:t.rgrip,dpinch:t.dpinch,target:t.down&&t.grab?(t.grab.node!=null?nodes[t.grab.node].name:t.grab.tower!=null?(t.grab.tower?"Right tower":"Left tower"):t.grab.asm?"HAMZA Core":""):(t.aim?t.aim.name:"")};})};},
-stage:STAGEX,pickAny:pickAny,boundsOf:boundsOf,setPick:setPick,resetCore:function(){resetCore();},isCore:isCore,feed:function(h){fakeHands=h;},handFX:handFX,GLV:GLV,TAT:TATAPI,get scene(){return scene;},get camera3(){return camera;},CAR:CAR,BUN:BUN,HUD:HUD,hudSet:hudSet,hudParse:hudParse,HUDS:HUDS,carSetMedia:carSetMedia,carSetCat:carSetCat,setWidgetMedia:setWidgetMedia,gifLoad:gifLoad,loadMediaEl:loadMediaEl,gifs:GIFS};   // lab only: lets a test read the state
+stage:STAGEX,pickAny:pickAny,pick:pick,boundsOf:boundsOf,setPick:setPick,resetCore:function(){resetCore();},isCore:isCore,feed:function(h){fakeHands=h;},handFX:handFX,GLV:GLV,TAT:TATAPI,get scene(){return scene;},get camera3(){return camera;},CAR:CAR,BUN:BUN,HUD:HUD,hudSet:hudSet,hudParse:hudParse,HUDS:HUDS,carSetMedia:carSetMedia,carSetCat:carSetCat,setWidgetMedia:setWidgetMedia,gifLoad:gifLoad,loadMediaEl:loadMediaEl,gifs:GIFS};   // lab only: lets a test read the state
 resetCore();toggles();setHomes(.5);snapHome();errEl.textContent="";last=performance.now();frameId=requestAnimationFrame(frame);
 })();
 </script>
@@ -7411,7 +7416,7 @@ cvEl.addEventListener("pointerup",function(e){var p=tapP;tapP=null;if(!p||p.id!=
 var hTap=[null,null];
 function handTaps(now){core.handT.forEach(function(tr,k){var h=hTap[k];
   if(tr.visible&&tr.down){if(!h)hTap[k]={x:tr.px,y:tr.py,t:now,m:0};else h.m=Math.max(h.m,Math.hypot(tr.px-h.x,tr.py-h.y));}
-  else if(h){hTap[k]=null;if(now-h.t<350&&h.m<28){var s=core.pickAny(h.x,h.y);if(s)select(s);}}});}
+  else if(h){hTap[k]=null;if(now-h.t<350&&h.m<28&&tr.relReason!=="tracking_lost"){var s=core.pickAny(h.x,h.y);if(s)select(s);}}});}
 addEventListener("keydown",function(e){if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName)||!core.isCore())return;
  if(e.key==="Tab"){e.preventDefault();cycle(e.shiftKey?-1:1);}else if(e.key==="Escape"&&sel){e.stopImmediatePropagation();select(null);}},true);
 
