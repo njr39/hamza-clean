@@ -209,6 +209,7 @@ body.chromeoff #spx>*:not(.rec),body.chromeoff #rail,body.chromeoff #field,body.
 <div id="spx" hidden>
  <button id="bLive" type="button" aria-pressed="false">Live captions</button>
  <button id="bLang" type="button" title="Recognition language. The browser does not switch languages by itself.">EN</button>
+ <button id="bMode" type="button" title="Presentation mode. Cinema: one hero (the Core) and nothing else. Legacy V3: your saved layout with the towers, cards, data panels and bunny. Kept on this device.">Mode: Cinema</button>
  <button id="bTow" type="button" aria-pressed="true" class="on" title="Show or hide the two screen towers. Pinch a tower to move it.">Towers</button>
  <button id="bGrade" type="button" aria-pressed="true" class="on" title="Cinematic colour grade. Press to change the look.">Grade</button>
  <button id="bFilm" type="button" aria-pressed="true" class="on" title="Film look on your camera picture only: lifted blacks, warm highlights, teal shadows, grain.">Film look</button>
@@ -7206,8 +7207,18 @@ $("bGrade").onclick=function(){if(!lens){say("Grade needs the post-processing pa
 var PREF={tat:1,ink:0,gly:0,swap:0,fx:1,auto:1,low:0,car:1,hud:1,bun:1,phys:"zero",snd:0};try{var pv=JSON.parse(localStorage.getItem("hz-pitch-v3a")||"{}");for(var pk in PREF)if(pv[pk]!=null)PREF[pk]=pv[pk];}catch(_){}   /* v3a: the Phase A choices (tattoos, ink, pattern, tethers, auto-hide, quality) */
 function prefSave(){try{localStorage.setItem("hz-pitch-v3a",JSON.stringify(PREF));}catch(_){}}
 function onoff(b,v){b.classList.toggle("on",!!v);b.setAttribute("aria-pressed",String(!!v));}
+/* V3 fixes v2: presentation mode, orthogonal to the Core mode (home|preview|core|studio). CINEMATIC_HERO masks the towers, bunny, cards (with their light shafts and hieroglyph column) and the three data panels;
+   the agent network stays closed until the Core is opened (the Core starts closed). LEGACY_V3 shows your saved layout exactly as before. The mask never rewrites hz-pitch-v3a: PREF keeps the legacy choices. */
+var PMODE="CINEMATIC_HERO",COPT={car:0,hud:0,bun:0},towLegacy=TW?TW.on:true;
+try{var cj=JSON.parse(localStorage.getItem("hz-pitch-v3-cinema-v1")||"null");if(cj&&cj.presentationMode==="LEGACY_V3")PMODE="LEGACY_V3";}catch(_){}
+function cin(){return PMODE==="CINEMATIC_HERO";}
+function eff(k){return cin()?!!COPT[k]:!!PREF[k];}
+function setPMode(m,quiet){var was=cin();PMODE=m==="LEGACY_V3"?"LEGACY_V3":"CINEMATIC_HERO";window.__hzCinema.presentationMode=PMODE;
+ try{var o=JSON.parse(localStorage.getItem("hz-pitch-v3-cinema-v1")||"null")||{};o.presentationMode=PMODE;localStorage.setItem("hz-pitch-v3-cinema-v1",JSON.stringify(o));}catch(_){}
+ if(was&&!cin())setTowers(towLegacy);if(!was&&cin()){towLegacy=TW?TW.on:true;setTowers(false);}
+ COPT.car=COPT.hud=COPT.bun=0;$("bMode").textContent="Mode: "+(cin()?"Cinema":"Legacy V3");onoff($("bMode"),cin());applyPrefs();if(!quiet)tip(cin()?"Cinema: one hero, nothing else on screen.":"Legacy V3: your saved layout is back.");}
 function applyPrefs(){core.OPT.glove=0;core.OPT.fx=PREF.fx?1:0;core.PHYS.mode=PREF.phys==="gravity"?"gravity":"zero";try{core.toggles();}catch(_){}
- core.BUN.on=!!PREF.bun;onoff($("bBun"),PREF.bun);$("bQ").textContent="Quality: "+(PREF.low?"Low":"High");onoff($("bQ"),PREF.low);core.CAR.on=!!PREF.car;onoff($("bCar"),PREF.car);core.HUD.on=!!PREF.hud;onoff($("bHud"),PREF.hud);
+ core.BUN.on=eff("bun");onoff($("bBun"),eff("bun"));$("bQ").textContent="Quality: "+(PREF.low?"Low":"High");onoff($("bQ"),PREF.low);core.CAR.on=eff("car");onoff($("bCar"),eff("car"));core.HUD.on=eff("hud");onoff($("bHud"),eff("hud"));
  var T=core.TAT;T.S.on=!!PREF.tat;T.S.swap=!!PREF.swap;T.S.low=!!PREF.low;T.setInk(PREF.ink);if(T.S.gly!==PREF.gly)T.setGly(PREF.gly);
  $("bGlove").textContent="Tattoos: "+(PREF.tat?"On":"Off");onoff($("bGlove"),PREF.tat);onoff($("bFx"),PREF.fx);
  var ic=T.INK[T.S.ink],hx="#"+("000000"+ic[1].toString(16)).slice(-6);$("inkT").textContent=ic[0];$("inkDot").style.background=hx;$("bGly").textContent=T.GLY[T.S.gly];onoff($("bAuto"),PREF.auto);
@@ -7217,9 +7228,9 @@ $("bGlove").onclick=function(){PREF.tat=PREF.tat?0:1;prefSave();applyPrefs();};
 $("bInk").onclick=function(){PREF.ink=(PREF.ink+1)%core.TAT.INK.length;prefSave();applyPrefs();};
 $("bGly").onclick=function(){PREF.gly=(PREF.gly+1)%core.TAT.GLY.length;prefSave();applyPrefs();};
 $("bFx").onclick=function(){PREF.fx=PREF.fx?0:1;prefSave();applyPrefs();};
-$("bCar").onclick=function(){PREF.car=PREF.car?0:1;prefSave();applyPrefs();};
+$("bCar").onclick=function(){if(cin())COPT.car^=1;else{PREF.car=PREF.car?0:1;prefSave();}applyPrefs();};
 /* Phase C: the three data panels, and a small editor that turns plain-text insights into them (the parser lives in the Core script: numbers, %, units, trend words, labels) */
-core.HUD.on=!!PREF.hud;var HKEY="hz-pitch-hud";
+core.HUD.on=eff("hud");var HKEY="hz-pitch-hud";
 try{var hs=localStorage.getItem(HKEY);if(hs)core.hudSet(hs);}catch(_){}
 var hed=document.createElement("div");hed.id="hudEd";hed.className="glass";hed.setAttribute("role","dialog");hed.setAttribute("aria-label","Insights to panels");
 hed.innerHTML='<b>Insights to panels</b><textarea id="hudTx" spellcheck="false" aria-label="Plain-text insights" placeholder="Revenue up 24% to 1.8M. Users 12.4k, up 8%. Churn down to 2.1%…"></textarea><div class="r"><button type="button" id="hudGo" class="primary">Render</button><button type="button" id="hudSmp">Sample</button><button type="button" id="hudX">Close</button></div><small id="hudNote"></small>';
@@ -7228,8 +7239,9 @@ function hudNote(){var c=core.HUD.cfg;$("hudNote").textContent=c?"Read "+c.insig
 function hudRender(){var t=$("hudTx").value;core.hudSet(t);try{localStorage.setItem(HKEY,t);}catch(_){}hudNote();}
 $("bIns").onclick=function(){var o=!hed.classList.contains("open");hed.classList.toggle("open",o);if(o){$("hudTx").value=core.HUD.text;hudNote();$("hudTx").focus();}};
 $("hudGo").onclick=hudRender;$("hudSmp").onclick=function(){$("hudTx").value=core.HUDS[0];hudRender();};$("hudX").onclick=function(){hed.classList.remove("open");};
-$("bHud").onclick=function(){PREF.hud=PREF.hud?0:1;prefSave();applyPrefs();};
-$("bBun").onclick=function(){PREF.bun=PREF.bun?0:1;prefSave();applyPrefs();};
+$("bHud").onclick=function(){if(cin())COPT.hud^=1;else{PREF.hud=PREF.hud?0:1;prefSave();}applyPrefs();};
+$("bBun").onclick=function(){if(cin())COPT.bun^=1;else{PREF.bun=PREF.bun?0:1;prefSave();}applyPrefs();};
+$("bMode").onclick=function(){setPMode(cin()?"LEGACY_V3":"CINEMATIC_HERO");};
 $("bQ").onclick=function(){PREF.low=PREF.low?0:1;prefSave();applyPrefs();tip(PREF.low?"Quality: Low. Effects are turned down.":"Quality: High.");};
 window.hudFromText=function(t){core.hudSet(t);try{localStorage.setItem(HKEY,String(t));}catch(_){}return core.HUD.cfg;};
 $("bAuto").onclick=function(){PREF.auto=PREF.auto?0:1;prefSave();applyPrefs();wake();};
@@ -7457,7 +7469,7 @@ setInterval(function(){var inSession=core.mode!=="home";
  var v=core.camVideo,s="";try{var tr=v&&v.srcObject&&v.srcObject.getVideoTracks()[0],st=tr&&tr.getSettings&&tr.getSettings();if(st&&st.width)s="CAM "+st.width+"×"+st.height+(st.frameRate?" @"+Math.round(st.frameRate):"");}catch(_){}
  $("cstat").textContent=s;},500);
 
-setTowers(!!(TW&&TW.on));setLook(lookI);applyPrefs();
+setTowers(cin()?false:!!(TW&&TW.on));$("bMode").textContent="Mode: "+(cin()?"Cinema":"Legacy V3");onoff($("bMode"),cin());window.__hzCinema.presentationMode=PMODE;setLook(lookI);applyPrefs();
 window.__spatial={PREF:PREF,applyPrefs:applyPrefs,light:light,scan:scan,setLive:setLive,setLook:setLook,setTowers:setTowers,select:select,cycle:cycle,fill:fill,putMedia:putMedia,recStart:recStart,recStop:recStop,REC:REC,CAP:CAP,
  get liveOn(){return liveOn;},get sel(){return sel;},LOOKS:LOOKS,
  capTest:function(text,who){sess=String(text).split(/\s+/).filter(Boolean);document.body.classList.add("livecap");CAPS.say(who||"me",sess);}};
