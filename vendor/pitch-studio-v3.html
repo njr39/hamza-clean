@@ -5991,14 +5991,21 @@ function carLabel(c,i){var g=c.getContext("2d");g.clearRect(0,0,512,320);
   g.fillStyle="#f4c75a";g.beginPath();g.arc(x+10,10,11,0,TAU);g.fill();g.beginPath();g.arc(x+10,310,11,0,TAU);g.fill();g.restore();});}
 /* ambient decoration: a glowing hieroglyph column beside the front card, and soft light shafts behind the stack (additive, very quiet) */
 var CDECO=null;
-function carDeco(){var cc=document.createElement("canvas");cc.width=64;cc.height=320;var g=cc.getContext("2d");g.lineCap="round";g.lineJoin="round";g.strokeStyle="#ffd37a";g.fillStyle="#ffd37a";g.shadowColor="rgba(255,190,80,.9)";g.shadowBlur=8;g.lineWidth=3;
- var F=[tAnk,tEye,tWas,tWave,tSun,tDjed];for(var k=0;k<6;k++)F[k](g,32,32+k*52,34);
+function carDeco(){   /* Phase B, stronger: warm golden volumetric rays with a soft falloff and drifting dust, and a clearly readable glowing hieroglyph column (gold, faint cyan edge) */
+ var cc=document.createElement("canvas");cc.width=150;cc.height=520;var g=cc.getContext("2d");g.lineCap="round";g.lineJoin="round";
+ var F=[tAnk,tEye,tWas,tWave,tSun,tDjed];
+ [[11,"rgba(110,210,255,.5)"],[6,"#ffd37a"]].forEach(function(p){g.lineWidth=p[0];g.strokeStyle=p[1];g.fillStyle=p[1];for(var k=0;k<6;k++)F[k](g,75,50+k*84,74);});
  var ct=new THREE.CanvasTexture(cc);ct.minFilter=THREE.LinearFilter;ct.generateMipmaps=false;
- var col=new THREE.Mesh(new THREE.PlaneGeometry(.2,1),new THREE.MeshBasicMaterial({map:ct,transparent:true,blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false,toneMapped:false,fog:false}));col.renderOrder=56;col.frustumCulled=false;col.visible=false;scene.add(col);
- var sc=document.createElement("canvas");sc.width=256;sc.height=256;var s=sc.getContext("2d");[[70,.9],[128,1],[188,.8]].forEach(function(b,i){var gr=s.createLinearGradient(0,0,0,256);gr.addColorStop(0,"rgba(255,214,140,"+(.34*b[1])+")");gr.addColorStop(1,"rgba(255,214,140,0)");s.fillStyle=gr;s.beginPath();s.moveTo(b[0]-14+i*4,0);s.lineTo(b[0]+14+i*4,0);s.lineTo(b[0]+52,256);s.lineTo(b[0]-50,256);s.closePath();s.fill();});
+ var col=new THREE.Mesh(new THREE.PlaneGeometry(.2885,1),new THREE.MeshBasicMaterial({map:ct,transparent:true,blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false,toneMapped:false,fog:false}));col.renderOrder=56;col.frustumCulled=false;col.visible=false;scene.add(col);
+ var sc=document.createElement("canvas");sc.width=512;sc.height=512;var s=sc.getContext("2d");   /* each ray: a soft-edged beam (gaussian across, long falloff down) that widens as it falls */
+ [[150,.95,34],[255,1,44],[360,.8,30],[440,.55,22]].forEach(function(b,i){for(var y=0;y<512;y+=4){var u=y/512,w=b[2]*(.6+u*1.5),cx=b[0]+(i-1.5)*u*34,a=b[1]*(1-u*.8)*(1-u*u*.25);
+   var gr=s.createLinearGradient(cx-w,0,cx+w,0);gr.addColorStop(0,"rgba(255,186,92,0)");gr.addColorStop(.5,"rgba(255,200,110,"+(a*.85).toFixed(3)+")");gr.addColorStop(1,"rgba(255,186,92,0)");s.fillStyle=gr;s.fillRect(cx-w,y,w*2,4);}});
  var st=new THREE.CanvasTexture(sc);st.minFilter=THREE.LinearFilter;st.generateMipmaps=false;
- var sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:st,transparent:true,blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false,toneMapped:false,fog:false,opacity:.5}));sh.renderOrder=54;sh.frustumCulled=false;sh.visible=false;scene.add(sh);
- CDECO={col:col,sh:sh,tex:ct};}
+ var sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:st,transparent:true,blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false,toneMapped:false,fog:false,opacity:.8}));sh.renderOrder=54;sh.frustumCulled=false;sh.visible=false;scene.add(sh);
+ var NM=40,mp=new Float32Array(NM*3),mph=[];for(var q=0;q<NM;q++)mph.push([Math.random(),Math.random(),.4+Math.random()*.9]);
+ var mg=new THREE.BufferGeometry();mg.setAttribute("position",new THREE.BufferAttribute(mp,3));
+ var motes=new THREE.Points(mg,new THREE.PointsMaterial({size:.05,map:GLOW,color:0xffd89a,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,fog:false}));motes.frustumCulled=false;motes.renderOrder=55;motes.visible=false;scene.add(motes);
+ CDECO={col:col,sh:sh,tex:ct,motes:motes,mp:mp,mph:mph,NM:NM};}
 function carPlayArt(c){var g=c.getContext("2d");g.clearRect(0,0,256,256);g.fillStyle="rgba(20,38,50,.78)";g.beginPath();g.arc(128,108,72,0,TAU);g.fill();g.strokeStyle="#b4ddff";g.lineWidth=4;g.stroke();
  g.fillStyle="#fff";g.beginPath();g.moveTo(108,74);g.lineTo(108,142);g.lineTo(164,108);g.closePath();g.fill();g.font="600 30px Vonca,sans-serif";g.textAlign="center";g.letterSpacing="4px";g.fillText("PLAY",128,224);}
 CAR.cards=CARDS.map(function(d,i){var art=document.createElement("canvas");art.width=512;art.height=320;carArt(art,i);var tex=new THREE.CanvasTexture(art);tex.minFilter=THREE.LinearFilter;tex.generateMipmaps=false;
@@ -6039,7 +6046,7 @@ function carArcDraw(){var g=CARCX,cx=512,cy=0,d2r=Math.PI/180,i;g.clearRect(0,0,
  CARCT.needsUpdate=true;CAR.arcDirty=false;}
 var CARZ=-.25,CARP=V();
 function carFrame(dt,t){var vis=CAR.on&&mode!=="home"&&mode!=="preview"?true:(CAR.on&&mode==="preview");CARM.visible=vis;
- if(!vis){CAR.cards.forEach(function(c){c.m.visible=false;});CAR.rects=[];if(CDECO)CDECO.col.visible=CDECO.sh.visible=false;return;}
+ if(!vis){CAR.cards.forEach(function(c){c.m.visible=false;});CAR.rects=[];if(CDECO)CDECO.col.visible=CDECO.sh.visible=CDECO.motes.visible=false;return;}
  var Wp=W(),Hp=H(),k=(camera.position.z-CARZ)/camera.position.z,wpp=VH*k/Hp,S=cl(Math.min(Wp*.26,Hp*.34),190,300),cw=cl(Math.min(Wp*.17,Hp*.25),104,190),top=Math.max(64,parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hz-safe-top"))||0)+56;
  CAR.arc.x=Wp-10;CAR.arc.y=top;CAR.arc.s=S;pxToWorld(Wp-10-S/2,top+S/2,CARZ,CARP);CARM.position.copy(CARP);CARM.scale.set(S*wpp,S*wpp,1);
  if(CAR.arcDirty)carArcDraw();
@@ -6055,9 +6062,13 @@ function carFrame(dt,t){var vis=CAR.on&&mode!=="home"&&mode!=="preview"?true:(CA
   if(c.flash>0){c.flash=Math.max(0,c.flash-dt*3);m.scale.multiplyScalar(1+c.flash*.06);}
   rects.push({c:c,i:i,x:x,y:y,w:w,h:w*.625,a:a});});
  CAR.rects=rects;
- if(!CDECO)carDeco();var D=CDECO,fr=rects[0],tt=t;D.col.visible=D.sh.visible=!!fr;
- if(fr){var cwp=fr.w;pxToWorld(fr.x-cwp*.72,fr.y,CARZ,CARP);D.col.position.copy(CARP);D.col.scale.set(cwp*1.5*.2*wpp,cwp*1.5*wpp,1);D.col.material.opacity=reduced?.5:.42+.22*Math.sin(tt*1.3);
-  pxToWorld(Wp*.8,top+S*.55+cw*.8,CARZ,CARP);D.sh.position.copy(CARP);D.sh.scale.set(Wp*.36*wpp,Hp*.5*wpp,1);D.sh.material.opacity=reduced?.4:.42+.12*Math.sin(tt*.6);}}
+ if(!CDECO)carDeco();var D=CDECO,fr=rects[0],tt=t;D.col.visible=D.sh.visible=D.motes.visible=!!fr;
+ if(fr){var cwp=fr.w;pxToWorld(Wp*.625,top+S*.62,CARZ,CARP);D.col.position.copy(CARP);D.col.scale.set(S*1.05*.2885*wpp,S*1.05*wpp,1);   /* in the clear band between the Core and the arc */
+  D.col.material.opacity=reduced?.68:.68+.07*Math.sin(tt*1.1);   /* about 60 to 75% */
+  var sx0=Wp*.8+(reduced?0:Math.sin(tt*.12)*Wp*.012),sy0=Hp*.4,swp=Wp*.4,shp=Hp*.82;pxToWorld(sx0,sy0,CARZ,CARP);D.sh.position.copy(CARP);D.sh.scale.set(swp*wpp,shp*wpp,1);D.sh.material.opacity=reduced?.8:.78+.12*Math.sin(tt*.5);   /* the rays drift slowly */
+  var xa=sx0-swp*.38,xb=sx0+swp*.38,ya=sy0-shp*.5,yb=sy0+shp*.5;
+  for(var m=0;m<D.NM;m++){var ph=D.mph[m],u=reduced?ph[1]:(ph[1]+tt*.012*ph[2])%1,px=xa+(xb-xa)*ph[0]+Math.sin(tt*.35*ph[2]+ph[0]*9)*14,py=yb-(yb-ya)*u;pxToWorld(px,py,CARZ,CARP);D.mp[m*3]=CARP.x;D.mp[m*3+1]=CARP.y;D.mp[m*3+2]=CARP.z;}
+  D.motes.geometry.attributes.position.needsUpdate=true;D.motes.material.opacity=.55+.2*Math.sin(tt*.7);}}
 /* pointer: a touch or a mouse press on the arc or on a card is the carousel's; everything else goes on to the Core as before */
 function carHit(px,py){if(!CAR.on||mode==="home")return null;var A=CAR.arc,dx=px-A.x,dy=py-A.y,sc=A.s/512,r=Math.hypot(dx,dy)/sc,th=Math.atan2(dy,dx)*180/Math.PI;
  if(dx<0&&dy>0&&r<510&&r>150&&th>=86&&th<=184){if(r>=362&&r<=458){var k=Math.round((th-102)/(68/6));if(k>=0&&k<CATS.length&&Math.abs(th-(102+k*(68/6)))<6)return {kind:"cat",k:k};}return {kind:"arc",th:th};}
