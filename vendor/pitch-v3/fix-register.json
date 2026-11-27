@@ -160,8 +160,8 @@
   },
   "32": {
    "title": "Telemetry/benchmarks",
-   "state": "committed",
-   "note": "partial: telemetry in 57f18b7 (main); 60s real-camera report not captured"
+   "state": "tested_synthetic",
+   "note": "In-app Camera benchmark (More > Hardware report, or ?bench): 10 s warm-up + 60 s, stress 120 s with all elements revealed; report JSON (env, camera, mode, render/inference p50/p95, per-second series, targets PASS/FAIL/NOT_MEASURED), saved runs, Download/Copy, one-click mode comparison. tests/bench-ui.js PASS (synthetic, labelled SYNTHETIC). Real-hardware numbers pending: owner runs it. Latency stays NOT_MEASURED."
   },
   "33": {
    "title": "Per-fix dev preview",

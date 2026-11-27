@@ -292,6 +292,7 @@ body.chromeoff #spx>*:not(.rec):not(#bRec),body.chromeoff #field,body.chromeoff 
  <h3>Session</h3><div class="r"><button data-a="play" type="button">Play or pause</button><button data-a="restart" type="button">Restart</button><button data-a="stop" type="button">Stop</button></div>
  <h3>Sound</h3><div class="r"><button data-t="sound" type="button">Drone and hiss</button></div><label>Volume <input id="vol" type="range" min="0" max="100" value="25"></label>
  <h3>Hands</h3><div class="r"><button data-t="glove" type="button">Gloves</button><button data-t="lock" type="button">Lock glove size</button><button data-t="flip" type="button">Swap left and right</button></div>
+ <h3>Hardware report</h3><div class="r"><button id="bBench" type="button" title="Measure render and hand-inference speed on this device and export a report">Camera benchmark</button></div>
  <h3>Picture</h3><div class="r"><button data-t="caps" type="button">Captions</button><button data-t="film" type="button">Lens grade</button><button data-t="cam" type="button">Show my camera</button></div>
  <label>Gesture hold time <input id="hold" type="range" min="120" max="700" value="300"> <span id="hv" class="mono">300 ms</span></label>
  <h3>Media widget</h3><div class="r"><button data-a="mfile" type="button">Choose clip</button></div><input id="murl" type="text" placeholder="or paste a video link" aria-label="Video link">
@@ -7888,6 +7889,86 @@ STG.report=function(){var c=window.__hzSnap.stats.confs,m=c.length?c.reduce(func
  setInterval(function(){if(pn.classList.contains("open"))refresh();},500);
  addEventListener("keydown",function(e){if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName)||!e.shiftKey||e.ctrlKey||e.metaKey||e.altKey||!stgActive())return;
   if(e.key==="N"){stgNext();e.preventDefault();}else if(e.key==="A"){stgAll();e.preventDefault();}else if(e.key==="X"){stgDismissAll();e.preventDefault();}},true);
+})();
+
+/* ---------- fix 32: camera benchmark and report export, no DevTools needed ----------
+   Runs the page as it is (10 s warm-up, then 60 s; stress = 120 s with every element revealed), reads the passive telemetry (window.__hzPerf), and builds one JSON report:
+   environment, camera, mode (main thread or worker, delegate, input size), render and inference numbers with p50/p95, and each target marked pass, fail or NOT_MEASURED.
+   Nothing is invented: input-to-action latency needs a hardware test and stays NOT_MEASURED. The report says whether the camera and GPU look real or synthetic. */
+(function(){
+var P=window.__hzPerf;if(!P)return;
+var RK="hz-bench-runs-v1",BM=window.__hzBench={running:false,cancel:false,last:null,runs:[],cfg:{warm:10000,meas:60000,stress:120000}};
+try{BM.runs=JSON.parse(localStorage.getItem(RK)||"[]");}catch(_){}
+function saveRuns(){try{localStorage.setItem(RK,JSON.stringify(BM.runs.slice(-8)));}catch(_){}}
+function r2(x){return x==null?null:Math.round(x*100)/100;}
+function gpuName(){try{var r=window.__hzRenderer,gl=r&&r.getContext(),e=gl&&gl.getExtension("WEBGL_debug_renderer_info");return e?String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)):"unknown";}catch(_){return "unknown";}}
+function camInfo(){var o={active:false},v=core.camVideo;try{var tr=v&&v.srcObject&&v.srcObject.getVideoTracks()[0];if(tr){var st=tr.getSettings?tr.getSettings():{};o={active:true,label:tr.label,width:st.width,height:st.height,frameRate:st.frameRate};}}catch(_){}return o;}
+function cfg(){var c=P.counters;return {thread:c.worker?"worker":"main thread",workerFallback:c.workerFallback||null,delegate:c.delegate||"unknown",inferInput:c.inputDims||"unknown",query:location.search};}
+function verdict(v,ok){return v==null?"NOT_MEASURED":ok?"PASS":"FAIL";}
+function build(kind,dur,cam,stressInfo){
+ var s=P.summary(),c=P.counters,fi=s.frame_interval_ms||{},inf=s.inference_duration_ms||{},fps=fi.mean?r2(1000/fi.mean):null,ifps=dur>0?r2(c.inferDone/dur):null,gpu=gpuName();
+ var synthetic=/fake|virtual|obs|synthetic/i.test(cam.label||""),softGl=/swiftshader|llvmpipe|software|basic render/i.test(gpu);
+ var rep={schema:"hamza-v3-camera-benchmark/1",kind:kind,at:new Date().toISOString(),warmupSec:BM.cfg.warm/1000,measureSec:r2(dur),stressSceneRevealed:stressInfo,
+  evidence:{cameraLooksSynthetic:synthetic,gpuLooksSoftware:softGl,note:synthetic||softGl?"SYNTHETIC: this run used a fake camera or software GL and is not hardware evidence.":"Device-reported camera and GPU. Not independently verified."},
+  env:{ua:navigator.userAgent,dpr:devicePixelRatio,screen:[screen.width,screen.height],inner:[innerWidth,innerHeight],cores:navigator.hardwareConcurrency,memGB:navigator.deviceMemory||null,gpu:gpu,gpuTimerQueries:!!P.gpuOK},
+  camera:cam,config:cfg(),
+  render:{fps:fps,frameIntervalMs:fi,cpuUpdateMs:s.cpu_update_ms||null,cpuRenderSubmitMs:s.cpu_render_submit_ms||null,gpuMs:s.gpu_ms||null,webgl:s.webgl||null,heapMB:s.heapMB||null},
+  inference:{fps:ifps,durationMs:inf,roundtripMs:s.inference_roundtrip_ms||null,prepMs:s.inference_prep_ms||null,intervalMs:s.inference_interval_ms||null,frameAgeMs:s.inference_frame_age_ms||null,started:c.inferStarted,done:c.inferDone,videoFramesSkipped:c.framesSkipped,droppedWhileBusy:c.reentry,errors:c.inferErrors||0,shutdown:!!c.shutdown},
+  fpsPerSecond:BM.series||[]};
+ rep.targets=[
+  {id:"render_fps",target:">= 55",value:fps,result:verdict(fps,fps>=55)},
+  {id:"inference_fps",target:">= 24",value:ifps,result:verdict(ifps,ifps>=24)},
+  {id:"capture_1080p30",target:"1920x1080 @ 30",value:cam.active?cam.width+"x"+cam.height+" @ "+(cam.frameRate||"?"):null,result:verdict(cam.active?1:null,cam.width>=1920&&cam.height>=1080&&(cam.frameRate||0)>=29)},
+  {id:"input_to_action_latency_p95",target:"<= 120 ms",value:null,result:"NOT_MEASURED"}];
+ return rep;}
+BM.series=[];
+BM.run=async function(kind){
+ var ui=BM.ui;if(BM.running)return null;var cam=camInfo();
+ if(!cam.active||!(core.camVideo&&core.camVideo.videoWidth>0)){ui&&ui.status("Start the camera first, then run the benchmark.");return null;}
+ var stress=kind==="stress",WARM=BM.cfg.warm,MEAS=stress?BM.cfg.stress:BM.cfg.meas,revealed=null;
+ BM.running=true;BM.cancel=false;BM.series=[];ui&&ui.busy(true);
+ try{
+  if(stress&&window.__hzStage&&window.__hzStage.all){try{revealed=window.__hzStage.all();}catch(_){revealed=0;}}
+  var t0=performance.now();
+  while(performance.now()-t0<WARM){if(BM.cancel)throw new Error("cancelled");ui&&ui.status("Warm-up "+Math.ceil((WARM-(performance.now()-t0))/1000)+" s");await new Promise(function(r){setTimeout(r,250);});}
+  P.reset();var tm=performance.now(),lastSec=0;
+  while(performance.now()-tm<MEAS){if(BM.cancel)throw new Error("cancelled");var el=performance.now()-tm;
+   if(Math.floor(el/1000)>lastSec){lastSec=Math.floor(el/1000);BM.series.push({t:lastSec,renderFps:(typeof RF!=="undefined")?RF.fps:null,inferDone:P.counters.inferDone});}
+   ui&&ui.status("Measuring "+Math.ceil((MEAS-el)/1000)+" s  |  render "+((typeof RF!=="undefined")?RF.fps:"?")+" fps, inference "+(P.counters.inferDone/Math.max(1,el/1000)).toFixed(1)+" fps");
+   await new Promise(function(r){setTimeout(r,250);});}
+  var rep=build(stress?"stress":"normal",(performance.now()-tm)/1000,camInfo(),revealed);
+  BM.last=rep;BM.runs.push(rep);saveRuns();ui&&ui.show(rep);return rep;
+ }catch(e){ui&&ui.status(e&&e.message==="cancelled"?"Benchmark cancelled.":"Benchmark failed: "+(e&&e.message||e));return null;}
+ finally{BM.running=false;ui&&ui.busy(false);if(stress&&revealed&&window.__hzStage&&window.__hzStage.dismissAll)try{window.__hzStage.dismissAll();}catch(_){}}
+};
+BM.exportJson=function(){return JSON.stringify({exportedAt:new Date().toISOString(),page:location.href.split("?")[0],runs:BM.runs},null,1);};
+BM.download=function(){try{var b=new Blob([BM.exportJson()],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="hamza-v3-camera-benchmark-"+new Date().toISOString().replace(/[:.]/g,"-")+".json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);return true;}catch(_){return false;}};
+BM.copy=async function(){var t=BM.exportJson();try{await navigator.clipboard.writeText(t);return true;}catch(_){try{var ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();var ok=document.execCommand("copy");ta.remove();return ok;}catch(e2){return false;}}};
+/* panel */
+var st=document.createElement("style");st.textContent="#benchP{position:fixed;left:12px;bottom:84px;z-index:61;width:min(380px,calc(100vw - 24px));max-height:72vh;overflow:auto;padding:12px 14px;display:none;font:12px/1.45 system-ui,sans-serif;color:#eaf2ff}#benchP.open{display:block}#benchP h4{margin:10px 0 4px;font:600 11px/1 system-ui;letter-spacing:.08em;text-transform:uppercase;opacity:.7}#benchP .top{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}#benchP button{font:inherit;padding:5px 9px;border-radius:8px;border:1px solid rgba(160,200,255,.35);background:rgba(20,34,56,.7);color:inherit;cursor:pointer}#benchP button:disabled{opacity:.45;cursor:default}#benchP .s{margin:6px 0;min-height:1.4em}#benchP table{border-collapse:collapse;width:100%}#benchP td{padding:2px 4px;border-bottom:1px solid rgba(160,200,255,.14)}#benchP .PASS{color:#7de3a7}#benchP .FAIL{color:#ff8a7a}#benchP .NOT_MEASURED{opacity:.65}#benchP small{opacity:.65;display:block}";document.head.appendChild(st);
+var pn=document.createElement("div");pn.id="benchP";pn.className="glass";pn.setAttribute("role","dialog");pn.setAttribute("aria-label","Camera benchmark");document.body.appendChild(pn);
+pn.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b>Camera benchmark</b><button type="button" id="bmX" aria-label="Close">Close</button></div>'+
+ '<small>10 s warm-up, then 60 s (stress: 120 s with every element revealed). Start the camera first. Results stay on this device until you download them.</small>'+
+ '<div class="top"><button type="button" id="bmRun">Run benchmark</button><button type="button" id="bmStress">Run stress</button><button type="button" id="bmStop" disabled>Cancel</button></div>'+
+ '<div class="s" id="bmS" role="status"></div><div id="bmR"></div>'+
+ '<div class="top"><button type="button" id="bmDl">Download report</button><button type="button" id="bmCp">Copy report</button></div>'+
+ '<h4>Compare modes (reloads the page; start the camera again, then run)</h4>'+
+ '<div class="top"><button type="button" data-q="?">Main thread</button><button type="button" data-q="?worker=1&delegate=gpu">Worker, GPU</button><button type="button" data-q="?worker=1&delegate=cpu">Worker, CPU</button><button type="button" data-q="?worker=1&delegate=cpu&infer=384">Worker, CPU, 384</button><button type="button" data-q="?worker=1&delegate=gpu&infer=320">Worker, GPU, 320</button></div>'+
+ '<small id="bmN"></small>';
+function q(i){return pn.querySelector(i);}
+BM.ui={status:function(t){q("#bmS").textContent=t;},busy:function(b){q("#bmRun").disabled=q("#bmStress").disabled=b;q("#bmStop").disabled=!b;},
+ show:function(rep){var h='<table>';rep.targets.forEach(function(t){h+='<tr><td>'+t.id+'<small>target '+t.target+'</small></td><td>'+(t.value==null?"-":t.value)+'</td><td class="'+t.result+'">'+t.result+'</td></tr>';});
+  h+='<tr><td>mode</td><td colspan="2">'+rep.config.thread+', '+rep.config.delegate+', '+rep.config.inferInput+'</td></tr><tr><td>inference p50 / p95</td><td colspan="2">'+((rep.inference.durationMs||{}).p50||"-")+' / '+((rep.inference.durationMs||{}).p95||"-")+' ms</td></tr><tr><td>render p95 frame</td><td colspan="2">'+((rep.render.frameIntervalMs||{}).p95||"-")+' ms</td></tr></table><small>'+rep.evidence.note+'</small>';
+  q("#bmR").innerHTML=h;BM.ui.status("Done. "+BM.runs.length+" run(s) saved on this device.");}};
+q("#bmRun").onclick=function(){BM.run("normal");};q("#bmStress").onclick=function(){BM.run("stress");};q("#bmStop").onclick=function(){BM.cancel=true;};
+q("#bmDl").onclick=function(){if(!BM.runs.length){BM.ui.status("Nothing to download yet. Run a benchmark first.");return;}BM.ui.status(BM.download()?"Report downloaded.":"Download was blocked; use Copy report.");};
+q("#bmCp").onclick=async function(){if(!BM.runs.length){BM.ui.status("Nothing to copy yet. Run a benchmark first.");return;}BM.ui.status((await BM.copy())?"Report copied. Paste it into the chat.":"Copy was blocked; use Download report.");};
+q("#bmX").onclick=function(){pn.classList.remove("open");};
+Array.prototype.forEach.call(pn.querySelectorAll("[data-q]"),function(b){b.onclick=function(){if(BM.running){BM.ui.status("Cancel the running benchmark first.");return;}var u=b.getAttribute("data-q");location.search=u==="?"?"":u;};});
+q("#bmN").textContent="Saved runs on this device: "+BM.runs.length+(BM.runs.length?" (latest "+BM.runs[BM.runs.length-1].config.thread+", "+BM.runs[BM.runs.length-1].config.delegate+")":"")+". Download includes all of them.";
+BM.open=function(){pn.classList.add("open");};
+var bb=document.getElementById("bBench");if(bb)bb.onclick=function(){pn.classList.toggle("open");};
+if(/[?&]bench\b/.test(location.search))BM.open();
 })();
 
 /* ---------- one hook after every rendered frame ---------- */

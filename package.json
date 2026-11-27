@@ -15,6 +15,7 @@
     "test:reveal": "PROBE=vendor/pitch-v3/tests/reveal-snap.js REQUIRE_OK=1 VW=480 VH=270 node vendor/pitch-v3/tests/load.mjs",
     "test:dismiss": "PROBE=vendor/pitch-v3/tests/dismiss-queue.js REQUIRE_OK=1 VW=480 VH=270 node vendor/pitch-v3/tests/load.mjs",
     "test:infer-worker": "NOTEST=1 PROBE=vendor/pitch-v3/tests/infer-worker.js REQUIRE_OK=1 VW=480 VH=270 node vendor/pitch-v3/tests/load.mjs \"vendor/pitch-studio-v3.html?worker=1&delegate=cpu\"",
+    "test:bench-ui": "NOTEST=1 PROBE=vendor/pitch-v3/tests/bench-ui.js REQUIRE_OK=1 VW=480 VH=270 node vendor/pitch-v3/tests/load.mjs \"vendor/pitch-studio-v3.html?worker=1&delegate=cpu\"",
     "test:spatial:infer-fault": "node vendor/pitch-v3/tests/run-spatial.mjs infer-fault",
     "test:camera": "npm run build && node test-camera-sources.mjs",
     "share": "CEREBRO_SHARE=1 node brain.mjs",
