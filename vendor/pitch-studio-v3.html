@@ -7138,14 +7138,14 @@ function holoFrame(now,dt,t){var L=HOLO.list;if(!L.length)return;HU.uT.value=t;H
    if(o.kind==="globe"){o.spinG.rotation.y+=dt*.12;o.g.getWorldPosition(HV1);o.rings.children.forEach(function(r){r.rotation.z+=dt*r.userData.w;var uu=r.material.uniforms;uu.uG.value.set(HV1.x,HV1.y,HV1.z,1.0*sc);uu.uCam.value.copy(camera.position);});}}
  }}
 
-var frames=0,f0=performance.now(),slow=0,fakeHands=null,HOOK={after:null,tap:null,swipe:null,bloom:null,lock:null};
+var VCLK=false,frames=0,f0=performance.now(),slow=0,fakeHands=null,HOOK={after:null,tap:null,swipe:null,bloom:null,lock:null};
 var PF=window.__hzPerf,pfLast=0,gq=null,gext=null,gpend=[];
 function pfGpuInit(){try{var gl=renderer.getContext();window.__hzRenderer=renderer;gext=gl.getExtension("EXT_disjoint_timer_query_webgl2");PF.gpuOK=!!gext;}catch(_e){PF.gpuOK=false;}}
 function pfGpuPoll(){if(!gext)return;var gl=renderer.getContext();if(gl.getParameter(gext.GPU_DISJOINT_EXT)){gpend.forEach(function(q){gl.deleteQuery(q);});gpend=[];return;}while(gpend.length&&gl.getQueryParameter(gpend[0],gl.QUERY_RESULT_AVAILABLE)){var q=gpend.shift();PF.add("gpu_ms",gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6);gl.deleteQuery(q);}}
 function frame(now){frameId=requestAnimationFrame(frame);if(document.hidden){last=now;pfLast=0;return;}
  var pf0=performance.now();if(pfLast)PF.add("frame_interval_ms",now-pfLast);pfLast=now;if(!gext&&PF.gpuOK===undefined)pfGpuInit();
  var dt=Math.min(.05,Math.max(0,(now-last)/1000)),t=now/1000;last=now;   // never negative: the first frame time can be earlier than the clock read at start-up
- if(fakeHands){hands=fakeHands;handsAt=now;}if(mode!=="home"&&mode!=="preview")updateHandTracks(now);
+ if(!VCLK){if(fakeHands){hands=fakeHands;handsAt=now;}if(mode!=="home"&&mode!=="preview")updateHandTracks(now);}
  recallFrame(now,dt);
  if(mode==="studio")studioFrame(now,dt,t);
  else{coreFrame(t,dt,mode==="home");if(isCore()){if(mode==="core")coreInput(now);else coreInputPtr();coreHUD();}simulate(dt);drawNodes(dt);}
@@ -7335,7 +7335,7 @@ addEventListener("pagehide",function(){stopHands();});
 window.__ironoj={S:S,nodes:nodes,get ws(){return ws;},get mode(){return mode;},boot:boot,stop:stop,setSpread:setSpread,call:call,RIG:RIG,lens:lens,bloom:bloom,OPT:OPT,get camVideo(){return camVideo;},get pair(){return pair;},get handT(){return handT;},get camera(){return camera;},get hands(){return hands;},
  towers:{light:towerLight,setVisible:function(v){towersOn=!!v;},get on(){return towersOn;},at:towerAt,list:TWS,setMedia:twSetMedia,clearMedia:twClearKey,resetOne:function(i){var q=TWS[i];q.off.x=q.off.y=0;q.mul=1;q.yawAdd=0;}},
  canvas:cv,hook:HOOK,PHYS:PHYS,toggles:function(){toggles();},tel:function(){return {fps:TEL.fps,conf:TEL.conf,lock:TEL.lock,hands:handT.filter(function(t){return t.visible;}).map(function(t){return {state:t.state,grip:t.grip,rgrip:t.rgrip,dpinch:t.dpinch,target:t.down&&t.grab?(t.grab.node!=null?nodes[t.grab.node].name:t.grab.tower!=null?(t.grab.tower?"Right tower":"Left tower"):t.grab.asm?"HAMZA Core":""):(t.aim?t.aim.name:"")};})};},
-stage:STAGEX,STGC:STGC,pickAny:pickAny,pick:pick,boundsOf:boundsOf,setPick:setPick,resetCore:function(){resetCore();},isCore:isCore,feed:function(h){fakeHands=h;},handFX:handFX,GLV:GLV,TAT:TATAPI,get scene(){return scene;},get camera3(){return camera;},CAR:CAR,BUN:BUN,HUD:HUD,hudSet:hudSet,hudParse:hudParse,HUDS:HUDS,carSetMedia:carSetMedia,carSetCat:carSetCat,setWidgetMedia:setWidgetMedia,gifLoad:gifLoad,loadMediaEl:loadMediaEl,gifs:GIFS};   // lab only: lets a test read the state
+stage:STAGEX,STGC:STGC,pickAny:pickAny,pick:pick,boundsOf:boundsOf,setPick:setPick,resetCore:function(){resetCore();},isCore:isCore,feed:function(h){fakeHands=h;},vstep:function(h,t){VCLK=true;hands=h;handsAt=t;updateHandTracks(t);if(window.__hzStage)window.__hzStage.tick(t);},get vclk(){return VCLK;},handFX:handFX,GLV:GLV,TAT:TATAPI,get scene(){return scene;},get camera3(){return camera;},CAR:CAR,BUN:BUN,HUD:HUD,hudSet:hudSet,hudParse:hudParse,HUDS:HUDS,carSetMedia:carSetMedia,carSetCat:carSetCat,setWidgetMedia:setWidgetMedia,gifLoad:gifLoad,loadMediaEl:loadMediaEl,gifs:GIFS};   // lab only: lets a test read the state
 resetCore();toggles();setHomes(.5);snapHome();errEl.textContent="";last=performance.now();frameId=requestAnimationFrame(frame);
 })();
 </script>
@@ -7848,7 +7848,7 @@ STG.report=function(){var c=window.__hzSnap.stats.confs,m=c.length?c.reduce(func
 })();
 
 /* ---------- one hook after every rendered frame ---------- */
-core.hook.after=function(now){if(window.__hzStage)__hzStage.tick(now);if(RF.last){RF.dts.push(now-RF.last);if(RF.dts.length>300)RF.dts.shift();}RF.last=now;RF.n++;if(now-RF.t0>=1000){RF.fps=RF.t0?Math.round(RF.n*1000/(now-RF.t0)):0;RF.n=0;RF.t0=now;if(RF.dts.length>20){var sd=RF.dts.slice().sort(function(a,b){return a-b;});RF.p95=Math.round(sd[Math.floor(sd.length*.95)]);}}if(core.isCore())handTaps(now);placeSel();CAPS.frame(now);CAPV.frame(now);if(REC.on)recFrame(now);};
+core.hook.after=function(now){if(window.__hzStage&&!core.vclk)__hzStage.tick(now);if(RF.last){RF.dts.push(now-RF.last);if(RF.dts.length>300)RF.dts.shift();}RF.last=now;RF.n++;if(now-RF.t0>=1000){RF.fps=RF.t0?Math.round(RF.n*1000/(now-RF.t0)):0;RF.n=0;RF.t0=now;if(RF.dts.length>20){var sd=RF.dts.slice().sort(function(a,b){return a-b;});RF.p95=Math.round(sd[Math.floor(sd.length*.95)]);}}if(core.isCore())handTaps(now);placeSel();CAPS.frame(now);CAPV.frame(now);if(REC.on)recFrame(now);};
 /* V3 gestures that the Core reports */
 core.hook.tap=function(x,y){var s=core.pickAny(x,y,1.2);if(!s)return;select(s);if(s.type==="screen")light(s.key);else if(s.type==="node")light(s.name.toLowerCase());tick(340,.07,x,y);};   // air-tap: a poke toward the camera
 core.hook.swipe=function(dir){if(card.style.display==="flex"&&sel){cycle(dir);}else cycle(dir);tick(220,.12);};                                                              // open-hand swipe: next or previous asset

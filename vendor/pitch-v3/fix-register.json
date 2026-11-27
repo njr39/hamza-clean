@@ -21,7 +21,7 @@
   "04": {
    "title": "Snap tuning for camera",
    "state": "tested_synthetic",
-   "note": "detector in 5cb78ae (main); camera tuning not done"
+   "note": "detector + stage coordination; test:reveal now deterministic (virtual clock core.vstep, condition waits), 3/3 PASS incl. staggered two-hand (150 ms), same-frame, 500 ms apart (no full reveal). Synthetic only; camera tuning pending."
   },
   "05": {
    "title": "Glove/tattoo visuals",
@@ -171,7 +171,7 @@
   "34": {
    "title": "Regression fences",
    "state": "not_started",
-   "note": ""
+   "note": "reveal test deterministic; 8 legacy probes PASS (synthetic)"
   }
  }
 }
