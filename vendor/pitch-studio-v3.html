@@ -5460,7 +5460,7 @@ body.chromeoff #spx>*:not(.rec):not(#bRec),body.chromeoff #field,body.chromeoff 
         function freshSlot() { var f = []; for (var i = 0; i < 63; i++) f.push({ t: null, x: 0, dx: 0 }); return { f: f, wx: 0, wy: 0 }; }
         function span(L) { var x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (var i = 0; i < L.length; i++) { var q = L[i]; if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; } return Math.hypot(x1 - x0, y1 - y0); }
         var last = -1, lastInf = 0, MIN_GAP = 28;   // at most about 35 inferences a second, one per new video frame
-        var busy = false, PFI = window.__hzPerf, lastDone = 0, vfcAt = 0, usedRVFC = typeof video.requestVideoFrameCallback === "function";
+        var fails = 0, MAX_FAILS = 8, handle = 0, busy = false, PFI = window.__hzPerf, lastDone = 0, vfcAt = 0, usedRVFC = typeof video.requestVideoFrameCallback === "function";
         function step(vNow, meta) {   /* one call per new video frame (requestVideoFrameCallback) or per animation frame (fallback); never re-entered, never the same frame twice */
           if (!state.running) return;
           if (busy) { PFI && PFI.counters.reentry++; return sched(); }
@@ -5472,7 +5472,13 @@ body.chromeoff #spx>*:not(.rec):not(#bRec),body.chromeoff #field,body.chromeoff 
             if (age != null) PFI && PFI.add("inference_frame_age_ms", age);
             if (lastInf) PFI && PFI.add("inference_interval_ms", tNow - lastInf);
             lastInf = tNow; PFI && PFI.counters.inferStarted++;
-            var r; try { r = lm.detectForVideo(video, tNow); } finally { busy = false; }
+            var r = null;
+            try { if (PFI && PFI.fault > 0) { PFI.fault--; throw new Error("injected inference fault"); } r = lm.detectForVideo(video, tNow); fails = 0; }
+            catch (ie) {   /* an inference exception never stops tracking silently: count it, keep the last good hands for the short hold, retry on the next frame, and shut down in a controlled way after 8 failures in a row */
+              fails++; PFI && (PFI.counters.inferErrors = (PFI.counters.inferErrors || 0) + 1, PFI.counters.lastError = String(ie && ie.message || ie).slice(0, 120));
+              if (fails >= MAX_FAILS) { state.error = "Hand tracking stopped after repeated errors: " + String(ie && ie.message || ie); PFI && (PFI.counters.shutdown = true); say("Hands off: tracking stopped after repeated errors"); state.stop(); return; }
+            } finally { busy = false; }
+            if (!r) { sched(); return; }
             var tEnd = performance.now(); PFI && (PFI.add("inference_duration_ms", tEnd - tNow), PFI.counters.inferDone++);
             var dets = (r.landmarks || []).map(function (L, i) {
               var hh = r.handedness && r.handedness[i] && r.handedness[i][0];
@@ -5502,11 +5508,11 @@ body.chromeoff #spx>*:not(.rec):not(#bRec),body.chromeoff #field,body.chromeoff 
           }
           sched();
         }
-        function sched() { if (!state.running) return; if (usedRVFC) video.requestVideoFrameCallback(step); else requestAnimationFrame(step); }
+        function sched() { if (!state.running) return; handle = usedRVFC ? video.requestVideoFrameCallback(step) : requestAnimationFrame(step); state.cancelSched = function () { try { if (usedRVFC) video.cancelVideoFrameCallback(handle); else cancelAnimationFrame(handle); } catch (e) {} }; }
         sched();
       } catch (e) { state.error = String(e && e.message || e); say("Hands off: " + state.error); }
     })();
-    state.stop = function () { state.running = false; if (state.stream) state.stream.getTracks().forEach(function (t) { t.stop(); }); state.hands = []; try { video.srcObject = null; video.remove(); } catch (e) {} say("Hands off"); };
+    state.stop = function () { state.running = false; if (state.cancelSched) state.cancelSched(); try { if (lm && lm.close) lm.close(); } catch (e) {} if (state.stream) state.stream.getTracks().forEach(function (t) { t.stop(); }); state.hands = []; try { video.srcObject = null; video.remove(); } catch (e) {} say("Hands off"); };
     return state;
   };
 
