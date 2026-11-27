@@ -7538,7 +7538,7 @@ function setPMode(m,quiet){var was=cin();if(window.__hzGesture)window.__hzGestur
  if(was&&!cin())setTowers(towLegacy);if(!was&&cin()){towLegacy=TW?TW.on:true;setTowers(false);}
  COPT.car=COPT.hud=COPT.bun=0;$("bMode").textContent="Mode: "+(cin()?"Cinema":"Legacy V3");onoff($("bMode"),cin());document.body.classList.toggle("cin",cin());applyPrefs();setLook(lookI);if(!quiet)tip(cin()?"Cinema: one hero, nothing else on screen.":"Legacy V3: your saved layout is back.");}
 function applyPrefs(){core.OPT.glove=0;core.OPT.fx=PREF.fx?1:0;core.PHYS.mode=PREF.phys==="gravity"?"gravity":"zero";try{core.toggles();}catch(_){}
- core.BUN.on=eff("bun");onoff($("bBun"),eff("bun"));$("bQ").textContent="Quality: "+(PREF.low?"Low":"High");onoff($("bQ"),PREF.low);core.CAR.on=eff("car");onoff($("bCar"),eff("car"));core.HUD.on=eff("hud");onoff($("bHud"),eff("hud"));
+ core.BUN.on=eff("bun");onoff($("bBun"),eff("bun"));$("bQ").textContent="Quality: "+(PREF.low?"Low":"High");onoff($("bQ"),PREF.low);core.CAR.on=eff("car")&&!(cin()&&!!window.__hzCinema.reveal);   /* V3-14/27: the conventional card arc (and its grey Operate card) is retired from the spatial flow */onoff($("bCar"),eff("car"));core.HUD.on=eff("hud");onoff($("bHud"),eff("hud"));
  var T=core.TAT,HC=window.__hzCinema,tsafe=!!HC.tat&&cin(),tshow=tsafe?!!(HC.maskReady&&(HC.tatOptIn||PREF.tat)):!!PREF.tat;T.S.on=tsafe?tshow:!!PREF.tat;T.S.swap=!!PREF.swap;T.S.low=!!PREF.low;T.setInk(PREF.ink);if(T.S.gly!==PREF.gly)T.setGly(PREF.gly);
  $("bGlove").textContent="Tattoos: "+(tshow?"On":"Off");onoff($("bGlove"),tshow);onoff($("bFx"),PREF.fx);
  var ic=T.INK[T.S.ink],hx="#"+("000000"+ic[1].toString(16)).slice(-6);$("inkT").textContent=ic[0];$("inkDot").style.background=hx;$("bGly").textContent=T.GLY[T.S.gly];onoff($("bAuto"),PREF.auto);
@@ -7782,7 +7782,7 @@ $("bRec").onclick=function(){if(REC.on)recStop();else recStart();};
 var STGK="hz-pitch-v3-elements-v1";
 var EL=[{id:"crystal",g:"Holograms",l:"Crystal hologram",kind:"crystal"},{id:"globe",g:"Holograms",l:"Geographic globe",kind:"globe"},
  {id:"glass1",g:"Holograms",l:"Glass panel: UNMADE clip",kind:"glass",which:0},{id:"glass2",g:"Holograms",l:"Glass panel: EG hologram clip",kind:"glass",which:1},
- {id:"hud",g:"Pitch data",l:"HAMZA data panels"},{id:"cards",g:"Pitch data",l:"Pitch card arc"},{id:"towers",g:"Pitch data",l:"Screen towers"},
+ {id:"hud",g:"Pitch data",l:"HAMZA data panels"},{id:"towers",g:"Pitch data",l:"Screen towers"},
  {id:"core",g:"Stage",l:"HAMZA Core and agent sphere"}];
 var STG=window.__hzStage={chk:{},obj:{},at:{},next:0,pend:null,log:[],stats:{snaps:0,single:0,full:0,summons:0,duplicateSuppressed:0,dismissedWithin2s:0,unavailable:0}};
 EL.forEach(function(d){STG.chk[d.id]=true;});
