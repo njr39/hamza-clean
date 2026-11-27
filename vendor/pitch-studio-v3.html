@@ -3,6 +3,26 @@
 <head>
 <meta charset="utf-8">
 <base href="../">   <!-- 25 Nov 2026: the page lives in vendor/; every path in it (vendor/...) is written from the ELCEREBRO root -->
+<script>
+/* P0-01 telemetry: window.__hzPerf. Every metric is its own ring buffer; frame intervals (rAF to rAF) and execution durations (update, render submit, GPU, inference) are DIFFERENT distributions and are never mixed. Each summary reports n, p50, p95, p99, max over the same buffer, so p95 can never exceed max. Passive: no gl.finish, no readback beyond non-blocking timer-query results. */
+(function(){
+ var CAP=1800,B={};   // 1800 samples: 60 s at 30 per second
+ function buf(k){return B[k]||(B[k]={a:[],n:0});}
+ function add(k,v){var b=buf(k);b.a.push(v);b.n++;if(b.a.length>CAP)b.a.shift();}
+ function pct(a,q){var s=a.slice().sort(function(x,y){return x-y;});return s[Math.min(s.length-1,Math.floor(q*s.length))];}
+ function sum(k){var b=B[k];if(!b||!b.a.length)return {n:0};var a=b.a,t=0;for(var i=0;i<a.length;i++)t+=a[i];
+  var r=function(x){return Math.round(x*100)/100;};return {n:a.length,total:b.n,mean:r(t/a.length),p50:r(pct(a,.5)),p95:r(pct(a,.95)),p99:r(pct(a,.99)),max:r(Math.max.apply(null,a))};}
+ var P={add:add,on:true,counters:{inferStarted:0,inferDone:0,framesSeen:0,framesSkipped:0,staleDropped:0,reentry:0,delegate:"",quality:[]},
+  summary:function(){var o={};for(var k in B)o[k]=sum(k);
+   var r=window.__hzRenderer;if(r&&r.info)o.webgl={calls:r.info.render.calls,triangles:r.info.render.triangles,textures:r.info.memory.textures,geometries:r.info.memory.geometries};
+   if(performance.memory)o.heapMB=Math.round(performance.memory.usedJSHeapSize/1048576);
+   o.counters=P.counters;o.at=Math.round(performance.now());o.gpuTimer=!!P.gpuOK;return o;},
+  reset:function(){B={};P.counters.inferStarted=P.counters.inferDone=P.counters.framesSeen=P.counters.framesSkipped=P.counters.staleDropped=P.counters.reentry=0;},
+  json:function(){return JSON.stringify({ua:navigator.userAgent,dpr:devicePixelRatio,screen:[screen.width,screen.height],inner:[innerWidth,innerHeight],cores:navigator.hardwareConcurrency,mem:navigator.deviceMemory||null,summary:P.summary()});}
+ };
+ window.__hzPerf=P;
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HAMZA · Spatial Pitch Studio V3</title>
 <!-- Ironoj, rebuilt for HAMZA (25 Nov 2026). Isolated lab page: the stage, the brain and dist/ are not touched.
@@ -5440,11 +5460,20 @@ body.chromeoff #spx>*:not(.rec):not(#bRec),body.chromeoff #field,body.chromeoff 
         function freshSlot() { var f = []; for (var i = 0; i < 63; i++) f.push({ t: null, x: 0, dx: 0 }); return { f: f, wx: 0, wy: 0 }; }
         function span(L) { var x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (var i = 0; i < L.length; i++) { var q = L[i]; if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; } return Math.hypot(x1 - x0, y1 - y0); }
         var last = -1, lastInf = 0, MIN_GAP = 28;   // at most about 35 inferences a second, one per new video frame
-        (function loop() {
+        var busy = false, PFI = window.__hzPerf, lastDone = 0, vfcAt = 0, usedRVFC = typeof video.requestVideoFrameCallback === "function";
+        function step(vNow, meta) {   /* one call per new video frame (requestVideoFrameCallback) or per animation frame (fallback); never re-entered, never the same frame twice */
           if (!state.running) return;
+          if (busy) { PFI && PFI.counters.reentry++; return sched(); }
+          if (meta) { if (meta.presentedFrames != null) { if (vfcAt && meta.presentedFrames > vfcAt + 1) PFI && (PFI.counters.framesSkipped += meta.presentedFrames - vfcAt - 1); vfcAt = meta.presentedFrames; } }
           if (video.currentTime !== last && video.readyState >= 2 && performance.now() - lastInf >= MIN_GAP) {
-            last = video.currentTime;
-            var tNow = performance.now(); lastInf = tNow; var r = lm.detectForVideo(video, tNow);
+            busy = true; last = video.currentTime;
+            var tNow = performance.now();
+            var age = meta && meta.expectedDisplayTime ? Math.max(0, tNow - meta.expectedDisplayTime) : null;
+            if (age != null) PFI && PFI.add("inference_frame_age_ms", age);
+            if (lastInf) PFI && PFI.add("inference_interval_ms", tNow - lastInf);
+            lastInf = tNow; PFI && PFI.counters.inferStarted++;
+            var r; try { r = lm.detectForVideo(video, tNow); } finally { busy = false; }
+            var tEnd = performance.now(); PFI && (PFI.add("inference_duration_ms", tEnd - tNow), PFI.counters.inferDone++);
             var dets = (r.landmarks || []).map(function (L, i) {
               var hh = r.handedness && r.handedness[i] && r.handedness[i][0];
               return { landmarks: L, world: r.worldLandmarks && r.worldLandmarks[i], handed: hh ? hh.categoryName : "Hand", score: hh ? (hh.score || 0) : 0 };
@@ -5469,9 +5498,12 @@ body.chromeoff #spx>*:not(.rec):not(#bRec),body.chromeoff #field,body.chromeoff 
             for (var si2 = 0; si2 < 2; si2++) if (!used[si2]) slots[si2] = null;
             state.hands = out.filter(Boolean).map(function (d) { d.g = classify(d.landmarks); return d; });
             if (opts.onHands) opts.onHands(state.hands, video);
+            PFI && PFI.add("result_to_publish_ms", performance.now() - tEnd);
           }
-          requestAnimationFrame(loop);
-        })();
+          sched();
+        }
+        function sched() { if (!state.running) return; if (usedRVFC) video.requestVideoFrameCallback(step); else requestAnimationFrame(step); }
+        sched();
       } catch (e) { state.error = String(e && e.message || e); say("Hands off: " + state.error); }
     })();
     state.stop = function () { state.running = false; if (state.stream) state.stream.getTracks().forEach(function (t) { t.stop(); }); state.hands = []; try { video.srcObject = null; video.remove(); } catch (e) {} say("Hands off"); };
@@ -7052,7 +7084,11 @@ function holoFrame(now,dt,t){var L=HOLO.list;if(!L.length)return;HU.uT.value=t;H
  }}
 
 var frames=0,f0=performance.now(),slow=0,fakeHands=null,HOOK={after:null,tap:null,swipe:null,bloom:null,lock:null};
-function frame(now){frameId=requestAnimationFrame(frame);if(document.hidden){last=now;return;}
+var PF=window.__hzPerf,pfLast=0,gq=null,gext=null,gpend=[];
+function pfGpuInit(){try{var gl=renderer.getContext();window.__hzRenderer=renderer;gext=gl.getExtension("EXT_disjoint_timer_query_webgl2");PF.gpuOK=!!gext;}catch(_e){PF.gpuOK=false;}}
+function pfGpuPoll(){if(!gext)return;var gl=renderer.getContext();if(gl.getParameter(gext.GPU_DISJOINT_EXT)){gpend.forEach(function(q){gl.deleteQuery(q);});gpend=[];return;}while(gpend.length&&gl.getQueryParameter(gpend[0],gl.QUERY_RESULT_AVAILABLE)){var q=gpend.shift();PF.add("gpu_ms",gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6);gl.deleteQuery(q);}}
+function frame(now){frameId=requestAnimationFrame(frame);if(document.hidden){last=now;pfLast=0;return;}
+ var pf0=performance.now();if(pfLast)PF.add("frame_interval_ms",now-pfLast);pfLast=now;if(!gext&&PF.gpuOK===undefined)pfGpuInit();
  var dt=Math.min(.05,Math.max(0,(now-last)/1000)),t=now/1000;last=now;   // never negative: the first frame time can be earlier than the clock read at start-up
  if(fakeHands){hands=fakeHands;handsAt=now;}if(mode!=="home"&&mode!=="preview")updateHandTracks(now);
  recallFrame(now,dt);
@@ -7060,7 +7096,10 @@ function frame(now){frameId=requestAnimationFrame(frame);if(document.hidden){las
  else{coreFrame(t,dt,mode==="home");if(isCore()){if(mode==="core")coreInput(now);else coreInputPtr();coreHUD();}simulate(dt);drawNodes(dt);}
  driveGloves(now);drawCursors();handFXFrame(dt,t);tatFrame(dt,t);if(camTex&&!camPlane.visible&&OPT.cam&&mode!=="home")backdrop();if(mode==="studio"){sky.material.uniforms.uTime.value=t;if(lens)lens.uniforms.uTime.value=t%100;liveT+=dt;}
  towersFrame(dt,t);carFrame(dt,t);gifTick(performance.now());hudFrame2(dt,t,performance.now());holoFrame(now,dt,t);bunFrame(dt,t,performance.now());netMask();
+ var pf1=performance.now(),gl_q=null;if(gext&&gpend.length<6){var _gl=renderer.getContext();gl_q=_gl.createQuery();_gl.beginQuery(gext.TIME_ELAPSED_EXT,gl_q);}
  if(composer)composer.render();else renderer.render(scene,camera);
+ if(gl_q){var _g2=renderer.getContext();_g2.endQuery(gext.TIME_ELAPSED_EXT);gpend.push(gl_q);}pfGpuPoll();
+ var pf2=performance.now();PF.add("cpu_update_ms",pf1-pf0);PF.add("cpu_render_submit_ms",pf2-pf1);
  if(HOOK.after)try{HOOK.after(now,dt,t);}catch(_e){console.warn(_e);}
  frames++;if(now-f0>1000){var f=frames*1000/(now-f0);if(f<45&&DPR>1){if(++slow>=2){DPR=DPR>1.5?1.5:DPR>1.25?1.25:1;renderer.setPixelRatio(DPR);size();slow=0;}}else slow=0;frames=0;f0=now;}}
 /* V3 fixes v2 (V3-02): in cinema the Core is the one hero. The agent network (the six pitch nodes, the 20 agents, the four world globes and every tether) stays hidden until the Core is opened. */

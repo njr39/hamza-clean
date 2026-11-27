@@ -9,6 +9,8 @@
     "test:grok": "node test-grok-agent.mjs",
     "test:grok-brain": "node test-grok-brain.mjs",
     "test:eea": "npm run build && node test-eea.mjs",
+    "test:spatial": "PROBE=vendor/pitch-v3/tests/bench-spatial.js VW=480 VH=270 node vendor/pitch-v3/tests/load.mjs",
+    "bench:spatial": "PROBE=vendor/pitch-v3/tests/bench-spatial.js node vendor/pitch-v3/tests/load.mjs",
     "test:camera": "npm run build && node test-camera-sources.mjs",
     "share": "CEREBRO_SHARE=1 node brain.mjs",
     "online": "CEREBRO_ONLINE=1 node brain.mjs",
