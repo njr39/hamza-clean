@@ -254,6 +254,7 @@ body.chromeoff #spx>*:not(.rec):not(#bRec),body.chromeoff #field,body.chromeoff 
  <button id="bPhys" type="button" aria-pressed="false" title="Zero-G: things stay where you leave them. Gravity: nodes fall, hang on their tethers and bump into each other.">Physics: Zero-G</button>
  <button id="bSnd" type="button" aria-pressed="false" title="Quiet glass ticks on pinch, grasp and select.">Sound</button>
  <button id="bMedia" type="button" title="Put your own pictures or clips on the tower screens.">Screens media</button>
+ <button id="bEl" type="button" class="pri" aria-expanded="false" aria-controls="elPanel" title="Elements: choose which 3D objects a finger snap (or the buttons here) can bring in. Nothing is shown until you summon it.">Elements</button>
  <button id="bMore" type="button" class="pri" aria-expanded="false" title="More controls: towers, grade, film look, dimmer, tattoos, tethers, cards, data panels, bunny, quality, physics, sound, screens media.">More</button>
  <button id="bRec" type="button" class="pri" aria-pressed="false" title="Record the picture with captions and save it as a video."><i></i><span id="recT">Record</span></button>
  <span id="lstat" class="st" role="status"></span><span id="cstat" class="st"></span>
@@ -5633,7 +5634,7 @@ var key=new THREE.PointLight(0x4cc9f0,2.2,60);
 var rim=new THREE.DirectionalLight(0x4cc9f0,1.8);rim.position.set(-10,8,-6);scene.add(rim);
 scene.add(new THREE.HemisphereLight(0x142632,0x050505,.45));
 /* V3 fixes v2 feature flags (key hz-pitch-v3-cinema-v1, a JSON object; legacy hz-pitch-v3a is never touched). Each changed subsystem reads its flag here: set a flag to false to return that subsystem to baseline V3. */
-var CINEMA=window.__hzCinema={bloom:true,pick:true,tat:true,glass:true,hero:true,truth:true,media:true,safe:true,cam:true,gest:true,holo:true};
+var CINEMA=window.__hzCinema={bloom:true,pick:true,tat:true,glass:true,hero:true,truth:true,media:true,safe:true,cam:true,gest:true,holo:true,reveal:true};
 try{var cjs=JSON.parse(localStorage.getItem("hz-pitch-v3-cinema-v1")||"null");if(cjs&&typeof cjs==="object")for(var ck in cjs)if(ck in CINEMA)CINEMA[ck]=!!cjs[ck];}catch(_){}
 CINEMA.maskReady=false;CINEMA.tatOptIn=false;   /* no validated hand-only mask exists in this build (see V3-07): in cinema the tattoos stay off until the owner turns them on, because nothing can keep them off the face */
 var composer=null,bloom=null,lens=null;
@@ -6000,6 +6001,7 @@ function twClearKey(key){TWS.forEach(function(q){q.screens.forEach(function(sc){
 function pickAny(px,py,pad){var i,j,h;pad=pad||1;
  if(twVisible()){var ms=[];TWS.forEach(function(q){if(q.hid)return;q.screens.forEach(function(sc){ms.push(sc.mesh);});});h=twRaycast(px,py,ms);
   if(h.length)for(i=0;i<TWS.length;i++)for(j=0;j<TWS[i].screens.length;j++)if(TWS[i].screens[j].mesh===h[0].object)return {type:"screen",tower:i,screen:j,key:TWS[i].screens[j].k,name:TWS[i].screens[j].def.t};}
+ if(!asm.visible)return null;   /* the Core and its nodes cannot be picked while hidden */
  var best=-1,bd=1e9;nodes.forEach(function(n,k){n.g.getWorldPosition(T1);var p=worldToPx(T1),d=Math.hypot(p.x-px,p.y-py),lim=(U*.62*S.zoomA*H()/VH+18)*pad;if(d<lim&&d<bd){bd=d;best=k;}});
  if(best>=0)return {type:"node",node:best,name:nodes[best].name};
  var c=corePx();if(Math.hypot(c.x-px,c.y-py)<U*1.42*S.zoomA*H()/VH*pad)return {type:"core",name:"HAMZA Core"};
@@ -6381,7 +6383,7 @@ function updateHandTracks(now){
   var tr=handT[k],lm=d.landmarks,X=function(q){return (.5+(.5-q.x)*AX)*W();},Y=function(q){return (.5+(q.y-.5)*AY)*H();};
   var fresh=!tr.visible;if(fresh){release(tr);tr.ready=false;tr.grip="";tr.cand=null;tr.ext=0;tr.lT=0;tr.z8=null;}
   tr.d=d;tr.px=(X(lm[4])+X(lm[8]))/2;tr.py=(Y(lm[4])+Y(lm[8]))/2;tr.palmX=(X(lm[0])+X(lm[9]))/2;tr.palmY=(Y(lm[0])+Y(lm[9]))/2;tr.tipX=X(lm[8]);tr.tipY=Y(lm[8]);
-  tr.size=Math.max(8,Math.hypot(X(lm[9])-X(lm[0]),Y(lm[9])-Y(lm[0])));tr.angle=Math.atan2(Y(lm[9])-Y(lm[0]),X(lm[9])-X(lm[0]));tr.visible=true;
+  tr.size=Math.max(8,Math.hypot(X(lm[9])-X(lm[0]),Y(lm[9])-Y(lm[0])));if(d!==tr.snD){tr.snD=d;if(CINEMA.reveal&&cinOn())snapObserve(tr,lm,X,Y,now);}tr.angle=Math.atan2(Y(lm[9])-Y(lm[0]),X(lm[9])-X(lm[0]));tr.visible=true;
   var was=tr.down,S5=tr.size,ratio=Math.hypot(X(lm[4])-X(lm[8]),Y(lm[4])-Y(lm[8]))/S5,cx5=0,cy5=0,rg=0;
   FT5.forEach(function(q){cx5+=X(lm[q])/5;cy5+=Y(lm[q])/5;});FT5.forEach(function(q){rg+=Math.hypot(X(lm[q])-cx5,Y(lm[q])-cy5)/5;});rg/=S5;tr.rgrip=rg;tr.dpinch=ratio;
   var want=tr.grip;
@@ -6414,8 +6416,39 @@ function updateHandTracks(now){
   tr.aim=null;if(mode==="core"&&!tr.down&&!pair)try{tr.aim=tr.name==="point"?pickAim(tr.tipX,tr.tipY,1.2):pickAim(tr.px,tr.py,1.2);}catch(_){}
   var ak=tr.aim?tr.aim.type+":"+(tr.aim.node!=null?tr.aim.node:tr.aim.key||(tr.aim.p&&tr.aim.p.id)||(tr.aim.q&&tr.aim.q.i)||tr.aim.tower||""):"";if(ak&&ak!==tr.aimK&&window.__hzSnd)window.__hzSnd("lock",1,tr.px,tr.py);if(ak!==tr.aimK)tr.aimSince=now;tr.aimK=ak;   /* Phase E: a glass click when the aim locks onto something */
  });
- handT.forEach(function(tr,k){if(!seen[k]&&tr.visible){tr.fall=tr.down;release(tr,"tracking_lost");tr.visible=false;tr.name="none";tr.state="NONE";tr.grip="";tr.aim=null;tr.d=null;}else if(!seen[k])tr.fall=false;});
+ handT.forEach(function(tr,k){if(!seen[k]&&tr.visible){tr.fall=tr.down;release(tr,"tracking_lost");tr.visible=false;tr.name="none";tr.state="NONE";tr.grip="";tr.aim=null;tr.d=null;tr.sn=null;tr.snD=null;}else if(!seen[k])tr.fall=false;});
  gestFrame(now);
+}
+/* ---------- Gesture-triggered spatial reveal: finger-snap detector (flag CINEMA.reveal) ----------
+   One state machine per hand over the same smoothed 21 landmarks the other gestures use. A snap = thumb tip touches the MIDDLE fingertip while the index tip stays
+   clear (so a thumb-index pinch is never a snap), then the contact releases quickly while the middle tip sweeps toward the palm. It runs only on new inference results
+   (never on predicted or held poses), resets on any observation gap above maxGap or on tracking loss, and has a per-hand refractory period.
+   The thresholds are STARTING values, not tuned: they must be adjusted with a real camera. window.__hzSnap exposes the config, counters and event log. */
+var SNAP=window.__hzSnap={cfg:{contact:.30,idxMin:.38,release:.55,minMs:30,maxMs:220,confMin:.45,refractory:700,maxGap:140},
+ stats:{observed:0,fired:0,rejected:{hold:0,gap:0,weak:0,grip:0,timing:0},confs:[]},log:[],onsnap:null,
+ note:"thresholds untuned: no real-camera data yet"};
+function snapObserve(tr,lm,X,Y,now){
+ var c=SNAP.cfg,s=tr.sn||(tr.sn={st:0,t0:0,last:0,minD:9,mw0:0,pd:9,pt:0,cool:0});SNAP.stats.observed++;
+ if(s.last&&now-s.last>c.maxGap){if(s.st===1)SNAP.stats.rejected.gap++;s.st=0;}
+ var dtS=s.last?Math.max(.004,(now-s.last)/1000):0;s.last=now;
+ var P=Math.max(8,Math.hypot(X(lm[9])-X(lm[0]),Y(lm[9])-Y(lm[0])));
+ var dTM=Math.hypot(X(lm[4])-X(lm[12]),Y(lm[4])-Y(lm[12]))/P,dTI=Math.hypot(X(lm[4])-X(lm[8]),Y(lm[4])-Y(lm[8]))/P,mw=Math.hypot(X(lm[12])-X(lm[0]),Y(lm[12])-Y(lm[0]))/P;
+ var vrel=dtS?(dTM-s.pd)/dtS:0;s.pd=dTM;
+ if(now<s.cool)return;
+ if(s.st===2){if(dTM>c.release)s.st=0;return;}   /* a held thumb-middle contact: wait for it to open before the detector re-arms */
+ if(!s.st){if(dTM<c.contact&&dTI>c.idxMin&&!tr.down&&!tr.grip){s.st=1;s.t0=now;s.minD=dTM;s.mw0=mw;}return;}
+ if(tr.down||tr.grip){s.st=0;SNAP.stats.rejected.grip++;return;}
+ s.minD=Math.min(s.minD,dTM);
+ if(now-s.t0>c.maxMs){s.st=dTM>c.release?0:2;SNAP.stats.rejected.hold++;return;}
+ if(dTM>c.release){
+  var dw=now-s.t0,tight=cl(1-s.minD/c.contact,0,1),speed=cl(vrel/12,0,1),sweep=cl((s.mw0-mw)/.25,0,1),conf=.3*tight+.4*speed+.3*sweep;s.st=0;
+  if(dw<c.minMs){SNAP.stats.rejected.timing++;return;}
+  if(conf<c.confMin){SNAP.stats.rejected.weak++;return;}
+  s.cool=now+c.refractory;SNAP.stats.fired++;SNAP.stats.confs.push(Math.round(conf*100)/100);if(SNAP.stats.confs.length>200)SNAP.stats.confs.shift();
+  var ev={t:Math.round(performance.now()-GEV.t0),hand:tr.id,conf:Math.round(conf*100)/100,dwell:Math.round(dw),vrel:Math.round(vrel*10)/10,sweep:Math.round(sweep*100)/100};
+  SNAP.log.push(ev);if(SNAP.log.length>200)SNAP.log.shift();gev("snap",tr,ev);
+  if(SNAP.onsnap)try{SNAP.onsnap({hand:tr.id,t:now,conf:conf,px:tr.palmX,py:tr.palmY,size:tr.size});}catch(_e){console.warn(_e);}
+ }
 }
 /* ---------- Milestone 1: gesture state machine and event log (flag CINEMA.gest) ----------
    One machine per hand track, a pure function of the existing track (stable slot identity, One Euro smoothed landmarks, 50 ms debounce).
@@ -6439,7 +6472,7 @@ function gestFrame(now){
   if(st==="FIST"&&tr.aim&&tr.aim.type==="holo"&&tr.aim.o.kind==="glass"&&!tr.aim.o.dying){if(!g.fistAt)g.fistAt=now;else if(!g.fistDone&&now-g.fistAt>=800){g.fistDone=true;tr.aim.o.dying=true;gev("fist_close",tr,{target:tr.aim.o.id});}}
   else if(st==="FIST"&&tr.aim&&tr.aim.type==="hud"&&!tr.aim.p.shut){if(!g.fistAt)g.fistAt=now;else if(!g.fistDone&&now-g.fistAt>=800){g.fistDone=true;tr.aim.p.shut=true;tr.aim.p.held=0;gev("fist_close",tr,{target:tr.aim.p.id});gsay("Panel closed. Press Mode twice or call Reopen to bring it back.",3600);}}else if(st!=="FIST"){g.fistAt=0;g.fistDone=false;}
   /* an open palm held 0.8 s in clear space (not over the Core, a panel or a hologram) raises a hologram from the hand */
-  if(CINEMA.holo&&st==="OPEN_PALM"&&!tr.aim&&!g.spawned&&now-tr.nameAt>800&&!HOLO.list.some(function(q){return q.kind==="crystal"&&!q.dying;})){var cc=corePx();if(Math.hypot(tr.palmX-cc.x,tr.palmY-cc.y)>reachPx()*1.3){g.spawned=true;holoSpawn("crystal");}}else if(st!=="OPEN_PALM")g.spawned=false;
+  if(CINEMA.holo&&!CINEMA.reveal&&st==="OPEN_PALM"&&!tr.aim&&!g.spawned&&now-tr.nameAt>800&&!HOLO.list.some(function(q){return q.kind==="crystal"&&!q.dying;})){var cc=corePx();if(Math.hypot(tr.palmX-cc.x,tr.palmY-cc.y)>reachPx()*1.3){g.spawned=true;holoSpawn("crystal");}}else if(st!=="OPEN_PALM")g.spawned=false;
   /* open palm pushed away from the camera (hand shrinks 14% in under 420 ms) repels the panel it aims at: a bounded slide, no throw from tracking noise */
   if(st==="OPEN_PALM"&&tr.aim&&tr.aim.type==="hud"&&tr.szh&&tr.szh.length&&now-g.pushAt>1000){var h0=tr.szh[0];if(now-h0.t>=150&&tr.size/h0.s<.86){var p=tr.aim.p,r=p.rect;if(r){var dx=r.x-tr.palmX,dy=r.y-tr.palmY,dl=Math.hypot(dx,dy)||1,sp=900;p.vx=dx/dl*sp;p.vy=dy/dl*sp;p.fly=true;g.pushAt=now;gev("push",tr,{target:p.id,speed:sp});if(window.__hzSnd)window.__hzSnd("whoosh",sp,tr.palmX,tr.palmY);}}}
   /* thumbs up or down only asks for a review; nothing is approved or cleared by a gesture */
@@ -7047,18 +7080,18 @@ function holoMedia(o,url){var u=o.mu,old=u.uMedia.value;o.err=false;o.imgOk=fals
  v.onloadeddata=function(){var t=new THREE.VideoTexture(v);t.minFilter=THREE.LinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;u.uMedia.value=t;u.uHas.value=1;u.uMAsp.value=v.videoWidth/v.videoHeight||1.7778;if(old&&old.dispose)old.dispose();var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});glLabel(o);};
  v.onerror=function(){o.err=true;glLabel(o);};v.src=url;o.video=v;}
 /* spawn and toggle */
-function holoSpawn(kind){var o=null;
- if(kind==="crystal"){HOLO.list.filter(function(q){return q.kind==="crystal";}).forEach(function(q){q.dying=true;});o=holoCrystal();var p=hoPalmWorld(.5);o.g.position.copy(p);o.target.set(cl(p.x,-VW*.4,VW*.4),Math.min(p.y+.9,VH*.26),.5);o.scale=.001;o.scaleT=.55;o.sp0=p.clone();o.rise=true;gev("holo_spawn",null,{kind:kind});}
- else if(kind==="globe"){o=holoGlobe();o.g.position.set(-VW*.22,VH*.08,.2);o.target.copy(o.g.position);o.scale=.2;o.scaleT=.95;gev("holo_spawn",null,{kind:kind});}
- else if(kind==="glass"){var n=HOLO.list.filter(function(q){return q.kind==="glass"&&!q.dying;}).length;if(n>=2)return null;var SRC=[["vendor/env/unmade-videos/s1.mp4","UNMADE S1"],["vendor/env/media/eg-hologram.mp4","EG HOLOGRAM"]][n];o=holoGlass(SRC[0],SRC[1],VW*.3,VH*(.16-n*.3),1.7778);gev("holo_spawn",null,{kind:kind,src:SRC[0]});}
- return o;}
+function holoSpawn(kind,opt){opt=opt||{};var o=null,hp=null;if(opt.px!=null){hp=pxToWorld(opt.px,opt.py,.4,new THREE.Vector3());}
+ if(kind==="crystal"){HOLO.list.filter(function(q){return q.kind==="crystal";}).forEach(function(q){q.dying=true;});o=holoCrystal();var p=hp?hp.clone():hoPalmWorld(.5);o.g.position.copy(p);o.target.set(cl(p.x,-VW*.4,VW*.4),Math.min(p.y+.9,VH*.26),.5);if(opt.at)o.target.copy(opt.at);o.scale=.001;o.scaleT=.55;o.sp0=p.clone();o.rise=true;gev("holo_spawn",null,{kind:kind});}
+ else if(kind==="globe"){o=holoGlobe();o.g.position.set(-VW*.22,VH*.08,.2);o.target.copy(o.g.position);o.scale=.2;o.scaleT=.95;if(hp){o.g.position.copy(hp);o.scale=.05;o.rise=true;if(opt.at)o.target.copy(opt.at);}gev("holo_spawn",null,{kind:kind});}
+ else if(kind==="glass"){var n=HOLO.list.filter(function(q){return q.kind==="glass"&&!q.dying;}).length;if(opt.which!=null){if(HOLO.list.some(function(q){return q.kind==="glass"&&!q.dying&&q.wh===opt.which;}))return null;n=opt.which;}if(n>=2)return null;var SRC=[["vendor/env/unmade-videos/s1.mp4","UNMADE S1"],["vendor/env/media/eg-hologram.mp4","EG HOLOGRAM"]][n];o=holoGlass(SRC[0],SRC[1],VW*.3,VH*(.16-n*.3),1.7778);o.wh=n;if(hp){o.g.position.copy(hp);o.rise=true;if(opt.at)o.target.copy(opt.at);else o.target.set(VW*.3,VH*(.16-n*.3),o.g.position.z);}else if(opt.at){o.target.copy(opt.at);}gev("holo_spawn",null,{kind:kind,src:SRC[0]});}
+ if(o)o.sp_t=performance.now();return o;}
 function holoToggle(kind){var ex=HOLO.list.filter(function(q){return q.kind===kind&&!q.dying;});if(kind==="glass"){if(ex.length<2)return holoSpawn(kind);}if(ex.length){ex.forEach(function(q){q.dying=true;});gev("holo_close",null,{kind:kind});return null;}return holoSpawn(kind);}
 /* R2: pick, grab, move, release, two hands */
 function holoPick(px,py,pad){if(!CINEMA.holo||!HOLO.list.length)return null;HNDC.set(px/W()*2-1,-(py/H()*2-1));HRAY.setFromCamera(HNDC,camera);var best=null,bd=1e9;
  HOLO.list.forEach(function(o){if(o.dying||o.held<0)return;if(o.kind!=="glass"&&o.ft<.5)return;o.g.updateMatrixWorld(true);var hit=HRAY.intersectObject(o.pickM,false)[0],d=hit?hit.distance:1e9;
   if(!hit&&o.pad){o.g.getWorldPosition(HV1);var cp=worldToPx(HV1);HV2.copy(HV1);HV2.x+=o.r*o.scale;var ep=worldToPx(HV2);if(Math.hypot(cp.x-px,cp.y-py)<Math.abs(ep.x-cp.x)*(pad||1.15))d=camera.position.distanceTo(HV1)+5;}
  if(d<bd){bd=d;best=o;}});return best;}
-function holoGrab(tr,o){o.held++;o.vel.set(0,0,0);o.g.getWorldPosition(HV1);pxToWorld(tr.px,tr.py,HV1.z,HV2);tr.grab={holo:o,off:HV1.clone().sub(HV2),z:HV1.z,bsize:tr.size,sx:tr.px,sy:tr.py,t0:performance.now(),moved:0,hist:[],q0:o.q.clone(),ang:tr.angle,hy:tr.hYaw,hp:tr.hPitch,grasp:tr.grip==="grasp"};o.rise=false;}
+function holoGrab(tr,o){o.umv=true;o.held++;o.vel.set(0,0,0);o.g.getWorldPosition(HV1);pxToWorld(tr.px,tr.py,HV1.z,HV2);tr.grab={holo:o,off:HV1.clone().sub(HV2),z:HV1.z,bsize:tr.size,sx:tr.px,sy:tr.py,t0:performance.now(),moved:0,hist:[],q0:o.q.clone(),ang:tr.angle,hy:tr.hYaw,hp:tr.hPitch,grasp:tr.grip==="grasp"};o.rise=false;}
 function holoMove(tr,g){var o=g.holo,now=performance.now(),zz=g.z+(tr.kind==="hand"?cl((tr.size/g.bsize-1)*1.6,-1.2,1.2):0);pxToWorld(tr.px,tr.py,zz,HV2).add(g.off);HV2.x=cl(HV2.x,-VW*.47,VW*.47);HV2.y=cl(HV2.y,-VH*.42,VH*.42);o.target.copy(HV2);
  g.moved=Math.max(g.moved,Math.hypot(tr.px-g.sx,tr.py-g.sy));g.hist.push({t:now,x:HV2.x,y:HV2.y});while(g.hist.length>10||(g.hist.length>2&&now-g.hist[0].t>240))g.hist.shift();
  if(tr.kind==="hand"&&o.kind!=="glass"){var da=Math.atan2(Math.sin(tr.angle-g.ang),Math.cos(tr.angle-g.ang));HE.set(g.grasp?cl(tr.hPitch-g.hp,-1.1,1.1):0,g.grasp?-cl(tr.hYaw-g.hy,-1.3,1.3):0,-da,"YXZ");HQ.setFromEuler(HE);o.q.copy(HQ).multiply(g.q0);}}
@@ -7068,6 +7101,10 @@ function holoRelease(tr,reason){var g=tr.grab,o=g.holo;o.held=Math.max(0,o.held-
  if(h.length>=2){var a=h[0],b=h[h.length-1],dt=(b.t-a.t)/1000;if(dt>.03){var vx=(b.x-a.x)/dt,vy=(b.y-a.y)/dt,sp=Math.hypot(vx,vy);if(sp>2.2){var k=Math.min(1,7/sp);o.vel.set(vx*k,vy*k,0);gev("throw",tr,{kind:"holo",target:o.id,speed:+(sp*k).toFixed(2)});if(window.__hzSnd)window.__hzSnd("whoosh",sp*200,tr.px,tr.py);}}}}
 var HU_T=new THREE.Vector3();
 HOLO.stats=function(){var m=renderer.info.memory;return {textures:m.textures,geometries:m.geometries,programs:renderer.info.programs.length,objects:HOLO.list.length};};HOLO.swap=holoMedia;HOLO.spawn=holoSpawn;
+/* collision-aware layout: pushes the anchored targets of live holograms apart (x,y only) until their screen-plane discs no longer overlap; an object the user has moved or is holding is never moved */
+HOLO.relax=function(){var L=HOLO.list.filter(function(o){return !o.dying&&!o.umv&&!(o.held>0);}),all=HOLO.list.filter(function(o){return !o.dying;});
+ for(var it=0;it<8;it++){var moved=false;L.forEach(function(a){all.forEach(function(b){if(a===b)return;var ra=(a.kind==="glass"?.55*VW*.18:a.r*a.scaleT)*1.15,rb=(b.kind==="glass"?.55*VW*.18:b.r*b.scaleT)*1.15,dx=a.target.x-b.target.x,dy=a.target.y-b.target.y,d=Math.hypot(dx,dy)||.001,need=ra+rb;
+  if(d<need){var k=(need-d)/d*(b.umv||b.held>0?1:.5);a.target.x=cl(a.target.x+dx*k,-VW*.45,VW*.45);a.target.y=cl(a.target.y+dy*k,-VH*.4,VH*.4);moved=true;}});});if(!moved)break;}};
 function holoFrame(now,dt,t){var L=HOLO.list;if(!L.length)return;HU.uT.value=t;HU.uPx.value=15*renderer.getPixelRatio();
  var th=handT.filter(function(x){return x.visible;})[0];if(th){pxToWorld(th.name==="point"?th.tipX:th.px,th.name==="point"?th.tipY:th.py,.3,HU_T);HU.uTip.value.lerp(HU_T,.5);}HU.uTipI.value+=((th?(th.name==="point"||th.down?1:.3):0)-HU.uTipI.value)*Math.min(1,dt*8);
  var Wp=W(),Hp=H();
@@ -7109,7 +7146,8 @@ function frame(now){frameId=requestAnimationFrame(frame);if(document.hidden){las
  if(HOOK.after)try{HOOK.after(now,dt,t);}catch(_e){console.warn(_e);}
  frames++;if(now-f0>1000){var f=frames*1000/(now-f0);if(f<45&&DPR>1){if(++slow>=2){DPR=DPR>1.5?1.5:DPR>1.25?1.25:1;renderer.setPixelRatio(DPR);size();slow=0;}}else slow=0;frames=0;f0=now;}}
 /* V3 fixes v2 (V3-02): in cinema the Core is the one hero. The agent network (the six pitch nodes, the 20 agents, the four world globes and every tether) stays hidden until the Core is opened. */
-function netMask(){var hide=!!CINEMA.hero&&cinOn()&&mode==="core"&&!WORLD&&S.spread<.5&&S.spreadA<.12;
+var STGC={clean:false,core:false};   /* reveal mode: the Core and the agent network stay hidden until summoned */
+function netMask(){var hideC=STGC.clean&&!STGC.core&&isCore();if(hideC){if(asm.visible)asm.visible=false;}else if(STGC.hid)asm.visible=true;STGC.hid=hideC;var hide=!!CINEMA.hero&&cinOn()&&mode==="core"&&!WORLD&&S.spread<.5&&S.spreadA<.12;
  if(netMask.h===hide)return;netMask.h=hide;nodes.forEach(function(n){n.g.visible=!hide;});wires.visible=!hide;sxAgents.forEach(function(a){a.g.visible=!hide;});sxGlobes.forEach(function(gl){gl.g.visible=!hide;});}
 function coreInputPtr(){var downs=tracks().filter(function(t){return t.down;});if(downs.length>=2||pair)coreInput(performance.now());}
 /* ---------- the stage's agents and worlds, added to Pitch Studio (Tarek, 25 Nov 2026: "copy all the env and nodes into the new one") ----------
@@ -7285,7 +7323,7 @@ addEventListener("pagehide",function(){stopHands();});
 window.__ironoj={S:S,nodes:nodes,get ws(){return ws;},get mode(){return mode;},boot:boot,stop:stop,setSpread:setSpread,call:call,RIG:RIG,lens:lens,bloom:bloom,OPT:OPT,get camVideo(){return camVideo;},get pair(){return pair;},get handT(){return handT;},get camera(){return camera;},get hands(){return hands;},
  towers:{light:towerLight,setVisible:function(v){towersOn=!!v;},get on(){return towersOn;},at:towerAt,list:TWS,setMedia:twSetMedia,clearMedia:twClearKey,resetOne:function(i){var q=TWS[i];q.off.x=q.off.y=0;q.mul=1;q.yawAdd=0;}},
  canvas:cv,hook:HOOK,PHYS:PHYS,toggles:function(){toggles();},tel:function(){return {fps:TEL.fps,conf:TEL.conf,lock:TEL.lock,hands:handT.filter(function(t){return t.visible;}).map(function(t){return {state:t.state,grip:t.grip,rgrip:t.rgrip,dpinch:t.dpinch,target:t.down&&t.grab?(t.grab.node!=null?nodes[t.grab.node].name:t.grab.tower!=null?(t.grab.tower?"Right tower":"Left tower"):t.grab.asm?"HAMZA Core":""):(t.aim?t.aim.name:"")};})};},
-stage:STAGEX,pickAny:pickAny,pick:pick,boundsOf:boundsOf,setPick:setPick,resetCore:function(){resetCore();},isCore:isCore,feed:function(h){fakeHands=h;},handFX:handFX,GLV:GLV,TAT:TATAPI,get scene(){return scene;},get camera3(){return camera;},CAR:CAR,BUN:BUN,HUD:HUD,hudSet:hudSet,hudParse:hudParse,HUDS:HUDS,carSetMedia:carSetMedia,carSetCat:carSetCat,setWidgetMedia:setWidgetMedia,gifLoad:gifLoad,loadMediaEl:loadMediaEl,gifs:GIFS};   // lab only: lets a test read the state
+stage:STAGEX,STGC:STGC,pickAny:pickAny,pick:pick,boundsOf:boundsOf,setPick:setPick,resetCore:function(){resetCore();},isCore:isCore,feed:function(h){fakeHands=h;},handFX:handFX,GLV:GLV,TAT:TATAPI,get scene(){return scene;},get camera3(){return camera;},CAR:CAR,BUN:BUN,HUD:HUD,hudSet:hudSet,hudParse:hudParse,HUDS:HUDS,carSetMedia:carSetMedia,carSetCat:carSetCat,setWidgetMedia:setWidgetMedia,gifLoad:gifLoad,loadMediaEl:loadMediaEl,gifs:GIFS};   // lab only: lets a test read the state
 resetCore();toggles();setHomes(.5);snapHome();errEl.textContent="";last=performance.now();frameId=requestAnimationFrame(frame);
 })();
 </script>
@@ -7724,8 +7762,82 @@ $("svShare").onclick=function(){try{navigator.share({files:[new File([REC.blob],
 $("svX").onclick=function(){$("saver").style.display="none";};
 $("bRec").onclick=function(){if(REC.on)recStop();else recStart();};
 
+
+/* ---------- Gesture-triggered spatial reveal (flag CINEMA.reveal; Cinema mode only) ----------
+   Clean stage: no Core, no agent sphere, no holograms, cards, towers or data panels until summoned. One Elements dropdown holds a checkbox per available object
+   (saved in localStorage key hz-pitch-v3-elements-v1). One finger snap brings in the next checked object, near the snapping hand, with the existing 3D formation
+   animation; snaps from both hands inside 350 ms are a FULL REVEAL (staggered). Equivalent buttons and Shift+N / Shift+A / Shift+X work without a camera.
+   Content is only what the build really has: an object whose source is missing says why and is skipped, never faked. */
+var STGK="hz-pitch-v3-elements-v1";
+var EL=[{id:"crystal",g:"Holograms",l:"Crystal hologram",kind:"crystal"},{id:"globe",g:"Holograms",l:"Geographic globe",kind:"globe"},
+ {id:"glass1",g:"Holograms",l:"Glass panel: UNMADE clip",kind:"glass",which:0},{id:"glass2",g:"Holograms",l:"Glass panel: EG hologram clip",kind:"glass",which:1},
+ {id:"hud",g:"Pitch data",l:"HAMZA data panels"},{id:"cards",g:"Pitch data",l:"Pitch card arc"},{id:"towers",g:"Pitch data",l:"Screen towers"},
+ {id:"core",g:"Stage",l:"HAMZA Core and agent sphere"}];
+var STG=window.__hzStage={chk:{},obj:{},at:{},next:0,pend:null,log:[],stats:{snaps:0,single:0,full:0,summons:0,duplicateSuppressed:0,dismissedWithin2s:0,unavailable:0}};
+EL.forEach(function(d){STG.chk[d.id]=true;});
+try{var sj=JSON.parse(localStorage.getItem(STGK)||"null");if(sj)EL.forEach(function(d){if(d.id in sj)STG.chk[d.id]=!!sj[d.id];});}catch(_){}
+function stgSave(){try{localStorage.setItem(STGK,JSON.stringify(STG.chk));}catch(_){}}
+function stgActive(){return cin()&&!!window.__hzCinema.reveal&&core.isCore();}
+function stgLog(t,x){var e={t:Math.round(performance.now()),type:t};if(x)for(var k in x)e[k]=x[k];STG.log.push(e);if(STG.log.length>200)STG.log.shift();}
+function stgExt(){var cam=core.camera3,vh=2*Math.tan(cam.fov*Math.PI/360)*cam.position.z;return {VW:vh*cam.aspect,VH:vh};}
+function stgAvail(d){   /* null when the object can be shown, otherwise the plain reason it cannot */
+ if(d.kind&&!window.__hzCinema.holo)return "Holograms are switched off in this build";
+ if(d.id==="hud")return core.HUD.cfg?null:"No pitch insights loaded yet (open Insights and render)";
+ if(d.id==="cards")return core.CAR.cards&&core.CAR.cards.length?null:"No pitch cards in this build";
+ return null;}
+function stgShown(d){var o=STG.obj[d.id];
+ if(d.kind)return !!(o&&!o.dying&&window.__hzHolo.list.indexOf(o)>=0);
+ if(d.id==="hud")return !!COPT.hud;if(d.id==="cards")return !!COPT.car;if(d.id==="towers")return !!core.towers.on;if(d.id==="core")return !!core.STGC.core;return false;}
+function stgSlot(d){var e=stgExt(),V=new THREE.Vector3();
+ if(d.id==="crystal")return V.set(e.VW*.02,e.VH*.2,.5);if(d.id==="globe")return V.set(-e.VW*.27,e.VH*.04,.2);
+ if(d.id==="glass1")return V.set(e.VW*.3,e.VH*.16,0);if(d.id==="glass2")return V.set(e.VW*.3,-e.VH*.14,0);return null;}
+function stgShow(d,opt){opt=opt||{};
+ if(stgShown(d)){STG.stats.duplicateSuppressed++;return false;}
+ var why=stgAvail(d);if(why){STG.stats.unavailable++;stgLog("unavailable",{id:d.id,why:why});return false;}
+ if(d.kind){var o=window.__hzHolo.spawn(d.kind,{px:opt.px,py:opt.py,which:d.which,at:opt.slot?stgSlot(d):null});if(!o)return false;STG.obj[d.id]=o;}
+ else if(d.id==="hud"){COPT.hud=1;applyPrefs();}else if(d.id==="cards"){COPT.car=1;applyPrefs();}else if(d.id==="towers"){setTowers(true);}else if(d.id==="core"){core.STGC.core=true;}
+ STG.at[d.id]=performance.now();STG.stats.summons++;stgLog("show",{id:d.id});stgSync();return true;}
+function stgHide(d,byUser){if(!stgShown(d))return;if(byUser&&performance.now()-(STG.at[d.id]||0)<2000)STG.stats.dismissedWithin2s++;
+ if(d.kind){var o=STG.obj[d.id];if(o)o.dying=true;}else if(d.id==="hud"){COPT.hud=0;applyPrefs();}else if(d.id==="cards"){COPT.car=0;applyPrefs();}else if(d.id==="towers"){setTowers(false);}else if(d.id==="core"){core.STGC.core=false;}
+ stgLog("hide",{id:d.id});stgSync();}
+function stgNext(opt){for(var k=0;k<EL.length;k++){var d=EL[(STG.next+k)%EL.length];if(!STG.chk[d.id]||stgShown(d))continue;if(stgShow(d,opt)){STG.next=(STG.next+k+1)%EL.length;return d.id;}}
+ tip(EL.some(function(d){return STG.chk[d.id];})?"Everything you ticked is already shown (or not available).":"Tick at least one object in Elements first.");return null;}
+function stgAll(){var todo=EL.filter(function(d){return STG.chk[d.id]&&!stgShown(d);}),i=0,skipped=[];
+ todo.forEach(function(d){var why=stgAvail(d);if(why){skipped.push(d.l+": "+why);STG.stats.unavailable++;return;}
+  setTimeout(function(){if(stgActive()){stgShow(d,{slot:true});if(window.__hzHolo.relax)window.__hzHolo.relax();}},i*300);i++;});
+ setTimeout(function(){if(window.__hzHolo.relax)window.__hzHolo.relax();},i*300+50);
+ if(skipped.length)tip("Not shown: "+skipped.join("; "),5200);stgLog("full",{n:i,skipped:skipped.length});return i;}
+function stgDismissAll(){EL.forEach(function(d){stgHide(d,true);});}
+function stgSync(){core.STGC.clean=stgActive();document.body.classList.toggle("rev",stgActive());$("bEl").style.display=cin()?"":"none";
+ if(!cin())$("elPanel").classList.remove("open");}
+/* two-hand coordination: the first snap waits up to 350 ms for a snap from the OTHER hand */
+window.__hzSnap.onsnap=function(e){if(!stgActive())return;STG.stats.snaps++;var p=STG.pend;
+ if(p&&p.hand!==e.hand&&e.t-p.t<=350){STG.pend=null;STG.stats.full++;stgAll();return;}
+ if(p&&p.hand===e.hand){STG.stats.duplicateSuppressed++;return;}
+ STG.pend=e;};
+STG.tick=function(now){if(stgSync.n!==cin()+":"+core.isCore()){stgSync.n=cin()+":"+core.isCore();stgSync();}var p=STG.pend;if(p&&now-p.t>=350){STG.pend=null;if(stgActive()){STG.stats.single++;stgNext({px:p.px,py:p.py});}}};
+STG.next_=stgNext;STG.all=stgAll;STG.dismissAll=stgDismissAll;STG.defs=EL;STG.shown=function(){return EL.filter(stgShown).map(function(d){return d.id;});};
+STG.report=function(){var c=window.__hzSnap.stats.confs,m=c.length?c.reduce(function(a,b){return a+b;},0)/c.length:0;return {snapsFired:STG.stats.snaps,single:STG.stats.single,full:STG.stats.full,summons:STG.stats.summons,duplicateSuppressed:STG.stats.duplicateSuppressed,
+ suspectedFalseTriggers_dismissedWithin2s:STG.stats.dismissedWithin2s,unavailable:STG.stats.unavailable,meanConfidence:Math.round(m*100)/100,detector:window.__hzSnap.stats,note:"false-trigger count is a proxy; real accuracy needs a real-camera test with ground truth"};};
+(function(){var st=document.createElement("style");st.textContent="#elPanel{position:fixed;right:12px;bottom:84px;z-index:60;width:min(320px,calc(100vw - 24px));max-height:70vh;overflow:auto;padding:12px 14px;display:none;font:12px/1.4 system-ui,sans-serif;color:#eaf2ff}#elPanel.open{display:block}#elPanel h4{margin:10px 0 4px;font:600 11px/1 system-ui;letter-spacing:.08em;text-transform:uppercase;opacity:.7}#elPanel .row{display:flex;align-items:center;gap:8px;padding:5px 0}#elPanel .row label{flex:1;display:flex;gap:8px;align-items:center;cursor:pointer}#elPanel .row small{display:block;opacity:.6;font-size:10.5px}#elPanel button{font:inherit;padding:5px 9px;border-radius:8px;border:1px solid rgba(160,200,255,.35);background:rgba(20,34,56,.7);color:inherit;cursor:pointer}#elPanel .top{display:flex;gap:6px;flex-wrap:wrap}#elPanel .st{opacity:.65;font-size:10.5px;min-width:42px;text-align:right}";document.head.appendChild(st);
+ var pn=document.createElement("div");pn.id="elPanel";pn.className="glass";pn.setAttribute("role","dialog");pn.setAttribute("aria-label","Elements");document.body.appendChild(pn);
+ var h='<div class="top"><button type="button" id="elNext">Summon next</button><button type="button" id="elAll">Reveal all</button><button type="button" id="elOff">Dismiss all</button></div>',g="";
+ EL.forEach(function(d){if(d.g!==g){g=d.g;h+="<h4>"+g+"</h4>";}h+='<div class="row"><label><input type="checkbox" data-el="'+d.id+'"> <span>'+d.l+'<small data-why="'+d.id+'"></small></span></label><span class="st" data-st="'+d.id+'"></span><button type="button" data-tg="'+d.id+'">Show</button></div>';});
+ h+='<h4>Finger snap</h4><div style="opacity:.7;font-size:11px">Snap thumb to middle finger: one object. Both hands within 0.35 s: everything ticked. Shift+N next, Shift+A all, Shift+X dismiss all. Snap detection is untuned and not tested with a real camera.</div>';
+ pn.innerHTML=h;
+ function refresh(){EL.forEach(function(d){var cb=pn.querySelector('[data-el="'+d.id+'"]'),sh=stgShown(d),why=stgAvail(d);cb.checked=!!STG.chk[d.id];pn.querySelector('[data-st="'+d.id+'"]').textContent=sh?"shown":(why?"n/a":"hidden");
+  pn.querySelector('[data-why="'+d.id+'"]').textContent=why||"";var b=pn.querySelector('[data-tg="'+d.id+'"]');b.textContent=sh?"Hide":"Show";b.disabled=!sh&&!!why;});}
+ pn.addEventListener("change",function(e){var id=e.target.getAttribute&&e.target.getAttribute("data-el");if(id){STG.chk[id]=e.target.checked;stgSave();}});
+ pn.addEventListener("click",function(e){var t=e.target.getAttribute&&e.target.getAttribute("data-tg");if(t){var d=EL.filter(function(x){return x.id===t;})[0];if(stgShown(d))stgHide(d,true);else stgShow(d);refresh();}
+  else if(e.target.id==="elNext"){stgNext();refresh();}else if(e.target.id==="elAll"){stgAll();setTimeout(refresh,1500);}else if(e.target.id==="elOff"){stgDismissAll();refresh();}});
+ $("bEl").onclick=function(){var o=!pn.classList.contains("open");pn.classList.toggle("open",o);$("bEl").setAttribute("aria-expanded",String(o));if(o)refresh();};
+ setInterval(function(){if(pn.classList.contains("open"))refresh();},500);
+ addEventListener("keydown",function(e){if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName)||!e.shiftKey||e.ctrlKey||e.metaKey||e.altKey||!stgActive())return;
+  if(e.key==="N"){stgNext();e.preventDefault();}else if(e.key==="A"){stgAll();e.preventDefault();}else if(e.key==="X"){stgDismissAll();e.preventDefault();}},true);
+})();
+
 /* ---------- one hook after every rendered frame ---------- */
-core.hook.after=function(now){if(RF.last){RF.dts.push(now-RF.last);if(RF.dts.length>300)RF.dts.shift();}RF.last=now;RF.n++;if(now-RF.t0>=1000){RF.fps=RF.t0?Math.round(RF.n*1000/(now-RF.t0)):0;RF.n=0;RF.t0=now;if(RF.dts.length>20){var sd=RF.dts.slice().sort(function(a,b){return a-b;});RF.p95=Math.round(sd[Math.floor(sd.length*.95)]);}}if(core.isCore())handTaps(now);placeSel();CAPS.frame(now);CAPV.frame(now);if(REC.on)recFrame(now);};
+core.hook.after=function(now){if(window.__hzStage)__hzStage.tick(now);if(RF.last){RF.dts.push(now-RF.last);if(RF.dts.length>300)RF.dts.shift();}RF.last=now;RF.n++;if(now-RF.t0>=1000){RF.fps=RF.t0?Math.round(RF.n*1000/(now-RF.t0)):0;RF.n=0;RF.t0=now;if(RF.dts.length>20){var sd=RF.dts.slice().sort(function(a,b){return a-b;});RF.p95=Math.round(sd[Math.floor(sd.length*.95)]);}}if(core.isCore())handTaps(now);placeSel();CAPS.frame(now);CAPV.frame(now);if(REC.on)recFrame(now);};
 /* V3 gestures that the Core reports */
 core.hook.tap=function(x,y){var s=core.pickAny(x,y,1.2);if(!s)return;select(s);if(s.type==="screen")light(s.key);else if(s.type==="node")light(s.name.toLowerCase());tick(340,.07,x,y);};   // air-tap: a poke toward the camera
 core.hook.swipe=function(dir){if(card.style.display==="flex"&&sel){cycle(dir);}else cycle(dir);tick(220,.12);};                                                              // open-hand swipe: next or previous asset
