@@ -1,0 +1,1 @@
+(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));document.getElementById('bGlass').click();await sl(500);document.getElementById('bGlass').click();await sl(6000);return window.__hzHolo.list.map(o=>({id:o.id,vid:o.video?{rs:o.video.readyState,paused:o.video.paused,w:o.video.videoWidth,err:!!o.video.error}:null,err:o.err,has:o.mu.uHas.value,alpha:+o.alpha.toFixed(2)}));})()
