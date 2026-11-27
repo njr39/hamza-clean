@@ -223,9 +223,9 @@ body.chromeoff #spx>*:not(.rec):not(#bRec),body.chromeoff #field,body.chromeoff 
  <button id="bGly" type="button" title="Tattoo pattern: Wedjat eye, Lotus, Scarab, Hieroglyphs.">Wedjat</button>
  <button id="bFx" type="button" aria-pressed="false" title="Energy tethers: fine streams from your fingertips to what you are holding or aiming at. Only while a hand is interacting.">Tethers</button>
  <button id="bCar" type="button" aria-pressed="true" class="on" title="The curved category arc and the stack of media cards at the upper right. While it is on, the right-hand tower steps aside. Drag the cards or the arc to scroll; tap a card to play it.">Cards</button>
- <button id="bHolo" type="button" aria-pressed="false" title="Raise a 3D hologram from your hand (R1). Pinch to move it, grasp to turn it, two hands to scale and twist.">Hologram</button>
- <button id="bGlobe" type="button" aria-pressed="false" title="A translucent 3D globe with orbit rings (R3).">Globe</button>
- <button id="bGlass" type="button" aria-pressed="false" title="Up to two floating glass media panels (R4). Pinch to move, tap to play or pause, fist to close.">Glass</button>
+ <button id="bHolo" type="button" aria-pressed="false" title="Raise a 3D hologram from your hand (R1). EXPERIMENTAL: not yet tested with a real camera. Pinch to move it, grasp to turn it, two hands to scale and twist.">Hologram (beta)</button>
+ <button id="bGlobe" type="button" aria-pressed="false" title="A translucent 3D globe with orbit rings (R3). EXPERIMENTAL: not yet tested with a real camera.">Globe (beta)</button>
+ <button id="bGlass" type="button" aria-pressed="false" title="Up to two floating glass media panels (R4). Pinch to move, tap to play or pause, fist to close. EXPERIMENTAL: not yet tested with a real camera.">Glass (beta)</button>
  <button id="bHud" type="button" aria-pressed="true" class="on" title="Three separate data panels at the lower right: waveform and trend, radial gauge, insight readout. Drag one to move it, double-tap to put it back.">HUD</button>
  <button id="bIns" type="button" title="Paste plain-text insights (numbers, percentages, trends) and turn them into the three panels.">Insights…</button>
  <button id="bBun" type="button" aria-pressed="true" class="on" title="A small stylised bunny that wanders along the floor on its own: hops, grooms, sniffs the foot of the rack, and looks at anything that lands nearby.">Bunny</button>
@@ -6976,7 +6976,7 @@ function holoCrystal(){var o=hoNew("crystal",1.05);var base=new THREE.Icosahedro
  [pts,ln,ln2,sh].forEach(function(n){n.renderOrder=22;o.g.add(n);});o.mats=[m1,m2,m3,m4];return o;}
 /* R3 */
 function hoLand(cb){if(HOLO.land){cb(HOLO.land);return;}if(HOLO.landTried){cb(null);return;}HOLO.landTried=true;
- try{fetch("vendor/data/ne_110m_land.geojson").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){var polys=[];j.features.forEach(function(f){var g=f.geometry;(g.type==="Polygon"?[g.coordinates]:g.coordinates).forEach(function(pl){var xs=pl[0].map(function(p){return p[0];}),ys=pl[0].map(function(p){return p[1];});polys.push({r:pl,x0:Math.min.apply(0,xs),x1:Math.max.apply(0,xs),y0:Math.min.apply(0,ys),y1:Math.max.apply(0,ys)});});});
+ try{fetch("vendor/data/ne_110m_land.json").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){var polys=[];j.features.forEach(function(f){var g=f.geometry;(g.type==="Polygon"?[g.coordinates]:g.coordinates).forEach(function(pl){var xs=pl[0].map(function(p){return p[0];}),ys=pl[0].map(function(p){return p[1];});polys.push({r:pl,x0:Math.min.apply(0,xs),x1:Math.max.apply(0,xs),y0:Math.min.apply(0,ys),y1:Math.max.apply(0,ys)});});});
   function inRing(ring,x,y){var c=false;for(var i=0,j=ring.length-1;i<ring.length;j=i++){var xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c;}return c;}
   var pts=[];for(var la=-84;la<=84;la+=2.4){var step=2.4/Math.max(.18,Math.cos(la*Math.PI/180));for(var lo=-180;lo<180;lo+=step){var hit=false;for(var k=0;k<polys.length&&!hit;k++){var p=polys[k];if(lo<p.x0||lo>p.x1||la<p.y0||la>p.y1)continue;if(inRing(p.r[0],lo,la)){hit=true;for(var h=1;h<p.r.length;h++)if(inRing(p.r[h],lo,la)){hit=false;break;}}}if(hit)pts.push([la,lo]);}}
   HOLO.land=pts;cb(pts);}).catch(function(){cb(null);});}catch(_){cb(null);}}
