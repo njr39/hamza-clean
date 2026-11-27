@@ -1,0 +1,177 @@
+{
+ "branch": "feat/hamza-v3-approved-34-fixes-20261127",
+ "base": "5cb78ae",
+ "preview": "REMOTE_PREVIEW_BLOCKED: no CI/hosting integration; local only",
+ "fixes": {
+  "01": {
+   "title": "HD capture vs inference-size benchmark",
+   "state": "not_started",
+   "note": ""
+  },
+  "02": {
+   "title": "Two-hand tracking stability",
+   "state": "not_started",
+   "note": ""
+  },
+  "03": {
+   "title": "Gesture state machine",
+   "state": "not_started",
+   "note": ""
+  },
+  "04": {
+   "title": "Snap tuning for camera",
+   "state": "tested_synthetic",
+   "note": "detector in 5cb78ae (main); camera tuning not done"
+  },
+  "05": {
+   "title": "Glove/tattoo visuals",
+   "state": "not_started",
+   "note": ""
+  },
+  "06": {
+   "title": "True 3D picking",
+   "state": "not_started",
+   "note": ""
+  },
+  "07": {
+   "title": "Three.js r128 -> r187 audit",
+   "state": "not_started",
+   "note": ""
+  },
+  "08": {
+   "title": "WebGPU/TSL path with WebGL fallback",
+   "state": "not_started",
+   "note": ""
+  },
+  "09": {
+   "title": "Shader surfaces",
+   "state": "not_started",
+   "note": ""
+  },
+  "10": {
+   "title": "HDR/environment/effects",
+   "state": "not_started",
+   "note": ""
+  },
+  "11": {
+   "title": "Render targets",
+   "state": "not_started",
+   "note": ""
+  },
+  "12": {
+   "title": "GPU compute particles",
+   "state": "not_started",
+   "note": ""
+  },
+  "13": {
+   "title": "Scene graph/camera alignment",
+   "state": "not_started",
+   "note": ""
+  },
+  "14": {
+   "title": "Retire Cards",
+   "state": "not_started",
+   "note": ""
+  },
+  "15": {
+   "title": "Eight texture mechanics",
+   "state": "not_started",
+   "note": ""
+  },
+  "16": {
+   "title": "Two Screen Towers",
+   "state": "not_started",
+   "note": ""
+  },
+  "17": {
+   "title": "Glass material language",
+   "state": "not_started",
+   "note": ""
+  },
+  "18": {
+   "title": "Ten Insights",
+   "state": "not_started",
+   "note": ""
+  },
+  "19": {
+   "title": "Unified selection",
+   "state": "not_started",
+   "note": ""
+  },
+  "20": {
+   "title": "Agent sphere from roster",
+   "state": "not_started",
+   "note": ""
+  },
+  "21": {
+   "title": "Hologram from real relationships",
+   "state": "not_started",
+   "note": ""
+  },
+  "22": {
+   "title": "world.json environments",
+   "state": "not_started",
+   "note": ""
+  },
+  "23": {
+   "title": "Spatial Pitch Engine",
+   "state": "not_started",
+   "note": ""
+  },
+  "24": {
+   "title": "Storyboard data model",
+   "state": "not_started",
+   "note": ""
+  },
+  "25": {
+   "title": "Elements dropdown",
+   "state": "tested_synthetic",
+   "note": "5cb78ae (main); mobile/menu extension for agents/envs/effects pending"
+  },
+  "26": {
+   "title": "Reveal/Dismiss All",
+   "state": "tested_synthetic",
+   "note": "5cb78ae (main)"
+  },
+  "27": {
+   "title": "Remove Operate card/overlays",
+   "state": "not_started",
+   "note": ""
+  },
+  "28": {
+   "title": "Accent sync",
+   "state": "not_started",
+   "note": ""
+  },
+  "29": {
+   "title": "Captions redesign",
+   "state": "not_started",
+   "note": ""
+  },
+  "30": {
+   "title": "Bunny refinement",
+   "state": "not_started",
+   "note": ""
+  },
+  "31": {
+   "title": "Capture/recording",
+   "state": "not_started",
+   "note": ""
+  },
+  "32": {
+   "title": "Telemetry/benchmarks",
+   "state": "committed",
+   "note": "partial: telemetry in 57f18b7 (main); 60s real-camera report not captured"
+  },
+  "33": {
+   "title": "Per-fix dev preview",
+   "state": "not_started",
+   "note": ""
+  },
+  "34": {
+   "title": "Regression fences",
+   "state": "not_started",
+   "note": ""
+  }
+ }
+}
