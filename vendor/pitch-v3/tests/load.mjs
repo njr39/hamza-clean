@@ -16,6 +16,7 @@ try{
  b=await chromium.launch({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-gl=swiftshader','--enable-unsafe-swiftshader']});
  const p=await b.newPage({viewport:{width:+(process.env.VW||1280),height:+(process.env.VH||720)}});
  p.on('console',m=>{const t=m.text();if(/Context (Lost|Restored)/.test(t)){warns.push(t.slice(0,120));return;}   /* SwiftShader loses its context under the real hand model: recorded as a warning in the JSON, never silently dropped */
+  if(/^INFO: /.test(t)){return;}   /* MediaPipe writes its INFO lines (for example the XNNPACK delegate) to console.error */
   if(m.type()==='error'||/shader|THREE\.WebGL/i.test(t))errs.push('console: '+t.slice(0,200))});
  p.on('pageerror',e=>errs.push('pageerror: '+String(e).slice(0,200)));
  p.on('requestfailed',q=>errs.push('reqfail: '+q.url().slice(0,100)));

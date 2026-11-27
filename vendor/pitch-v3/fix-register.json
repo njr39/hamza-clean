@@ -5,8 +5,8 @@
  "fixes": {
   "01": {
    "title": "HD capture vs inference-size benchmark",
-   "state": "committed",
-   "note": "80d637e: opt-in ?infer=N downscaled input + inputDims/inference_prep_ms telemetry; default unchanged; fault test PASS both paths; reveal gate blocked by host load (see receipt); no real-camera numbers"
+   "state": "tested_synthetic",
+   "note": "Opt-in Worker inference (?worker=1, ?delegate=cpu|gpu, ?infer=N): single flight (one frame in flight), classic worker + dynamic import, ImageBitmap downscale (default 480 wide), GPU->CPU delegate fallback in the worker, controlled fallback to main thread if the worker cannot start (verified: module-worker import failure fell back cleanly), fault recovery PASS on worker path; state.stop() now really closes the model (latent bug: lm was out of scope). SYNTHETIC only: fake camera, SwiftShader (CPU delegate 71 ms vs GPU-on-SwiftShader 470 ms is a software-GL artefact, not hardware evidence). Default stays main-thread until real numbers pick it."
   },
   "02": {
    "title": "Two-hand tracking stability",

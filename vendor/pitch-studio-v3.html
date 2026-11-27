@@ -5420,6 +5420,7 @@ body.chromeoff #spx>*:not(.rec):not(#bRec),body.chromeoff #field,body.chromeoff 
     try { (document.body || document.documentElement).appendChild(video); } catch (e) {}
     var state = { running: true, video: video, hands: [], error: null, status: "starting" };
     function say(s) { state.status = s; if (opts.onStatus) opts.onStatus(s); }
+    var lm = null, WK = null;   /* hoisted: state.stop() must see them (it used to reference an lm that only existed inside the async function, so the model was never closed) */
     (async function () {
       try {
         say("Asking for the camera");
@@ -5430,9 +5431,9 @@ body.chromeoff #spx>*:not(.rec):not(#bRec),body.chromeoff #field,body.chromeoff 
         say("Loading the hand model");
         /* V3 fixes v2: local first. The page has <base href="../">, so the project files are vendor/mediapipe and vendor/models; the CDN and Google addresses are only the last resort. */
         var okUrl = async function (u) { try { var h = await fetch(u, { method: "HEAD" }); return h.ok; } catch (e) { return false; } };
-        var CDN = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21", vision = null, wasmBase = CDN + "/wasm";
-        try { vision = await import(new URL("vendor/mediapipe/vision_bundle.mjs", document.baseURI).href); if (await okUrl(new URL("vendor/mediapipe/wasm/vision_wasm_internal.wasm", document.baseURI).href)) wasmBase = new URL("vendor/mediapipe/wasm", document.baseURI).href; } catch (e0) { vision = null; }
-        if (!vision) vision = await import(CDN + "/vision_bundle.mjs");
+        var CDN = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21", vision = null, bundleUrl = null, wasmBase = CDN + "/wasm";
+        try { bundleUrl = new URL("vendor/mediapipe/vision_bundle.mjs", document.baseURI).href; vision = await import(bundleUrl); if (await okUrl(new URL("vendor/mediapipe/wasm/vision_wasm_internal.wasm", document.baseURI).href)) wasmBase = new URL("vendor/mediapipe/wasm", document.baseURI).href; } catch (e0) { vision = null; }
+        if (!vision) { bundleUrl = CDN + "/vision_bundle.mjs"; vision = await import(bundleUrl); }
         var files = await vision.FilesetResolver.forVisionTasks(wasmBase);
         var model = MODEL_REMOTE, locals = [new URL("vendor/models/hand_landmarker.task", document.baseURI).href, new URL("vendor/mediapipe/hand_landmarker.task", document.baseURI).href];
         for (var mi = 0; mi < locals.length; mi++) { if (await okUrl(locals[mi])) { model = locals[mi]; break; } }
@@ -5440,8 +5441,25 @@ body.chromeoff #spx>*:not(.rec):not(#bRec),body.chromeoff #field,body.chromeoff 
         var lmOpts = function (d) { return { baseOptions: { modelAssetPath: model, delegate: d }, runningMode: "VIDEO", numHands: 2,
           minHandDetectionConfidence: 0.7, minHandPresenceConfidence: 0.7, minTrackingConfidence: 0.5 }; };
         // v1.25 some iPads refuse the GPU path inside a web page: fall back to the CPU instead of failing silently
-        var lm; try { lm = await vision.HandLandmarker.createFromOptions(files, lmOpts("GPU")); }
-        catch (e) { say("Starting the hand model without the GPU"); lm = await vision.HandLandmarker.createFromOptions(files, lmOpts("CPU")); }
+        /* fix 01: inference in a Worker, opt-in (?worker=1 or localStorage hz-infer-worker=1; ?delegate=cpu|gpu). One frame in flight; any start failure falls back to the main thread. */
+        var PF0 = window.__hzPerf, wantW = false, wDel = "GPU";
+        try { var wq = /[?&]worker=(\w+)/.exec(location.search); wantW = wq ? (wq[1] !== "0" && wq[1] !== "off") : localStorage.getItem("hz-infer-worker") === "1"; var dq = /[?&]delegate=(cpu|gpu)/i.exec(location.search); if (dq) wDel = dq[1].toUpperCase(); } catch (e1) {}
+        if (wantW && bundleUrl && typeof Worker === "function" && typeof createImageBitmap === "function") {
+          try {
+            WK = await new Promise(function (res, rej) {
+              var w = new Worker(new URL("vendor/pitch-v3/infer-worker.js", document.baseURI).href);   /* classic worker on purpose: MediaPipe's wasm loader needs importScripts, which module workers forbid; the ES bundle still loads through dynamic import() */
+              var to = setTimeout(function () { try { w.terminate(); } catch (_) {} rej(new Error("worker start timed out")); }, 25000);
+              w.onmessage = function (ev) { var m = ev.data; if (m.type === "ready") { clearTimeout(to); res({ w: w, seq: 0, delegate: m.delegate }); } else if (m.type === "error" && m.fatal) { clearTimeout(to); try { w.terminate(); } catch (_) {} rej(new Error(m.msg)); } };
+              w.onerror = function (er) { clearTimeout(to); rej(new Error((er && er.message) || "worker error")); };
+              w.postMessage({ type: "init", bundle: bundleUrl, wasm: wasmBase, model: model, delegate: wDel });
+            });
+            PF0 && (PF0.counters.worker = true, PF0.counters.delegate = WK.delegate);
+          } catch (we) { WK = null; PF0 && (PF0.counters.worker = false, PF0.counters.workerFallback = String(we && we.message || we).slice(0, 160)); say("Hand model runs on the main thread"); }
+        }
+        if (!WK) {
+          try { lm = await vision.HandLandmarker.createFromOptions(files, lmOpts("GPU")); PF0 && (PF0.counters.delegate = "GPU"); }
+          catch (e) { say("Starting the hand model without the GPU"); lm = await vision.HandLandmarker.createFromOptions(files, lmOpts("CPU")); PF0 && (PF0.counters.delegate = "CPU"); }
+        }
         say("Hands on: show your hand to the camera");
         /* v1.19 fixes from the 16 Nov screen recording:
            1) the model sometimes detects the same physical hand twice, so a phantom
@@ -5474,25 +5492,7 @@ body.chromeoff #spx>*:not(.rec):not(#bRec),body.chromeoff #field,body.chromeoff 
           return icv;
         }
         var fails = 0, MAX_FAILS = 8, handle = 0, busy = false, PFI = window.__hzPerf, lastDone = 0, vfcAt = 0, usedRVFC = typeof video.requestVideoFrameCallback === "function";
-        function step(vNow, meta) {   /* one call per new video frame (requestVideoFrameCallback) or per animation frame (fallback); never re-entered, never the same frame twice */
-          if (!state.running) return;
-          if (busy) { PFI && PFI.counters.reentry++; return sched(); }
-          if (meta) { if (meta.presentedFrames != null) { if (vfcAt && meta.presentedFrames > vfcAt + 1) PFI && (PFI.counters.framesSkipped += meta.presentedFrames - vfcAt - 1); vfcAt = meta.presentedFrames; } }
-          if (video.currentTime !== last && video.readyState >= 2 && performance.now() - lastInf >= MIN_GAP) {
-            busy = true; last = video.currentTime;
-            var tNow = performance.now();
-            var age = meta && meta.expectedDisplayTime ? Math.max(0, tNow - meta.expectedDisplayTime) : null;
-            if (age != null) PFI && PFI.add("inference_frame_age_ms", age);
-            if (lastInf) PFI && PFI.add("inference_interval_ms", tNow - lastInf);
-            lastInf = tNow; PFI && PFI.counters.inferStarted++;
-            var r = null;
-            try { if (PFI && PFI.fault > 0) { PFI.fault--; throw new Error("injected inference fault"); } r = lm.detectForVideo(inferSrc(), tNow); fails = 0; }
-            catch (ie) {   /* an inference exception never stops tracking silently: count it, keep the last good hands for the short hold, retry on the next frame, and shut down in a controlled way after 8 failures in a row */
-              fails++; PFI && (PFI.counters.inferErrors = (PFI.counters.inferErrors || 0) + 1, PFI.counters.lastError = String(ie && ie.message || ie).slice(0, 120));
-              if (fails >= MAX_FAILS) { state.error = "Hand tracking stopped after repeated errors: " + String(ie && ie.message || ie); PFI && (PFI.counters.shutdown = true); say("Hands off: tracking stopped after repeated errors"); state.stop(); return; }
-            } finally { busy = false; }
-            if (!r) { sched(); return; }
-            var tEnd = performance.now(); PFI && (PFI.add("inference_duration_ms", tEnd - tNow), PFI.counters.inferDone++);
+        function publish(r, tNow, tEnd) {   /* everything that happens to a result: phantom-twin merge, stable slots, One Euro smoothing, gesture classification, hand-off to the page. Same code for main-thread and worker results. */
             var dets = (r.landmarks || []).map(function (L, i) {
               var hh = r.handedness && r.handedness[i] && r.handedness[i][0];
               return { landmarks: L, world: r.worldLandmarks && r.worldLandmarks[i], handed: hh ? hh.categoryName : "Hand", score: hh ? (hh.score || 0) : 0 };
@@ -5518,14 +5518,57 @@ body.chromeoff #spx>*:not(.rec):not(#bRec),body.chromeoff #field,body.chromeoff 
             state.hands = out.filter(Boolean).map(function (d) { d.g = classify(d.landmarks); return d; });
             if (opts.onHands) opts.onHands(state.hands, video);
             PFI && PFI.add("result_to_publish_ms", performance.now() - tEnd);
+        }
+        function failInfer(ie) {   /* an inference exception never stops tracking silently: count it, keep the last good hands for the short hold, retry on the next frame, and shut down in a controlled way after 8 failures in a row */
+          fails++; PFI && (PFI.counters.inferErrors = (PFI.counters.inferErrors || 0) + 1, PFI.counters.lastError = String(ie && ie.message || ie).slice(0, 120));
+          if (fails >= MAX_FAILS) { state.error = "Hand tracking stopped after repeated errors: " + String(ie && ie.message || ie); PFI && (PFI.counters.shutdown = true); say("Hands off: tracking stopped after repeated errors"); state.stop(); return true; }
+          return false;
+        }
+        function onWorkerMsg(ev) {   /* the worker answers one frame at a time; busy stays true until it does (single flight) */
+          var m = ev.data; if (!state.running) return;
+          if (m.type === "result") { busy = false; fails = 0; var tE = performance.now(); PFI && (PFI.add("inference_duration_ms", m.ms), PFI.add("inference_roundtrip_ms", tE - m.ts), PFI.counters.inferDone++); publish(m.r, m.ts, tE); }
+          else if (m.type === "error") { busy = false; failInfer(new Error(m.msg)); }
+        }
+        function sendToWorker(tNow) {
+          var w = INFW || 480, h = Math.max(2, Math.round(w * video.videoHeight / video.videoWidth)), id = ++WK.seq, t0 = performance.now();
+          PFI && (PFI.counters.inputDims = w + "x" + h + " from " + video.videoWidth + "x" + video.videoHeight + " (worker)");
+          createImageBitmap(video, { resizeWidth: w, resizeHeight: h, resizeQuality: "low" }).then(function (bm) {
+            PFI && PFI.add("inference_prep_ms", performance.now() - t0);
+            if (!state.running || !WK) { try { bm.close(); } catch (_) {} busy = false; return; }
+            WK.w.postMessage({ type: "frame", id: id, ts: tNow, bm: bm }, [bm]);
+          }).catch(function (e) { busy = false; failInfer(e); });
+        }
+        function step(vNow, meta) {   /* one call per new video frame (requestVideoFrameCallback) or per animation frame (fallback); never re-entered, never the same frame twice */
+          if (!state.running) return;
+          if (busy) { PFI && PFI.counters.reentry++; return sched(); }
+          if (meta) { if (meta.presentedFrames != null) { if (vfcAt && meta.presentedFrames > vfcAt + 1) PFI && (PFI.counters.framesSkipped += meta.presentedFrames - vfcAt - 1); vfcAt = meta.presentedFrames; } }
+          if (video.currentTime !== last && video.readyState >= 2 && performance.now() - lastInf >= MIN_GAP) {
+            busy = true; last = video.currentTime;
+            var tNow = performance.now();
+            var age = meta && meta.expectedDisplayTime ? Math.max(0, tNow - meta.expectedDisplayTime) : null;
+            if (age != null) PFI && PFI.add("inference_frame_age_ms", age);
+            if (lastInf) PFI && PFI.add("inference_interval_ms", tNow - lastInf);
+            lastInf = tNow; PFI && PFI.counters.inferStarted++;
+            if (WK) {
+              if (PFI && PFI.fault > 0) { PFI.fault--; busy = false; if (failInfer(new Error("injected inference fault"))) return; sched(); return; }
+              sendToWorker(tNow); sched(); return;
+            }
+            var r = null;
+            try { if (PFI && PFI.fault > 0) { PFI.fault--; throw new Error("injected inference fault"); } r = lm.detectForVideo(inferSrc(), tNow); fails = 0; }
+            catch (ie) { if (failInfer(ie)) return; }
+            finally { busy = false; }
+            if (!r) { sched(); return; }
+            var tEnd = performance.now(); PFI && (PFI.add("inference_duration_ms", tEnd - tNow), PFI.counters.inferDone++);
+            publish(r, tNow, tEnd);
           }
           sched();
         }
         function sched() { if (!state.running) return; handle = usedRVFC ? video.requestVideoFrameCallback(step) : requestAnimationFrame(step); state.cancelSched = function () { try { if (usedRVFC) video.cancelVideoFrameCallback(handle); else cancelAnimationFrame(handle); } catch (e) {} }; }
+        if (WK) WK.w.onmessage = onWorkerMsg;
         sched();
       } catch (e) { state.error = String(e && e.message || e); say("Hands off: " + state.error); }
     })();
-    state.stop = function () { state.running = false; if (state.cancelSched) state.cancelSched(); try { if (lm && lm.close) lm.close(); } catch (e) {} if (state.stream) state.stream.getTracks().forEach(function (t) { t.stop(); }); state.hands = []; try { video.srcObject = null; video.remove(); } catch (e) {} say("Hands off"); };
+    state.stop = function () { state.running = false; if (state.cancelSched) state.cancelSched(); try { if (lm && lm.close) lm.close(); } catch (e) {} if (WK) { try { WK.w.postMessage({ type: "close" }); WK.w.terminate(); } catch (e) {} WK = null; } if (state.stream) state.stream.getTracks().forEach(function (t) { t.stop(); }); state.hands = []; try { video.srcObject = null; video.remove(); } catch (e) {} say("Hands off"); };
     return state;
   };
 
