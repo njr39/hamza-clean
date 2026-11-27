@@ -1,7 +1,7 @@
 {"steps":[
 {"title":"Purpose, audience and budget","detail":"Proposed draft of why the event exists, who it is for and the budget envelope. Owner: Event director.","agent":"Karsa"},
-{"title":"Site and supplier plan","detail":"Venue, suppliers and dependencies laid out before anything is booked. Permits and site assessments stay with people.","agent":"Bilal"},
-{"title":"Programme and run of show","detail":"The running order as a cue list, each cue with an owner and the dependency it waits on.","agent":"Fakir"},
+{"title":"Site and supplier plan","detail":"Venue, suppliers and dependencies laid out before anything is booked. Permits and site assessments stay with people.","agent":"Bolbol"},
+{"title":"Programme and run of show","detail":"The running order as a cue list, each cue with an owner and the dependency it waits on.","agent":"Fikra"},
 {"title":"Risk and contingency review","detail":"Risks, owners and fallbacks reviewed by named people. No autonomous safety sign-off.","agent":"Rasma"},
 {"title":"Readiness rehearsal and go/no-go","detail":"Rehearsal results and open dependencies in one view. The go/no-go is a human decision.","agent":"Banna"},
 {"title":"Live issue coordination and debrief","detail":"Issues logged with owner and time during the show, then a debrief. Tarek approves; nothing is sent automatically.","agent":"Grandy"}]}

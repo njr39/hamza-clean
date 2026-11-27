@@ -9,23 +9,23 @@ const TMP = mkdtempSync(path.join(os.tmpdir(), "hamza-v123-"));
 
 // ---------- register on its own ----------
 { const root = path.join(TMP, "reg"); mkdirSync(path.join(root, "2026-11-10-full-research-on-mky-ab12"), { recursive: true });
-  writeFileSync(path.join(root, "2026-11-10-full-research-on-mky-ab12", "INDEX.txt"), "DELIVERABLES INDEX\nBrief: Full research on MKY, a Cairo agency\nChain: CH-1   Revision: 0\nStatus: APPROVED by Tarek\n\nSTEPS, IN ORDER\n01-Bilal.txt   Bilal   receipt BL-1\n");
+  writeFileSync(path.join(root, "2026-11-10-full-research-on-mky-ab12", "INDEX.txt"), "DELIVERABLES INDEX\nBrief: Full research on MKY, a Cairo agency\nChain: CH-1   Revision: 0\nStatus: APPROVED by Tarek\n\nSTEPS, IN ORDER\n01-Bolbol.txt   Bolbol   receipt BL-1\n");
   let t = Date.parse("2026-11-16T10:00:00"); const ev = [];
-  const R = makeRegister({ root, roster: { agents: [{ code: "BL", name: "Bilal" }, { code: "GD", name: "Grandy" }, { code: "AM", name: "Account Manager" }] }, send: (e) => ev.push(e), now: () => t });
+  const R = makeRegister({ root, roster: { agents: [{ code: "BL", name: "Bolbol", aka: ["Bilal"] }, { code: "GD", name: "Grandy" }, { code: "AM", name: "Sardy", aka: ["Account Manager"] }] }, send: (e) => ev.push(e), now: () => t });
   check("first run groups older briefs into named projects", R.list().some((p) => p.name === "MKY partnership" && p.progress === 100));
   R.onEvent({ type: "brief_start", briefId: "BR-1", task: "Create an ad campaign\nClient: Madinat Masr (MNHD)" });
-  R.onEvent({ type: "chain_start", chainId: "CH-2", task: "Create an ad campaign\nClient: Madinat Masr (MNHD)", agents: ["BL", "GD"], names: ["Bilal", "Grandy"], assign: ["Check the facts", "Audit"] });
+  R.onEvent({ type: "chain_start", chainId: "CH-2", task: "Create an ad campaign\nClient: Madinat Masr (MNHD)", agents: ["BL", "GD"], names: ["Bolbol", "Grandy"], assign: ["Check the facts", "Audit"] });
   let p = R.detail("MNHD");
   check("a brief with a Client line becomes its project, found by its short name", p && p.name === "Madinat Masr (MNHD)" && p.tasks.length === 2);
   check("progress is null (No tasks yet), never 0%, before anything is accepted", R.summary("Benban") === null && p.progress === 0 && R.detail("MKY").progress === 100);
-  R.onEvent({ type: "start", chainId: "CH-2", code: "BL", agent: "Bilal", step: 1 }); R.onEvent({ type: "done", chainId: "CH-2", code: "BL", agent: "Bilal", step: 1, output: "Found 3 facts" });
+  R.onEvent({ type: "start", chainId: "CH-2", code: "BL", agent: "Bolbol", step: 1 }); R.onEvent({ type: "done", chainId: "CH-2", code: "BL", agent: "Bolbol", step: 1, output: "Found 3 facts" });
   check("chain steps move the tasks along", R.detail("MNHD").tasks[0].status === "Review");
   R.onEvent({ type: "hold", chainId: "CH-2", lastReceipt: "GD-1" });
   check("a chain on hold makes the project Waiting on 39", R.summary("MNHD").status === "Waiting on 39" && R.projectOfChain("CH-2").name === "Madinat Masr (MNHD)");
   R.onEvent({ type: "approved", chainId: "CH-2" });
   check("approval accepts the tasks: 100% and On track", R.summary("MNHD").status === "On track" && R.summary("MNHD").progress === 100);
-  R.onEvent({ type: "chain_start", chainId: "CH-3", task: "Client: Madinat Masr (MNHD)\nmore", agents: ["AM", "GD"], names: ["Account Manager", "Grandy"] });
-  R.onEvent({ type: "chain_stopped", chainId: "CH-3", reason: "hold", message: "Account Manager needs the real website" });
+  R.onEvent({ type: "chain_start", chainId: "CH-3", task: "Client: Madinat Masr (MNHD)\nmore", agents: ["AM", "GD"], names: ["Sardy", "Grandy"] });
+  R.onEvent({ type: "chain_stopped", chainId: "CH-3", reason: "hold", message: "Sardy needs the real website" });
   check("a stopped chain asks Tarek: Waiting on 39 with the question", R.summary("MNHD").status === "Waiting on 39" && /real website/.test(R.summary("MNHD").need));
   R.update({ project: "MNHD", action: "resolve_need" });
   R.onEvent({ type: "blocked", chainId: "CH-3", code: "GD", agent: "Grandy", step: 2, message: "crashed" });
@@ -61,7 +61,7 @@ try {
   check("brain reports version 1.23 or later", /^1\.2[3-9]/.test((await j("/api/whoami")).j.version));
   check("register snapshot route", (await j("/api/reg/snapshot")).j.projects.some((p) => p.name === "Benban"));
   check("project, board, calendar, brief, insights and crew routes answer", (await j("/api/reg/project?id=benban")).s === 200 && (await j("/api/reg/board")).j.columns.length === 7 &&
-    (await j("/api/reg/calendar")).j.today && (await j("/api/reg/brief")).j.say && (await j("/api/reg/insights")).j.by_status && (await j("/api/reg/crew?code=BL")).j.name === "Bilal");
+    (await j("/api/reg/calendar")).j.today && (await j("/api/reg/brief")).j.say && (await j("/api/reg/insights")).j.by_status && (await j("/api/reg/crew?code=BL")).j.name === "Bolbol");
   const f = await fetch(B + "/dfile/2026-11-12-benban-deck-aaaa/01-Billion.txt"); check("file viewer opens a project file", f.status === 200 && /10M/.test(await f.text()));
   check("file viewer refuses paths outside the folders", (await fetch(B + "/dfile/..%2F..%2Fbrain.mjs")).status >= 400 && (await fetch(B + "/dfile/_register/register.json")).status !== 500 && (await fetch(B + "/wfile/%2E%2E/brain.mjs")).status >= 400);
   check("old CEREBRO- deck names still open", (await fetch(B + "/deck/x/CEREBRO-a.pdf")).status === 404);

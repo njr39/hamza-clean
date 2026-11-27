@@ -214,7 +214,7 @@
     wsxPh();$("wscmd").setAttribute("aria-label",L("Command Hamza or mention an agent","كلّم همزة أو اذكر agent"));
     $("wsplus").title=L("Attach any file or scout references","ارفع أي ملف أو دوّر على مراجع");$("wsplus").setAttribute("aria-label",$("wsplus").title);
     var at=$("wsatt");at.querySelector('[data-a="file"] b').textContent=L("Attach a file","ارفع ملف");at.querySelector('[data-a="file"] small').textContent=L("Any file or photo. Opens a direct chat with the agent you @name, or Karsa.","أي ملف أو صورة. بيفتح شات مباشر مع الـ agent اللي بتعمله @، أو كارسا.");
-    at.querySelector('[data-a="refs"] b').textContent=L("Reference Scout","كشّاف المراجع");at.querySelector('[data-a="refs"] small').textContent=L("Bilal scouts, you choose.","بلال بيدوّر وإنت بتختار.");
+    at.querySelector('[data-a="refs"] b').textContent=L("Reference Scout","كشّاف المراجع");at.querySelector('[data-a="refs"] small').textContent=L("Bolbol scouts, you choose.","بلال بيدوّر وإنت بتختار.");
     $("wskb").querySelector("span").textContent=L("Workspace","مساحة الشغل");$("wskb").querySelector("kbd").textContent=/Mac|iPhone|iPad/.test(navigator.platform||"")?"⌘K":"Ctrl K";
     $("wskb").title=L("Projects, Task Board, Crew, Media, File Viewer","المشاريع، المهام، الفريق، الميديا، الملفات");
     document.querySelectorAll('#wsKt [role="tab"]').forEach(function(x){var k=x.getAttribute("data-k"),r=WSKT.filter(function(y){return y[0]===k;})[0],lb=x.querySelector(".lb"),t=L(r[1],r[2]);

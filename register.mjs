@@ -212,7 +212,7 @@ export function makeRegister({ root, roster, send = () => {}, now = () => Date.n
     const findTask = () => { const q = norm(a.task || a.task_id); return liveTasks(p).find((t) => t.id === a.task_id || t.id === a.task) || liveTasks(p).find((t) => norm(t.title).includes(q) && q); };
     switch (action) {
       case "add_task": { const title = clip(a.title || a.task, 160); if (!title) return { error: "Say the task." };
-        const owner = a.owner ? ((roster.agents.find((x) => norm(x.name) === norm(a.owner) || x.code.toLowerCase() === String(a.owner).toLowerCase()) || {}).code || clip(a.owner, 40)) : "Tarek";
+        const owner = a.owner ? ((roster.agents.find((x) => norm(x.name) === norm(a.owner) || (x.aka || []).some((n) => norm(n) === norm(a.owner)) || x.code.toLowerCase() === String(a.owner).toLowerCase()) || {}).code || clip(a.owner, 40)) : "Tarek";
         const due = a.due ? parseDate(a.due, new Date(now())) : null; if (a.due && !due) return { error: `I could not read the date "${a.due}".` };
         const t = { id: `T-${now().toString(36)}`, title, owner, status: TASK_STATES.includes(a.status) ? a.status : "Received", chain: null, due, created: iso(), updated: iso(), manual: true };
         p.tasks.push(t); act(p, `Task added: ${title}${owner ? ` (${agentName(owner)})` : ""}${due ? `, due ${due}` : ""}`);

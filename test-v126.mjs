@@ -24,9 +24,9 @@ check("Projects 26 is found inside Google Drive for desktop", out && out.abs && 
 check("an existing project folder is reused (SEVEN, Benban, Al Ahram)", projectDirFor(P26, "SEVEN").endsWith("01 — SEVEN — Saudi Entertainment Ventures") &&
   projectDirFor(P26, "Benban").endsWith("BNBN — Benban Projects") && projectDirFor(P26, "Al-Ahram for Investment").endsWith("02 — Al Ahram"));
 check("a new project gets its own folder, and NOJARA alone never matches the SEVEN master folder", projectDirFor(P26, "Madinat Masr (MNHD)").endsWith("Madinat Masr (MNHD)") && projectDirFor(P26, "NOJARA relaunch film").endsWith("NOJARA relaunch film"));
-const f1 = path.join(T, "01-Bilal.pdf"); writeFileSync(f1, "%PDF-1.4 test");
+const f1 = path.join(T, "01-Bolbol.pdf"); writeFileSync(f1, "%PDF-1.4 test");
 const pub = publishFiles(P26, { project: "Madinat Masr (MNHD)", task: "Research MNHD for a launch film https://mnhd.com", chainId: "CH-123456", when: new Date("2026-11-17T10:00:00Z") }, [f1]);
-check("a PDF is filed as Projects 26 / project / date — brief", pub.ok && existsSync(path.join(P26, "Madinat Masr (MNHD)", "2026-11-17 — Research MNHD for a launch film 3456", "01-Bilal.pdf")));
+check("a PDF is filed as Projects 26 / project / date — brief", pub.ok && existsSync(path.join(P26, "Madinat Masr (MNHD)", "2026-11-17 — Research MNHD for a launch film 3456", "01-Bolbol.pdf")));
 check("without Projects 26 on the Mac, nothing is invented", publishFiles(null, { task: "x" }, [f1]).ok === false);
 check("agents still cannot write in Projects 26 (only the brain files there)", !checkTool("Write", { file_path: path.join(P26, "x.md") }, path.join(T, "ws"), [HQ]).ok);
 
@@ -39,7 +39,7 @@ await live.refresh();
 check("the live doc is read through the bridge and saved as a copy", fetched === 1 && /obsidian dock/.test(readFileSync(path.join(KD, "HAMZA_CAN_BUILD.md"), "utf8")));
 const pb = live.promptFor("BN");
 check("Banna gets it as a main knowledge file, with the locked palette winning conflicts", /MAIN KNOWLEDGE FILE: HAMZA_CAN_BUILD/.test(pb) && /obsidian dock/.test(pb) && /locked Hamza stage system wins/.test(pb) && /ADD TO HAMZA_CAN_BUILD:/.test(pb));
-check("Wasla, Rasma and Haraka get it too; Bilal does not", ["WS", "RS", "HR"].every((c) => /HAMZA_CAN_BUILD/.test(live.promptFor(c))) && live.promptFor("BL") === "");
+check("Wasla, Rasma and Haraka get it too; Bolbol does not", ["WS", "RS", "HR"].every((c) => /HAMZA_CAN_BUILD/.test(live.promptFor(c))) && live.promptFor("BL") === "");
 await live.refresh("BN", 120000);
 check("a copy younger than two minutes is not read again", fetched === 1);
 const broken = makeLiveDocs({ file: LIBF, dir: KD, fetchDoc: async () => { throw new Error("Google Calendar is not linked (npm run gcal-setup)"); } });
@@ -54,10 +54,13 @@ check("the Google bridge can read Google Docs (all tabs) and append to them", /a
 
 // ---------- NJR_SYS_26 Vertical ----------
 const deckHtml = renderDeckHTML(normalizeDeck({ title: "MNHD launch film", slides: [{ type: "donut", headline: "Share", value: 40, label: "families" }, { type: "flow", headline: "How", steps: ["a", "b", "c"] }] }, "x"), { ref: "Nº 1", date: "2026-11-17", img: {} });
-const stepHtml = renderStepHTML({ agent: "Bilal", code: "BL", output: "Three angles.\n## Found\n| a | b |\n|---|---|\n| 1 | 2 |", task: "t", chainId: "CH-1", project: "MNHD", date: "2026-11-17" });
+const stepHtml = renderStepHTML({ agent: "Bolbol", code: "BL", output: "Three angles.\n## Found\n| a | b |\n|---|---|\n| 1 | 2 |", task: "t", chainId: "CH-1", project: "MNHD", date: "2026-11-17" });
 const LOCK = ["#1D1D1B", "#F2F2F1", "#FFFFFF", "#D12128", "#01344F", "#33322F", "#676767", "#7D7B76", "#CFCDC7", "#FAE3AC"];
 const hexes = (h) => [...new Set((h.match(/#[0-9a-fA-F]{6}\b/g) || []).map((x) => x.toUpperCase()))];
-check("deck and agent PDFs use only the locked NJR_SYS_26 colours", [...hexes(deckHtml), ...hexes(stepHtml)].every((c) => LOCK.includes(c)));
+// 27 Nov 2026 (39): agent documents keep the NJR_SYS_26 master layout but carry the agent's own colour (assets/agents/personas.json); nothing else
+const { personaOf, agentFields } = await import("./deck.mjs"); const BLc = personaOf("BL")?.color, OWN = BLc ? [BLc, agentFields(BLc).mark].map((x) => x.toUpperCase()) : [];
+check("deck uses only the locked NJR_SYS_26 colours", hexes(deckHtml).every((c) => LOCK.includes(c)));
+check("agent PDFs use the locked colours plus only that agent's own colour", OWN.length === 2 && hexes(stepHtml).every((c) => LOCK.includes(c) || OWN.includes(c)) && hexes(stepHtml).includes(OWN[0]));
 check("Jaapokki Subtract is embedded; Archivo and IBM Plex are gone", /@font-face\{font-family:"Jaapokki Subtract";src:url\(data:font\/otf;base64,/.test(deckHtml) && /Jaapokki Subtract/.test(stepHtml) && !/Archivo|IBM Plex|fonts\.googleapis/.test(deckHtml + stepHtml));
 check("no pie or donut chart, square flow nodes (corner radius 0)", !/<circle/.test(deckHtml) && /class="share"/.test(deckHtml) && /<rect x="50"/.test(deckHtml));
 check("9:16 pages at 1080x1920 with the locked margins", /@page\{size:1080px 1920px/.test(stepHtml) && /padding:96px 72px 120px/.test(stepHtml));
@@ -78,11 +81,11 @@ try {
     ws.on("error", () => {}); ws.on("open", () => ws.send(JSON.stringify({ type: "chain", agents: ["FK", "KT"], task: "Concept for the Benban launch", project: "Benban" })));
     setTimeout(() => { try { ws.terminate(); } catch {} res(); }, 90000); });
   const steps = events.filter((e) => e.type === "step_pdf");
-  check("each agent in the chain gets its own PDF", steps.length === 2 && steps.map((e) => e.agent).join(",") === "Fakir,Katib");
+  check("each agent in the chain gets its own PDF", steps.length === 2 && steps.map((e) => e.agent).join(",") === "Fikra,Maktob");
   const dir = readdirSync(path.join(P26, "BNBN — Benban Projects")).find((d) => /Concept for the Benban launch/.test(d));
   const files = dir ? readdirSync(path.join(P26, "BNBN — Benban Projects", dir)) : [];
   const ext = findChrome() ? ".pdf" : ".html";
-  check(`they are filed in Projects 26 / BNBN — Benban Projects / date — brief (${ext})`, files.includes("01-Fakir" + ext) && files.includes("02-Katib" + ext));
+  check(`they are filed in Projects 26 / BNBN — Benban Projects / date — brief (${ext})`, files.includes("01-Fikra" + ext) && files.includes("02-Maktob" + ext));
   check("the client deck is filed there too", files.some((f) => /^HAMZA-.*\.(pdf|html)$/.test(f)));
   check("nothing was written into the library by an agent (only the brain filed)", !events.some((e) => e.type === "file_denied"));
 } finally { brain.kill(); }

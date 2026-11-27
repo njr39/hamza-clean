@@ -10,7 +10,7 @@ let pass = 0, fail = 0; const check = (n, ok) => { console.log((ok ? "PASS  " : 
 const T = mkdtempSync(path.join(os.tmpdir(), "hamza-lib-"));
 const DRIVE = path.join(T, "GoogleDrive-me@nojara.com"), HQ = path.join(DRIVE, "My Drive", "NOJARA_HQ_26"), UN = path.join(HQ, "Hamza_Os_Brain", "Systems Factory", "03 UNMADE", "Knowledge Source Archive — 2026-11-11", "UNMADE_DATA_1611");
 mkdirSync(UN, { recursive: true }); mkdirSync(path.join(HQ, "Agents"), { recursive: true });
-writeFileSync(path.join(HQ, "Agents", "BL_instructions.md"), "# Bilal\nAlways cite the UNMADE data folder.\n");
+writeFileSync(path.join(HQ, "Agents", "BL_instructions.md"), "# Bolbol\nAlways cite the UNMADE data folder.\n");
 writeFileSync(path.join(UN, "MNHD_price_list.csv"), "unit,price\nA,1\n");
 writeFileSync(path.join(UN, "logo.png"), Buffer.from([137, 80, 78, 71]));
 const LIBF = path.join(T, "lib.json");

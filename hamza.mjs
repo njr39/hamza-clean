@@ -67,7 +67,7 @@ export function makeHamza(ctx) {
   const log = (rec) => { try { writeFileSync(`receipts/HAMZA-${Date.now()}-${randomBytes(2).toString("hex")}.json`, JSON.stringify({ at: new Date().toISOString(), ...rec }, null, 2)); } catch {} };
   const agentBy = (q) => { const s = String(q || "").trim().toLowerCase(); if (!s) return null;
     const al = resolveAgentKey(s);   // @Mizan / @Solver resolve to MZ; everything else is looked up exactly as before
-    return ctx.roster.agents.find((a) => a.code.toLowerCase() === s || a.name.toLowerCase() === s || (al && a.code === al) || a.name.toLowerCase().startsWith(s)) || null; };
+    return ctx.roster.agents.find((a) => a.code.toLowerCase() === s || a.name.toLowerCase() === s || (a.aka || []).some((n) => n.toLowerCase() === s) || (al && a.code === al) || a.name.toLowerCase().startsWith(s)) || null; };
   const subBy = (q) => { const s = slug(q); return loadWorld().subagents.find((x) => x.code.toLowerCase() === String(q || "").toLowerCase() || slug(x.name) === s) || null; };
 
   // Hamza listens to the same events as the stage
@@ -297,7 +297,7 @@ export function makeHamza(ctx) {
       if (!ctx.scout) return { error: "The reference scout is not available on this brain." };
       const q = String(brief || "").trim(); if (!q) return { error: "Say what the references are for, in one or two sentences." };
       ctx.scout.scout({ query: q, sources: { open: open_web !== false, award: award_archives !== false } });
-      return { started: "BL", say: "Bilal is scouting now. The references slide in on the stage; Tarek swipes right to keep, left to drop, up to open the source, then locks the board for the PRD." };
+      return { started: "BL", say: "Bolbol is scouting now. The references slide in on the stage; Tarek swipes right to keep, left to drop, up to open the source, then locks the board for the PRD." };
     },
     // v1.22 drive the widgets on every open stage: portfolio, tarek (personal media), live, hamza, work, references, card, all
     stage_widget: ({ widget, op, item }) => {

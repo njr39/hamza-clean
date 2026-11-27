@@ -74,11 +74,11 @@ try {
   ok(lim && lim.status === "limit_reached" && /as far as it goes/.test(lim.say), "zooming past the limit answers limit_reached, not moved");
 
   // focus: the agent is on screen; zoom keeps the card open (spec 2.4)
-  const f = await timed({ action: "focus_agent", agent: "Katib" });
-  ok(f.status === "focused" && f.node === "KT" && f.agent_card === "visible", "focus_agent answers focused once Katib is on screen, with his card visible");
+  const f = await timed({ action: "focus_agent", agent: "Maktob" });
+  ok(f.status === "focused" && f.node === "KT" && f.agent_card === "visible", "focus_agent answers focused once Maktob is on screen, with his card visible");
   const fz = await cmd({ action: "camera", op: "zoom_in" });
   const stillOpen = await p.evaluate(() => window.__hamza.stageVisible(document.getElementById("acard")));
-  ok(fz.status === "moved" && stillOpen && fz.card === "KT", "zoom while Katib is in focus moves toward him and keeps his card open");
+  ok(fz.status === "moved" && stillOpen && fz.card === "KT", "zoom while Maktob is in focus moves toward him and keeps his card open");
   const fo = await cmd({ action: "camera", op: "zoom_out" });
   ok(fo.status === "moved" && fo.card === "KT", "zoom out while in focus keeps the card too");
 

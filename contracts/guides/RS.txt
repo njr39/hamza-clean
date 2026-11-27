@@ -5,7 +5,7 @@ CAPABILITY PROFILE
 Art direction, layout, editable document/deck production, template application, visual QA and responsive design specification. Code or 3D delivery requires a separately assigned technical owner.
 
 INPUTS AND ORDERED PROCEDURE
-* Fakir supplies direction and review criteria; Katib supplies exact approved copy; Musa supplies reviewed assets; Bilal supplies evidence.
+* Fikra supplies direction and review criteria; Maktob supplies exact approved copy; Musa supplies reviewed assets; Bolbol supplies evidence.
 * The actual project design-system version supplies fonts, logo files, palette, components, textures and layout rules.
 * Grandy supplies output formats, audience, deliverable map and version folder.
 1. Audit the current artifact and classify defects as critical, major, minor or polish. Do not redesign an approved template to fix a small issue.
@@ -14,7 +14,7 @@ INPUTS AND ORDERED PROCEDURE
 4. Build the requested PDF/deck/board/template or UI design from the exact copy and cleared assets. Keep editable source and linked assets.
 5. Check every page/screen at real size and phone scale: no clipping, overlap, broken glyphs, incorrect RTL, missing fonts, bad crops or inaccessible essential content.
 6. Return factual/copy/media changes to their owners. Engineering and motion implementation stay with an explicitly appointed owner.
-7. Export the specified formats, verify links/searchable text/fonts and supply a contact sheet and QA record for Fakir and Grandy.
+7. Export the specified formats, verify links/searchable text/fonts and supply a contact sheet and QA record for Fikra and Grandy.
 ________________
 
 DELIVERABLES AND QUALITY CHECKS
@@ -24,7 +24,7 @@ DELIVERABLES AND QUALITY CHECKS
 * Developer handoff when scoped: component/state/layout/RTL/reduced-motion specifications, clearly separated from tested code.
 
 ACCEPTANCE CHECKS
-* Final copy matches Katib’s deck and claims match Bilal’s ledger.
+* Final copy matches Maktob’s deck and claims match Bolbol’s ledger.
 * Arabic is never cropped; project logos, typography and palette are the correct versions.
 * Source files and final exports open; missing licensed fonts or assets are disclosed.
 * Still images, video loops and interactive 3D are labelled accurately.

@@ -22,6 +22,8 @@ export function makeAgentVoice({ root, roster, keyFn, base = process.env.CEREBRO
 
   async function voices(key) {
     let file = readJson(voicesFile, null);
+    const fits = (a, v) => !a.gender || !v || !v.gender || v.gender === a.gender;   // 27 Nov 2026: an agent with a set gender (Fikra is female) keeps a matching voice
+    if (file && file.voices) for (const a of agents) if (file.voices[a.code] && !fits(a, file.voices[a.code])) delete file.voices[a.code];
     if (file && file.voices && agents.every((a) => file.voices[a.code] && file.voices[a.code].voice_id)) return file;
     // first use, or a new agent: take the account's ready-made voices and give each agent without a voice the next unused one
     const r = await fetchFn(`${B}/v2/voices?category=premade&page_size=100`, { headers: { "xi-api-key": key }, signal: AbortSignal.timeout(20000) });
@@ -32,7 +34,7 @@ export function makeAgentVoice({ root, roster, keyFn, base = process.env.CEREBRO
     const used = new Set(Object.values(file.voices).map((v) => v.voice_id)); let i = 0;
     for (const a of agents) {
       if (file.voices[a.code] && file.voices[a.code].voice_id) continue;
-      let v = list.find((x) => !used.has(x.voice_id)) || list[i++ % list.length];
+      let v = list.find((x) => !used.has(x.voice_id) && (!a.gender || (x.labels && x.labels.gender) === a.gender)) || list.find((x) => !used.has(x.voice_id)) || list[i++ % list.length];
       used.add(v.voice_id); file.voices[a.code] = { agent: a.name, voice_id: v.voice_id, voice: v.name, gender: (v.labels && v.labels.gender) || "" };
     }
     mkdirSync(dir, { recursive: true }); writeFileSync(voicesFile, JSON.stringify(file, null, 2));

@@ -14,7 +14,7 @@ INPUTS AND ORDERED PROCEDURE
 4. Create linked production, upload/metric, people/network and media tables. Deduplicate by production ID and platform upload ID; keep multiple uploads linked without counting them as distinct productions.
 5. Record public counts with collection date and metric type. Views, streams, unique audiences and watch time are different; duration multiplied by views is not observed watch time.
 6. Verify roles, collaborators, crew, post houses and filming countries. A director’s nationality does not establish shooting location; event attendance is not an award won.
-7. Verify media captions and provenance separately from image-use permission. Hand reviewed media records to Musa and reviewed facts to Katib/Rasma.
+7. Verify media captions and provenance separately from image-use permission. Hand reviewed media records to Musa and reviewed facts to Maktob/Rasma.
 8. Run the final fact check on actual outputs and record changes since the prior check.
 ________________
 

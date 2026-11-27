@@ -1,4 +1,4 @@
-  /* ================= v1.21 REFERENCES: Bilal scouts live, Tarek swipes, the board locks into the PRD, Banna builds ================= */
+  /* ================= v1.21 REFERENCES: Bolbol scouts live, Tarek swipes, the board locks into the PRD, Banna builds ================= */
   var REFS={q:"",deck:[],kept:[],board:null,busy:false};
   function refsOpen(on){var b=document.body;if(on===undefined)on=!b.classList.contains("refson");b.classList.toggle("refson",on);if(!on)b.classList.remove("refsfull");
     $("refs").setAttribute("aria-hidden",on?"false":"true");if(on){closeCard();$("dock").classList.add("off");setTimeout(function(){if(!REFS.deck.length)try{$("refin").focus({preventScroll:true});}catch(e){}},350);}}
@@ -7,7 +7,7 @@
   $("refsfull").onclick=function(){var f=document.body.classList.toggle("refsfull");$("refsfull").textContent=f?L("Side panel","جنب"):L("Expand","كبّر");};
   $("refq").onsubmit=function(ev){ev.preventDefault();var q=$("refin").value.trim();if(!q)return;refsScout(q);};
   function refsScout(q,src){REFS.q=q;REFS.deck=[];REFS.busy=true;refsDraw();refsOpen(true);$("refin").value=q;
-    $("refst").textContent=L("Bilal is scouting: ","بلال بيدوّر: ")+q;
+    $("refst").textContent=L("Bolbol is scouting: ","بلال بيدوّر: ")+q;
     send({type:"refs_scout",query:q,sources:src||{open:$("refopen").checked,award:$("refaward").checked}});}
   function refImg(it){return it.img?(/^data:/.test(it.img)?it.img:withT(BASE+it.img)):"";}
   function refsDraw(){
@@ -47,11 +47,11 @@
     else if(e.key==="Escape"){refsOpen(false);}},true);
   addEventListener("keydown",function(e){var t=document.activeElement&&document.activeElement.tagName;if(/INPUT|TEXTAREA|SELECT/.test(t))return;if((e.key==="f"||e.key==="F")&&!e.metaKey&&!e.ctrlKey){refsOpen();}});
   function onRefs(e){
-    if(e.type==="refs_start"){REFS.q=e.query;REFS.busy=true;$("refin").value=e.query;$("refst").textContent=L("Bilal is scouting: ","بلال بيدوّر: ")+e.query;try{packet("BL",false);setState("BL","working","Scouting references: "+e.query);}catch(_){} }
+    if(e.type==="refs_start"){REFS.q=e.query;REFS.busy=true;$("refin").value=e.query;$("refst").textContent=L("Bolbol is scouting: ","بلال بيدوّر: ")+e.query;try{packet("BL",false);setState("BL","working","Scouting references: "+e.query);}catch(_){} }
     if(e.type==="refs_item"&&e.item){REFS.deck.push(e.item);if(REFS.deck.length<=3)refsDraw();else $("refctl").style.visibility="visible";
-      $("refst").textContent=L("Bilal found ","بلال لقى ")+(REFS.deck.length+REFS.kept.length)+L(" · swipe to choose"," · اسحب واختار");}
+      $("refst").textContent=L("Bolbol found ","بلال لقى ")+(REFS.deck.length+REFS.kept.length)+L(" · swipe to choose"," · اسحب واختار");}
     if(e.type==="refs_done"){REFS.busy=false;try{setState("BL","done","Scouted "+e.count+" references for: "+REFS.q);packet("BL",true);}catch(_){}refsDraw();
-      if(!e.count)$("refst").textContent=L("Bilal found nothing he could stand behind. Try a sharper description.","بلال ملقاش حاجة مقنعة. جرّب وصف أوضح.");}
+      if(!e.count)$("refst").textContent=L("Bolbol found nothing he could stand behind. Try a sharper description.","بلال ملقاش حاجة مقنعة. جرّب وصف أوضح.");}
     if(e.type==="refs_failed"){REFS.busy=false;$("refst").textContent=L("Scout stopped: ","البحث وقف: ")+e.message;try{setState("BL","blocked","Scout stopped: "+e.message);}catch(_){}refsDraw();}
     if(e.type==="refs_locked"){REFS.board=e.board;$("refst").textContent=L("Board locked: ","البورد اتقفل: ")+e.count+L(" references saved for the PRD."," مرجع اتحفظ للـ PRD.");refsDraw();toast(L("Reference board locked","البورد اتقفل"));}
     if(e.type==="refs_build_started"){toast(L("Banna is building from the board and the PRD","بنّا بيبني من البورد والـ PRD"));}
@@ -82,7 +82,7 @@
     else if(e.type==="done")line=name+" finished. First lines of the result: "+String(e.output||"").replace(/\s+/g," ").slice(0,300);
     else if(e.type==="blocked")line=name+" is blocked: "+String(e.message||"").slice(0,200);
     else if(e.type==="chain_stopped")line="The work stopped"+(e.message?": "+String(e.message).slice(0,240):" at step "+e.atStep+".");
-    else if(e.type==="refs_done")line="Bilal found "+e.count+" references; they are on the stage for Tarek to swipe.";
+    else if(e.type==="refs_done")line="Bolbol found "+e.count+" references; they are on the stage for Tarek to swipe.";
     else if(e.type==="refs_locked")line="Tarek locked a reference board with "+e.count+" references.";
     if(!line)return;HZF.q.push(line);clearTimeout(HZF.t);HZF.t=setTimeout(function(){var msg=HZF.q.splice(0).join("\n");if(!msg||!HZ.conv)return;
       HZ.conv.sendContextualUpdate("LIVE TEAM UPDATE (from the Hamza stage, real events):\n"+msg+"\nTell Tarek the important parts briefly at the next natural pause: who did what and what they found. Do not invent details beyond these lines; use task_result for the full answer.");},1500);}catch(_){}}

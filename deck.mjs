@@ -284,7 +284,7 @@ export function parseDeckJson(text) {
 }
 
 // research text to simple HTML pages (headings, lists, tables kept as monospace blocks, links clickable)
-const RESEARCHERS = new Set(["Bilal", "DAWWAR", "Account Manager", "Billion", "Hesab", "Mansy", "Samna", "Karsa"]);
+const RESEARCHERS = new Set(["Bolbol", "DAWWAR", "Sardy", "Billion", "Hesab", "Mansy", "Samna", "Karsa"]);
 function mdToHtml(md) {
   const link = (t) => esc(t).replace(/https?:\/\/[^\s<>&"]+/g, (u) => `<a href="${u}">${u}</a>`).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
   const cells = (l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
@@ -379,18 +379,42 @@ export function stepPages(output, budget = 35) {
   if (cur.length) pages.push(cur.join(""));
   return pages.length ? pages : ["<p>(The agent returned no text.)</p>"];
 }
+// 27 Nov 2026 (39): the NASA_ON_AIR layout stays the master system, but every agent's document carries that agent's colour
+// and face, dominant and clear, so 39 can tell whose document it is at a glance. Colours and faces: assets/agents/personas.json.
+let PERSONAS = null;
+export function personaOf(code) {
+  if (!PERSONAS) { try { PERSONAS = JSON.parse(readFileSync(path.resolve("assets/agents/personas.json"), "utf8")).agents || []; } catch { PERSONAS = []; } }
+  const p = PERSONAS.find((x) => x.code === code); if (!p) return null;
+  let face = null; try { face = "data:image/png;base64," + readFileSync(path.resolve("assets/agents/face", code + ".png")).toString("base64"); } catch {}
+  return { ...p, faceData: face };
+}
+const lum = (hex) => { const n = parseInt(String(hex).slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
+  return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+const mix = (hex, to, t) => { const a = parseInt(hex.slice(1), 16), b = parseInt(to.slice(1), 16), ch = (x, s) => (x >> s) & 255;
+  return "#" + [16, 8, 0].map((s) => Math.round(ch(a, s) * (1 - t) + ch(b, s) * t).toString(16).padStart(2, "0")).join(""); };
+export function agentFields(color) {
+  const light = lum(color) > .32, ink = light ? NJR.black : NJR.white;
+  return {
+    cover: { bg: color, fg: ink, dim: light ? "rgba(29,29,27,.72)" : "rgba(255,255,255,.78)", accent: ink, logo: light ? "dark" : "light" },
+    mark: lum(color) > .25 ? mix(color, NJR.black, .45) : color,   // the agent colour, deep enough to read on paper
+  };
+}
 export function renderStepHTML({ agent, code, output, task, chainId, project, date }) {
   const lines = String(output || "").split("\n").map((l) => l.replace(/^[#>*\-\s]+/, "").trim()).filter(Boolean);
   const first = (lines[0] || `${agent} delivery`).replace(/\*\*/g, ""), cut = words(first, 12);
   const head = first.split(/\s+/).length <= 12 ? first.replace(/[.:;]+$/, "") : (cut.includes(",") ? cut.slice(0, cut.lastIndexOf(",")) : cut);
   const blocks = mdToHtml(output);
-  const ref = "Nº " + String(chainId || "").replace(/^CH-/, "").slice(-6), cover = FIELDS.navy, doc = FIELDS.paper;
-  const foot = (f) => `<footer style="color:${f.dim}"><div class="fb">${esc(agent.toUpperCase())} · ${esc(code)}</div><div class="meta">${esc(ref)} · ${esc(date)} · <span class="pn"></span></div></footer>`;
+  const P = personaOf(code), AF = P && P.color ? agentFields(P.color) : null;
+  const ref = "Nº " + String(chainId || "").replace(/^CH-/, "").slice(-6), cover = AF ? { ...FIELDS.navy, ...AF.cover } : FIELDS.navy, doc = AF ? { ...FIELDS.paper, accent: AF.mark } : FIELDS.paper;
+  const chip = AF ? `<span class="chip" style="background:${P.color};color:${AF.cover.fg}">${esc(agent.toUpperCase())}</span>` : esc(agent.toUpperCase());
+  const foot = (f) => `<footer style="color:${f.dim}"><div class="fb">${f === cover ? esc(agent.toUpperCase()) : chip} · ${esc(code)}</div><div class="meta">${esc(ref)} · ${esc(date)} · <span class="pn"></span></div></footer>`;
+  const faceBig = P && P.faceData ? `<div class="who"><img class="face" src="${P.faceData}" alt=""><div><div class="wn">${esc(agent)}</div><div class="wr">${esc(P.role || "")}</div></div></div>` : "";
   const coverPage = `<section class="page cover" style="background:${cover.bg};color:${cover.fg}"><header>${logo(cover, 40)}<div class="cer">HAMZA</div></header>
-    <div class="cv"><div class="kick" style="color:${cover.dim}">${esc((project ? project + " · " : "") + agent).toUpperCase()}</div>
+    <div class="cv">${faceBig}<div class="kick" style="color:${cover.dim}">${esc((project ? project + " · " : "") + agent).toUpperCase()}</div>
     <h1 style="font-size:${Math.min(heroSize(head), 150)}px">${esc(head)}</h1><div class="rule" style="background:${cover.accent}"></div>
     <p class="body" style="color:${cover.dim}">${esc(words(task, 40))}</p></div>${foot(cover)}</section>`;
-  const tpl = `<section class="page t-step" style="background:${doc.bg};color:${doc.fg}"><div class="kick" style="color:${doc.accent}">${esc(agent.toUpperCase())}<span class="pk"></span></div><div class="apx"></div>${foot(doc)}</section>`;
+  const band = AF ? `<div class="band" style="background:${P.color}"></div>` : "", mini = P && P.faceData ? `<img class="mface" src="${P.faceData}" alt="">` : "";
+  const tpl = `<section class="page t-step" style="background:${doc.bg};color:${doc.fg}">${band}<div class="kick" style="color:${doc.accent}">${mini}${esc(agent.toUpperCase())}<span class="pk"></span></div><div class="apx"></div>${foot(doc)}</section>`;
   // the browser measures and paginates before printing: overflow makes the next page, nothing shrinks, nothing is cut,
   // a heading never ends a page alone, and a paragraph taller than a page is split at sentence ends
   const script = `<script>(function(){var B=${JSON.stringify(blocks).replace(/</g, "\\u003c")},T=${JSON.stringify(tpl).replace(/</g, "\\u003c")};
@@ -421,6 +445,10 @@ header{display:flex;align-items:center;justify-content:space-between;min-height:
 .apx td{border-bottom:1px solid rgba(29,29,27,.25);padding:10px 12px 10px 0;vertical-align:top}
 .apx a{color:inherit;word-break:break-all}:lang(ar),[dir=rtl]{font-family:${NJR_TYPE.arabic}}
 footer{margin-top:24px;display:flex;align-items:center;justify-content:space-between;font-size:18px;letter-spacing:.18em;text-transform:uppercase}
+.band{position:absolute;left:0;top:0;bottom:0;width:56px}.band+.kick{margin-left:-8px}.t-step{padding-left:112px!important}.t-step .kick{display:flex;align-items:center;gap:20px}.mface{width:96px;height:96px;border-radius:50%;background:rgba(29,29,27,.06)}
+.chip{display:inline-block;padding:6px 14px;border-radius:999px;letter-spacing:.18em}.who{display:flex;align-items:center;gap:36px;margin-bottom:64px}
+.face{width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.14);box-shadow:0 0 0 8px rgba(255,255,255,.22)}.wn{font-family:${NJR_TYPE.display};font-size:84px;line-height:.9;text-transform:uppercase}.wr{font-size:28px;letter-spacing:.14em;text-transform:uppercase;margin-top:14px;opacity:.8}
+.apx th{border-bottom-color:currentColor}
 @media screen{body{display:flex;flex-direction:column;align-items:center;gap:24px;padding:24px 0}}${THUMB_CSS}
 </style>${THUMB_JS}</head><body>${coverPage}${script}</body></html>`;
 }

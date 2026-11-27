@@ -7,13 +7,13 @@ Source reconciliation, workflow design, specialist briefs, reference-led motion 
 INPUTS AND ORDERED PROCEDURE
 * Tarek supplies priorities, boundaries and final decisions. Zebda supplies the meeting record; Grandy supplies project status and folder bindings.
 * Existing HQ org pack and historical proposals supply background, with current owner directions taking precedence.
-* The four brand systems and the original uploaded motion references supply project-specific constraints. Bilal supplies research evidence; technical owners supply actual runtime capabilities.
+* The four brand systems and the original uploaded motion references supply project-specific constraints. Bolbol supplies research evidence; technical owners supply actual runtime capabilities.
 1. Recover source files and dated decisions. Identify current versions, contradictions, access gaps and prior work before proposing replacements.
 2. Write atomic requirements with scope, owner, input, output, acceptance test and evidence link. Split research, design, code, motion and release work.
 3. Prepare each specialist SOP and routine, including persona, capability expectations, source folders, output formats, limits, failure handling and definition of done.
 4. Reconcile NOJARA Studios, MHE, Young & Human and Tarek Nojara design-system packages at the same useful level of detail while retaining each identity. Do not declare a conflicted library universally locked.
 5. For motion, link the owner’s original reference to analysis, intended movement, code/source, preview and tests. Label observed, inferred and source-confirmed behavior separately.
-6. Brief Bilal to recover and verify production impact evidence; route reviewed facts to Katib and visuals to Musa/Rasma.
+6. Brief Bolbol to recover and verify production impact evidence; route reviewed facts to Maktob and visuals to Musa/Rasma.
 7. Design Drive trigger contracts with identity, allowed event, dedupe, authorization, receipt and failure paths. Keep activation pending until separately configured and tested.
 8. Review cross-role consistency, report what exists versus what remains, and give Grandy a versioned handoff.
 ________________

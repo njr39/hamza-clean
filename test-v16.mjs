@@ -20,7 +20,7 @@ const raw = { title: "Pitch", subtitle: "s", client: { name: "Shark Tank Egypt",
 const d = normalizeDeck(raw, "x");
 check("deck keeps only valid visual slides and drops bad values", d.slides.map((s) => s.type).join() === "stats,bars,flow,close" && d.slides[1].items.length === 2);
 check("deck always ends on a next-move page", d.slides[d.slides.length - 1].type === "close");
-const fb = fallbackDeck("Plan the home screen, send it to my email", [{ sender: "Fakir", output: "A calm home. More." }, { sender: "Katib", output: "Copy done." }]);
+const fb = fallbackDeck("Plan the home screen, send it to my email", [{ sender: "Fikra", output: "A calm home. More." }, { sender: "Maktob", output: "Copy done." }]);
 check("offline deck never invents numbers (no stats, bars or donut)", !fb.slides.some((s) => ["stats", "bars", "donut"].includes(s.type)));
 check("offline deck title drops the email instruction", !/send|email/i.test(fb.title));
 const html = renderDeckHTML(d, { ref: "Nº 123456", date: "2026-11-14" });

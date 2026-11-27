@@ -17,7 +17,7 @@ const J = (o, status = 200) => ({ ok: status < 400, status, json: async () => o,
   const convs = {
     conv_wa: { metadata: { conversation_initiation_source: "whatsapp", whatsapp: { whatsapp_user_id: "201000000001" } }, conversation_initiation_client_data: { dynamic_variables: { system__channel: "whatsapp", system__caller_id: "201000000001" } } },
     conv_web: { metadata: { conversation_initiation_source: "js_sdk" }, conversation_initiation_client_data: { dynamic_variables: {} } },
-    conv_old: { metadata: { conversation_initiation_source: "js_sdk" }, analysis: { data_collection_results: { next_step: { value: "Send Bilal the real MNHD website" }, open_items: { value: "Logo, price list" } } } },
+    conv_old: { metadata: { conversation_initiation_source: "js_sdk" }, analysis: { data_collection_results: { next_step: { value: "Send Bolbol the real MNHD website" }, open_items: { value: "Logo, price list" } } } },
   };
   const list = { conversations: [
     { conversation_id: "conv_now", status: "in-progress", user_message_count: 2 },
@@ -40,8 +40,8 @@ const J = (o, status = 200) => ({ ok: status < 400, status, json: async () => o,
   check("a conversation ElevenLabs cannot confirm is refused (fail closed)", !r2.ok);
   const lc = await CH.recentCalls({ exclude: "conv_now" });
   check("last calls come back with ElevenLabs' summary, skipping the live call and empty ones", lc.length === 1 && lc[0].title === "Madinat Masr Ad Campaign" && /website/.test(lc[0].summary));
-  check("the next step and open items from the call analysis are kept", lc[0].next_step === "Send Bilal the real MNHD website" && lc[0].open_items === "Logo, price list");
-  check("where we stopped reads naturally", /Last call \(2 hours ago, "Madinat Masr Ad Campaign"\): Send Bilal/.test(CH.stopLine(lc[0])));
+  check("the next step and open items from the call analysis are kept", lc[0].next_step === "Send Bolbol the real MNHD website" && lc[0].open_items === "Logo, price list");
+  check("where we stopped reads naturally", /Last call \(2 hours ago, "Madinat Masr Ad Campaign"\): Send Bolbol/.test(CH.stopLine(lc[0])));
   const before = calls; await CH.recentCalls({ exclude: "conv_now" });
   check("call summaries are cached, not fetched every time", calls === before);
   check("call summaries are saved on disk for after a restart", existsSync(path.join(TMP, "deliv", "_ledger", "calls.json")));
@@ -50,7 +50,7 @@ const J = (o, status = 200) => ({ ok: status < 400, status, json: async () => o,
 // ---------- Google Calendar ----------
 { const root = path.join(TMP, "g"); mkdirSync(root, { recursive: true });
   let t = Date.parse("2026-11-16T10:00:00");
-  const R = makeRegister({ root, roster: { agents: [{ code: "BL", name: "Bilal" }] }, send: () => {}, now: () => t, seed: false });
+  const R = makeRegister({ root, roster: { agents: [{ code: "BL", name: "Bolbol" }] }, send: () => {}, now: () => t, seed: false });
   R.update({ action: "create", name: "UNMADE" });
   R.addDate({ title: "UNMADE shoot", date: "2026-12-02", time: "15:00", kind: "shoot", project: "UNMADE", remind_before_minutes: 60 });
   R.addDate({ title: "Send deck", date: "2026-11-18", kind: "deadline" });

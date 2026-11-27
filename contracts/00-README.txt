@@ -6,11 +6,11 @@ Karsa's contract holds the routing table for all nineteen.
 
 01 Karsa (orchestrator)        11 Zebda (notes)
 02 Grandy (audit)              12 Musa (media prep)
-03 Bilal (research, strategy)  13 Rasma (layout)
+03 Bolbol (research, strategy)  13 Rasma (layout)
 04 El Generator (prompts, PPM) 14 Samna (music)
-05 Fakir (concept)             15 DAWWAR (economic research)
-06 Katib (copy, Arabic)        16 Haraka (motion)
-07 Mansy (assets)              17 Account Manager (register, briefs)
+05 Fikra (concept)             15 DAWWAR (economic research)
+06 Maktob (copy, Arabic)        16 Haraka (motion)
+07 Mansy (assets)              17 Sardy (register, briefs)
 08 Driver (Drive, read-only)   18 Hesab (digital CFO)
 09 Banna (builder)             19 Billion (investment banker)
 10 Wasla (front end, stage)
@@ -21,7 +21,7 @@ HOW TO USE
    (Hamza v0.6 has to load these files. That change is still to be made.)
 
 OPEN DECISIONS (39)
-- DAWWAR: merge into Bilal or stay separate.
+- DAWWAR: merge into Bolbol or stay separate.
 - Where the client register lives.
 - Which sources Samna may use for streaming and chart data.
 - Where Hesab's live numbers come from.

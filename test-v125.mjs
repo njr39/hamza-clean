@@ -11,14 +11,14 @@ const TMP = mkdtempSync(path.join(os.tmpdir(), "hamza-v125-"));
 
 // ---------- register: open questions and holds after a restart ----------
 { const root = path.join(TMP, "r"); mkdirSync(path.join(root, "_register"), { recursive: true });
-  let R = makeRegister({ root, roster: { agents: [{ code: "BL", name: "Bilal" }, { code: "KT", name: "Katib" }] }, send: () => {}, seed: false });
+  let R = makeRegister({ root, roster: { agents: [{ code: "BL", name: "Bolbol" }, { code: "KT", name: "Maktob" }] }, send: () => {}, seed: false });
   R.update({ action: "create", name: "Madinat Masr (MNHD)" });
-  R.onEvent({ type: "chain_start", chainId: "CH-1", agents: ["BL", "KT"], names: ["Bilal", "Katib"], task: "MNHD campaign", project: "Madinat Masr (MNHD)" });
+  R.onEvent({ type: "chain_start", chainId: "CH-1", agents: ["BL", "KT"], names: ["Bolbol", "Maktob"], task: "MNHD campaign", project: "Madinat Masr (MNHD)" });
   check("set_need puts a project on Waiting on 39 with the reason", R.update({ action: "set_need", project: "MNHD", need: "Website, logo and price list" }).ok && R.summary("MNHD").status === "Waiting on 39" && /price list/.test(R.summary("MNHD").need));
   check("resolve_need clears it", R.update({ action: "resolve_need", project: "MNHD" }).ok && R.summary("MNHD").status !== "Waiting on 39");
   await new Promise((r) => setTimeout(r, 450));   // the register saves itself 300 ms after a change
   writeFileSync(path.join(root, "_register", "needs-pending.json"), JSON.stringify([{ project: "Madinat Masr", need: "Waiting on the client: the real website link, the logo, the price list" }]));
-  R = makeRegister({ root, roster: { agents: [{ code: "BL", name: "Bilal" }] }, send: () => {}, seed: false });
+  R = makeRegister({ root, roster: { agents: [{ code: "BL", name: "Bolbol" }] }, send: () => {}, seed: false });
   const s = R.summary("MNHD");
   check("needs-pending.json is applied once at startup", s.status === "Waiting on 39" && /website/.test(s.need) && !existsSync(path.join(root, "_register", "needs-pending.json")) && readdirSync(path.join(root, "_register")).some((f) => /needs-pending\.applied-/.test(f)));
   check("a hold restored after a restart shows as an approval waiting on its project", R.ensureHold("CH-1", { task: "MNHD campaign", lastReceipt: "R1" }) && R.summary("MNHD").waiting === 1);

@@ -185,10 +185,10 @@ CONNECTORS (shader tubes, pulsing by status)
 - Idle: slow blue breathing.  Working: fast amber pulses running out to the agent.
 - Done: steady blue.  Blocked: red blinking.  Each agent's ring pulses the same way.
 HOLOGRAMS (each agent projects the kind of work it makes)
-- Bilal, DAWWAR: bar charts.  Hesab, Billion: rising line charts.  Banna, Wasla: code on a screen.
-- Katib, Zebda, Account Manager: pages of text.  El Generator, Musa: film frames sliding past.
+- Bolbol, DAWWAR: bar charts.  Hesab, Billion: rising line charts.  Banna, Wasla: code on a screen.
+- Maktob, Zebda, Sardy: pages of text.  El Generator, Musa: film frames sliding past.
 - Rasma: a layout grid.  Haraka, Samna: waveforms.  Grandy: a checklist ticking.  Driver, Mansy: stacked files.
-- Fakir: an idea crystal.  They brighten and speed up while the agent works.
+- Fikra: an idea crystal.  They brighten and speed up while the agent works.
 - When you open an agent, its real latest output floats above it as holographic text.
 YOUR WORK
 - Portfolio: images and videos from one folder float as screens in a ring under the sphere. Click one to open it full size.
