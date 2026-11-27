@@ -70,8 +70,8 @@
   },
   "14": {
    "title": "Retire Cards",
-   "state": "not_started",
-   "note": ""
+   "state": "committed",
+   "note": "card arc removed from Elements, forced off while Reveal on; built"
   },
   "15": {
    "title": "Eight texture mechanics",
@@ -135,8 +135,8 @@
   },
   "27": {
    "title": "Remove Operate card/overlays",
-   "state": "not_started",
-   "note": ""
+   "state": "committed",
+   "note": "grey Operate card is part of the card arc: gone with 14; built"
   },
   "28": {
    "title": "Accent sync",
@@ -145,8 +145,8 @@
   },
   "29": {
    "title": "Captions redesign",
-   "state": "not_started",
-   "note": ""
+   "state": "committed",
+   "note": "captions: header + highlight box removed (live + recording); built, not viewed on camera"
   },
   "30": {
    "title": "Bunny refinement",
