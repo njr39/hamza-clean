@@ -7784,7 +7784,7 @@ var EL=[{id:"crystal",g:"Holograms",l:"Crystal hologram",kind:"crystal"},{id:"gl
  {id:"glass1",g:"Holograms",l:"Glass panel: UNMADE clip",kind:"glass",which:0},{id:"glass2",g:"Holograms",l:"Glass panel: EG hologram clip",kind:"glass",which:1},
  {id:"hud",g:"Pitch data",l:"HAMZA data panels"},{id:"towers",g:"Pitch data",l:"Screen towers"},
  {id:"core",g:"Stage",l:"HAMZA Core and agent sphere"}];
-var STG=window.__hzStage={chk:{},obj:{},at:{},next:0,pend:null,log:[],stats:{snaps:0,single:0,full:0,summons:0,duplicateSuppressed:0,dismissedWithin2s:0,unavailable:0}};
+var STG=window.__hzStage={timers:[],chk:{},obj:{},at:{},next:0,pend:null,log:[],stats:{snaps:0,single:0,full:0,summons:0,duplicateSuppressed:0,dismissedWithin2s:0,unavailable:0}};
 EL.forEach(function(d){STG.chk[d.id]=true;});
 try{var sj=JSON.parse(localStorage.getItem(STGK)||"null");if(sj)EL.forEach(function(d){if(d.id in sj)STG.chk[d.id]=!!sj[d.id];});}catch(_){}
 function stgSave(){try{localStorage.setItem(STGK,JSON.stringify(STG.chk));}catch(_){}}
@@ -7815,10 +7815,10 @@ function stgNext(opt){for(var k=0;k<EL.length;k++){var d=EL[(STG.next+k)%EL.leng
  tip(EL.some(function(d){return STG.chk[d.id];})?"Everything you ticked is already shown (or not available).":"Tick at least one object in Elements first.");return null;}
 function stgAll(){var todo=EL.filter(function(d){return STG.chk[d.id]&&!stgShown(d);}),i=0,skipped=[];
  todo.forEach(function(d){var why=stgAvail(d);if(why){skipped.push(d.l+": "+why);STG.stats.unavailable++;return;}
-  setTimeout(function(){if(stgActive()){stgShow(d,{slot:true});if(window.__hzHolo.relax)window.__hzHolo.relax();}},i*300);i++;});
- setTimeout(function(){if(window.__hzHolo.relax)window.__hzHolo.relax();},i*300+50);
+  STG.timers.push(setTimeout(function(){if(stgActive()){stgShow(d,{slot:true});if(window.__hzHolo.relax)window.__hzHolo.relax();}},i*300));i++;});
+ STG.timers.push(setTimeout(function(){if(window.__hzHolo.relax)window.__hzHolo.relax();},i*300+50));
  if(skipped.length)tip("Not shown: "+skipped.join("; "),5200);stgLog("full",{n:i,skipped:skipped.length});return i;}
-function stgDismissAll(){EL.forEach(function(d){stgHide(d,true);});}
+function stgDismissAll(){STG.timers.forEach(clearTimeout);STG.timers=[];STG.pend=null;EL.forEach(function(d){stgHide(d,true);});}   /* V3-26: queued reveals are cancelled first, so nothing reappears after Dismiss All */
 function stgSync(){core.STGC.clean=stgActive();document.body.classList.toggle("rev",stgActive());$("bEl").style.display=cin()?"":"none";
  if(!cin())$("elPanel").classList.remove("open");}
 /* two-hand coordination: the first snap waits up to 350 ms for a snap from the OTHER hand */

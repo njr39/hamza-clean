@@ -131,7 +131,7 @@
   "26": {
    "title": "Reveal/Dismiss All",
    "state": "tested_synthetic",
-   "note": "5cb78ae (main)"
+   "note": "Dismiss All now cancels queued reveal timers and the pending snap (bug: objects reappeared). tests/dismiss-queue.js PASS (synthetic). test:reveal is timing-flaky (wall-clock paced probe), needs a deterministic clock."
   },
   "27": {
    "title": "Remove Operate card/overlays",
