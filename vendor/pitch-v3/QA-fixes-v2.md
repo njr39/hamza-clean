@@ -52,3 +52,23 @@ The earlier report said "1 of 17 fully APPLIED" while listing five. The correct 
 1. A hand segmentation model (new asset, must be tested on real hands and faces).
 2. A landmark-fitted hand silhouette (capsules around the 21 landmarks) minus the face-skin class. No new asset, but it is geometric, not a pixel-accurate matte.
 3. Keep tattoos off in cinema (current state).
+
+## Milestones 1 and 3 status (27 Nov 2026)
+
+Legend: IMPLEMENTED, SYNTHETIC-TESTED (fake camera, injected landmarks), REAL-CAMERA TESTED (none yet), OWNER-APPROVED (none yet).
+
+| Item | Commit | Implemented | Synthetic-tested | Real-camera | Owner-approved |
+|---|---|---|---|---|---|
+| M1 gesture state machine and log | e46827f | yes | yes | no | no |
+| R1 crystal from the hand, 2.7 s | 57e775a | yes (not tied to a specific reference object) | render and spawn yes | no | no |
+| R2 pick, grab, turn, scale, throw of 3D objects | 57e775a | yes | grab, throw, lost-hand, two-hand scale/twist/rollback yes | no | no |
+| R3 globe, land dots, rings | ab3bd91 | yes | render yes | no | no |
+| R4 glass media panels | 5a84db3 | yes | render, video playback, 100-swap texture count yes | no | no |
+| M2 hand-only mask and tattoos | none | no | no | no | no |
+
+Visual captures: `vendor/pitch-v3/shots/r1.png`, `r3.png`, `r4.png` (headless, fake camera; there is no R2 capture because it is interaction). None has been compared with the Tony Stark references, so none is reference-matched.
+
+Known limits: no hand or foreground occlusion (needs the mask); glass panel refraction samples the camera picture and was not seen with a real camera; the crystal is a generic faceted form; two-panel preview once logged a WebGL context loss under SwiftShader; glass panels use the repo's UNMADE and EG clips as stand-in media; vertical swipe still scrolls nothing.
+
+### M2 blocker (research, 27 Nov 2026)
+No free, permissive, ready-made hand-only pixel segmenter was found. Apache-2.0 candidates: selfie multiclass (already in repo; body-skin class gated by the landmarks; coarse 256x256), MobileSAM or SAM 2 tiny prompted by the 21 landmarks (heavy, iPad speed unproven), or training a small hand net auto-labelled by SAM (needs your clips). EdgeSAM is non-commercial and excluded. The landmark gate is only a prior, not the final mask. Owner decision needed on which route to build.
