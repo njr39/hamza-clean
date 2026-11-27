@@ -7029,11 +7029,12 @@ function holoRelease(tr,reason){var g=tr.grab,o=g.holo;o.held=Math.max(0,o.held-
  if(o.kind==="glass"&&now-g.t0<350&&g.moved<28&&o.video){if(o.video.paused){var pr=o.video.play();if(pr&&pr.catch)pr.catch(function(){});}else o.video.pause();glLabel(o);gev("media_toggle",tr,{target:o.id,paused:o.video.paused});return;}
  if(h.length>=2){var a=h[0],b=h[h.length-1],dt=(b.t-a.t)/1000;if(dt>.03){var vx=(b.x-a.x)/dt,vy=(b.y-a.y)/dt,sp=Math.hypot(vx,vy);if(sp>2.2){var k=Math.min(1,7/sp);o.vel.set(vx*k,vy*k,0);gev("throw",tr,{kind:"holo",target:o.id,speed:+(sp*k).toFixed(2)});if(window.__hzSnd)window.__hzSnd("whoosh",sp*200,tr.px,tr.py);}}}}
 var HU_T=new THREE.Vector3();
+HOLO.stats=function(){var m=renderer.info.memory;return {textures:m.textures,geometries:m.geometries,programs:renderer.info.programs.length,objects:HOLO.list.length};};HOLO.swap=holoMedia;HOLO.spawn=holoSpawn;
 function holoFrame(now,dt,t){var L=HOLO.list;if(!L.length)return;HU.uT.value=t;HU.uPx.value=15*renderer.getPixelRatio();
  var th=handT.filter(function(x){return x.visible;})[0];if(th){pxToWorld(th.name==="point"?th.tipX:th.px,th.name==="point"?th.tipY:th.py,.3,HU_T);HU.uTip.value.lerp(HU_T,.5);}HU.uTipI.value+=((th?(th.name==="point"||th.down?1:.3):0)-HU.uTipI.value)*Math.min(1,dt*8);
  var Wp=W(),Hp=H();
  for(var i=L.length-1;i>=0;i--){var o=L[i];
-  if(o.dying){o.ft-=dt/1.1;o.scaleT=Math.max(.01,o.scaleT*(1-dt*1.5));if(o.kind==="glass")o.alpha=Math.max(0,o.alpha-dt*2.2);if(o.ft<=0&&(o.kind!=="glass"||o.alpha<=0.01)){hoDispose(o);L.splice(i,1);continue;}}else o.ft+=dt;
+  if(o.dying){o.ft-=dt/1.1;o.scaleT=Math.max(.01,o.scaleT*(1-dt*1.5));if(o.kind==="glass")o.alpha=Math.max(0,o.alpha-dt*2.2);if(o.kind==="glass"?o.alpha<=0.01:o.ft<=0){hoDispose(o);L.splice(i,1);continue;}}else o.ft=Math.min(o.ft+dt,3);
   var form=Math.min(1,Math.max(0,o.ft/2.7));
   if(o.rise&&!o.held){o.rise=o.ft<2.7;}
   var pt=o.held>0||o.rise;

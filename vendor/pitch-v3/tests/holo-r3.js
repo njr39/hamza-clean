@@ -1,0 +1,1 @@
+(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));document.getElementById('bGlobe').click();await sl(7000);const o=window.__hzHolo.list[0];return {n:window.__hzHolo.list.length,land:o.landN||0,ft:+o.ft.toFixed(2),mats:o.mats.length};})()
