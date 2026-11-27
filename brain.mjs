@@ -266,6 +266,19 @@ function partnerOf(req) {
 const PARTNER_MAY = new Set(["GET /api/public/roster", "GET /api/public/examples", "POST /api/public/plan", "GET /api/public/route",
   "GET /api/whoami", "POST /api/access", "POST /api/access/leave", "GET /auth"]);   // the last four: knowing who you are, changing code, leaving, and the owner's own key
 const OWNER_ONLY_PAGES = new Set(["/room.html"]);
+const ROOM_SIGNIN = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Hamza Room</title>
+<style>html,body{margin:0;height:100%;background:#071019;color:#eef4f7;font:16px/1.45 system-ui,sans-serif}body{display:grid;place-items:center;padding:24px;box-sizing:border-box;background:radial-gradient(60vmax 40vmax at 30% 20%,rgba(58,111,176,.28),transparent 70%),#071019}
+form{width:min(380px,100%);padding:28px;border-radius:22px;background:rgba(20,38,50,.82);border:1px solid rgba(180,221,255,.2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+b{display:block;letter-spacing:.3em;color:#b4ddff;font-size:20px;margin-bottom:6px}p{margin:0 0 18px;color:#9fb3c2;font-size:14px}
+input{width:100%;box-sizing:border-box;min-height:50px;border-radius:14px;border:1px solid rgba(180,221,255,.25);background:rgba(0,0,0,.3);color:#eef4f7;font:inherit;padding:0 16px}
+button{width:100%;margin-top:12px;min-height:50px;border-radius:999px;border:0;background:#3a6fb0;color:#fff;font:inherit;font-weight:600}#e{min-height:20px;margin-top:10px;color:#ff7d86;font-size:13px}</style></head>
+<body><form id="f" autocomplete="off"><b>HAMZA</b><p>Private room. Enter your Hamza key, or your owner code on a device you have verified.</p>
+<input id="k" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Hamza key or owner code" autofocus><button>Open the room</button><div id="e" role="alert"></div></form>
+<script>document.getElementById("f").onsubmit=async function(ev){ev.preventDefault();var k=document.getElementById("k").value.trim(),e=document.getElementById("e");if(!k)return;e.textContent="";
+try{var r=k.length>=20?await fetch("/auth?code="+encodeURIComponent(k),{credentials:"include"}):await fetch("/api/access",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:k}),credentials:"include"});
+var j=await r.json().catch(function(){return{}});if(r.ok&&(j.scope==="owner"||j.token)){location.reload();return}
+e.textContent=r.status===403?"This device is not verified yet. Use your long Hamza key once.":r.status===429?"Too many tries. Wait a little.":j.scope==="partner"?"That is a guest code. The room needs your own key.":"That did not open it."}catch(x){e.textContent="Could not reach Hamza."}}</script></body></html>`;
+
 function partnerMay(method, url) {
   const m = method === "HEAD" ? "GET" : method;
   if (PARTNER_MAY.has(m + " " + url)) return true;
@@ -428,6 +441,9 @@ function handle(req, res) {
     if (u.startsWith("/hamza/")) return HAMZA ? HAMZA.handler(req, res, u.slice(7).replace(/[^a-z_]/g, "")) : (res.writeHead(503), res.end()); }
   const PARTNER = partnerOf(req);
   // ONE check for everything a partner session touches: if it is not on the allowlist it is refused here, before any route runs.
+  if ((req.url || "").split("?")[0] === "/room.html" && (req.method === "GET" || req.method === "HEAD") && !authed(req)) {   // 27 Nov 2026 (39): the private room asks for the owner's key instead of a dead end
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }); return res.end(ROOM_SIGNIN);
+  }
   if (PARTNER && !partnerMay(req.method, (req.url || "/").split("?")[0])) { res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }); return res.end("Not available on a partner session"); }
   const url = (req.url || "/").split("?")[0];
   if (req.cerebroOnline) {
