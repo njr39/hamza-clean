@@ -455,7 +455,11 @@ footer{margin-top:24px;display:flex;align-items:center;justify-content:space-bet
 export async function buildStepPdf({ dir, step, task, chainId, project }) {
   const n = String(step.step ?? 0).padStart(2, "0"), safeName = String(step.agent || "agent").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const base = `${n}-${safeName}`, htmlFile = path.join(dir, base + ".html"), pdfFile = path.join(dir, base + ".pdf");
-  writeFileSync(htmlFile, renderStepHTML({ agent: step.agent, code: step.code, output: step.output, task, chainId, project, date: new Date().toISOString().slice(0, 10) }));
+  // 28 Nov 2026 (39): the step PDF is the designed visual document (charts, numbers, insights, full pages) in the agent's colour;
+  // the older text layout is only the fallback if the visual one cannot be built.
+  let html = null;
+  try { const { vizDocHTML } = await import("./viz-doc.mjs"); html = vizDocHTML({ code: step.code, name: step.agent, text: step.output }); } catch { html = null; }
+  writeFileSync(htmlFile, html || renderStepHTML({ agent: step.agent, code: step.code, output: step.output, task, chainId, project, date: new Date().toISOString().slice(0, 10) }));
   const pdf = await htmlToPdf(htmlFile, pdfFile, { timeoutMs: 90000 });
   const png = await htmlToPng(htmlFile, path.join(dir, base + ".png"));
   return { htmlFile, pdfFile: pdf.ok ? pdfFile : null, thumbFile: png.ok ? png.file : null, note: pdf.ok ? null : pdf.reason };
