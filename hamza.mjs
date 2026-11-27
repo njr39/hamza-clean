@@ -14,6 +14,7 @@ export const WORLD_FILE = process.env.CEREBRO_WORLD_FILE || "world.json";
 const PALETTES = { atrium: ["#5ee1ff", "#ffb454"], ember: ["#ff8a3d", "#ff5a64"], ice: ["#dff6ff", "#5ee1ff"], gold: ["#ffd27a", "#b8862e"], mono: ["#eaf0ff", "#8d9ab5"], jade: ["#59f0a0", "#2fa37a"], ocean: ["#4f9dff", "#223C73"], eea: ["#b79aff", "#ffc4ab"] };
 const SHAPES = ["lattice", "rings", "crystal", "particles"];
 const MAX_BODY = 64 * 1024;
+const DEMO_TOOLS = new Set(["whoami", "demo_pdf"]);
 // v1.4 Tarek, 21 Nov 2026: Hamza's own technical KB (Technical Translator & Educator protocol) -- workspace/_kb
 // for the lookup table + architecture map + reference summaries, src/js + src/css for inspecting the live UI.
 const KB_DIR = path.resolve(process.env.CEREBRO_WORK || "workspace", "_kb");
@@ -277,6 +278,15 @@ export function makeHamza(ctx) {
   }
   // ---------- the tools ----------
   const TOOLS = {
+    // 27 Nov 2026 (39): first thing on WhatsApp. Tarek's number = the full studio; any other number = the demo.
+    whoami: (a) => a._guest ? { guest: true, mode: "demo", say: a._say }
+      : { owner: true, mode: "owner", name: "Tarek", channel: a._channel || "stage",
+          say: "Verified: this is Tarek, the owner. Full studio on this chat: briefing, give_task, projects, project_update, status, calendar and approvals (his own word approve or وافق after a read-back). Execute what he asks and confirm with the real result; never claim work that a tool did not return." },
+    demo_pdf: async (a) => { const { makeDemoPdf } = await import("./demo-pdf.mjs");
+      const r = await makeDemoPdf({ title: a.title, idea: a.idea, caller: a._guest ? a._caller : null });
+      if (r.error) return { error: r.error, say: r.error };
+      const url = `${a._base}/d/${r.token}.pdf`; ctx.send({ type: "demo_pdf", guest: !!a._guest, title: clip(a.title || "", 90) });
+      return { url, say: `PDF ready. Send this link as it is, in its own message: ${url}` }; },
     status: () => ({ say: plainStatus() }),
     briefing: async (a) => { const out = briefing(); out.channel = a._channel || "stage";
       if (a._channel === "whatsapp") out.channel_rules = "This is WhatsApp text, not the stage: short typed replies, no stage_show, no voice cues. Work you start still runs on the stage.";
@@ -509,8 +519,12 @@ export function makeHamza(ctx) {
     // v1.24 who is talking: the stage, or WhatsApp from Tarek's number. Anyone else is refused before any tool runs.
     const conv = String((args && args.conv) || req.headers["x-hamza-conv"] || ""); if (args) delete args.conv;
     let gate = { ok: true, channel: "unknown" };
-    if (ctx.channels) { gate = await ctx.channels.check(conv); if (!gate.ok) { log({ tool, refused: gate.channel, caller: gate.caller || null, guest: !!gate.guest }); return done(200, gate.guest ? { guest: true, mode: "explainer", say: gate.say } : { error: gate.say, say: gate.say, refused: true }); } }
+    // 27 Nov 2026 (39): a demo number may only ask who it is talking to and receive an idea PDF; every other tool returns the demo guide.
+    if (ctx.channels) { gate = await ctx.channels.check(conv); if (!gate.ok) {
+      if (!(gate.guest && DEMO_TOOLS.has(tool))) { log({ tool, refused: gate.channel, caller: gate.caller || null, guest: !!gate.guest }); return done(200, gate.guest ? { guest: true, mode: "demo", say: gate.say } : { error: gate.say, say: gate.say, refused: true }); }
+      args._guest = true; args._caller = gate.caller || "unknown"; args._say = gate.say; } }
     args._channel = gate.channel; args._conv = conv;
+    args._base = "https://" + String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
     if (gate.channel === "whatsapp" && !/^(briefing|status|live_steps|task_result|projects|crew|stage_state|inbox|list_waiting|agents|team_audit|last_calls|read_prd)$/.test(tool))
       try { ctx.send({ type: "whatsapp_in", tool, text: clip(args.task || args.title || args.note || args.question || args.summary || args.action || "", 200), project: args.project || null }); } catch {}
     // show Hamza's hand on the stage, pointing at what he is working on

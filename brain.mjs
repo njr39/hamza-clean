@@ -22,6 +22,7 @@ import { makeMediaCache } from "./mediacache.mjs";
 import { DELIVERABLES_ROOT } from "./deliverables.mjs";
 import { makeAgentVoice } from "./agent-voice.mjs";   // 24 Nov 2026 talking avatars: each agent speaks its replies in its own voice
 import { buildDeck, buildStepPdf, COMPOSER_PROMPT } from "./deck.mjs";
+import { demoFile } from "./demo-pdf.mjs";
 import { resolveOutputs, publishFiles, makeLiveDocs, KNOWLEDGE_DIR } from "./outputs.mjs";
 import { recipientsFromBrief, cleanRecipients, sendDeckMail, sendOwnerMail } from "./mail.mjs";
 import { makeKarsaOps, KARSA_OPS, KARSA_OPS_NAMES, opsAccess } from "./karsa-ops.mjs";   // Karsa in the chat: stage + environments like Hamza, and email to Tarek only
@@ -438,7 +439,12 @@ function handle(req, res) {
     // Hamza HQ (ElevenLabs) calls these server to server with its own key (X-Hamza-Key, checked in the handler); they are not part of the stage.
     // 26 Nov 2026 fix: this runs BEFORE the partner gate. With the guest door open, a cookie-less online request counts as a "guest" partner,
     // so every Hamza tool call (stage_state, give_task, status...) was refused with 403 "Not available on a partner session".
-    if (u.startsWith("/hamza/")) return HAMZA ? HAMZA.handler(req, res, u.slice(7).replace(/[^a-z_]/g, "")) : (res.writeHead(503), res.end()); }
+    if (u.startsWith("/hamza/")) return HAMZA ? HAMZA.handler(req, res, u.slice(7).replace(/[^a-z_]/g, "")) : (res.writeHead(503), res.end());
+    // 27 Nov 2026 (39): idea PDFs Hamza sends on WhatsApp. Public by unguessable link only; nothing else under /d/ is served.
+    if (u.startsWith("/d/") && (req.method === "GET" || req.method === "HEAD")) { const f = demoFile(u);
+      if (!f) { res.writeHead(404, { "Content-Type": "text/plain" }); return res.end("Not found"); }
+      res.writeHead(200, { "Content-Type": "application/pdf", "Content-Disposition": "inline; filename=\"HAMZA-idea.pdf\"", "Cache-Control": "private, max-age=86400", "X-Robots-Tag": "noindex" });
+      return req.method === "HEAD" ? res.end() : res.end(readFileSync(f)); } }
   const PARTNER = partnerOf(req);
   // ONE check for everything a partner session touches: if it is not on the allowlist it is refused here, before any route runs.
   if ((req.url || "").split("?")[0] === "/room.html" && (req.method === "GET" || req.method === "HEAD") && !authed(req)) {   // 27 Nov 2026 (39): the private room asks for the owner's key instead of a dead end

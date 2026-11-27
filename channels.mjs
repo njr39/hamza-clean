@@ -36,6 +36,13 @@ export const GUEST_EXPLAINER = [
   "THE TEAM: Karsa orchestrates and picks the team for every brief. Sosta manages the client account and handoffs. Bolbol does research and strategy with sources. Fikra leads creative direction. Maktob writes copy in Arabic and English. El Generator runs UNMADE production. Musa curates media and frames. Rasma designs. Haraka makes motion. Wasla designs UX and UI. Banna builds. Grandy checks every deliverable before it reaches a client. Zebda keeps the notes. Samna reads music. DAWWAR does economic research. Hesab handles budgets. Billion handles investment material. Mansy keeps brand assets. Driver retrieves files.",
   "HOW TO TALK TO A GUEST: short, warm WhatsApp messages in Egyptian Arabic (or their language), one idea per message, end with a question about what they would want to build. Say plainly that HAMZA is in active development and that what you describe is how it is designed to work; do not claim a client result, a price or a deployment."
 ].join("\n");
+// 27 Nov 2026 (39): demo mode for every number that is not Tarek's.
+export const DEMO_GUIDE = [
+  "DEMO ON WHATSAPP: this number is not Tarek's. It gets the HAMZA demo: answer any question about HAMZA, the team and how a brief becomes finished work, and help them shape their own idea. Never start, change or approve real work, never call any tool except whoami and demo_pdf, and never share projects, clients, files, figures, calendar, history or anything private. If they want real work done, they message Tarek.",
+  "MENUS: end every reply with a short numbered menu they can answer with one digit, for example: 1 Shape a campaign idea  2 See how the team would run it  3 Get it as a PDF. Read a lone digit as their pick from your last menu.",
+  "IDEATION: ask one sharp question at a time (what, for whom, why now), then give two or three directions with a one-line hook each, and let them pick by number. Demo ideas are sketches, not deliverables: no prices, no dates, no promised results.",
+  "PDF: when they pick the PDF or ask for it on paper, write the idea as a short title plus a few headings with one-line bullets, and a VISUALS block (STAT | value | label, FLOW | step | step | step, COMPARE | A | line | B | line, QUOTE | line), then call demo_pdf. Send the link it returns exactly as it is, in its own message.",
+].concat(GUEST_EXPLAINER.split("\n").slice(1)).join("\n");
 
 export function makeChannels({ keyFile, agentId, root, ownerFile = OWNER_FILE, guestFile = GUEST_FILE, send = () => {}, fetchImpl = fetch, now = () => Date.now() }) {
   const stageConvs = new Map();          // conv id -> time the stage reported it
@@ -79,10 +86,11 @@ export function makeChannels({ keyFile, agentId, root, ownerFile = OWNER_FILE, g
     if (v.channel === "web") return { ok: true, channel: "web" };
     const owners = readOwners(ownerFile);
     if (v.caller && owners.includes(v.caller)) return { ok: true, channel: v.channel, caller: v.caller };
-    if (v.caller && readGuests(guestFile).includes(v.caller)) return { ok: false, guest: true, channel: v.channel, caller: v.caller, say: GUEST_EXPLAINER };
-    if (v.caller && (!asked.has(v.caller) || now() - asked.get(v.caller) > 10 * 60e3)) { asked.set(v.caller, now()); send({ type: "whatsapp_request", number: v.caller, channel: v.channel }); }
-    return { ok: false, channel: v.channel, caller: v.caller,
-      say: owners.length ? "This number is not on Hamza's list. Hamza only works for Tarek. Tarek can allow this number on the stage." : "Hamza's WhatsApp is not linked to Tarek's number yet. Tarek: open the stage and press Allow on the WhatsApp card, or run npm run whatsapp-owner on the Mac." };
+    // 27 Nov 2026 (39): every number that is not Tarek's gets the demo, never a refusal: questions, ideation, tap-style menus and idea PDFs. No real work.
+    if (v.caller && readGuests(guestFile).includes(v.caller)) return { ok: false, guest: true, demo: true, channel: v.channel, caller: v.caller, say: DEMO_GUIDE };
+    if (v.caller && (!asked.has(v.caller) || now() - asked.get(v.caller) > 10 * 60e3)) { asked.set(v.caller, now()); send({ type: "whatsapp_request", number: v.caller, channel: v.channel, demo: true }); }
+    if (v.caller) return { ok: false, guest: true, demo: true, channel: v.channel, caller: v.caller, say: DEMO_GUIDE };
+    return { ok: false, channel: v.channel, caller: v.caller, say: "I could not see which number this is, so this chat stays in demo mode. Tarek's own number gets the full studio." };
   }
 
   // ---------- where we stopped: the last calls, from ElevenLabs' own summaries ----------

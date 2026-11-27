@@ -32,7 +32,7 @@ const J = (o, status = 200) => ({ ok: status < 400, status, json: async () => o,
   CH.markStage("conv_stage"); check("a call the stage reported is trusted without asking ElevenLabs", (await CH.check("conv_stage")).channel === "stage");
   check("a web call is allowed", (await CH.check("conv_web")).ok);
   const r1 = await CH.check("conv_wa");
-  check("WhatsApp from a number not on the list is refused, in plain words", !r1.ok && /not linked|not on Hamza/.test(r1.say));
+  check("WhatsApp from a number not on the list gets the demo only (27 Nov 2026: never a refusal, never real work)", !r1.ok && r1.guest === true && r1.demo === true && /DEMO ON WHATSAPP/.test(r1.say));
   check("and the stage is asked whether to allow that number", events.some((e) => e.type === "whatsapp_request" && e.number === "201000000001"));
   check("the stage's Allow saves the number", CH.allow("+20 100 000 0001") && readOwners(owners).includes("201000000001"));
   check("then WhatsApp from that number works", (await CH.check("conv_wa")).ok && events.some((e) => e.type === "whatsapp_allowed"));
@@ -93,6 +93,10 @@ try {
   const ws = new WebSocket(`ws://127.0.0.1:${PORT}`); await new Promise((r) => ws.on("open", r));
   ws.send(JSON.stringify({ type: "hamza_conv", id: "conv_stage_call" })); await new Promise((r) => setTimeout(r, 300));
   const ok = await tool("projects", { conv: "conv_stage_call" });
+  // 27 Nov 2026 (39): whoami tells Hamza who is on the chat; an unconfirmed chat gets neither the owner nor a PDF
+  check("whoami on Tarek's own session says owner, full studio", (await tool("whoami", { conv: "conv_stage_call" })).owner === true);
+  check("whoami and demo_pdf on a chat that cannot be confirmed are refused", (await tool("whoami", { conv: "conv_from_somewhere" })).refused === true && (await tool("demo_pdf", { conv: "conv_from_somewhere", idea: "x" })).refused === true);
+  check("idea PDF links: an unknown or malformed /d/ link is 404, nothing else is listed", (await fetch(`http://127.0.0.1:${PORT}/d/00000000000000000000000000000000.pdf`)).status === 404 && (await fetch(`http://127.0.0.1:${PORT}/d/../brain.mjs`)).status !== 200);
   check("the stage's own call is served", Array.isArray(ok.projects));
   const b = await tool("briefing", { conv: "conv_stage_call" });
   check("briefing says the channel and where we stopped (or why it can't)", b.channel === "stage" && typeof b.where_we_stopped === "string");
