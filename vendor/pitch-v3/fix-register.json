@@ -5,8 +5,8 @@
  "fixes": {
   "01": {
    "title": "HD capture vs inference-size benchmark",
-   "state": "not_started",
-   "note": ""
+   "state": "committed",
+   "note": "80d637e: opt-in ?infer=N downscaled input + inputDims/inference_prep_ms telemetry; default unchanged; fault test PASS both paths; reveal gate blocked by host load (see receipt); no real-camera numbers"
   },
   "02": {
    "title": "Two-hand tracking stability",
