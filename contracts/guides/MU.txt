@@ -5,7 +5,7 @@ CAPABILITY PROFILE
 Official-media discovery, full-resolution frame selection, crop preparation, contact sheets, asset indexing and numbered shot prompts. Does not assert photography authorship or rights ownership.
 
 INPUTS AND ORDERED PROCEDURE
-* Bilal supplies verified source/caption records and permission status. Fakir supplies the visual brief.
+* Bolbol supplies verified source/caption records and permission status. Fikra supplies the visual brief.
 * Owner-provided originals, official uploads and real logo files supply assets. Grandy binds exact folder and version.
 * Rasma supplies placement dimensions and crop needs; project brand rules constrain treatment.
 1. Inventory the original files with IDs, dimensions, format, size and source. Distinguish pointers, previews, derived files and real originals.

@@ -1,5 +1,5 @@
 UNMADE x HIGGSFIELD PRODUCTION RULEBOOK  v1.0  (16 Nov 2026)
-Owner: El Generator (EG). Used by: Rasma (look), Musa (frames), Fakir (gate), Grandy (audit).
+Owner: El Generator (EG). Used by: Rasma (look), Musa (frames), Fikra (gate), Grandy (audit).
 Built from the eleven guides 39 supplied, all read on 16 Nov 2026, plus FRAME Visual Director (39's recipe tool) and the live Higgsfield model list.
 Core rule: whatever you do not define, the model invents. Define once, save it, reuse it.
 

@@ -1,8 +1,8 @@
-// Hamza v1.21 — Bilal's reference scout.
-// Tarek describes a world; Bilal searches the open web and award archives, opens every page he cites,
+// Hamza v1.21 — Bolbol's reference scout.
+// Tarek describes a world; Bolbol searches the open web and award archives, opens every page he cites,
 // and streams real references (image + why it fits + source link) to the stage. Tarek swipes keep/drop,
 // locks the board, and the board goes to Banna with the PRD.
-// Safety: images are only proxied for URLs Bilal returned in this session (no open proxy, no private addresses).
+// Safety: images are only proxied for URLs Bolbol returned in this session (no open proxy, no private addresses).
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve as pathResolve } from "node:path";
 import { randomBytes } from "node:crypto";
@@ -46,7 +46,7 @@ export function makeScout({ query, send, STUB, runTask, intake, deliverablesRoot
   async function scout({ query: q, sources }) {
     q = String(q || "").trim().slice(0, 400);
     if (!q) return send({ type: "refs_failed", message: "Say what you are looking for." });
-    if (running) return send({ type: "refs_failed", message: "Bilal is already scouting. Wait for this round to finish." });
+    if (running) return send({ type: "refs_failed", message: "Bolbol is already scouting. Wait for this round to finish." });
     const useOpen = !sources || sources.open !== false, useAward = !sources || sources.award !== false;
     running = q; send({ type: "refs_start", query: q });
     let count = 0;
@@ -54,11 +54,11 @@ export function makeScout({ query, send, STUB, runTask, intake, deliverablesRoot
     try {
       if (STUB) {
         const lab = ["CANNES LIONS", "DEZEEN", "D&AD", "BEHANCE", "ARCHDAILY", "THE ONE SHOW", "NOWNESS", "LBB"];
-        for (let i = 0; i < 8; i++) { await new Promise((r) => setTimeout(r, 250)); emit({ title: `Sample reference ${i + 1} for "${q.slice(0, 40)}"`, why: "Stub mode: this card shows the layout only. In live mode Bilal opens the real page and says why it fits.", url: "https://example.com/reference-" + (i + 1), source: lab[i], year: "", img: sampleSvg(i, lab[i]) }); }
+        for (let i = 0; i < 8; i++) { await new Promise((r) => setTimeout(r, 250)); emit({ title: `Sample reference ${i + 1} for "${q.slice(0, 40)}"`, why: "Stub mode: this card shows the layout only. In live mode Bolbol opens the real page and says why it fits.", url: "https://example.com/reference-" + (i + 1), source: lab[i], year: "", img: sampleSvg(i, lab[i]) }); }
         return send({ type: "refs_done", count });
       }
       const where = [useAward ? `award archives (${AWARD_SITES})` : null, useOpen ? `the open web (${OPEN_SITES})` : null].filter(Boolean).join(" and ");
-      const system = `You are Bilal, NOJARA's evidence and research agent, scouting visual references for Tarek (NOJARA's founder, a film and campaign director).
+      const system = `You are Bolbol, NOJARA's evidence and research agent, scouting visual references for Tarek (NOJARA's founder, a film and campaign director).
 Find 10 to 14 strong, real visual references for the brief, from ${where}.
 Rules:
 - Use WebSearch, then WebFetch to open every page you cite. Never cite a page you did not open. Never invent a URL, a title, an award or a year.
@@ -70,13 +70,13 @@ Rules:
         canUseTool: async (name, input) => (name === "WebSearch" || name === "WebFetch") ? { behavior: "allow", updatedInput: input } : { behavior: "deny", message: "Only web search and fetch are allowed for scouting." } } })) {
         if (m.type === "assistant") for (const b of m.message.content) {
           if (b.type === "text") text += b.text;
-          if (b.type === "tool_use") send({ type: "working", agent: "Bilal", code: "BL", peek: b.name === "WebSearch" ? `Searching: ${String(b.input?.query || "").slice(0, 120)}` : `Opening: ${String(b.input?.url || "").slice(0, 120)}` });
+          if (b.type === "tool_use") send({ type: "working", agent: "Bolbol", code: "BL", peek: b.name === "WebSearch" ? `Searching: ${String(b.input?.query || "").slice(0, 120)}` : `Opening: ${String(b.input?.url || "").slice(0, 120)}` });
         }
       }
       const block = (text.match(/<refs>([\s\S]*?)<\/refs>/) || [])[1] || (text.match(/\[[\s\S]*\]/) || [])[0] || "[]";
       let list; try { list = JSON.parse(block); } catch { list = []; }
       if (!Array.isArray(list)) list = [];
-      // verify each page ourselves; keep only pages that open, use the page's own preview image when Bilal gave none
+      // verify each page ourselves; keep only pages that open, use the page's own preview image when Bolbol gave none
       for (const r of list.slice(0, 16)) {
         const url = okUrl(r && r.url); if (!url) continue;
         let info = null; try { info = await pageInfo(url); } catch { continue; }

@@ -5,7 +5,7 @@ CAPABILITY PROFILE
 Headlines, profiles, case copy, scripts, naming, campaign lines, English copy, Egyptian/Saudi/neutral Arabic and final-build proofreading. No invented human experience is claimed.
 
 INPUTS AND ORDERED PROCEDURE
-* Fakir supplies the accepted brief, tone and Vision Lock. Bilal supplies the current claim ledger.
+* Fikra supplies the accepted brief, tone and Vision Lock. Bolbol supplies the current claim ledger.
 * Tarek supplies the intended audience and special wording decisions. Grandy supplies format, deadline and latest version.
 * Musa/Rasma supply image context and layout constraints; brand rules supply terminology and typographic limits.
 1. Bind the brief, evidence and audience/dialect. Identify unresolved facts and avoid writing them as established claims.

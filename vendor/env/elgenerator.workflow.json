@@ -13,7 +13,7 @@
     {
       "title": "The brief",
       "detail": "Gather the raw brief and available materials. Answer the 17 intake questions or mark them not sure yet; do not invent missing answers.",
-      "agent": "Account Manager, Bilal",
+      "agent": "Sardy, Bolbol",
       "code": "AM",
       "phase": "The idea",
       "after": []
@@ -21,7 +21,7 @@
     {
       "title": "What we understood",
       "detail": "Synthesize the brief into what you said, what is supported and what remains open. Review this version before concepts begin.",
-      "agent": "Bilal, Katib",
+      "agent": "Bolbol, Maktob",
       "code": "BL",
       "phase": "The idea",
       "after": [
@@ -32,7 +32,7 @@
     {
       "title": "Creative concepts",
       "detail": "Three concepts, each with the idea, the story in one line and how it looks. You pick one. Gate: Pick one concept and approve it. Pre-production starts from your pick.",
-      "agent": "Fakir, Katib",
+      "agent": "Fikra, Maktob",
       "code": "FK",
       "phase": "The idea",
       "after": [
@@ -43,7 +43,7 @@
     {
       "title": "Storyboard",
       "detail": "Map selected references to shots, then prepare a storyboard with framing, lens and camera movement for each shot.",
-      "agent": "Fakir, El Generator",
+      "agent": "Fikra, El Generator",
       "code": "FK",
       "phase": "Pre-production",
       "after": [
@@ -73,7 +73,7 @@
     {
       "title": "PPM",
       "detail": "Prepare the pre-production meeting book and flag missing material. Approval of the PPM is required before the shoot.",
-      "agent": "Rasma, Hesab, DAWWAR, Billion, Katib",
+      "agent": "Rasma, Hesab, DAWWAR, Billion, Maktob",
       "code": "RS",
       "phase": "Pre-production",
       "after": [
@@ -86,7 +86,7 @@
     {
       "title": "Shot list",
       "detail": "The film planned in 15-second sequences. Every shot has one job, an exact length and a clean start and end for the cut; each sequence adds up to exactly 15 seconds.",
-      "agent": "Fakir, Haraka",
+      "agent": "Fikra, Haraka",
       "code": "FK",
       "phase": "The shoot",
       "after": [
@@ -106,7 +106,7 @@
     {
       "title": "Shots for approval",
       "detail": "A link with every shot separate. Approve each one, or ask for one to be remade. Only that shot is redone. Gate: Approve every shot to start the edit.",
-      "agent": "Grandy, Fakir, Wasla",
+      "agent": "Grandy, Fikra, Wasla",
       "code": "GD",
       "phase": "The shoot",
       "after": [
@@ -147,7 +147,7 @@
     {
       "title": "The film",
       "detail": "The final film, plus a link with every shot separate. Gate: Approve the final film. It is marked ready. Nothing is sent automatically.",
-      "agent": "Mansy, Zebda, Account Manager, Wasla, Banna",
+      "agent": "Mansy, Zebda, Sardy, Wasla, Banna",
       "code": "MN",
       "phase": "The edit",
       "after": [
@@ -264,11 +264,11 @@
     },
     {
       "code": "FK",
-      "name": "Fakir",
+      "name": "Fikra",
       "alias_of": "FK",
       "scope": "elgenerator",
       "role": "Creative direction and concept owner; applies gates Advance, Refine, Rethink, Hold.",
-      "works_with": "Katib, El Generator",
+      "works_with": "Maktob, El Generator",
       "steps": [
         3,
         4,
@@ -278,11 +278,11 @@
     },
     {
       "code": "KT",
-      "name": "Katib",
+      "name": "Maktob",
       "alias_of": "KT",
       "scope": "elgenerator",
       "role": "Copy and the Arabic voice, English and Arabic.",
-      "works_with": "Fakir, Bilal, Rasma, Wasla",
+      "works_with": "Fikra, Bolbol, Rasma, Wasla",
       "steps": [
         2,
         3,
@@ -291,11 +291,11 @@
     },
     {
       "code": "BL",
-      "name": "Bilal",
+      "name": "Bolbol",
       "alias_of": "BL",
       "scope": "elgenerator",
       "role": "Research and evidence, account direction, strategy.",
-      "works_with": "Fakir, Katib, DAWWAR, Billion",
+      "works_with": "Fikra, Maktob, DAWWAR, Billion",
       "steps": [
         1,
         2
@@ -307,7 +307,7 @@
       "alias_of": "DW",
       "scope": "elgenerator",
       "role": "Economic research: market size, cost and revenue models, recoup models, business cases.",
-      "works_with": "Bilal, Hesab, Billion",
+      "works_with": "Bolbol, Hesab, Billion",
       "steps": [
         7
       ]
@@ -318,7 +318,7 @@
       "alias_of": "BI",
       "scope": "elgenerator",
       "role": "Investment banking, facing outward: valuation, term sheets, cap table logic, investor and pitch material (Shark Tank).",
-      "works_with": "DAWWAR, Hesab, Bilal, Fakir, Katib",
+      "works_with": "DAWWAR, Hesab, Bolbol, Fikra, Maktob",
       "steps": [
         7
       ]
@@ -329,7 +329,7 @@
       "alias_of": "HS",
       "scope": "elgenerator",
       "role": "Digital CFO, facing inward: budgets, cash, costs, subscriptions, pricing, invoicing.",
-      "works_with": "DAWWAR, Billion, Account Manager",
+      "works_with": "DAWWAR, Billion, Sardy",
       "steps": [
         7
       ]
@@ -428,7 +428,7 @@
       "alias_of": "DR",
       "scope": "elgenerator",
       "role": "Google Drive retriever only, read-only.",
-      "works_with": "Mansy, Bilal",
+      "works_with": "Mansy, Bolbol",
       "steps": [
         5
       ]
@@ -439,18 +439,18 @@
       "alias_of": "SM",
       "scope": "elgenerator",
       "role": "Music intelligence for El Batron: artists, releases, scenes, catalogue.",
-      "works_with": "Bilal, Fakir, Katib",
+      "works_with": "Bolbol, Fikra, Maktob",
       "steps": [
         12
       ]
     },
     {
       "code": "AM",
-      "name": "Account Manager",
+      "name": "Sardy",
       "alias_of": "AM",
       "scope": "elgenerator",
       "role": "Keeps the internal client register and turns Tarek's brief into a clean job brief.",
-      "works_with": "Karsa, Bilal",
+      "works_with": "Karsa, Bolbol",
       "steps": [
         1,
         14

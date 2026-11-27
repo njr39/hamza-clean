@@ -13,12 +13,12 @@ protectReceipts(); rmSync(DELIV, { recursive: true, force: true });
 
 // fake xAI, answering by who is asking (the system prompt names the agent's contract):
 //  El Generator: 1st call asks to write a shot record, 2nd call gives the final answer
-//  Karsa: 1st call dispatches Katib and El Generator with his dispatch tool, 2nd call confirms
+//  Karsa: 1st call dispatches Maktob and El Generator with his dispatch tool, 2nd call confirms
 //  anyone else (the dispatched agents, Grandy, the deck writer): a plain finished answer
 const bodies = []; let n = 0;
 const SHOT = "SHOT 01 | 5s | 16:9 | Egyptian woman, 30s, linen dress | Cairo rooftop at dusk | 35mm, slow push-in | warm practicals | label: generated";
 const FINAL = "Diagnosis: one test shot was requested. Output: wrote EG-test/shot-01.md with a complete shot record. Next move: Grandy audits it.";
-const JOBS = [{ agent: "KT", task: "Write three launch lines for the coffee shop", done_criteria: ["three lines in KT-coffee/lines.md"] }, { agent: "EG", task: "Write one shot record from Katib's best line" }];
+const JOBS = [{ agent: "KT", task: "Write three launch lines for the coffee shop", done_criteria: ["three lines in KT-coffee/lines.md"] }, { agent: "EG", task: "Write one shot record from Maktob's best line" }];
 const sys = (b) => String(b.input?.[0]?.role === "system" ? b.input[0].content : "");
 const who = new Map();   // response id -> agent, so chained calls are routed to the same agent
 const text = (id, t) => ({ id, output: [{ type: "message", content: [{ type: "output_text", text: t }] }], usage: { input_tokens: 900, output_tokens: 70 } });
@@ -32,7 +32,7 @@ const xai = http.createServer((req, res) => {
       reply = { id, output: [{ type: "message", content: [{ type: "output_text", text: "Writing the shot record now." }] }, { type: "function_call", call_id: "call_1", name: "Write", arguments: JSON.stringify({ file_path: "EG-test/shot-01.md", content: SHOT }) }], usage: { input_tokens: 1200, output_tokens: 80 } };
     else if (agent === "EG" && body.previous_response_id) reply = text(id, FINAL);
     else if (agent === "KR" && !body.previous_response_id) reply = { id, output: [{ type: "function_call", call_id: "call_kr", name: "mcp__karsa__dispatch_agents", arguments: JSON.stringify({ jobs: JOBS }) }], usage: { input_tokens: 1500, output_tokens: 120 } };
-    else if (agent === "KR") reply = text(id, "KT: Write three launch lines for the coffee shop\nEG: Write one shot record from Katib's best line");
+    else if (agent === "KR") reply = text(id, "KT: Write three launch lines for the coffee shop\nEG: Write one shot record from Maktob's best line");
     else reply = text(id, "Diagnosis: the assignment was clear. Output: the work is written in full in this answer, with nothing left open. Next move: hand it to the next agent in the chain.");
     res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify(reply));
   });
@@ -93,10 +93,10 @@ const toolOut = kr.find((b) => !b.first)?.body.input?.find((x) => x.type === "fu
 ok("Karsa got the dispatch result back (started KT, EG, GD)", /"started":\["KT","EG","GD"\]/.test(toolOut));
 const chains = after().filter((e) => e.type === "chain_start");
 ok("exactly one chain started (no second one from the written plan)", chains.length === 1 && chains[0].agents.join() === "KT,EG,GD");
-ok("Katib's assignment carries Karsa's done criteria", /three lines in KT-coffee\/lines\.md/.test(chains[0]?.assign?.[0] || ""));
+ok("Maktob's assignment carries Karsa's done criteria", /three lines in KT-coffee\/lines\.md/.test(chains[0]?.assign?.[0] || ""));
 ok("the dispatched chain ran to Tarek's approval (hold)", after().some((e) => e.type === "hold"));
 const ranBy = new Set(after().filter((e) => e.type === "done").map((e) => e.code));
-ok("Katib, El Generator and Grandy each finished a step", ["KT", "EG", "GD"].every((c) => ranBy.has(c)));
+ok("Maktob, El Generator and Grandy each finished a step", ["KT", "EG", "GD"].every((c) => ranBy.has(c)));
 if (!after().some((e) => e.type === "hold")) console.log(after().map((e) => e.type + (e.message ? ": " + e.message : "") + (e.reason ? ": " + e.reason : "")).join("\n"), "\n", log.slice(-3000));
 
 ws.close(); stop();

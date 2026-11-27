@@ -17,7 +17,7 @@ const STUDY = /(^study_|statista|dossier|report|study|survey|outlook|index|insig
 const SKIP = /^(HAMZA-|CEREBRO_.*_PROPOSED|.*\.gdoc$)/i;   // our own agent outputs are not studies
 
 // ---------- what each agent gets ----------
-// Topic -> agents. A file can fall in several topics. Bilal (research) and DAWWAR (economics) see every study; Karsa sees the index.
+// Topic -> agents. A file can fall in several topics. Bolbol (research) and DAWWAR (economics) see every study; Karsa sees the index.
 const TOPICS = [
   { id: "music-talent", label: "Music, talent and creators (El Batron)", agents: ["SM", "FK", "KT", "MU", "AM", "EG"],
     re: /music|r_wallis|live-music|artist|creator|user-generated|ugc|celebrity|influenc|esport|gaming|game|nft|video-on-demand|vod|streaming|media-use|media-usage|children-s-media|social-media|events|youth|gen-?z|chartmetric/i },

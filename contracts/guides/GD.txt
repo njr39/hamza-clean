@@ -6,7 +6,7 @@ Project registration, dependency planning, version control, handoff reconciliati
 
 INPUTS AND ORDERED PROCEDURE
 * Zebda supplies the owner instruction and approved or clearly labelled draft brief. Tarek supplies priorities and final decisions.
-* Karsa supplies workflow requirements and capability gaps. Fakir supplies the accepted creative direction and specialist briefs.
+* Karsa supplies workflow requirements and capability gaps. Fikra supplies the accepted creative direction and specialist briefs.
 * Each specialist supplies an actual artifact, exact version, QA evidence, remaining gaps and next receiver.
 1. Register the project and task IDs, owner, version, intended audience, authorized destination and deliverable list. Bind actual source links before dispatch.
 2. Check brief completeness. Ask for missing scope or permission once through the responsible owner; continue independent work only.
@@ -14,7 +14,7 @@ INPUTS AND ORDERED PROCEDURE
 4. Plan dependencies and checkpoints with concrete dates and time zones. Do not invent a promised delivery date or convert a target into a commitment.
 5. Track handoffs as offered, received, accepted or rejected. A link sent without a receiver check is not acceptance.
 6. Verify every output exists, opens and matches the manifest. Preserve older versions and link amendments or replacements.
-7. Collect Bilal fact checks, Katib proof, Rasma visual QA, Fakir verdict and technical checks where needed. Prepare Tarek’s approval queue with exact candidate versions and decisions.
+7. Collect Bolbol fact checks, Maktob proof, Rasma visual QA, Fikra verdict and technical checks where needed. Prepare Tarek’s approval queue with exact candidate versions and decisions.
 8. After Tarek decides, record the approval reference. Release or external delivery still requires its own authorized destination and action.
 ________________
 

@@ -28,7 +28,7 @@ ok(existsSync("vendor/env/elgenerator.workflow.json"), "El Generator's workflow 
 const eg = JSON.parse(read("vendor/env/elgenerator.workflow.json"));
 const gates = eg.steps.map((s, i) => (s.gate ? i + 1 : 0)).filter(Boolean);
 ok(gates.join() === "2,3,7,10,14" && /five approval gates/.test(eg.orchestrator_note) && !/four approval gates/.test(eg.orchestrator_note), "El Generator note says five gates (2, 3, 7, 10, 14)");
-ok(eg.steps[13].agent === "Mansy, Zebda, Account Manager, Wasla, Banna", "El Generator step 14 names its agents");
+ok(eg.steps[13].agent === "Mansy, Zebda, Sardy, Wasla, Banna", "El Generator step 14 names its agents");
 ok(!existsSync("orld.json"), "no stray orld.json in the repo root");
 
 // 3.7 Hamza never moves a tour on by himself; leaving a world waits for Next

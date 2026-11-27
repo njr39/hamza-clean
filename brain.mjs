@@ -61,7 +61,7 @@ const loadContract = (agent) => {
   try { return existsSync(p) ? readFileSync(p, "utf8") : null; } catch { return null; }
 };
 const PLAN_MARK = "Return ONLY lines in the format CODE: task";
-const NO_PLAN = new Set(["KR", "DR", "GD"]);
+const NO_PLAN = new Set(["KR", "DR", "GD", "HM"]);   // 27 Nov 2026: HM (Hamza) is the master agent, never a planned worker
 
 let query = null;
 let createSdkMcpServer = null, sdkTool = null, zodLib = null;   // custom in-process tools (Karsa's dispatch), same names on both engines
@@ -152,8 +152,10 @@ const AGENT_VOICE = makeAgentVoice({ root: DELIVERABLES_ROOT, roster, keyFn: () 
 // The stage is served from this folder at http://localhost:PORT so the browser allows the camera.
 // Only these files and the vendor folder are served, read-only.
 const STATIC_FILES = new Set(["/stage.html", "/dist/stage.css", "/dist/stage.js", "/dist/boot.js", "/dist/build-id.js", "/hamza-live.html", "/glove-lab.html", "/glove3d.js", "/avatars.js", "/assets/bg-reel.mp4", "/assets/fonts/JaapokkiSubtract-Regular.otf", "/assets/fonts/ArabicModern-Bold.otf", "/assets/fonts/JetBrainsMono-Regular.ttf", "/assets/fonts/Inter-Variable-latin.woff2", "/assets/fonts/Inter-Variable-latin-ext.woff2", "/assets/fonts/Cairo-Arabic-400.woff2", "/assets/fonts/Cairo-Arabic-600.woff2", "/assets/fonts/Cairo-Arabic-700.woff2",
-  ...["Vonca-Regular.otf","Vonca-Medium.otf","Vonca-Semibold.otf","Vonca-Bold.otf","GE-SS-Text-Light.otf","GE-Dinar-One-Medium.otf"].map((f) => `/assets/fonts/${f}`), "/stage-2d.html", "/hands.js", "/assets/nojara-logo-white.png", "/assets/nojara-logo-deck.png",
-  ...["right-open", "right-point", "right-pinch", "left-pinch", "right-release"].map((n) => `/assets/gloves/${n}.webp`)]);
+  ...["Vonca-Regular.otf","Vonca-Medium.otf","Vonca-Semibold.otf","Vonca-Bold.otf","GE-SS-Text-Light.otf","GE-Dinar-One-Medium.otf"].map((f) => `/assets/fonts/${f}`), "/stage-2d.html", "/room.html", "/hands.js", "/assets/nojara-logo-white.png", "/assets/nojara-logo-deck.png",
+  ...["right-open", "right-point", "right-pinch", "left-pinch", "right-release"].map((n) => `/assets/gloves/${n}.webp`),
+  // 27 Nov 2026: agent personas, avatars and faces (HQ explainer), used by the stages and the agent documents
+  "/assets/agents/personas.json", ...["HM", ...JSON.parse(readFileSync("roster.json", "utf8")).agents.map((a) => a.code)].flatMap((c) => [`/assets/agents/${c}.png`, `/assets/agents/face/${c}.png`])]);
 
 // ---- who may connect ----
 // npm start          this Mac only (127.0.0.1:8787), no key needed on the Mac itself.
@@ -263,12 +265,14 @@ function partnerOf(req) {
 // THE partner allowlist: everything a partner session may ask for. Anything not listed here is refused with 403, in one place (top of handle, and the WebSocket doors).
 const PARTNER_MAY = new Set(["GET /api/public/roster", "GET /api/public/examples", "POST /api/public/plan", "GET /api/public/route",
   "GET /api/whoami", "POST /api/access", "POST /api/access/leave", "GET /auth"]);   // the last four: knowing who you are, changing code, leaving, and the owner's own key
+const OWNER_ONLY_PAGES = new Set(["/room.html"]);
 function partnerMay(method, url) {
   const m = method === "HEAD" ? "GET" : method;
   if (PARTNER_MAY.has(m + " " + url)) return true;
   if (m !== "GET") return false;
   if (url.startsWith("/api/public/examples/")) return true;                    // the example files themselves, read only
   let rel; try { rel = decodeURIComponent(url); } catch { return false; }
+  if (OWNER_ONLY_PAGES.has(rel)) return false;   // 27 Nov 2026 (39): the room is private to 39, never opened by a partner or guest code
   return rel === "/" || STATIC_FILES.has(rel) || (rel.startsWith("/vendor/") && !rel.startsWith("/vendor/env/"));   // the page itself: the same files anyone can load before signing in
 }
 const ACC_FAILS = new Map(), ACC_GLOBAL = { fails: [], until: 0 };
@@ -430,8 +434,9 @@ function handle(req, res) {
     res.setHeader("Content-Security-Policy", `frame-ancestors ${FRAME_ANCESTORS}`);
     res.setHeader("Referrer-Policy", "no-referrer"); res.setHeader("X-Content-Type-Options", "nosniff");
   } else res.setHeader("Content-Security-Policy", "frame-ancestors 'self'");
-  const POSTS = req.method === "POST" && (url === "/api/access" || url === "/api/access/leave" || url === "/api/public/plan" || url === "/api/stt" || url === "/api/tts");
+  const POSTS = req.method === "POST" && (url === "/api/access" || url === "/api/access/leave" || url === "/api/public/plan" || url === "/api/stt" || url === "/api/tts" || url === "/api/room/upload");
   if (req.method !== "GET" && req.method !== "HEAD" && !POSTS) { res.writeHead(405); return res.end(); }
+  if (OWNER_ONLY_PAGES.has(url) && !authed(req)) { res.writeHead(401, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }); return res.end("Private. Open it from your own Hamza session."); }   // 27 Nov 2026 (39): the room is 39's alone
   if (!originOk(req)) { res.writeHead(403); return res.end("Not allowed from another site"); }
   if (url === "/api/access" || url === "/api/access/leave") {
     if (!req.cerebroOnline || !ONLINE) { res.writeHead(404); return res.end("Access codes work on the online door only"); }
@@ -452,6 +457,7 @@ function handle(req, res) {
     res.writeHead(r.status, r.headers || {}); return res.end(r.body || "");
   }
   if ((url.startsWith("/media/") || url.startsWith("/api/") || url.startsWith("/deck/")) && !authed(req)) { res.writeHead(401); return res.end("Access code needed"); }
+
   if (url.startsWith("/api/mizan/")) {   // MIZAN read-only routes: owner only, flag-gated, denied in no-gate mode, never for partner/public
     const g = mizanGate(req);
     if (!g.ok) { res.writeHead(g.status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify({ error: g.why })); }
@@ -505,6 +511,31 @@ function handle(req, res) {
     return;
   }
   if (url === "/api/tts") return AGENT_VOICE.handle(req, res);   // the talking avatars: an agent's reply in its own voice (agent-voice.mjs)
+  if (url === "/api/room/upload") {   // 27 Nov 2026 (39): the room's paperclip. Any file into workspace/_room so every agent can open it; PDFs get a text copy, videos and GIFs get frames.
+    if (req.method !== "POST") { res.writeHead(405); return res.end(); }
+    const raw = (() => { try { return decodeURIComponent(String(req.headers["x-file-name"] || "file")); } catch { return "file"; } })();
+    const safe = raw.replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^\.+/, "").slice(-80) || "file";
+    const chunks = []; let n = 0, dead = false;
+    req.on("data", (c) => { n += c.length; if (n > 100 * 1024 * 1024) { dead = true; jsonOut(res, 413, { error: "File is over 100 MB." }); req.destroy(); } else chunks.push(c); });
+    req.on("end", () => {
+      if (dead) return;
+      try {
+        const dir = pathResolve(WORK_ROOT, "_room"); mkdirSync(dir, { recursive: true });
+        const nm = `${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}-${safe}`, abs = pathResolve(dir, nm), extras = [];
+        writeFileSync(abs, Buffer.concat(chunks));
+        const ext = pathExt(nm).toLowerCase(), run = (cmd, args) => { try { return spawnSync(cmd, args, { timeout: 60000 }).status === 0; } catch { return false; } };
+        if (ext === ".pdf" && run("pdftotext", ["-layout", abs, abs + ".txt"])) extras.push(abs + ".txt");
+        if ([".docx", ".doc", ".rtf", ".pages"].includes(ext) && run("textutil", ["-convert", "txt", abs, "-output", abs + ".txt"])) extras.push(abs + ".txt");
+        if ([".mp4", ".mov", ".webm", ".m4v", ".gif", ".avi", ".mkv"].includes(ext)) {
+          const fd = abs + "-frames"; mkdirSync(fd, { recursive: true });
+          if (run("ffmpeg", ["-loglevel", "error", "-i", abs, "-vf", "fps=1/2,scale=720:-2", "-frames:v", "10", pathResolve(fd, "frame-%02d.jpg")]))
+            for (const f of readdirSync(fd).sort()) extras.push(pathResolve(fd, f));
+        }
+        jsonOut(res, 200, { ok: true, name: raw, path: "_room/" + nm, abs, bytes: n, extras });
+      } catch (e) { jsonOut(res, 500, { error: "Could not save the file: " + String(e.message || e).slice(0, 120) }); }
+    });
+    return;
+  }
   if (url === "/api/stt") {
     // Mic dictation fallback: the page posts a short recording, the key stays on this Mac, ElevenLabs Scribe returns the text.
     const send = (code, obj) => { res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(obj)); };
@@ -674,10 +705,12 @@ const urlsOf = (t) => [...new Set((String(t || "").match(/https?:\/\/[^\s<>"'`)\
 const freshUrls = (out, task) => { const known = new Set(urlsOf(task)); return urlsOf(out).filter((u) => !known.has(u)); };
 const DELIVERY_RULES = `\n\nHOW YOU DELIVER (applies to every task):
 - Do the work, do not describe it. Research means you search and open real pages now; design means you produce the actual file now.
-- Deliver in the exact format your operating guide names (for Bilal: a claim ledger with claim, source URL, retrieval date, status and confidence, plus the five-part signature). Tables are plain text tables.
+- Deliver in the exact format your operating guide names (for Bolbol: a claim ledger with claim, source URL, retrieval date, status and confidence, plus the five-part signature). Tables are plain text tables.
 - Every fact carries its source URL and the date you retrieved it. No source, no claim. Label anything estimated or generated.
 - Never return an empty answer. If you could not find something, list exactly what you searched, which pages you opened and why it failed, then give what you did find.
 - Research work ends with two plain lists: SOURCES (every page you opened, one URL per line) and IMAGES (direct image URLs you actually saw on those pages: logos, people, work; one per line). These go into the client PDF, so copy URLs exactly.
+- 27 Nov 2026 (39): your work is read as a designed visual document, not a report. Open with one or two short human sentences to 39. Use short section titles ('## '), at most three short lines each. No technical writing.
+- Then a line VISUALS and 3 to 8 lines, one per visual, exactly in these forms: STAT | value | label   BAR | label | number   FLOW | step | step | step   COMPARE | name | what it is | name | what it is   DONUT | percent | label   QUOTE | one line. Real numbers only, never invented; with no numbers use FLOW, COMPARE and QUOTE. VISUALS comes before SOURCES and IMAGES.
 - If a page will not open, try a search for the same thing and other pages (the about page, LinkedIn, press, Behance, Instagram, award sites). Stop only after you have tried at least five different routes, and list them.
 - Start with one line: what you found or made. Then the deliverable. End with Diagnosis, Principle, System, Output, Next move.
 
@@ -870,7 +903,7 @@ async function think(agent, task, dispatchState = null) {
   const snap = BUILDERS.has(agent.code) ? buildSnapshot(agent.code) : null;   // v1.26 Banna / Wasla: everything they may change, saved first   // v1.26 the live Google Docs this agent depends on, at most two minutes old
   const libReady = LIB.some((f) => f.abs);
   // v1.25 every agent can read the shared Drive library and write its copies into the workspace
-  const fileTools = agent.code === "MZ" ? [] : libReady ? [...new Set([...baseTools, "Read", "Glob", "Grep", "Write"])] : baseTools;
+  const fileTools = agent.code === "MZ" ? [] : [...new Set([...baseTools, "Read", "Glob", "Grep", ...(libReady ? ["Write"] : [])])];   // 27 Nov 2026 (39): every agent can open what 39 attaches in the room
   const isMZ = agent.code === "MZ";
   const web = !isMZ && WEB_AGENTS.has(agent.code) ? ["WebSearch", "WebFetch"] : [];
   const tools = isMZ ? [] : [...fileTools, ...web];   // MZ: never any built-in tool; the Drive-library file-tool fallback above cannot reach him
@@ -1464,8 +1497,10 @@ function hamzaText(msg) {
   INBOX.unshift(item); INBOX.length = Math.min(INBOX.length, 30);
   send({ type: "hamza_inbox", item: { ...item, attachment: item.attachment && { ...item.attachment, text: item.attachment.text ? item.attachment.text.slice(0, 300) : null } } });
 }
+function hamzaMaster() { let t = null; try { t = readFileSync(pathResolve("contracts/21-Hamza.txt"), "utf8"); } catch {}
+  return { code: "HM", name: "Hamza", role: "Master agent: frames 39's intent, hands Karsa the job, reports back", tier: "master", contract: !!t, tools: false, ...contractSummary(t) }; }
 function onConnection(socket) {
-  socket.send(JSON.stringify({ type: "hello", stub: STUB,
+  socket.send(JSON.stringify({ type: "hello", stub: STUB, master: hamzaMaster(),   // 27 Nov 2026: Hamza, the master agent above Karsa (contracts/21-Hamza.txt); kept out of the roster so the 20-agent count stays locked
     agents: roster.agents.filter((a) => a.code !== "MZ" || !noGateOpen()).map((a) => ({ code: a.code, name: a.name, role: a.role, contract: !!loadContract(a), tools: !!a.tools?.length, ...contractSummary(loadContract(a)) })) }));
   socket.send(JSON.stringify({ at: new Date().toISOString(), ...statsEvent() }));
   socket.send(JSON.stringify({ at: new Date().toISOString(), ...overviewEvent() }));
@@ -1515,7 +1550,7 @@ HAMZA = makeHamza({ onEnvironmentLive: (env, plan) => {   // v1.26 an approved e
   requestStageState: () => new Promise((res) => { const before = STAGE_STATE.at, t0 = Date.now(); send({ type: "stage_state_request" });
     const iv = setInterval(() => { if (STAGE_STATE.at !== before || Date.now() - t0 > 1500) { clearInterval(iv); res(STAGE_STATE); } }, 100); }), inbox: INBOX, stats: () => computeStats("receipts", roster, { includeStub: STUB }), contractSummary: (a) => contractSummary(loadContract(a)),
   logHamza: appendHamzaLog,
-  readMemoryFile: readMemory });   // v1.3 every instruction/question Hamza relays gets a permanent record Karsa/Wasla/Banna/Bilal can read in full
+  readMemoryFile: readMemory });   // v1.3 every instruction/question Hamza relays gets a permanent record Karsa/Wasla/Banna/Bolbol can read in full
   // v1.4 Tarek, 21 Nov 2026: "keep all agents' records clear and visible since day one" -- lets hamza.mjs's crew() read an agent's full permanent memory file on request, for the Crew card's full-history view
 console.log(HAMZA.enabled ? `Hamza: ready (${HAMZA.tools.length} tools at /hamza/<tool>).` : "Hamza: off (no .cerebro-hamza-key).");
 console.log(GCAL.state().linked ? "Google Calendar: linked (Hamza calendar)." : "Google Calendar: not linked (npm run gcal-setup).");

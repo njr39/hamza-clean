@@ -56,5 +56,19 @@ export function contractSummary(text) {
   const chosen = listy(pick) ? pick : sections.slice(1).find(listy);
   const delivers = chosen ? chosen.split("\n").slice(1).filter((l) => /^(\d+\.|-)\s/.test(l)).slice(0, 4)
     .map((l) => l.replace(/^(\d+\.|-)\s*/, "").split(/[:.]/)[0].trim()).filter(Boolean) : [];
-  return { summary, delivers: delivers.map((d) => (d.length > 60 ? d.slice(0, 57).trim() + "..." : d)) };
+  return { summary, delivers: delivers.map((d) => (d.length > 60 ? d.slice(0, 57).trim() + "..." : d)), steps: sopSteps(text) };
+}
+// 27 Nov 2026: the agent's SOP as a step list for the stage progress view: the contract's operating loop, else its main deliverables or checklist section, in order.
+export function sopSteps(text) {
+  if (!text) return [];
+  const parts = text.split(/\n(?=\d+[A-Z]?\. [A-Z][A-Z0-9 ,&\/()'-]+\n)/), head = (p) => p.split("\n")[0];
+  const clip = (d) => (d.length > 70 ? d.slice(0, 67).trim() + "..." : d);
+  const items = (sec) => sec ? sec.split("\n").slice(1).filter((l) => /^(\d+[.)]|-)\s/.test(l)).map((l) => l.replace(/^(\d+[.)]|-)\s*/, "").split(/:|\.\s/)[0].trim()).filter(Boolean) : [];
+  const fields = (sec) => { const m = sec && sec.split("\n")[1] && sec.split("\n")[1].match(/:\s*(.+)$/); if (!m) return [];
+    return m[1].split(/\.\s|\.$/)[0].split(/,\s*(?:and\s+)?|\s+and\s+/).map((x) => x.trim()).filter((x) => x && x.length < 80).map((x) => x[0].toUpperCase() + x.slice(1)); };
+  const lists = [/OPERATING LOOP/, /^\d+\. (DELIVERABLES|CONCEPT DELIVERABLE)$/, /AUDIT CHECKLIST|WHAT ZEBDA LOGS|CLIENT BRAND PACKAGE|BRIEF INTAKE/];
+  for (const re of lists) { const it = items(parts.find((p) => re.test(head(p)))); if (it.length >= 2) return it.slice(0, 10).map(clip); }
+  for (const p of parts) if (/RECORD|RETURNS|DELIVERABLE FORMAT|WHAT .* RECEIVES/.test(head(p))) { const f = fields(p); if (f.length >= 3) return f.slice(0, 10).map(clip); }
+  for (const re of [/DISPATCH RULES|STANDARDS|INTERACTION STANDARD|HOUSE SYSTEM|RULES/]) { const it = items(parts.find((p) => re.test(head(p)))); if (it.length >= 2) return it.slice(0, 10).map(clip); }
+  return [];
 }

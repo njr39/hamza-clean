@@ -3,7 +3,7 @@
 // as one chain (in the order he lists them) with Grandy appended to audit. Nothing here can approve, send or publish: the chain
 // still stops at Grandy's audit and then waits for Tarek, exactly like any other chain.
 export const DISPATCH_TOOL = "dispatch_agents";
-export const NEVER_DISPATCHED = new Set(["KR", "DR", "GD"]);   // Karsa does not dispatch himself, Driver is not a worker, Grandy is appended automatically
+export const NEVER_DISPATCHED = new Set(["KR", "DR", "GD", "HM"]);   // Karsa does not dispatch himself, Driver is not a worker, Grandy is appended automatically
 export const MAX_JOBS = 5;                                     // runChain allows 6 agents; the sixth is Grandy
 import { resolveAgentKey } from "./mizan/core.mjs";   // extra spellings only: @Mizan / @Solver / MZ
 export const FIXED_LOCKED = [
