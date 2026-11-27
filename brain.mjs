@@ -602,6 +602,7 @@ function regApi(req, res, what) {
   const q = new URL(req.url, "http://x").searchParams, out = (code, obj) => { res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(obj)); };
   try {
     if (what === "snapshot") return out(200, REG.snapshot());
+    if (what === "whatsapp") return out(200, { items: CH ? CH.whatsappLog() : [] });   // 27 Nov 2026 (39): WhatsApp chats on the stage
     if (what === "project") { const d = REG.detail(q.get("id")); return d ? out(200, d) : out(404, { error: "No such project" }); }
     if (what === "board") return out(200, { columns: REG.taskBoard(q.get("project") || null) });
     if (what === "calendar") { const base = REG.dateOp({ action: "list", from: q.get("from") || undefined, days: q.get("days") || 42 });
@@ -688,6 +689,7 @@ let REG = null, GCAL = null, CH = null; REG = makeRegister({ root: DELIVERABLES_
 // v1.24 Google Calendar link (npm run gcal-setup) and Hamza's channels: stage calls, WhatsApp owner check, last-call recall
 GCAL = makeGcal({ root: DELIVERABLES_ROOT, dates: () => REG.syncDates(), log: (m) => console.log(m) });
 CH = makeChannels({ keyFile: VOICE_KEY_FILE, agentId: HAMZA_AGENT_ID, root: DELIVERABLES_ROOT, send: (e) => send(e) });
+if (!process.env.CEREBRO_STUB) CH.startMirror();   // 27 Nov 2026 (39): WhatsApp chats show live on the stage
 if (!STUB) { GCAL.soon(8000); setInterval(() => GCAL.sync(), 10 * 60e3).unref(); }
 // v1.26 live Google Docs (drive-library.json "live_docs") through the same Google bridge, kept as read-only copies in knowledge/
 const LIVE = makeLiveDocs({ fetchDoc: (id) => GCAL.readDoc(id), appendDoc: (id, text) => GCAL.appendDoc(id, text), log: (m) => console.log(m) });

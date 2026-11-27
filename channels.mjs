@@ -120,5 +120,41 @@ export function makeChannels({ keyFile, agentId, root, ownerFile = OWNER_FILE, g
     const when = ago < 1 ? "less than an hour ago" : ago < 24 ? `${ago} hour${ago === 1 ? "" : "s"} ago` : `${Math.round(ago / 24)} day${Math.round(ago / 24) === 1 ? "" : "s"} ago`;
     return `Last ${c.channel === "whatsapp" ? "WhatsApp chat" : "call"} (${when}${c.title ? `, "${c.title}"` : ""}): ${c.next_step || c.open_items || clip(c.summary, 300)}`;
   }
-  return { markStage, check, recentCalls, stopLine, lookup, owners: () => readOwners(ownerFile), guests: () => readGuests(guestFile), allowGuest: (n) => { const ok = addGuest(n, guestFile, ownerFile); if (ok) send({ type: "whatsapp_guest_allowed", number: digits(n) }); return ok; }, allow: (n) => { const ok = addOwner(n, ownerFile); if (ok) send({ type: "whatsapp_allowed", number: digits(n) }); return ok; } };
+  // ---------- 27 Nov 2026 (39): every WhatsApp chat runs through the stage, live ----------
+  // Polls Hamza's WhatsApp conversations and sends each new message, tool step and failure to the stage as "whatsapp_msg".
+  const seen = new Map(), waLog = [];
+  const mask = (n) => (n ? "..." + String(n).replace(/\D/g, "").slice(-4) : "hidden");
+  function pushWa(e) { waLog.push(e); if (waLog.length > 160) waLog.shift(); send(e); }
+  async function mirrorTick() {
+    if (!agentId || !key()) return;
+    const j = await api(`/v1/convai/conversations?agent_id=${encodeURIComponent(agentId)}&page_size=8`);
+    const list = (j.conversations || []).filter((c) => c.conversation_initiation_source === "whatsapp" && (c.status === "in-progress" || c.status === "processing" || now() / 1000 - (c.start_time_unix_secs || 0) < 3 * 3600));
+    for (const c of list.reverse()) {
+      const id = c.conversation_id, prev = seen.get(id);
+      if (prev && prev.done) continue;
+      const d = await api(`/v1/convai/conversations/${encodeURIComponent(id)}`);
+      const md = d.metadata || {}, wa = md.whatsapp || {};
+      const caller = digits(wa.whatsapp_user_id || (wa.recipient || {}).phone || d.user_id || "");
+      const who = readOwners(ownerFile).includes(caller) ? "owner" : "demo";
+      const tr = d.transcript || [], from = prev ? prev.n : Math.max(0, tr.length - 12);
+      for (let i = from; i < tr.length; i++) {
+        const t = tr[i], tools = (t.tool_calls || []).map((x) => x.tool_name), bad = (t.tool_results || []).filter((x) => x.is_error).map((x) => x.tool_name);
+        const text = clip(t.message || "", 900);
+        if (!text && !tools.length && !bad.length) continue;
+        pushWa({ type: "whatsapp_msg", conv: id, who, caller: mask(caller), role: t.role === "user" ? "user" : "hamza", text, tools, failed: bad,
+          at: new Date(((md.start_time_unix_secs || c.start_time_unix_secs || 0) + (t.time_in_call_secs || 0)) * 1000).toISOString() });
+      }
+      const done = d.status !== "in-progress" && d.status !== "processing";
+      if (done && (!prev || !prev.done)) pushWa({ type: "whatsapp_end", conv: id, who, caller: mask(caller), title: d.analysis && d.analysis.call_summary_title || "", at: new Date(now()).toISOString() });
+      seen.set(id, { n: tr.length, done });
+    }
+    if (seen.size > 200) seen.delete(seen.keys().next().value);
+  }
+  let mirrorTimer = null, mirrorBusy = false;
+  function startMirror(ms = 6000) {
+    if (mirrorTimer) return;
+    const tick = async () => { if (mirrorBusy) return; mirrorBusy = true; try { await mirrorTick(); } catch (e) { /* offline or no key: try again next tick */ } finally { mirrorBusy = false; } };
+    tick(); mirrorTimer = setInterval(tick, ms); if (mirrorTimer.unref) mirrorTimer.unref();
+  }
+  return { markStage, check, recentCalls, stopLine, lookup, startMirror, mirrorTick, whatsappLog: () => waLog.slice(), owners: () => readOwners(ownerFile), guests: () => readGuests(guestFile), allowGuest: (n) => { const ok = addGuest(n, guestFile, ownerFile); if (ok) send({ type: "whatsapp_guest_allowed", number: digits(n) }); return ok; }, allow: (n) => { const ok = addOwner(n, ownerFile); if (ok) send({ type: "whatsapp_allowed", number: digits(n) }); return ok; } };
 }
