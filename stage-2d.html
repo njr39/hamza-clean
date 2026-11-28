@@ -304,7 +304,7 @@
     <div class="kick">Hand-off between two agents</div>
     <form class="f" id="cf"><select id="c1" aria-label="First agent"></select><select id="c2" aria-label="Second agent"></select><input id="ctask" placeholder="Task" autocomplete="off" aria-label="Chain task"><button class="btn">Run</button></form>
     <div class="kick">Stage</div>
-    <div class="row"><button class="btn" id="snd" type="button" aria-pressed="false">Sound: off</button><button class="btn" id="orb" type="button" aria-pressed="true">Orbit</button><button class="btn" id="full" type="button">Full screen</button><button class="btn" id="roll" type="button">Roll call</button><button class="btn" id="storyb" type="button">Play the story</button><button class="btn" id="pitchm" type="button">Pitch Studio</button></div>
+    <div class="row"><button class="btn" id="snd" type="button" aria-pressed="false">Sound: off</button><button class="btn" id="orb" type="button" aria-pressed="true">Orbit</button><button class="btn" id="full" type="button">Full screen</button><button class="btn" id="roll" type="button">Roll call</button><button class="btn" id="pitchm" type="button">Pitch Studio</button></div>
     <div class="kick">Live log</div><div id="log"></div>
   </div>
 </section>
@@ -822,7 +822,7 @@ var PERS_INLINE=[{"code":"HM","name":"Hamza","role":"Executive Producer","tier":
   $("stskip").onclick=styEnd;$("stnext").onclick=function(){STY.ch<STY.beats.length-1?styChapter(STY.ch+1):styEnd()};$("stback").onclick=function(){styChapter(Math.max(0,STY.ch-1))};
   $("stpp").onclick=function(){STY.paused=!STY.paused;this.textContent=STY.paused?"Play":"Pause"};
   addEventListener("keydown",function(e){if(!STY.on)return;if(e.key==="Escape"){e.preventDefault();styEnd()}else if(e.key===" "){e.preventDefault();$("stpp").onclick.call($("stpp"))}},true);
-  $("storyb").onclick=function(){try{close("more")}catch(x){}styPlay()};
+
   /* Pitch Studio: its own window, not part of the stage */
   function openPitch(){var w=window.open("vendor/pitch-studio-v3.html","hamza-pitch","popup,width=1440,height=900");if(!w)location.href="vendor/pitch-studio-v3.html"}
   $("pitchb").onclick=openPitch;$("pitchm").onclick=function(){try{close("more")}catch(x){}openPitch()};
@@ -851,7 +851,7 @@ var PERS_INLINE=[{"code":"HM","name":"Hamza","role":"Executive Producer","tier":
   $("wax").onclick=function(){$("wa").classList.remove("open");$("wab").setAttribute("aria-pressed","false")};
   window.__stage={onEvent:onEvent};
   build([],HM_DEFAULT);regRender();connect();
-  (function(){var seen=false;try{seen=sessionStorage.getItem("hz2d-story")==="1"}catch(x){}if(/[?&]story=1/.test(location.search)||(!seen&&!/[?&]story=0/.test(location.search)))setTimeout(styPlay,500)})();
+  /* 28 Nov 2026 (39): no story on the 2D stage. It opens straight on the house. */
 })();
 </script>
 </body>
