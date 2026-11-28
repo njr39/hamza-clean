@@ -522,6 +522,7 @@
   function typing(c,peek,chainOnly){dropTyping(c);var it={kind:"typing",code:c,peek:peek};if(chainOnly){push("ALL",it)}else push(c,it)}
   var chainOf={},lastInChain={};
   function onEvent(e){switch(e.type){
+    case"whatsapp_msg":var wi=waItem(e);if(wi)push("ALL",wi);break;
     case"hello":loadHistory();$("conn").classList.add("on");$("connt").textContent="Connected";var codes=(e.agents||[]).map(function(a){return a.code});if(codes.length)roster=ORDER.filter(function(c){return c==="HM"||codes.indexOf(c)>=0});people();break;
     case"hamza_line":if(e.text&&!/^(you|tarek|user|39)$/i.test(e.who||"")){dropTyping("HM");push("ALL",{kind:"msg",who:"HM",text:String(e.text).slice(0,400)})}break;
     case"brief_start":dropTyping("HM");push("ALL",{kind:"msg",who:"HM",text:"Got it. I've framed it and handed it to Karsa."});say("HM","Got it. I've framed it and handed it to Karsa.");setLive("HM","done");setLive("KR","working","Building the crew plan");typing("KR","Building the crew plan",true);break;
@@ -557,7 +558,25 @@
       pre.push({kind:"sys",html:esc(per[c].length+" past deliveries from "+nm(c)),id:++seq,at:0});
       list.forEach(function(it){var o=parse(c,it.output,it.task);o.raw=it.output;var vm=VIZ.parse(it.output);o.head=vm.head;o.reply=vm.reply||o.reply;o.key="o"+(++seq);o.chainId=it.chain;o.at=Date.parse(it.at)||Date.now();outs[o.key]=o;
         pre.push({kind:"msg",who:c,text:(it.project?it.project+": ":"")+(o.reply||it.task),out:{key:o.key},id:++seq,at:o.at})});
-      threads[c]=pre.concat(th)});if(chan!=="ALL")open(chan)}).catch(function(){})}
+      threads[c]=pre.concat(th)});
+      /* 28 Nov 2026 (39): the Everyone thread shows the house's history too: each job as 39 asked it, then who delivered what, oldest first */
+      var all=[],seenCh={},recent=j.items.filter(function(it){return it.output&&P[it.code]}).slice(0,40).reverse();
+      if(recent.length)all.push({kind:"sys",html:esc("Earlier in the house: "+recent.length+" deliveries"),id:++seq,at:0});
+      recent.forEach(function(it){var at=Date.parse(it.at)||0;
+        if(it.chain&&!seenCh[it.chain]&&it.task){seenCh[it.chain]=1;all.push({kind:"msg",who:"me",text:(it.project?it.project+": ":"")+it.task,id:++seq,at:at-1})}
+        var k=Object.keys(outs).filter(function(x){return outs[x].chainId===it.chain&&outs[x].code===it.code&&outs[x].at===at})[0];
+        var o=k?outs[k]:null;if(!o){o=parse(it.code,it.output,it.task);o.raw=it.output;var vm=VIZ.parse(it.output);o.head=vm.head;o.reply=vm.reply||o.reply;o.key="o"+(++seq);o.chainId=it.chain;o.at=at;outs[o.key]=o}
+        all.push({kind:"msg",who:it.code,text:o.reply||it.task,out:{key:o.key},id:++seq,at:at})});
+      threads.ALL=all.concat(T("ALL").filter(function(x){return x.at>((recent[recent.length-1]&&Date.parse(recent[recent.length-1].at))||0)}));
+      loadWa();open(chan)}).catch(function(){})}
+  /* 28 Nov 2026 (39): WhatsApp chats show in the Everyone thread: Tarek's own messages as his, Hamza's replies as Hamza, demo numbers as a quiet line */
+  var waSeen={};
+  function waItem(e){var k=e.conv+"|"+e.role+"|"+e.at+"|"+(e.text||"");if(waSeen[k]||!e.text)return null;waSeen[k]=1;var at=Date.parse(e.at)||Date.now();
+    if(e.who!=="owner")return{kind:"sys",html:esc("WhatsApp demo "+(e.caller||"")+" · "+(e.role==="user"?"them: ":"Hamza: ")+e.text.slice(0,240)),at:at};
+    return e.role==="user"?{kind:"msg",who:"me",text:"WhatsApp: "+e.text,at:at}:{kind:"msg",who:"HM",text:e.text,at:at}}
+  function loadWa(){if(location.protocol==="file:")return;fetch(HTTP+"/api/reg/whatsapp",{credentials:"include"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.items)return;
+    j.items.forEach(function(e){if(e.type!=="whatsapp_msg")return;var it=waItem(e);if(it){it.id=++seq;T("ALL").push(it)}});
+    threads.ALL.sort(function(a,b){return(a.at||0)-(b.at||0)});if(chan==="ALL")open("ALL")}).catch(function(){})}
   window.__room={onEvent:onEvent};
   people();open("ALL");connect();
 })();

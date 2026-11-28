@@ -127,8 +127,9 @@ export function makeChannels({ keyFile, agentId, root, ownerFile = OWNER_FILE, g
   function pushWa(e) { waLog.push(e); if (waLog.length > 160) waLog.shift(); send(e); }
   async function mirrorTick() {
     if (!agentId || !key()) return;
-    const j = await api(`/v1/convai/conversations?agent_id=${encodeURIComponent(agentId)}&page_size=8`);
-    const list = (j.conversations || []).filter((c) => c.conversation_initiation_source === "whatsapp" && (c.status === "in-progress" || c.status === "processing" || now() / 1000 - (c.start_time_unix_secs || 0) < 3 * 3600));
+    // 28 Nov 2026 (39): look back 3 days (20 chats) so the stage shows the recent chats after a restart, not only the last 3 hours
+    const j = await api(`/v1/convai/conversations?agent_id=${encodeURIComponent(agentId)}&page_size=20`);
+    const list = (j.conversations || []).filter((c) => c.conversation_initiation_source === "whatsapp" && (c.status === "in-progress" || c.status === "processing" || now() / 1000 - (c.start_time_unix_secs || 0) < 3 * 86400));
     for (const c of list.reverse()) {
       const id = c.conversation_id, prev = seen.get(id);
       if (prev && prev.done) continue;
