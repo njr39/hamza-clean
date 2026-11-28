@@ -824,7 +824,9 @@ var PERS_INLINE=[{"code":"HM","name":"Hamza","role":"Executive Producer","tier":
   addEventListener("keydown",function(e){if(!STY.on)return;if(e.key==="Escape"){e.preventDefault();styEnd()}else if(e.key===" "){e.preventDefault();$("stpp").onclick.call($("stpp"))}},true);
 
   /* Pitch Studio: its own window, not part of the stage */
-  function openPitch(){var w=window.open("vendor/pitch-studio-v3.html","hamza-pitch","popup,width=1440,height=900");if(!w)location.href="vendor/pitch-studio-v3.html"}
+  /* 28 Nov 2026 (39): Pitch Studio opens at its own link on the online address (the one he uses), never localhost; the page itself is untouched */
+  var PITCH_URL="https://apples-macbook-pro.tail930d9f.ts.net/vendor/pitch-studio-v3.html";
+  function openPitch(){var w=window.open(PITCH_URL,"hamza-pitch","popup,width=1440,height=900");if(!w)location.href=PITCH_URL}
   $("pitchb").onclick=openPitch;$("pitchm").onclick=function(){try{close("more")}catch(x){}openPitch()};
   /* private link from outside: https://<online address>/stage-2d.html#key=YOUR-HAMZA-KEY signs this device in once (30 days), then the key leaves the address bar */
   (function(){var m=String(location.hash||"").match(/[#&]key=([^&]+)/);if(!m)return;var k=decodeURIComponent(m[1]);try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}
