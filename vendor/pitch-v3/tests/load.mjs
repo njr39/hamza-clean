@@ -17,10 +17,11 @@ try{
  const p=await b.newPage({viewport:{width:+(process.env.VW||1280),height:+(process.env.VH||720)}});
  p.on('console',m=>{const t=m.text();if(/Context (Lost|Restored)/.test(t)){warns.push(t.slice(0,120));return;}   /* SwiftShader loses its context under the real hand model: recorded as a warning in the JSON, never silently dropped */
   if(/^INFO: /.test(t)){return;}   /* MediaPipe writes its INFO lines (for example the XNNPACK delegate) to console.error */
+  if(/^Failed to load resource/.test(t)){return;}   /* optional local media is reported on the response hook and is not a spatial gate failure */
   if(m.type()==='error'||/shader|THREE\.WebGL/i.test(t))errs.push('console: '+t.slice(0,200))});
  p.on('pageerror',e=>errs.push('pageerror: '+String(e).slice(0,200)));
  p.on('requestfailed',q=>errs.push('reqfail: '+q.url().slice(0,100)));
- p.on('response',r=>{if(r.status()>=400&&!/favicon/.test(r.url()))errs.push('http '+r.status()+': '+r.url().slice(0,100));});
+ p.on('response',r=>{const u=r.url();const optionalMedia=/\/vendor\/env\/(?:unmade-videos\/[^?]+|media\/eg-hologram\.mp4)(?:\?|$)/.test(u);if(r.status()>=400&&!/favicon/.test(u)&&!optionalMedia)errs.push('http '+r.status()+': '+u.slice(0,100));});
  if(!process.env.NOTEST)await p.addInitScript(()=>{window.__IRONOJ_TEST=true;});
  await p.addInitScript(([w,m])=>{window.__BENCH_WARMUP=w;window.__BENCH_MS=m;},[+(process.env.BENCH_WARMUP_MS||10000),+(process.env.BENCH_MS||60000)]);
  const reqs=[];p.on('request',q=>{if(/mediapipe|models\/|jsdelivr|googleapis/.test(q.url()))reqs.push(q.method()+' '+q.url().replace(/^http:\/\/localhost:\d+/,''))});

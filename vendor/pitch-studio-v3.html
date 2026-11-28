@@ -6465,11 +6465,13 @@ function updateHandTracks(now){
   tr.size=Math.max(8,Math.hypot(X(lm[9])-X(lm[0]),Y(lm[9])-Y(lm[0])));if(d!==tr.snD){tr.snD=d;if(CINEMA.reveal&&cinOn())snapObserve(tr,lm,X,Y,now);}tr.angle=Math.atan2(Y(lm[9])-Y(lm[0]),X(lm[9])-X(lm[0]));tr.visible=true;
   var was=tr.down,S5=tr.size,ratio=Math.hypot(X(lm[4])-X(lm[8]),Y(lm[4])-Y(lm[8]))/S5,cx5=0,cy5=0,rg=0;
   FT5.forEach(function(q){cx5+=X(lm[q])/5;cy5+=Y(lm[q])/5;});FT5.forEach(function(q){rg+=Math.hypot(X(lm[q])-cx5,Y(lm[q])-cy5)/5;});rg/=S5;tr.rgrip=rg;tr.dpinch=ratio;
-  var want=tr.grip;
-  if(tr.grip==="grasp"){if(rg>GR_OFF)want="";}else if(tr.grip==="pinch"){if(ratio>PI_OFF)want="";}
-  else{if(!tr.ready&&ratio>PI_OFF&&rg>GR_ON)tr.ready=true;if(tr.ready){if(rg<GR_ON)want="grasp";else if(ratio<PI_ON)want="pinch";}}
-  if(want!==tr.grip){if(tr.cand!==want){tr.cand=want;tr.candAt=now;}else if(now-tr.candAt>=DEB_MS){tr.grip=want;tr.cand=null;if(want)tr.down=true;else if(tr.down)release(tr);}}else tr.cand=null;
-  if(tr.grip&&!tr.down)tr.grip="";   // something else let go (reset, a second hand): start clean
+  if(!SM_AUTH){
+   var want=tr.grip;
+   if(tr.grip==="grasp"){if(rg>GR_OFF)want="";}else if(tr.grip==="pinch"){if(ratio>PI_OFF)want="";}
+   else{if(!tr.ready&&ratio>PI_OFF&&rg>GR_ON)tr.ready=true;if(tr.ready){if(rg<GR_ON)want="grasp";else if(ratio<PI_ON)want="pinch";}}
+   if(want!==tr.grip){if(tr.cand!==want){tr.cand=want;tr.candAt=now;}else if(now-tr.candAt>=DEB_MS){tr.grip=want;tr.cand=null;if(want)tr.down=true;else if(tr.down)release(tr);}}else tr.cand=null;
+   if(tr.grip&&!tr.down)tr.grip="";   // something else let go (reset, a second hand): start clean
+  }
   if(tr.grip==="grasp"){tr.px=cx5;tr.py=cy5;}
   tr.rise=tr.down&&!was;tr.fall=!tr.down&&was;if(tr.rise&&HOOK.lock)try{HOOK.lock(tr.grip,tr.px,tr.py);}catch(_){}
   var nm=tr.stab.push(tr.grip==="pinch"?"pinch":(d.g?d.g.name:"none"),now);if(nm!==tr.name){tr.name=nm;tr.nameAt=now;tr.fired=false;}
@@ -6543,13 +6545,25 @@ var lastPairG=null,pairSampleAt=0;
 /* Fix 03 shadow mode: the deterministic state machine (gesture-sm.js) watches the real tracks and the real raycast target and logs sm_* events into the gesture log.
    It does not drive any object yet: pick, grab, throw and the two-hand code above stay in charge until the machine is proven on a real camera. */
 var SMI=(window.__hzGestureSM&&window.__hzGestureSM.create)?window.__hzGestureSM.create():null;if(SMI)window.__hzGestureSM.live=SMI;
+var SM_AUTH=/[?&]gestsm=1\b/.test(location.search);
 function aimId(tr){var a=tr.aim;if(!a)return null;var o=a.p||a.o||a.obj||null;return a.type+":"+((o&&(o.id||o.k||o.name))||"");}
 function smShadow(now){
  if(!SMI)return;var fr=[];
  handT.forEach(function(tr,k){if(!tr.visible||!tr.d||!tr.d.landmarks)return;
   var X=function(q){return (.5+(.5-q.x)*AX)*W();},Y=function(q){return (.5+(q.y-.5)*AY)*H();};
   fr.push({id:k,lm:tr.d.landmarks.map(function(q){return {x:X(q),y:Y(q),z:q.z||0};}),target:aimId(tr),snapping:!!(tr.sn&&tr.sn.st===1)});});
- var evs=SMI.step(fr,now);evs.forEach(function(e){var x={};for(var q in e)if(q!=="type"&&q!=="t")x[q]=e[q];gev("sm_"+e.type,null,x);});}   /* the event's own type/t must not overwrite the log entry's */
+ var evs=SMI.step(fr,now);evs.forEach(function(e){
+  var x={};for(var q in e)if(q!=="type"&&q!=="t")x[q]=e[q];gev("sm_"+e.type,null,x);
+  if(!SM_AUTH)return;
+  var tr=(typeof e.hand==="number")?handT[e.hand]:null;
+  if(e.type==="pinch"||e.type==="grasp"){
+   if(tr&&!tr.grab&&e.obj!=null){tr.grip=e.type==="grasp"?"grasp":"pinch";tr.down=true;tr.rise=true;tr.cand=null;tr.ready=true;capture(tr);}
+  }else if(e.type==="release"||e.type==="tracking_lost"){
+   if(tr&&(tr.grab||tr.down))release(tr,e.reason||(e.type==="tracking_lost"?"tracking_lost":"released"));
+  }else if(e.type==="throw"){
+   if(tr&&(tr.grab||tr.down))release(tr,"throw");
+  }
+ });}   /* the event's own type/t must not overwrite the log entry's */
 function gestFrame(now){if(CINEMA.gest&&cinOn())try{smShadow(now);}catch(_e){window.__smErr=String(_e&&_e.stack||_e).slice(0,300);}
  handT.forEach(function(tr){var g=tr.gs||(tr.gs={st:"IDLE",aimK:"",fistAt:0,fistDone:false,pushAt:0,thAt:0,thDone:false});
   if(!tr.visible){if(g.st!=="IDLE"){gev("tracking_lost",tr,{from:g.st});g.st="IDLE";}g.aimK="";g.fistAt=0;g.fistDone=false;g.thAt=0;g.thDone=false;return;}

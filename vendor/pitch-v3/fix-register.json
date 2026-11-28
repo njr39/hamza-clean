@@ -16,7 +16,7 @@
   "03": {
    "title": "Gesture state machine",
    "state": "tested_synthetic",
-   "note": "gesture-sm.js: one deterministic machine per hand + pair: point, hover, pinch, hold, drag, release, grasp, flick/throw (speed-gated), swipe, push, fist, claw->fist summon, two-hand scale/rotate, clap/reset; hysteresis + frame debounce, one primary action per hand, explicit ownership (second hand joins as a pair or is refused), tracking loss releases with reason and no throw, recovery cooldown, per-gesture cooldowns, snap-in-progress blocks pinch. 18 transition tests PASS (synthetic). Wired into the page in SHADOW mode only (logs sm_* events from real tracks and the real raycast target); it does NOT yet drive objects: existing pick/grab/throw code is still in charge. Real-camera demonstration pending."
+   "note": "gesture-sm.js: one deterministic machine per hand + pair: point, hover, pinch, hold, drag, release, grasp, flick/throw (speed-gated), swipe, push, fist, claw->fist summon, two-hand scale/rotate, clap/reset; hysteresis + frame debounce, one primary action per hand, explicit ownership (second hand joins as a pair or is refused), tracking loss releases with reason and no throw, recovery cooldown, per-gesture cooldowns, snap-in-progress blocks pinch. 18 transition tests PASS (synthetic). The real page now supports an opt-in authoritative path at ?gestsm=1: the legacy grip detector is bypassed and sm_* pinch/grasp/release/throw/tracking-loss events drive capture and release. Default remains shadow mode until real-camera validation. Real-camera demonstration pending."
   },
   "04": {
    "title": "Snap tuning for camera",
