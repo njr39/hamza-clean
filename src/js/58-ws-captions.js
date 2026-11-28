@@ -169,7 +169,8 @@
   function wscapNorm(t){return t.toLowerCase().replace(/[^\w\u0600-\u06ff\s]/g,"").replace(/\s+/g," ").trim();}
   function wscapRecStart(){var SRC=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SRC||WSCAP.rec)return;var rc=new SRC();rc.continuous=true;rc.interimResults=true;rc.maxAlternatives=1;rc.lang=LANG==="ar"?"ar-EG":"en-US";
    rc.onstart=function(){WSCAP.sess=[];if(WSCAP.eng)WSCAP.eng.reset("me");};
-   rc.onresult=function(ev){if(HZ.state==="speaking"||WSCAP.tm)return;   // Hamza's own voice in the room is not 39 talking
+   rc.onresult=function(ev){if(HZ.state==="speaking")return;   // Hamza's own voice in the room is not 39 talking
+    if(WSCAP.tm)wscapStopHamza(false);   // 28 Nov 2026 (39): his live words never wait for Hamza's last caption to finish playing out
     var acc="";for(var i=0;i<ev.results.length;i++){var t=(ev.results[i][0]&&ev.results[i][0].transcript||"").trim();if(!t)continue;var a=wscapNorm(acc),b=wscapNorm(t);
       if(a&&b.indexOf(a)===0)acc=t;else if(a&&WSCAP.mobile&&(a===b||a.slice(-b.length)===b))continue;else acc=acc?acc+" "+t:t;}
     WSCAP.sess=acc?acc.split(/\s+/):[];if(WSCAP.sess.length){WSCAP.lastSR=performance.now();wscapEng().say("me",WSCAP.sess);}};
@@ -178,7 +179,8 @@
    try{rc.start();WSCAP.rec=rc;}catch(_){WSCAP.rec=null;}}
   function wscapRecStop(){var rc=WSCAP.rec;WSCAP.rec=null;if(rc){rc.onend=rc.onresult=rc.onerror=null;try{rc.abort();}catch(_){}}}
   setInterval(function(){var cam=false;try{cam=!!(HANDS&&HANDS.running);}catch(_){}
-   var want=WSCAP.on&&!WSCAP.recBlocked&&!document.hidden&&cam&&(HZ.state==="off"||!WSCAP.mobile);
+   // 28 Nov 2026 (39): live captions of his voice run in every call on a computer, not only in Camera mode (in a call the transcript only arrived after he finished the sentence)
+   var want=WSCAP.on&&!WSCAP.recBlocked&&!document.hidden&&(cam||HZ.state!=="off")&&(HZ.state==="off"||!WSCAP.mobile);
    if(want&&!WSCAP.rec)wscapRecStart();else if(!want&&WSCAP.rec)wscapRecStop();},800);
   function wscapFrame(now){if(WSCAP.eng)WSCAP.eng.frame(now);}
   function wscapSet(v){WSCAP.on=!!v;try{localStorage.setItem("hz-captions",v?"1":"0");}catch(_){}if(!v){wscapStopHamza(true);wscapRecStop();if(WSCAP.eng){WSCAP.eng.clear("me");}}return v?"Captions are on.":"Captions are off.";}
