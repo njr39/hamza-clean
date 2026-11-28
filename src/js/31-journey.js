@@ -30,6 +30,9 @@
 
   /* ---------- 1. loader: "The Pause" (59-bn-onboarding.js draws it). Its length is real: settings, fonts and the animation library must be ready, and never under the shortest time ---------- */
   function jyLoader(done){
+    // 28 Nov 2026 (39): no loader. The stage opens at once; the settings still load in the background.
+    try{var pr=bnoPrepare(function(){});if(pr&&pr.then)pr.then(function(){try{bnoApplyFilm();}catch(e){}});}catch(e){}
+    document.body.classList.remove("jyloading");done();return;
     var t0=performance.now(),MIN=4000,MAX=12000,frac=0,ready=false,fin=false,gl=null,pc=$("jypc"),bar=$("jybar"),played=false,iv=0,lp=$("jylp"),sk=$("jyskipl"),snd=$("jysnd");
     document.body.classList.add("jyloading");$("jyload").classList.remove("jyfade");
     function sound(){
@@ -107,7 +110,7 @@
       $("jyvoice").hidden=!(JY.info.voice&&window.ElevenLabsClient);
       // the team on the stage behind the story: names and roles only, drawn from the public roster (a partner never opens the owner's connection)
       try{var team=JY.roster.filter(function(a){return /^[A-Z]{2}$/.test(a.code||"");});if(GL_OK&&team.length&&!Object.keys(nodes).length)build(team.map(function(a){return {code:a.code,name:a.name,role:a.role};}));}catch(e){}
-      jyPartnerDirect();})
+      jyTour(0);})   // 28 Nov 2026 (39): the story of Hamza plays on the spheres with the auto tour, then lands on the stage
     .catch(function(){jyClosed();});
   }
   function jyExpired(){jyClosed();}
@@ -192,12 +195,12 @@
     var li=-1;c.lines.forEach(function(l,k){if(JYF.t>=l[0])li=k;});
     if(li!==JYF.line){JYF.line=li;var cap=JYF.el.cap;cap.classList.remove("in");void cap.offsetWidth;cap.textContent=li<0?"":c.lines[li][1];cap.classList.add("in");}
     jyBeat(c);JYF.el.fill.style.transform="scaleX("+Math.min(1,JYF.t/c.d)+")";
-    if(JYF.t>=c.d){if(JYF.ch<JY_FILM.length-1)jyChapter(JYF.ch+1);else{JYF.resume=0;jyAsk();}}
+    if(JYF.t>=c.d){if(JYF.ch<JY_FILM.length-1)jyChapter(JYF.ch+1);else{JYF.resume=0;jyPartnerDirect();}}   // 28 Nov 2026 (39): the story ends on the stage, no "What do you want to build?"
   }
   /* ---------- 26 Nov 2026: the film's own controls (its buttons are hidden, see zz-journey.css) ----------
      Esc = skip, Space or P = pause or play. On a touch screen: a single tap only wakes the sound (as before), hold a finger on the stage to pause
      (let go to play), double-tap to skip. A mouse works the same way. The first tap, press or key also unlocks the sound and starts the music. */
-  function jySkipFilm(){var at=JYF.ch;jyAsk();JYF.resume=at;jyAskIntro();}
+  function jySkipFilm(){jyPartnerDirect();}   // 28 Nov 2026 (39): skip lands on the stage itself, no plan, no draft, no owner button
   function jyPadAgain(){if(JYF.on&&jySnd()&&!JYF.pad&&JYF.padWant&&!JYF.paused)jyPad(JYF.padWant[0],JYF.padWant[1]);}
   function jyWake(){if(!JYF.on)return;try{audioInit();}catch(e){}
     try{if(AC&&AC.state!=="running"){var r=AC.resume();if(r&&r.then)r.then(jyPadAgain,function(){});setTimeout(jyPadAgain,200);}else jyPadAgain();}catch(e){}
