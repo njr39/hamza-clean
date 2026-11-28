@@ -151,6 +151,23 @@
     body.printing .vbar{display:none}body.printing .vpages{padding:0;gap:0}body.printing .vp{width:100%;height:100vh;aspect-ratio:auto;border-radius:0;box-shadow:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
   #chat{position:fixed;z-index:40;top:calc(var(--safeT) + 76px);right:10px;bottom:10px;width:min(460px,calc(100vw - 20px));border-radius:22px;overflow:hidden;border:1px solid var(--line);
     box-shadow:0 30px 80px rgba(0,0,0,.5);transform:translateX(calc(100% + 30px));transition:transform .45s cubic-bezier(.2,.8,.2,1);background:#071019}
+  /* 28 Nov 2026 (39): the story of Hamza plays over the house, same as nojara.com/cerebro-26: captions, an auto tour of the agents, Back / Pause / Next / Skip */
+  #story{position:fixed;inset:0;z-index:60;pointer-events:none}
+  #story::before{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(to top,rgba(7,16,25,.92),rgba(7,16,25,.6) 45%,transparent)}
+  #story .stlogo{display:none}
+  #story .stbar{position:absolute;top:calc(var(--safeT) + 12px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:999px;pointer-events:auto;max-width:calc(100vw - 20px)}
+  #story .stbar .btn{min-height:36px;padding:6px 12px;font-size:13px}
+  #story .stname{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ice);padding:0 6px;white-space:nowrap}#story .stnum{font:11px var(--mono);color:var(--dim);padding-right:4px}
+  #story .stlogo{position:absolute;top:calc(var(--safeT) + 74px);left:0;right:0;text-align:center;font-family:Jaap,var(--ui);letter-spacing:.42em;font-size:15px;color:var(--ice);opacity:.85}
+  #story .stcap{position:absolute;left:50%;bottom:calc(var(--safeB) + 64px);transform:translateX(-50%);width:min(900px,calc(100vw - 32px));margin:0;text-align:center;
+    font:700 clamp(24px,3.6vw,46px)/1.12 var(--ui);letter-spacing:-.01em;color:#eef4f7;text-shadow:0 4px 30px rgba(3,8,14,.85),0 1px 2px rgba(3,8,14,.7);opacity:0;transition:opacity .45s,transform .45s}
+  #story .stcap.in{opacity:1}
+  #story .stfill{position:absolute;left:50%;bottom:calc(var(--safeB) + 36px);transform:translateX(-50%);width:min(260px,60vw);height:3px;border-radius:2px;background:rgba(180,221,255,.18);overflow:hidden}
+  #story .stfill i{display:block;height:100%;width:100%;background:var(--cyan);transform-origin:left;transform:scaleX(0)}
+  body.storyon #top,body.storyon #strip,body.storyon #zoom{opacity:0;pointer-events:none;transition:opacity .4s}
+  .node.tour circle{filter:drop-shadow(0 0 14px rgba(94,225,255,.85))}.node.tour{opacity:1!important}
+  @media (max-width:520px){#story .stname,#story .stnum{display:none}#story .stbar .btn{padding:6px 10px}}
+  @media (max-width:899px){#pitchb{display:none}}
   /* 27 Nov 2026 (39): WhatsApp chats run through the stage */
   #wa{position:fixed;z-index:41;top:calc(var(--safeT) + 76px);right:10px;bottom:10px;width:min(440px,calc(100vw - 20px));display:flex;flex-direction:column;border-radius:22px;
     box-shadow:0 30px 80px rgba(0,0,0,.5);transform:translateX(calc(100% + 30px));transition:transform .45s cubic-bezier(.2,.8,.2,1)}
@@ -263,6 +280,7 @@
   <button class="btn" id="chatb" type="button" aria-controls="chat" aria-pressed="false">Chat</button>
   <button class="btn" id="wab" type="button" aria-controls="wa" aria-pressed="false" aria-label="WhatsApp"><span class="wl">WhatsApp</span><span class="ws">WA</span><span class="n" id="wan" hidden>0</span></button>
   <button class="btn" id="regb" type="button" aria-controls="reg" aria-label="Register"><span class="rl">Register</span><span class="rs">Reg</span><span class="n" id="regn">0</span></button>
+  <button class="btn" id="pitchb" type="button" title="Open Pitch Studio in its own window">Pitch Studio</button>
   <button class="btn" id="moreb" type="button" aria-controls="more" aria-label="More"><span class="ml">More</span><svg class="mi" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="3.5" cy="9" r="1.7" fill="currentColor"/><circle cx="9" cy="9" r="1.7" fill="currentColor"/><circle cx="14.5" cy="9" r="1.7" fill="currentColor"/></svg></button>
 </header>
 <div id="strip" aria-live="off"></div>
@@ -286,13 +304,14 @@
     <div class="kick">Hand-off between two agents</div>
     <form class="f" id="cf"><select id="c1" aria-label="First agent"></select><select id="c2" aria-label="Second agent"></select><input id="ctask" placeholder="Task" autocomplete="off" aria-label="Chain task"><button class="btn">Run</button></form>
     <div class="kick">Stage</div>
-    <div class="row"><button class="btn" id="snd" type="button" aria-pressed="false">Sound: off</button><button class="btn" id="orb" type="button" aria-pressed="true">Orbit</button><button class="btn" id="full" type="button">Full screen</button><button class="btn" id="roll" type="button">Roll call</button></div>
+    <div class="row"><button class="btn" id="snd" type="button" aria-pressed="false">Sound: off</button><button class="btn" id="orb" type="button" aria-pressed="true">Orbit</button><button class="btn" id="full" type="button">Full screen</button><button class="btn" id="roll" type="button">Roll call</button><button class="btn" id="storyb" type="button">Play the story</button><button class="btn" id="pitchm" type="button">Pitch Studio</button></div>
     <div class="kick">Live log</div><div id="log"></div>
   </div>
 </section>
 
 <section id="doc" class="sheet glass" role="dialog" aria-label="Output"></section>
 <section id="vdoc" role="dialog" aria-label="Agent document"></section>
+<div id="story" aria-live="polite" hidden><div class="stbar glass"><span class="stname" id="stname"></span><span class="stnum" id="stnum"></span><button class="btn" id="stback" type="button">Back</button><button class="btn" id="stpp" type="button">Pause</button><button class="btn" id="stnext" type="button">Next</button><button class="btn primary" id="stskip" type="button">Skip</button></div><div class="stlogo">HAMZA</div><p class="stcap" id="stcap"></p><div class="stfill"><i id="stfill"></i></div></div>
 <aside id="wa" class="glass" aria-label="WhatsApp chats with Hamza"><div class="wah"><b>WhatsApp</b><span id="wast">Live from Hamza's number</span><button class="btn" id="wax" type="button" aria-label="Close WhatsApp">Close</button></div><div id="wal"><p class="waempty">No WhatsApp chats yet. When anyone messages Hamza, the chat shows here as it happens.</p></div></aside>
 <aside id="chat" aria-label="Chat with the house"><iframe id="chatf" title="Chat with the house" allow="microphone; clipboard-write"></iframe></aside>
 
@@ -765,6 +784,51 @@ var PERS_INLINE=[{"code":"HM","name":"Hamza","role":"Executive Producer","tier":
   document.getElementById("zfit").onclick=function(){cam={k:1,x:0,y:0};camApply()};
   addEventListener("keydown",function(e){if(e.target.tagName==="INPUT")return;if(e.key==="+"||e.key==="=")zoomAt(1.2,innerWidth/2,innerHeight/2);if(e.key==="-")zoomAt(1/1.2,innerWidth/2,innerHeight/2);if(e.key==="0")document.getElementById("zfit").onclick()});
   $("chatb").onclick=function(){var c=$("chat"),o=!c.classList.contains("open");if(o&&!$("chatf").src)$("chatf").src="room.html?embed=1";c.classList.toggle("open",o);this.setAttribute("aria-pressed",String(o));if(o){close("reg");close("detail");close("more");$("wa").classList.remove("open");$("wab").setAttribute("aria-pressed","false")}};
+  /* ---------- 28 Nov 2026 (39): the story of Hamza, same as nojara.com/cerebro-26. No loader; it plays once per visit over the house
+     (captions, the camera visits the agents), Skip or the end lands on the stage. "Play the story" in More replays it. ---------- */
+  var STY={on:false,beats:[],ch:0,t:0,line:-1,paused:false,last:0,raf:0,code:null};
+  var STY_FALLBACK=[["The origin",12,[[0,"I was born from production."],[3.2,"Where an idea is only the beginning."],[6.4,"Turning it into something real takes people, information, decisions, and a great deal of coordination."]]],
+    ["The problem",16,[[0,"The difficult part isn't always creating something."],[3.5,"It's keeping everything connected."],[6.5,"The brief. The people. The files. The responsibilities."],[11,"And knowing what should happen next."]]],
+    ["The pause",14,[[0,"That's why I begin with a pause."],[3.5,"Before I act, I need to understand."],[7,"What are we building? Why? What do we already know? And who needs to decide?"]]],
+    ["The intent",18,[[0,"It starts with one sentence."],[9,"I read the outcome, and ask only what I still need to know."]]],
+    ["The plan",20,[[0,"Once I understand the goal, I can help shape the work around it."],[4,"What needs researching."],[7,"Who needs to be involved."],[10,"What we can produce."],[13,"What needs approval."],[16,"And how everything connects."]]],
+    ["The outputs",23,[[0,"For a film, that journey could lead from concepts to a production plan, then approved shots, and finally the edit."],[13,"But different kinds of work need different kinds of systems."]]],
+    ["The invitation",11,[[0,"The important part is that you remain in control."],[4,"You can question the plan, change the direction, review the evidence, and decide what moves forward."]]]];
+  var STY_TOUR=["HM","KR","BL","FK","KT","EG","MU","RS","HR","WS","BN","GD","ZB","SM","DW","HS","BI","MN","DR","AM"];
+  function styBeats(){var fb=STY_FALLBACK.map(function(b){return{name:b[0],d:b[1],lines:b[2]}});
+    return fetch("vendor/env/onboarding.settings.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.order||!j.objects)return fb;
+      var V={};j.objects.forEach(function(o){V[o.id]=o.value!=null?o.value:o.default});
+      var out=j.order.map(function(id){var lines=[];for(var k=0;k<12;k++){var t=V["beat."+id+".l"+k];if(t==null)break;
+          if(/what do you want to build/i.test(String(t)))continue;   // 39: no "What do you want to build?"
+          lines.push([+V["beat."+id+".l"+k+".t"]||0,String(t)])}
+        return{name:String(V["beat."+id+".name"]||id),d:+V["beat."+id+".d"]||12,lines:lines}}).filter(function(b){return b.lines.length});
+      return out.length?out:fb}).catch(function(){return fb})}
+  function styTour(code){if(STY.code&&N[STY.code])N[STY.code].g.classList.remove("tour");STY.code=code;if(!code||!N[code]||!P[code])return;N[code].g.classList.add("tour");
+    var k=1.35,box=mapEl.getBoundingClientRect(),cx=box.width/2,cy=box.height*.46;styCam({k:k,x:cx-P[code].x*k,y:cy-P[code].y*k},1600);pauseUntil=Date.now()+2500}
+  function styCam(to,ms){var from={k:cam.k,x:cam.x,y:cam.y},t0=performance.now();cancelAnimationFrame(STY.camRaf);
+    (function step(now){var u=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-u,3);cam.k=from.k+(to.k-from.k)*e;cam.x=from.x+(to.x-from.x)*e;cam.y=from.y+(to.y-from.y)*e;camApply();if(u<1)STY.camRaf=requestAnimationFrame(step)})(t0)}
+  function styChapter(i){var b=STY.beats[i];if(!b)return styEnd();STY.ch=i;STY.t=0;STY.line=-1;$("stname").textContent=b.name;$("stnum").textContent=String(i+1).padStart(2,"0")+" / "+String(STY.beats.length).padStart(2,"0");
+    $("stback").disabled=i===0}
+  function styFrame(now){if(!STY.on)return;STY.raf=requestAnimationFrame(styFrame);var dt=Math.min(.5,(now-STY.last)/1000);STY.last=now;if(STY.paused)return;
+    var b=STY.beats[STY.ch];STY.t+=dt;var li=-1;b.lines.forEach(function(l,k){if(STY.t>=l[0])li=k});
+    if(li!==STY.line){STY.line=li;var cap=$("stcap");cap.classList.remove("in");void cap.offsetWidth;cap.textContent=li<0?"":b.lines[li][1];cap.setAttribute("dir",/[؀-ۿ]/.test(cap.textContent)?"rtl":"ltr");cap.classList.add("in");
+      var n=0;for(var c=0;c<STY.ch;c++)n+=STY.beats[c].lines.length;styTour(STY_TOUR.filter(function(x){return N[x]})[(n+Math.max(0,li))%Math.max(1,STY_TOUR.filter(function(x){return N[x]}).length)])}
+    $("stfill").style.transform="scaleX("+Math.min(1,STY.t/b.d)+")";
+    if(STY.t>=b.d){if(STY.ch<STY.beats.length-1)styChapter(STY.ch+1);else styEnd()}}
+  function styEnd(){if(!STY.on)return;STY.on=false;cancelAnimationFrame(STY.raf);$("story").hidden=true;document.body.classList.remove("storyon");styTour(null);
+    styCam({k:1,x:0,y:0},900);try{sessionStorage.setItem("hz2d-story","1")}catch(x){}}
+  function styPlay(){if(STY.on)return;styBeats().then(function(bs){if(!bs.length)return;STY.beats=bs;STY.on=true;STY.paused=false;$("stpp").textContent="Pause";$("story").hidden=false;document.body.classList.add("storyon");
+    ["reg","detail","more"].forEach(function(k){try{close(k)}catch(x){}});styChapter(0);STY.last=performance.now();STY.raf=requestAnimationFrame(styFrame)})}
+  $("stskip").onclick=styEnd;$("stnext").onclick=function(){STY.ch<STY.beats.length-1?styChapter(STY.ch+1):styEnd()};$("stback").onclick=function(){styChapter(Math.max(0,STY.ch-1))};
+  $("stpp").onclick=function(){STY.paused=!STY.paused;this.textContent=STY.paused?"Play":"Pause"};
+  addEventListener("keydown",function(e){if(!STY.on)return;if(e.key==="Escape"){e.preventDefault();styEnd()}else if(e.key===" "){e.preventDefault();$("stpp").onclick.call($("stpp"))}},true);
+  $("storyb").onclick=function(){try{close("more")}catch(x){}styPlay()};
+  /* Pitch Studio: its own window, not part of the stage */
+  function openPitch(){var w=window.open("vendor/pitch-studio-v3.html","hamza-pitch","popup,width=1440,height=900");if(!w)location.href="vendor/pitch-studio-v3.html"}
+  $("pitchb").onclick=openPitch;$("pitchm").onclick=function(){try{close("more")}catch(x){}openPitch()};
+  /* private link from outside: https://<online address>/stage-2d.html#key=YOUR-HAMZA-KEY signs this device in once (30 days), then the key leaves the address bar */
+  (function(){var m=String(location.hash||"").match(/[#&]key=([^&]+)/);if(!m)return;var k=decodeURIComponent(m[1]);try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}
+    fetch("/auth?code="+encodeURIComponent(k),{credentials:"include",cache:"no-store"}).then(function(r){if(r.ok){try{if(ws)ws.close()}catch(x){}}else showHold("That key was not accepted on this device.",false)}).catch(function(){})})();
   /* ---------- 27 Nov 2026 (39): WhatsApp chats run through the stage, live ---------- */
   var waT={},waKeys={},waUnread=0,waLoaded=false;
   function waEsc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
@@ -787,6 +851,7 @@ var PERS_INLINE=[{"code":"HM","name":"Hamza","role":"Executive Producer","tier":
   $("wax").onclick=function(){$("wa").classList.remove("open");$("wab").setAttribute("aria-pressed","false")};
   window.__stage={onEvent:onEvent};
   build([],HM_DEFAULT);regRender();connect();
+  (function(){var seen=false;try{seen=sessionStorage.getItem("hz2d-story")==="1"}catch(x){}if(/[?&]story=1/.test(location.search)||(!seen&&!/[?&]story=0/.test(location.search)))setTimeout(styPlay,500)})();
 })();
 </script>
 </body>
