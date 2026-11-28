@@ -104,9 +104,15 @@
       $("jyvoice").hidden=!(JY.info.voice&&window.ElevenLabsClient);
       // the team on the stage behind the story: names and roles only, drawn from the public roster (a partner never opens the owner's connection)
       try{var team=JY.roster.filter(function(a){return /^[A-Z]{2}$/.test(a.code||"");});if(GL_OK&&team.length&&!Object.keys(nodes).length)build(team.map(function(a){return {code:a.code,name:a.name,role:a.role};}));}catch(e){}
-      jyTour(0);})
+      jyPartnerDirect();})
     .catch(function(){jyExpired();});
   }
+  
+  /* Direct load: bypass onboarding modal and draft plan workflow */
+  function jyPartnerDirect(){
+    JY.on=false;jyClear();document.body.classList.remove("jyon","partner");$("jy").classList.remove("show");
+    if(GL_OK){Object.keys(nodes).forEach(function(k){var n=nodes[k];if(n.group&&n.jyHome)n.group.position.copy(n.jyHome);});try{hzRelease();hzCamera("overview");}catch(e){}}}
+
   function jyExpired(){jyClear();jyFilmStop();document.body.classList.remove("partner");JY.scope=null;jyShow("jycode");jyCode();$("jyerr").textContent="Your session ended. Enter your code again.";}
   function jyStage(step,title){JY.step=step;jyClear();if(step!=="tour")jyFilmStop();var b=$("jybody");b.textContent="";b.scrollTop=0;b.classList.remove("film");$("jypartner").setAttribute("data-step",step);$("jyskip").hidden=step!=="tour";
     [].forEach.call($("jysteps").children,function(li){li.classList.toggle("on",li.getAttribute("data-s")===step);});
