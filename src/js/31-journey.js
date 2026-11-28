@@ -90,6 +90,12 @@
   }
 
   /* ---------- 3b. partner ---------- */
+  function jyPartnerDirect(){
+    // bypass onboarding: load stage directly for partner users
+    JY.on=false;jyClear();jyFilmStop();document.body.classList.remove("jyon","partner");$("jy").classList.remove("show");
+    Object.keys(nodes).forEach(function(k){var n=nodes[k];if(!n.group)return;if(!n.jyHome)n.jyHome=n.group.position.clone();n.jyGoal=n.jyHome.clone();if(n.wire)n.wire.visible=true;});
+  }
+
   function jyPartner(){
     JY.scope="partner";document.body.classList.add("partner");jyShow("jypartner");$("jylabel").textContent=JY_LABEL;
     $("jyskip").onclick=jySkipFilm;$("jyvoice").onclick=jyVoiceToggle;
@@ -101,7 +107,7 @@
       $("jyvoice").hidden=!(JY.info.voice&&window.ElevenLabsClient);
       // the team on the stage behind the story: names and roles only, drawn from the public roster (a partner never opens the owner's connection)
       try{var team=JY.roster.filter(function(a){return /^[A-Z]{2}$/.test(a.code||"");});if(GL_OK&&team.length&&!Object.keys(nodes).length)build(team.map(function(a){return {code:a.code,name:a.name,role:a.role};}));}catch(e){}
-      jyTour(0);})
+      jyPartnerDirect();})
     .catch(function(){jyClosed();});
   }
   function jyExpired(){jyClosed();}
