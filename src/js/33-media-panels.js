@@ -7,7 +7,7 @@
      The two older docked widgets (#mwrail) are untouched. Media is muted on start (browsers require it); Unmute is one tap.
      Nothing here approves, sends or publishes. */
   var MPDEF=[{id:"c2412",ch:"Channel 2412",key:"channel2412",say:"channel 2412"},{id:"ins",ch:"Insights",key:"insights",say:"insights"},
-    {id:"noj",ch:"NOJARA",key:"nojara",say:"nojara",corner:"tl"},{id:"trk",ch:"Tarek",key:"tarek",say:"tarek",corner:"br",sound:true},{id:"unm",ch:"UNMADE Examples",key:"unmadeexamples",say:"unmade examples",corner:"bl"}];
+    {id:"noj",ch:"NOJARA",key:"nojara",say:"nojara",corner:"tl"},{id:"trk",ch:"The Founder",dir:"Tarek",key:"tarek",say:"the founder",corner:"br",sound:true},{id:"unm",ch:"UNMADE Examples",key:"unmadeexamples",say:"unmade examples",corner:"bl"}];
   /* v2.1 (Wasla, 23 Nov 2026, Tarek's order): NOJARA, Tarek and UNMADE Examples open by themselves on desktop and tablet-landscape, one per
      screen corner, never on top of each other. Only Tarek starts with sound. Every panel moves freely (mouse, touch, the glove's pinch-drag),
      has three real sizes (S / M / L), and Hamza moves, sizes, mutes and tidies each one by voice or text while his hand does the move.
@@ -125,7 +125,7 @@
   function mpFitAR(p,w,h){if(p.id!=="trk")return;var r=(w&&h)?Math.max(9/16,Math.min(16/9,w/h)):16/9;p.el.style.setProperty("--mp-ar",r.toFixed(4));}
   function mpShow(p){mpKill(p);mpCount(p);var box=p.el.querySelector(".mpm"),n=p.items.length,it=p.items[p.i],pp=p.el.querySelector(".pp"),mt=p.el.querySelector(".mt");
     box.classList.toggle("none",!n);
-    if(!n){var em=document.createElement("div");em.className="empty";em.textContent=p.missing?L("The folder portfolio/"+p.def.ch+" is not reported by the brain yet.","الفولدر portfolio/"+p.def.ch+" لسه مش ظاهر من الـ brain."):L("No media yet. Drop files into portfolio/"+p.def.ch+".","مفيش ميديا لسه. حط ملفات في portfolio/"+p.def.ch+".");
+    if(!n){var em=document.createElement("div");em.className="empty";em.textContent=p.missing?L("The folder portfolio/"+(p.def.dir||p.def.ch)+" is not reported by the brain yet.","الفولدر portfolio/"+(p.def.dir||p.def.ch)+" لسه مش ظاهر من الـ brain."):L("No media yet. Drop files into portfolio/"+(p.def.dir||p.def.ch)+".","مفيش ميديا لسه. حط ملفات في portfolio/"+(p.def.dir||p.def.ch)+".");
       box.append(em);pp.disabled=mt.disabled=true;mpSync(p);return;}
     mpFitAR(p,null);pp.disabled=false;var poster=it.poster?mpUrl(it.poster):(it.kind==="image"?mpUrl(it.url):"");
     if(it.kind==="video"||it.kind==="audio"){var v=document.createElement(it.kind==="audio"?"audio":"video");var quiet=p.muted||MPDUCK||!MPGEST&&!mpCanSound();v.muted=quiet;v.defaultMuted=quiet;v.autoplay=true;v.preload="metadata";   /* 25 Nov 2026: "auto" pulled the whole file (43, 84, 176 MB) for a 320 px panel; the browser now reads the index and streams as it plays */

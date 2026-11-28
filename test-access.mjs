@@ -95,8 +95,9 @@ writeFileSync(GF, "agent_0000testguide0000000000\n");
 check("a separate guide agent is handed to partners", (await req(`${O}/api/public/route`, { cookie: P })).j.voice === "agent_0000testguide0000000000");
 
 // ---------- everything else is 403 for a partner ----------
-const CLOSED = ["/api/overview", "/api/world", "/api/voice", "/api/scoutimg", "/api/mcache/x.jpg", "/api/reg/snapshot", "/api/reg/project?id=x", "/api/reg/board", "/api/reg/calendar", "/api/reg/brief", "/api/reg/insights",
-  "/api/reg/crew?code=KR", "/api/reg/waiting", "/api/reg/review", "/api/reg/checkpoint?chain=x", "/api/reg/envcp?env=unmade", "/media/x.jpg", "/media/Tarek/x.mp4", "/deck/a/HAMZA-x.pdf", "/dfile/x/y.pdf", "/wfile/y.txt",
+// 28 Nov 2026 (39): portfolio media (/media/, /api/mcache/) is public read-only for the stage panels, so it is no longer in this list
+const CLOSED = ["/api/overview", "/api/world", "/api/voice", "/api/scoutimg", "/api/reg/snapshot", "/api/reg/project?id=x", "/api/reg/board", "/api/reg/calendar", "/api/reg/brief", "/api/reg/insights",
+  "/api/reg/crew?code=KR", "/api/reg/waiting", "/api/reg/review", "/api/reg/checkpoint?chain=x", "/api/reg/envcp?env=unmade", "/deck/a/HAMZA-x.pdf", "/dfile/x/y.pdf", "/wfile/y.txt",
   "/hamza/give_task", "/hamza/inbox", "/receipts/x.json", "/deliverables/_ledger/calls.json", "/knowledge/hamza/HAMZA_Master_Instructions_v0.1.md", "/kb/x.txt", "/drive-library.json", "/roster.json", "/brain.mjs",
   "/vendor/env/unmade.workflow.json", "/api/public/unknown/../../overview", "/api/anything-else"];
 const closed = await Promise.all(CLOSED.map((u) => req(O + u, { cookie: P })));

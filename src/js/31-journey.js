@@ -110,6 +110,8 @@
       $("jyvoice").hidden=!(JY.info.voice&&window.ElevenLabsClient);
       // the team on the stage behind the story: names and roles only, drawn from the public roster (a partner never opens the owner's connection)
       try{var team=JY.roster.filter(function(a){return /^[A-Z]{2}$/.test(a.code||"");});if(GL_OK&&team.length&&!Object.keys(nodes).length)build(team.map(function(a){return {code:a.code,name:a.name,role:a.role};}));}catch(e){}
+      // 28 Nov 2026 (39): visitors see every media panel, filled from the public portfolio list
+      jyApi("/api/public/channels").then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.channels)try{mpOverview(j.channels);}catch(e){}}).catch(function(){});
       jyTour(0);})   // 28 Nov 2026 (39): the story of Hamza plays on the spheres with the auto tour, then lands on the stage
     .catch(function(){jyClosed();});
   }

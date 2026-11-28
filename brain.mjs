@@ -264,7 +264,7 @@ function partnerOf(req) {
   return route;
 }
 // THE partner allowlist: everything a partner session may ask for. Anything not listed here is refused with 403, in one place (top of handle, and the WebSocket doors).
-const PARTNER_MAY = new Set(["GET /api/public/roster", "GET /api/public/examples", "POST /api/public/plan", "GET /api/public/route",
+const PARTNER_MAY = new Set(["GET /api/public/channels", "GET /api/public/roster", "GET /api/public/examples", "POST /api/public/plan", "GET /api/public/route",
   "GET /api/whoami", "POST /api/access", "POST /api/access/leave", "GET /auth"]);   // the last four: knowing who you are, changing code, leaving, and the owner's own key
 const OWNER_ONLY_PAGES = new Set(["/room.html"]);
 const ROOM_SIGNIN = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Hamza Room</title>
@@ -285,6 +285,7 @@ function partnerMay(method, url) {
   if (PARTNER_MAY.has(m + " " + url)) return true;
   if (m !== "GET") return false;
   if (url.startsWith("/api/public/examples/")) return true;                    // the example files themselves, read only
+  if (url.startsWith("/media/") || url.startsWith("/api/mcache/")) return true;   // 28 Nov 2026 (39): the portfolio media on the stage panels, read only
   let rel; try { rel = decodeURIComponent(url); } catch { return false; }
   if (OWNER_ONLY_PAGES.has(rel)) return false;   // 27 Nov 2026 (39): the room is private to 39, never opened by a partner or guest code
   return rel === "/" || STATIC_FILES.has(rel) || (rel.startsWith("/vendor/") && !rel.startsWith("/vendor/env/")) || rel === "/vendor/env/onboarding.settings.json";   // the page itself: the same files anyone can load before signing in
@@ -401,6 +402,9 @@ async function publicApi(req, res, url, route) {
   const what = url.slice(12);
   if (what === "route") { let info = {}; try { info = (JSON.parse(readFileSync(ROUTES_FILE, "utf8")) || {})[route] || {}; } catch {}
     return jsonOut(res, 200, { route: route || OWNER_ROUTE, name: String(info.name || route || OWNER_ROUTE).slice(0, 60), welcome: String(info.welcome || "Welcome to HAMZA.").slice(0, 200), label: EXAMPLE_LABEL, voice: guideAgent(), open: route === "guest" }); }
+  // 28 Nov 2026 (39): visitors see every media panel too (NOJARA, The Founder, UNMADE Examples, Insights, Channel 2412). Read only: the list of
+  // portfolio files and the files themselves (/media/, /api/mcache/). Nothing else of the owner's stage opens.
+  if (what === "channels") return jsonOut(res, 200, { channels: MCACHE ? MCACHE.enrich(listChannels(PORTFOLIO)) : listChannels(PORTFOLIO) });
   if (what === "roster") return jsonOut(res, 200, { label: EXAMPLE_LABEL, agents: roster.agents.filter((a) => a.code !== "MZ").map((a) => ({ code: a.code, name: a.name, aka: a.aka || [], role: a.role, delivers: String(a.contract || "").split(/(?<=\.)\s/)[0] })) });
   if (what === "examples") return jsonOut(res, 200, { label: EXAMPLE_LABEL, steps: exampleFiles() });
   if (what.startsWith("examples/")) {
@@ -478,7 +482,8 @@ function handle(req, res) {
     const r = tryCode(req, new URL(req.url, "http://x").searchParams.get("code"));
     res.writeHead(r.status, r.headers || {}); return res.end(r.body || "");
   }
-  if ((url.startsWith("/media/") || url.startsWith("/api/") || url.startsWith("/deck/")) && !authed(req)) { res.writeHead(401); return res.end("Access code needed"); }
+  const PUBLIC_MEDIA = req.method === "GET" || req.method === "HEAD" ? (url.startsWith("/media/") || url.startsWith("/api/mcache/")) && doorOpen() : false;   // 28 Nov 2026 (39): portfolio media for visitors
+  if ((url.startsWith("/media/") || url.startsWith("/api/") || url.startsWith("/deck/")) && !authed(req) && !PUBLIC_MEDIA) { res.writeHead(401); return res.end("Access code needed"); }
   if (url === "/api/onboarding/lock") {   // Wasla 27 Nov 2026: 39's Lock on the onboarding tweaks panel. Owner session only (partners never reach here: not on the allowlist). Changes values of ids already in the file; adds nothing.
     if (req.method !== "POST") { res.writeHead(405); return res.end(); }
     return void (async () => {
