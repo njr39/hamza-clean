@@ -23,7 +23,8 @@
  window.__hzPerf=P;
 })();
 </script>
-<script src="vendor/pitch-v3/hand-id.js"></script>   <!-- Fix 02: hand identity tracker and the shared hand anchor / surface interface; the page falls back to the old nearest-wrist rule if it is missing -->
+<script src="vendor/pitch-v3/hand-id.js"></script>
+<script src="vendor/pitch-v3/gesture-sm.js"></script>   <!-- Fix 03: one deterministic gesture state machine; runs in SHADOW mode (logs sm_* events) until it is made authoritative -->   <!-- Fix 02: hand identity tracker and the shared hand anchor / surface interface; the page falls back to the old nearest-wrist rule if it is missing -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HAMZA · Spatial Pitch Studio V3</title>
 <!-- Ironoj, rebuilt for HAMZA (25 Nov 2026). Isolated lab page: the stage, the brain and dist/ are not touched.
@@ -6539,7 +6540,17 @@ function gsay(m,ms){if(GEV.say)try{GEV.say(m,ms);}catch(_){}}
 function gestOn(){return !!CINEMA.gest&&cinOn();}
 function gestVSwipe(tr,dir){gev("swipe_v",tr,{dir:dir,target:tr.aim&&tr.aim.type==="hud"?tr.aim.p.id:null,applied:false});}   /* the data panels draw one page, so there is nothing to scroll yet: the event is logged, not applied */
 var lastPairG=null,pairSampleAt=0;
-function gestFrame(now){
+/* Fix 03 shadow mode: the deterministic state machine (gesture-sm.js) watches the real tracks and the real raycast target and logs sm_* events into the gesture log.
+   It does not drive any object yet: pick, grab, throw and the two-hand code above stay in charge until the machine is proven on a real camera. */
+var SMI=(window.__hzGestureSM&&window.__hzGestureSM.create)?window.__hzGestureSM.create():null;if(SMI)window.__hzGestureSM.live=SMI;
+function aimId(tr){var a=tr.aim;if(!a)return null;var o=a.p||a.o||a.obj||null;return a.type+":"+((o&&(o.id||o.k||o.name))||"");}
+function smShadow(now){
+ if(!SMI)return;var fr=[];
+ handT.forEach(function(tr,k){if(!tr.visible||!tr.d||!tr.d.landmarks)return;
+  var X=function(q){return (.5+(.5-q.x)*AX)*W();},Y=function(q){return (.5+(q.y-.5)*AY)*H();};
+  fr.push({id:k,lm:tr.d.landmarks.map(function(q){return {x:X(q),y:Y(q),z:q.z||0};}),target:aimId(tr),snapping:!!(tr.sn&&tr.sn.st===1)});});
+ var evs=SMI.step(fr,now);evs.forEach(function(e){var x={};for(var q in e)if(q!=="type"&&q!=="t")x[q]=e[q];gev("sm_"+e.type,null,x);});}   /* the event's own type/t must not overwrite the log entry's */
+function gestFrame(now){if(CINEMA.gest&&cinOn())try{smShadow(now);}catch(_e){window.__smErr=String(_e&&_e.stack||_e).slice(0,300);}
  handT.forEach(function(tr){var g=tr.gs||(tr.gs={st:"IDLE",aimK:"",fistAt:0,fistDone:false,pushAt:0,thAt:0,thDone:false});
   if(!tr.visible){if(g.st!=="IDLE"){gev("tracking_lost",tr,{from:g.st});g.st="IDLE";}g.aimK="";g.fistAt=0;g.fistDone=false;g.thAt=0;g.thDone=false;return;}
   var st=pair&&(pair.a===tr||pair.b===tr)?"TWO_HAND":tr.down?(tr.grip==="grasp"?"GRASP":"PINCH_DRAG"):tr.name==="point"?"POINT":tr.name==="open"?"OPEN_PALM":tr.name==="fist"?"FIST":(tr.name==="thumbs_up"||tr.name==="thumbs_down")?"THUMBS":"IDLE";

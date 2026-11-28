@@ -20,6 +20,8 @@
     "test:hand-id": "node vendor/pitch-v3/tests/hand-id.test.mjs",
     "test:hand-id-page": "NOTEST=1 PROBE=vendor/pitch-v3/tests/hand-id-page.js REQUIRE_OK=1 VW=480 VH=270 node vendor/pitch-v3/tests/load.mjs \"vendor/pitch-studio-v3.html?worker=1&delegate=cpu\"",
     "test:hand-id-shots": "node vendor/pitch-v3/tests/hand-id-shots.mjs",
+    "test:gesture-sm": "node vendor/pitch-v3/tests/gesture-sm.test.mjs",
+    "test:gesture-sm-page": "PROBE=vendor/pitch-v3/tests/gesture-sm-page.js REQUIRE_OK=1 VW=1024 VH=576 node vendor/pitch-v3/tests/load.mjs",
     "test:spatial:infer-fault": "node vendor/pitch-v3/tests/run-spatial.mjs infer-fault",
     "test:camera": "npm run build && node test-camera-sources.mjs",
     "share": "CEREBRO_SHARE=1 node brain.mjs",
