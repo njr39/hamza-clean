@@ -35,7 +35,7 @@
     var id=Math.random();WSV.busy[id]=1;if(b){b.classList.add("busy");wsvState(b,"busy");}wsvLive(L("Transcribing…","بحوّل الصوت لنص…"),true);
     function done(){delete WSV.busy[id];if(!Object.keys(WSV.busy).length){if(b)b.classList.remove("busy");if(!WSV.btn)wsvLive("",false);}}
     fetch("/api/stt",{method:"POST",headers:{"Content-Type":blob.type||"audio/webm","X-STT-Lang":LANG==="ar"?"ar":"en"},body:blob,credentials:"same-origin"})
-      .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok)throw new Error(j.error||(r.status===401?"Access code needed":"Server answered "+r.status));return j;});})
+      .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok)throw new Error(j.error||(r.status===401?"Sign-in needed":"Server answered "+r.status));return j;});})
       .then(function(j){done();var t=String(j.text||"").trim();
         if(!t){wsvErr(b,"The recording was transcribed but no words were found. Speak closer to the mic and try again.","التسجيل اتحوّل بس مفيش كلام ظاهر. قرّب من الميكروفون وجرّب تاني.");return;}
         inp.value=(inp.value?inp.value.replace(/\s+$/,"")+" ":"")+t;inp.dispatchEvent(new Event("input",{bubbles:true}));try{wsvGrow(inp);inp.focus();}catch(_){}wsvToNewest(inp);wsvState(b,"done",2200);wsvBuzz(10);})

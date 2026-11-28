@@ -1,0 +1,31 @@
+{
+ "verdict": "PASS",
+ "failed": [],
+ "errors": [],
+ "warnings": [
+  "THREE.WebGLRenderer: Context Lost.",
+  "THREE.WebGLRenderer: Context Restored."
+ ],
+ "kind": "synthetic",
+ "file": "vendor/pitch-studio-v3.html",
+ "viewport": [
+  480,
+  270
+ ],
+ "real_camera": false,
+ "swiftshader": true,
+ "ms": 45415,
+ "probe": {
+  "ok": true,
+  "recovery": {
+   "errors": 3,
+   "doneAfter": 6,
+   "shutdown": false
+  },
+  "shutdown": {
+   "errors": 11,
+   "shutdown": true
+  },
+  "noMoreCallsAfterShutdown": true
+ }
+}

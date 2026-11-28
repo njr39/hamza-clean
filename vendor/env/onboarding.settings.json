@@ -1,0 +1,1131 @@
+{
+ "id": "onboarding",
+ "name": "Cinematic onboarding",
+ "version": 1,
+ "status": "draft, waits for Lock by 39",
+ "note": "Values: an object's value if set, else its default. Edit live in the tweaks panel; Lock writes value.",
+ "order": [
+  "origin",
+  "problem",
+  "pause",
+  "intent",
+  "plan",
+  "hierarchy",
+  "workflow",
+  "outputs",
+  "invite"
+ ],
+ "objects": [
+  {
+   "id": "loader.label",
+   "type": "text",
+   "label": "Loader caption",
+   "default": "Preparing the stage",
+   "value": "Preparing the stage"
+  },
+  {
+   "id": "loader.sound",
+   "type": "text",
+   "label": "Loader sound hint",
+   "default": "Tap anywhere for sound",
+   "value": "Tap anywhere for sound"
+  },
+  {
+   "id": "loader.skip",
+   "type": "text",
+   "label": "Loader skip button",
+   "default": "Skip",
+   "value": "Skip"
+  },
+  {
+   "id": "loader.glyph",
+   "type": "text",
+   "label": "Loader mark (drawn by the line)",
+   "default": "ء",
+   "value": "ء"
+  },
+  {
+   "id": "loader.haze",
+   "type": "colour",
+   "label": "Haze colour (cobalt)",
+   "default": "#2F7BFF",
+   "value": "#2F7BFF"
+  },
+  {
+   "id": "loader.line",
+   "type": "colour",
+   "label": "Line colour (ice-cyan)",
+   "default": "#7FE9FF",
+   "value": "#7FE9FF"
+  },
+  {
+   "id": "loader.seconds",
+   "type": "number",
+   "label": "Shortest loader time, seconds",
+   "default": 4,
+   "value": 4
+  },
+  {
+   "id": "loader.maxSeconds",
+   "type": "number",
+   "label": "Longest wait before the stage opens anyway",
+   "default": 12,
+   "value": 12
+  },
+  {
+   "id": "loader.grain",
+   "type": "number",
+   "label": "Film grain",
+   "default": 0.06,
+   "value": 0.06
+  },
+  {
+   "id": "loader.bloom",
+   "type": "number",
+   "label": "Bloom strength",
+   "default": 0.85,
+   "value": 0.85
+  },
+  {
+   "id": "loader.particles",
+   "type": "toggle",
+   "label": "Particle field",
+   "default": true,
+   "value": true
+  },
+  {
+   "id": "ease.soft",
+   "type": "text",
+   "label": "Ease: soft (slow in, soft landing)",
+   "default": "0.45,0.05,0.15,1",
+   "value": "0.45,0.05,0.15,1"
+  },
+  {
+   "id": "ease.out",
+   "type": "text",
+   "label": "Ease: long out",
+   "default": "0.2,0.6,0.1,1",
+   "value": "0.2,0.6,0.1,1"
+  },
+  {
+   "id": "ease.inout",
+   "type": "text",
+   "label": "Ease: in-out",
+   "default": "0.6,0,0.25,1",
+   "value": "0.6,0,0.25,1"
+  },
+  {
+   "id": "ease.track",
+   "type": "text",
+   "label": "Ease: track (near linear, soft ends)",
+   "default": "0.3,0.25,0.7,0.75",
+   "value": "0.3,0.25,0.7,0.75"
+  },
+  {
+   "id": "closed.title",
+   "type": "text",
+   "label": "Closed door title",
+   "default": "This door is closed",
+   "value": "This door is closed"
+  },
+  {
+   "id": "closed.body",
+   "type": "text",
+   "label": "Closed door text",
+   "default": "Ask Tarek for a new link to HAMZA.",
+   "value": "Ask Tarek for a new link to HAMZA."
+  },
+  {
+   "id": "closed.button",
+   "type": "text",
+   "label": "Closed door button",
+   "default": "Try again",
+   "value": "Try again"
+  },
+  {
+   "id": "leave.button",
+   "type": "text",
+   "label": "Leave button (end of the story)",
+   "default": "Close this session",
+   "value": "Close this session"
+  },
+  {
+   "id": "beat.origin.name",
+   "type": "text",
+   "label": "Beat name: The origin",
+   "default": "The origin",
+   "value": "The origin"
+  },
+  {
+   "id": "beat.origin.d",
+   "type": "number",
+   "label": "The origin: length in narrated seconds",
+   "default": 12,
+   "value": 12
+  },
+  {
+   "id": "beat.origin.l0",
+   "type": "text",
+   "label": "The origin: line 1",
+   "default": "I was born from production.",
+   "value": "I was born from production."
+  },
+  {
+   "id": "beat.origin.l0.t",
+   "type": "number",
+   "label": "The origin: line 1 starts at",
+   "default": 0,
+   "value": 0
+  },
+  {
+   "id": "beat.origin.l1",
+   "type": "text",
+   "label": "The origin: line 2",
+   "default": "Where an idea is only the beginning.",
+   "value": "Where an idea is only the beginning."
+  },
+  {
+   "id": "beat.origin.l1.t",
+   "type": "number",
+   "label": "The origin: line 2 starts at",
+   "default": 3.2,
+   "value": 3.2
+  },
+  {
+   "id": "beat.origin.l2",
+   "type": "text",
+   "label": "The origin: line 3",
+   "default": "Turning it into something real takes people, information, decisions, and a great deal of coordination.",
+   "value": "Turning it into something real takes people, information, decisions, and a great deal of coordination."
+  },
+  {
+   "id": "beat.origin.l2.t",
+   "type": "number",
+   "label": "The origin: line 3 starts at",
+   "default": 6.4,
+   "value": 6.4
+  },
+  {
+   "id": "beat.origin.cam.dist",
+   "type": "number",
+   "label": "The origin: camera distance",
+   "default": 34,
+   "value": 34
+  },
+  {
+   "id": "beat.origin.cam.lift",
+   "type": "number",
+   "label": "The origin: camera height",
+   "default": 7,
+   "value": 7
+  },
+  {
+   "id": "beat.origin.cam.yaw",
+   "type": "number",
+   "label": "The origin: arc around the target, degrees",
+   "default": 0,
+   "value": 0
+  },
+  {
+   "id": "beat.origin.cam.dur",
+   "type": "number",
+   "label": "The origin: move length, seconds",
+   "default": 4.5,
+   "value": 4.5
+  },
+  {
+   "id": "beat.origin.cam.ease",
+   "type": "text",
+   "label": "The origin: ease name (soft, out, inout, track)",
+   "default": "out",
+   "value": "out"
+  },
+  {
+   "id": "beat.problem.name",
+   "type": "text",
+   "label": "Beat name: The problem",
+   "default": "The problem",
+   "value": "The problem"
+  },
+  {
+   "id": "beat.problem.d",
+   "type": "number",
+   "label": "The problem: length in narrated seconds",
+   "default": 16,
+   "value": 16
+  },
+  {
+   "id": "beat.problem.l0",
+   "type": "text",
+   "label": "The problem: line 1",
+   "default": "The difficult part isn't always creating something.",
+   "value": "The difficult part isn't always creating something."
+  },
+  {
+   "id": "beat.problem.l0.t",
+   "type": "number",
+   "label": "The problem: line 1 starts at",
+   "default": 0,
+   "value": 0
+  },
+  {
+   "id": "beat.problem.l1",
+   "type": "text",
+   "label": "The problem: line 2",
+   "default": "It's keeping everything connected.",
+   "value": "It's keeping everything connected."
+  },
+  {
+   "id": "beat.problem.l1.t",
+   "type": "number",
+   "label": "The problem: line 2 starts at",
+   "default": 3.5,
+   "value": 3.5
+  },
+  {
+   "id": "beat.problem.l2",
+   "type": "text",
+   "label": "The problem: line 3",
+   "default": "The brief. The people. The files. The responsibilities.",
+   "value": "The brief. The people. The files. The responsibilities."
+  },
+  {
+   "id": "beat.problem.l2.t",
+   "type": "number",
+   "label": "The problem: line 3 starts at",
+   "default": 6.5,
+   "value": 6.5
+  },
+  {
+   "id": "beat.problem.l3",
+   "type": "text",
+   "label": "The problem: line 4",
+   "default": "And knowing what should happen next.",
+   "value": "And knowing what should happen next."
+  },
+  {
+   "id": "beat.problem.l3.t",
+   "type": "number",
+   "label": "The problem: line 4 starts at",
+   "default": 11,
+   "value": 11
+  },
+  {
+   "id": "beat.problem.cam.dist",
+   "type": "number",
+   "label": "The problem: camera distance",
+   "default": 26,
+   "value": 26
+  },
+  {
+   "id": "beat.problem.cam.lift",
+   "type": "number",
+   "label": "The problem: camera height",
+   "default": 3,
+   "value": 3
+  },
+  {
+   "id": "beat.problem.cam.yaw",
+   "type": "number",
+   "label": "The problem: arc around the target, degrees",
+   "default": -18,
+   "value": -18
+  },
+  {
+   "id": "beat.problem.cam.dur",
+   "type": "number",
+   "label": "The problem: move length, seconds",
+   "default": 4.5,
+   "value": 4.5
+  },
+  {
+   "id": "beat.problem.cam.ease",
+   "type": "text",
+   "label": "The problem: ease name (soft, out, inout, track)",
+   "default": "soft",
+   "value": "soft"
+  },
+  {
+   "id": "beat.pause.name",
+   "type": "text",
+   "label": "Beat name: The pause",
+   "default": "The pause",
+   "value": "The pause"
+  },
+  {
+   "id": "beat.pause.d",
+   "type": "number",
+   "label": "The pause: length in narrated seconds",
+   "default": 14,
+   "value": 14
+  },
+  {
+   "id": "beat.pause.l0",
+   "type": "text",
+   "label": "The pause: line 1",
+   "default": "That's why I begin with a pause.",
+   "value": "That's why I begin with a pause."
+  },
+  {
+   "id": "beat.pause.l0.t",
+   "type": "number",
+   "label": "The pause: line 1 starts at",
+   "default": 0,
+   "value": 0
+  },
+  {
+   "id": "beat.pause.l1",
+   "type": "text",
+   "label": "The pause: line 2",
+   "default": "Before I act, I need to understand.",
+   "value": "Before I act, I need to understand."
+  },
+  {
+   "id": "beat.pause.l1.t",
+   "type": "number",
+   "label": "The pause: line 2 starts at",
+   "default": 3.5,
+   "value": 3.5
+  },
+  {
+   "id": "beat.pause.l2",
+   "type": "text",
+   "label": "The pause: line 3",
+   "default": "What are we building? Why? What do we already know? And who needs to decide?",
+   "value": "What are we building? Why? What do we already know? And who needs to decide?"
+  },
+  {
+   "id": "beat.pause.l2.t",
+   "type": "number",
+   "label": "The pause: line 3 starts at",
+   "default": 7,
+   "value": 7
+  },
+  {
+   "id": "beat.pause.cam.dist",
+   "type": "number",
+   "label": "The pause: camera distance",
+   "default": 21,
+   "value": 21
+  },
+  {
+   "id": "beat.pause.cam.lift",
+   "type": "number",
+   "label": "The pause: camera height",
+   "default": 2,
+   "value": 2
+  },
+  {
+   "id": "beat.pause.cam.yaw",
+   "type": "number",
+   "label": "The pause: arc around the target, degrees",
+   "default": 0,
+   "value": 0
+  },
+  {
+   "id": "beat.pause.cam.dur",
+   "type": "number",
+   "label": "The pause: move length, seconds",
+   "default": 4,
+   "value": 4
+  },
+  {
+   "id": "beat.pause.cam.ease",
+   "type": "text",
+   "label": "The pause: ease name (soft, out, inout, track)",
+   "default": "soft",
+   "value": "soft"
+  },
+  {
+   "id": "beat.intent.name",
+   "type": "text",
+   "label": "Beat name: The brief",
+   "default": "The brief",
+   "value": "The brief"
+  },
+  {
+   "id": "beat.intent.d",
+   "type": "number",
+   "label": "The brief: length in narrated seconds",
+   "default": 18,
+   "value": 18
+  },
+  {
+   "id": "beat.intent.l0",
+   "type": "text",
+   "label": "The brief: line 1",
+   "default": "It starts with one sentence.",
+   "value": "It starts with one sentence."
+  },
+  {
+   "id": "beat.intent.l0.t",
+   "type": "number",
+   "label": "The brief: line 1 starts at",
+   "default": 0,
+   "value": 0
+  },
+  {
+   "id": "beat.intent.l1",
+   "type": "text",
+   "label": "The brief: line 2",
+   "default": "I read the outcome, and ask only what I still need to know.",
+   "value": "I read the outcome, and ask only what I still need to know."
+  },
+  {
+   "id": "beat.intent.l1.t",
+   "type": "number",
+   "label": "The brief: line 2 starts at",
+   "default": 9,
+   "value": 9
+  },
+  {
+   "id": "beat.intent.cam.dist",
+   "type": "number",
+   "label": "The brief: camera distance",
+   "default": 19,
+   "value": 19
+  },
+  {
+   "id": "beat.intent.cam.lift",
+   "type": "number",
+   "label": "The brief: camera height",
+   "default": 1.2,
+   "value": 1.2
+  },
+  {
+   "id": "beat.intent.cam.yaw",
+   "type": "number",
+   "label": "The brief: arc around the target, degrees",
+   "default": 14,
+   "value": 14
+  },
+  {
+   "id": "beat.intent.cam.dur",
+   "type": "number",
+   "label": "The brief: move length, seconds",
+   "default": 4,
+   "value": 4
+  },
+  {
+   "id": "beat.intent.cam.ease",
+   "type": "text",
+   "label": "The brief: ease name (soft, out, inout, track)",
+   "default": "inout",
+   "value": "inout"
+  },
+  {
+   "id": "beat.plan.name",
+   "type": "text",
+   "label": "Beat name: The people",
+   "default": "The people",
+   "value": "The people"
+  },
+  {
+   "id": "beat.plan.d",
+   "type": "number",
+   "label": "The people: length in narrated seconds",
+   "default": 20,
+   "value": 20
+  },
+  {
+   "id": "beat.plan.l0",
+   "type": "text",
+   "label": "The people: line 1",
+   "default": "Once I understand the goal, I can help shape the work around it.",
+   "value": "Once I understand the goal, I can help shape the work around it."
+  },
+  {
+   "id": "beat.plan.l0.t",
+   "type": "number",
+   "label": "The people: line 1 starts at",
+   "default": 0,
+   "value": 0
+  },
+  {
+   "id": "beat.plan.l1",
+   "type": "text",
+   "label": "The people: line 2",
+   "default": "What needs researching.",
+   "value": "What needs researching."
+  },
+  {
+   "id": "beat.plan.l1.t",
+   "type": "number",
+   "label": "The people: line 2 starts at",
+   "default": 4,
+   "value": 4
+  },
+  {
+   "id": "beat.plan.l2",
+   "type": "text",
+   "label": "The people: line 3",
+   "default": "Who needs to be involved.",
+   "value": "Who needs to be involved."
+  },
+  {
+   "id": "beat.plan.l2.t",
+   "type": "number",
+   "label": "The people: line 3 starts at",
+   "default": 7,
+   "value": 7
+  },
+  {
+   "id": "beat.plan.l3",
+   "type": "text",
+   "label": "The people: line 4",
+   "default": "What we can produce.",
+   "value": "What we can produce."
+  },
+  {
+   "id": "beat.plan.l3.t",
+   "type": "number",
+   "label": "The people: line 4 starts at",
+   "default": 10,
+   "value": 10
+  },
+  {
+   "id": "beat.plan.l4",
+   "type": "text",
+   "label": "The people: line 5",
+   "default": "What needs approval.",
+   "value": "What needs approval."
+  },
+  {
+   "id": "beat.plan.l4.t",
+   "type": "number",
+   "label": "The people: line 5 starts at",
+   "default": 13,
+   "value": 13
+  },
+  {
+   "id": "beat.plan.l5",
+   "type": "text",
+   "label": "The people: line 6",
+   "default": "And how everything connects.",
+   "value": "And how everything connects."
+  },
+  {
+   "id": "beat.plan.l5.t",
+   "type": "number",
+   "label": "The people: line 6 starts at",
+   "default": 16,
+   "value": 16
+  },
+  {
+   "id": "beat.plan.cam.dist",
+   "type": "number",
+   "label": "The people: camera distance",
+   "default": 18,
+   "value": 18
+  },
+  {
+   "id": "beat.plan.cam.lift",
+   "type": "number",
+   "label": "The people: camera height",
+   "default": 3,
+   "value": 3
+  },
+  {
+   "id": "beat.plan.cam.yaw",
+   "type": "number",
+   "label": "The people: arc around the target, degrees",
+   "default": -34,
+   "value": -34
+  },
+  {
+   "id": "beat.plan.cam.dur",
+   "type": "number",
+   "label": "The people: move length, seconds",
+   "default": 5,
+   "value": 5
+  },
+  {
+   "id": "beat.plan.cam.ease",
+   "type": "text",
+   "label": "The people: ease name (soft, out, inout, track)",
+   "default": "inout",
+   "value": "inout"
+  },
+  {
+   "id": "beat.hierarchy.name",
+   "type": "text",
+   "label": "Beat name: The hierarchy",
+   "default": "The hierarchy",
+   "value": "The hierarchy"
+  },
+  {
+   "id": "beat.hierarchy.d",
+   "type": "number",
+   "label": "The hierarchy: length in narrated seconds",
+   "default": 14,
+   "value": 14
+  },
+  {
+   "id": "beat.hierarchy.l0",
+   "type": "text",
+   "label": "The hierarchy: line 1",
+   "default": "There is an order to it.",
+   "value": "There is an order to it.",
+   "status": "draft, Katib finalises"
+  },
+  {
+   "id": "beat.hierarchy.l0.t",
+   "type": "number",
+   "label": "The hierarchy: line 1 starts at",
+   "default": 0,
+   "value": 0
+  },
+  {
+   "id": "beat.hierarchy.l1",
+   "type": "text",
+   "label": "The hierarchy: line 2",
+   "default": "You. Me. Karsa. Grandy. The team.",
+   "value": "You. Me. Karsa. Grandy. The team.",
+   "status": "draft, Katib finalises"
+  },
+  {
+   "id": "beat.hierarchy.l1.t",
+   "type": "number",
+   "label": "The hierarchy: line 2 starts at",
+   "default": 3.5,
+   "value": 3.5
+  },
+  {
+   "id": "beat.hierarchy.l2",
+   "type": "text",
+   "label": "The hierarchy: line 3",
+   "default": "Only you approve.",
+   "value": "Only you approve.",
+   "status": "draft, Katib finalises"
+  },
+  {
+   "id": "beat.hierarchy.l2.t",
+   "type": "number",
+   "label": "The hierarchy: line 3 starts at",
+   "default": 8,
+   "value": 8
+  },
+  {
+   "id": "beat.hierarchy.cam.dist",
+   "type": "number",
+   "label": "The hierarchy: camera distance",
+   "default": 25,
+   "value": 25
+  },
+  {
+   "id": "beat.hierarchy.cam.lift",
+   "type": "number",
+   "label": "The hierarchy: camera height",
+   "default": 16,
+   "value": 16
+  },
+  {
+   "id": "beat.hierarchy.cam.yaw",
+   "type": "number",
+   "label": "The hierarchy: arc around the target, degrees",
+   "default": 0,
+   "value": 0
+  },
+  {
+   "id": "beat.hierarchy.cam.dur",
+   "type": "number",
+   "label": "The hierarchy: move length, seconds",
+   "default": 4,
+   "value": 4
+  },
+  {
+   "id": "beat.hierarchy.cam.ease",
+   "type": "text",
+   "label": "The hierarchy: ease name (soft, out, inout, track)",
+   "default": "out",
+   "value": "out"
+  },
+  {
+   "id": "beat.workflow.name",
+   "type": "text",
+   "label": "Beat name: The workflow",
+   "default": "The workflow",
+   "value": "The workflow"
+  },
+  {
+   "id": "beat.workflow.d",
+   "type": "number",
+   "label": "The workflow: length in narrated seconds",
+   "default": 14,
+   "value": 14
+  },
+  {
+   "id": "beat.workflow.l0",
+   "type": "text",
+   "label": "The workflow: line 1",
+   "default": "Every step has inputs, outputs, an owner, and a check.",
+   "value": "Every step has inputs, outputs, an owner, and a check.",
+   "status": "draft, Katib finalises"
+  },
+  {
+   "id": "beat.workflow.l0.t",
+   "type": "number",
+   "label": "The workflow: line 1 starts at",
+   "default": 0,
+   "value": 0
+  },
+  {
+   "id": "beat.workflow.l1",
+   "type": "text",
+   "label": "The workflow: line 2",
+   "default": "Nothing is a black box.",
+   "value": "Nothing is a black box.",
+   "status": "draft, Katib finalises"
+  },
+  {
+   "id": "beat.workflow.l1.t",
+   "type": "number",
+   "label": "The workflow: line 2 starts at",
+   "default": 7,
+   "value": 7
+  },
+  {
+   "id": "beat.workflow.cam.dist",
+   "type": "number",
+   "label": "The workflow: camera distance",
+   "default": 20,
+   "value": 20
+  },
+  {
+   "id": "beat.workflow.cam.lift",
+   "type": "number",
+   "label": "The workflow: camera height",
+   "default": 4,
+   "value": 4
+  },
+  {
+   "id": "beat.workflow.cam.yaw",
+   "type": "number",
+   "label": "The workflow: arc around the target, degrees",
+   "default": 40,
+   "value": 40
+  },
+  {
+   "id": "beat.workflow.cam.dur",
+   "type": "number",
+   "label": "The workflow: move length, seconds",
+   "default": 5,
+   "value": 5
+  },
+  {
+   "id": "beat.workflow.cam.ease",
+   "type": "text",
+   "label": "The workflow: ease name (soft, out, inout, track)",
+   "default": "track",
+   "value": "track"
+  },
+  {
+   "id": "beat.outputs.name",
+   "type": "text",
+   "label": "Beat name: The outputs",
+   "default": "The outputs",
+   "value": "The outputs"
+  },
+  {
+   "id": "beat.outputs.d",
+   "type": "number",
+   "label": "The outputs: length in narrated seconds",
+   "default": 23,
+   "value": 23
+  },
+  {
+   "id": "beat.outputs.l0",
+   "type": "text",
+   "label": "The outputs: line 1",
+   "default": "For a film, that journey could lead from concepts to a production plan, then approved shots, and finally the edit.",
+   "value": "For a film, that journey could lead from concepts to a production plan, then approved shots, and finally the edit."
+  },
+  {
+   "id": "beat.outputs.l0.t",
+   "type": "number",
+   "label": "The outputs: line 1 starts at",
+   "default": 0,
+   "value": 0
+  },
+  {
+   "id": "beat.outputs.l1",
+   "type": "text",
+   "label": "The outputs: line 2",
+   "default": "But different kinds of work need different kinds of systems.",
+   "value": "But different kinds of work need different kinds of systems."
+  },
+  {
+   "id": "beat.outputs.l1.t",
+   "type": "number",
+   "label": "The outputs: line 2 starts at",
+   "default": 13,
+   "value": 13
+  },
+  {
+   "id": "beat.outputs.cam.dist",
+   "type": "number",
+   "label": "The outputs: camera distance",
+   "default": 22,
+   "value": 22
+  },
+  {
+   "id": "beat.outputs.cam.lift",
+   "type": "number",
+   "label": "The outputs: camera height",
+   "default": 4,
+   "value": 4
+  },
+  {
+   "id": "beat.outputs.cam.yaw",
+   "type": "number",
+   "label": "The outputs: arc around the target, degrees",
+   "default": 10,
+   "value": 10
+  },
+  {
+   "id": "beat.outputs.cam.dur",
+   "type": "number",
+   "label": "The outputs: move length, seconds",
+   "default": 4.5,
+   "value": 4.5
+  },
+  {
+   "id": "beat.outputs.cam.ease",
+   "type": "text",
+   "label": "The outputs: ease name (soft, out, inout, track)",
+   "default": "soft",
+   "value": "soft"
+  },
+  {
+   "id": "beat.invite.name",
+   "type": "text",
+   "label": "Beat name: The invitation",
+   "default": "The invitation",
+   "value": "The invitation"
+  },
+  {
+   "id": "beat.invite.d",
+   "type": "number",
+   "label": "The invitation: length in narrated seconds",
+   "default": 17,
+   "value": 17
+  },
+  {
+   "id": "beat.invite.l0",
+   "type": "text",
+   "label": "The invitation: line 1",
+   "default": "The important part is that you remain in control.",
+   "value": "The important part is that you remain in control."
+  },
+  {
+   "id": "beat.invite.l0.t",
+   "type": "number",
+   "label": "The invitation: line 1 starts at",
+   "default": 0,
+   "value": 0
+  },
+  {
+   "id": "beat.invite.l1",
+   "type": "text",
+   "label": "The invitation: line 2",
+   "default": "You can question the plan, change the direction, review the evidence, and decide what moves forward.",
+   "value": "You can question the plan, change the direction, review the evidence, and decide what moves forward."
+  },
+  {
+   "id": "beat.invite.l1.t",
+   "type": "number",
+   "label": "The invitation: line 2 starts at",
+   "default": 4,
+   "value": 4
+  },
+  {
+   "id": "beat.invite.l2",
+   "type": "text",
+   "label": "The invitation: line 3",
+   "default": "Now, tell me.",
+   "value": "Now, tell me."
+  },
+  {
+   "id": "beat.invite.l2.t",
+   "type": "number",
+   "label": "The invitation: line 3 starts at",
+   "default": 11,
+   "value": 11
+  },
+  {
+   "id": "beat.invite.l3",
+   "type": "text",
+   "label": "The invitation: line 4",
+   "default": "What do you want to build?",
+   "value": "What do you want to build?"
+  },
+  {
+   "id": "beat.invite.l3.t",
+   "type": "number",
+   "label": "The invitation: line 4 starts at",
+   "default": 13.5,
+   "value": 13.5
+  },
+  {
+   "id": "beat.invite.cam.dist",
+   "type": "number",
+   "label": "The invitation: camera distance",
+   "default": 24,
+   "value": 24
+  },
+  {
+   "id": "beat.invite.cam.lift",
+   "type": "number",
+   "label": "The invitation: camera height",
+   "default": 5,
+   "value": 5
+  },
+  {
+   "id": "beat.invite.cam.yaw",
+   "type": "number",
+   "label": "The invitation: arc around the target, degrees",
+   "default": 0,
+   "value": 0
+  },
+  {
+   "id": "beat.invite.cam.dur",
+   "type": "number",
+   "label": "The invitation: move length, seconds",
+   "default": 4,
+   "value": 4
+  },
+  {
+   "id": "beat.invite.cam.ease",
+   "type": "text",
+   "label": "The invitation: ease name (soft, out, inout, track)",
+   "default": "out",
+   "value": "out"
+  },
+  {
+   "id": "hier.you",
+   "type": "text",
+   "label": "hier.you",
+   "default": "You",
+   "value": "You"
+  },
+  {
+   "id": "hier.you.d",
+   "type": "text",
+   "label": "hier.you.d",
+   "default": "Approval. Only you approve.",
+   "value": "Approval. Only you approve."
+  },
+  {
+   "id": "hier.hamza",
+   "type": "text",
+   "label": "hier.hamza",
+   "default": "HAMZA",
+   "value": "HAMZA"
+  },
+  {
+   "id": "hier.hamza.d",
+   "type": "text",
+   "label": "hier.hamza.d",
+   "default": "Frames your intent. Proposed tier, not approved.",
+   "value": "Frames your intent. Proposed tier, not approved."
+  },
+  {
+   "id": "hier.karsa",
+   "type": "text",
+   "label": "hier.karsa",
+   "default": "Karsa",
+   "value": "Karsa"
+  },
+  {
+   "id": "hier.karsa.d",
+   "type": "text",
+   "label": "hier.karsa.d",
+   "default": "Routes the work to the team.",
+   "value": "Routes the work to the team."
+  },
+  {
+   "id": "hier.grandy",
+   "type": "text",
+   "label": "hier.grandy",
+   "default": "Grandy",
+   "value": "Grandy"
+  },
+  {
+   "id": "hier.grandy.d",
+   "type": "text",
+   "label": "hier.grandy.d",
+   "default": "Audits, beside the line.",
+   "value": "Audits, beside the line."
+  },
+  {
+   "id": "hier.team",
+   "type": "text",
+   "label": "hier.team",
+   "default": "The team",
+   "value": "The team"
+  },
+  {
+   "id": "hier.team.d",
+   "type": "text",
+   "label": "hier.team.d",
+   "default": "Each agent has one job and one owner.",
+   "value": "Each agent has one job and one owner."
+  },
+  {
+   "id": "flow.in",
+   "type": "text",
+   "label": "flow.in",
+   "default": "Inputs",
+   "value": "Inputs"
+  },
+  {
+   "id": "flow.in.d",
+   "type": "text",
+   "label": "flow.in.d",
+   "default": "What the step needs.",
+   "value": "What the step needs."
+  },
+  {
+   "id": "flow.out",
+   "type": "text",
+   "label": "flow.out",
+   "default": "Outputs",
+   "value": "Outputs"
+  },
+  {
+   "id": "flow.out.d",
+   "type": "text",
+   "label": "flow.out.d",
+   "default": "What the step hands on.",
+   "value": "What the step hands on."
+  },
+  {
+   "id": "flow.owner",
+   "type": "text",
+   "label": "flow.owner",
+   "default": "Owner",
+   "value": "Owner"
+  },
+  {
+   "id": "flow.owner.d",
+   "type": "text",
+   "label": "flow.owner.d",
+   "default": "One accountable name.",
+   "value": "One accountable name."
+  },
+  {
+   "id": "flow.check",
+   "type": "text",
+   "label": "flow.check",
+   "default": "Check",
+   "value": "Check"
+  },
+  {
+   "id": "flow.check.d",
+   "type": "text",
+   "label": "flow.check.d",
+   "default": "What proves it is done.",
+   "value": "What proves it is done."
+  }
+ ]
+}

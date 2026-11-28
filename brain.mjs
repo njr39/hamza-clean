@@ -287,7 +287,7 @@ function partnerMay(method, url) {
   if (url.startsWith("/api/public/examples/")) return true;                    // the example files themselves, read only
   let rel; try { rel = decodeURIComponent(url); } catch { return false; }
   if (OWNER_ONLY_PAGES.has(rel)) return false;   // 27 Nov 2026 (39): the room is private to 39, never opened by a partner or guest code
-  return rel === "/" || STATIC_FILES.has(rel) || (rel.startsWith("/vendor/") && !rel.startsWith("/vendor/env/"));   // the page itself: the same files anyone can load before signing in
+  return rel === "/" || STATIC_FILES.has(rel) || (rel.startsWith("/vendor/") && !rel.startsWith("/vendor/env/")) || rel === "/vendor/env/onboarding.settings.json";   // the page itself: the same files anyone can load before signing in
 }
 const ACC_FAILS = new Map(), ACC_GLOBAL = { fails: [], until: 0 };
 const LEDGER_DIR = () => pathResolve(DELIVERABLES_ROOT, "_ledger");
@@ -401,7 +401,7 @@ async function publicApi(req, res, url, route) {
   const what = url.slice(12);
   if (what === "route") { let info = {}; try { info = (JSON.parse(readFileSync(ROUTES_FILE, "utf8")) || {})[route] || {}; } catch {}
     return jsonOut(res, 200, { route: route || OWNER_ROUTE, name: String(info.name || route || OWNER_ROUTE).slice(0, 60), welcome: String(info.welcome || "Welcome to HAMZA.").slice(0, 200), label: EXAMPLE_LABEL, voice: guideAgent(), open: route === "guest" }); }
-  if (what === "roster") return jsonOut(res, 200, { label: EXAMPLE_LABEL, agents: roster.agents.filter((a) => a.code !== "MZ").map((a) => ({ code: a.code, name: a.name, role: a.role, delivers: String(a.contract || "").split(/(?<=\.)\s/)[0] })) });
+  if (what === "roster") return jsonOut(res, 200, { label: EXAMPLE_LABEL, agents: roster.agents.filter((a) => a.code !== "MZ").map((a) => ({ code: a.code, name: a.name, aka: a.aka || [], role: a.role, delivers: String(a.contract || "").split(/(?<=\.)\s/)[0] })) });
   if (what === "examples") return jsonOut(res, 200, { label: EXAMPLE_LABEL, steps: exampleFiles() });
   if (what.startsWith("examples/")) {
     let parts; try { parts = what.slice(9).split("/").map(decodeURIComponent); } catch { parts = []; }
@@ -456,7 +456,7 @@ function handle(req, res) {
     res.setHeader("Content-Security-Policy", `frame-ancestors ${FRAME_ANCESTORS}`);
     res.setHeader("Referrer-Policy", "no-referrer"); res.setHeader("X-Content-Type-Options", "nosniff");
   } else res.setHeader("Content-Security-Policy", "frame-ancestors 'self'");
-  const POSTS = req.method === "POST" && (url === "/api/access" || url === "/api/access/leave" || url === "/api/public/plan" || url === "/api/stt" || url === "/api/tts" || url === "/api/room/upload");
+  const POSTS = req.method === "POST" && (url === "/api/access" || url === "/api/access/leave" || url === "/api/public/plan" || url === "/api/stt" || url === "/api/tts" || url === "/api/onboarding/lock" || url === "/api/room/upload");
   if (req.method !== "GET" && req.method !== "HEAD" && !POSTS) { res.writeHead(405); return res.end(); }
   if (OWNER_ONLY_PAGES.has(url) && !authed(req)) { res.writeHead(401, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }); return res.end("Private. Open it from your own Hamza session."); }   // 27 Nov 2026 (39): the room is 39's alone
   if (!originOk(req)) { res.writeHead(403); return res.end("Not allowed from another site"); }
@@ -479,7 +479,25 @@ function handle(req, res) {
     res.writeHead(r.status, r.headers || {}); return res.end(r.body || "");
   }
   if ((url.startsWith("/media/") || url.startsWith("/api/") || url.startsWith("/deck/")) && !authed(req)) { res.writeHead(401); return res.end("Access code needed"); }
-
+  if (url === "/api/onboarding/lock") {   // Wasla 27 Nov 2026: 39's Lock on the onboarding tweaks panel. Owner session only (partners never reach here: not on the allowlist). Changes values of ids already in the file; adds nothing.
+    if (req.method !== "POST") { res.writeHead(405); return res.end(); }
+    return void (async () => {
+      const body = await readBody(req, 32768), F = pathResolve("vendor/env/onboarding.settings.json");
+      if (!body || typeof body.values !== "object" || !body.values) return jsonOut(res, 400, { error: "bad body" });
+      let j; try { j = JSON.parse(readFileSync(F, "utf8")); } catch { return jsonOut(res, 500, { error: "settings file unreadable" }); }
+      const byId = new Map((j.objects || []).map((o) => [o.id, o])); let n = 0; const bad = [];
+      for (const [k, v] of Object.entries(body.values)) {
+        const o = byId.get(k); if (!o) { bad.push(k); continue; }
+        const ty = typeof o.default; if (ty === "number" ? typeof v !== "number" || !isFinite(v) : ty === "boolean" ? typeof v !== "boolean" : typeof v !== "string" || v.length > 400) { bad.push(k); continue; }
+        if (o.type === "colour" && !/^#[0-9a-fA-F]{6}$/.test(v)) { bad.push(k); continue; }
+        o.value = v; n++;
+      }
+      if (!n) return jsonOut(res, 422, { error: "nothing valid to save", rejected: bad });
+      j.status = "locked by 39 " + new Date().toISOString();
+      try { copyFileSync(F, F + ".prev"); writeFileSync(F, JSON.stringify(j, null, 1) + "\n"); } catch (e) { return jsonOut(res, 500, { error: "write failed" }); }
+      jsonOut(res, 200, { ok: true, saved: n, rejected: bad });
+    })().catch(() => { try { res.writeHead(500); res.end(); } catch {} });
+  }
   if (url.startsWith("/api/mizan/")) {   // MIZAN read-only routes: owner only, flag-gated, denied in no-gate mode, never for partner/public
     const g = mizanGate(req);
     if (!g.ok) { res.writeHead(g.status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify({ error: g.why })); }
@@ -598,11 +616,42 @@ async function mizanApi(req, res, what) {
   if (what === "receipt") { const r = MIZAN.recall("owner", String(q.get("id") || "")); return r ? out(200, { receipt: r.receipt, response: r.response }) : out(404, { error: "No such receipt for this session" }); }
   return out(404, { error: "No such MIZAN route" });
 }
+// 27 Nov 2026 (39): the full history of the house from the receipts, newest first: one line per agent delivery, with its project and status.
+let HIST = null, HIST_STAMP = "";
+function roomHistory() {
+  let names = []; try { names = readdirSync("receipts"); } catch { return { items: [], projects: [] }; }
+  const stamp = names.length + ":" + (names.length ? names.reduce((m, n) => (n > m ? n : m), "") : "");
+  if (HIST && stamp === HIST_STAMP) return HIST;
+  const rd = (n) => { try { return JSON.parse(readFileSync(pathResolve("receipts", n), "utf8")); } catch { return null; } };
+  const approved = new Set(), blocked = [];
+  for (const n of names) {
+    if (n.startsWith("APPROVAL-")) { const a = rd(n); if (a && a.decision === "approved") { approved.add(a.approved_receipt); approved.add("CH:" + a.chain_id); } }
+    if (n.startsWith("BLOCKED-")) { const b = rd(n); if (b) blocked.push(b); }
+  }
+  const nameOf = (code, fallback) => (roster.agents.find((a) => a.code === code) || {}).name || fallback || code;
+  const firstAsk = (t) => { const m = String(t || "").match(/Original request from Tarek:\s*\n?([^\n]+)/); return (m ? m[1] : String(t || "").split("\n")[0]).trim().slice(0, 220); };
+  const items = [];
+  for (const n of names) {
+    const m = n.match(/^([A-Z]{2})-(\d{10,})\.json$/); if (!m) continue;
+    const r = rd(n); if (!r || r.stub) continue;
+    const chain = r.chain_id || null, proj = chain && REG && REG.projectOfChain ? (REG.projectOfChain(chain) || {}).name || null : null;
+    const ok = approved.has(r.receipt_id) || (chain && approved.has("CH:" + chain)), at = new Date(Number(m[2])).toISOString();
+    items.push({ id: r.receipt_id || n.slice(0, -5), code: m[1], name: nameOf(m[1], r.sender), chain, project: proj, step: r.chain_step || null, at,
+      task: firstAsk(r.task), output: String(r.output || "").slice(0, 8000), status: ok ? "completed" : "pending approval" });
+  }
+  for (const b of blocked) items.push({ id: "BLOCKED-" + (b.at || ""), code: b.code, name: nameOf(b.code, b.sender), chain: b.chain_id || null,
+    project: b.chain_id && REG && REG.projectOfChain ? (REG.projectOfChain(b.chain_id) || {}).name || null : null, at: b.at, task: firstAsk(b.task), output: "", status: "blocked", note: String(b.message || "").slice(0, 200) });
+  items.sort((x, y) => String(y.at).localeCompare(String(x.at)));
+  let projects = []; try { projects = REG.snapshot().projects || []; } catch {}
+  HIST = { at: new Date().toISOString(), items: items.slice(0, 600), projects }; HIST_STAMP = stamp; return HIST;
+}
 function regApi(req, res, what) {
   const q = new URL(req.url, "http://x").searchParams, out = (code, obj) => { res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(obj)); };
   try {
     if (what === "snapshot") return out(200, REG.snapshot());
-    if (what === "whatsapp") return out(200, { items: CH ? CH.whatsappLog() : [] });   // 27 Nov 2026 (39): WhatsApp chats on the stage
+    if (what === "history") return out(200, roomHistory());
+    if (what === "whatsapp") return out(200, { items: CH ? CH.whatsappLog() : [] });   // 27 Nov 2026 (39): WhatsApp chats on the stage   // 27 Nov 2026 (39): every past job, task and output for the stage register and the room
+
     if (what === "project") { const d = REG.detail(q.get("id")); return d ? out(200, d) : out(404, { error: "No such project" }); }
     if (what === "board") return out(200, { columns: REG.taskBoard(q.get("project") || null) });
     if (what === "calendar") { const base = REG.dateOp({ action: "list", from: q.get("from") || undefined, days: q.get("days") || 42 });

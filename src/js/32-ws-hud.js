@@ -127,7 +127,7 @@
         if(e.key==="Escape"){e.preventDefault();wsMentionHide();return;}}
       if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();wsCmdSubmit();}
       else if(e.key==="Escape"){inp.blur();}});
-    inp.addEventListener("input",function(){WSH.msel=0;wsMention();wsBarGrow();});
+    inp.addEventListener("input",function(e){if(e&&e.isTrusted===false){try{wsMenSpoken(inp);}catch(_){}}WSH.msel=0;wsMention();wsMenChips();wsBarGrow();});
     // 21 Nov 2026 BN: the bar grows with its text, then scrolls. A pasted image or file goes to the direct chat (the @-named agent, the open chat, else Karsa); pasted text and links go in whole, never cut.
     inp.addEventListener("paste",function(e){var cd=e.clipboardData,fs=null,i;if(cd){fs=cd.files&&cd.files.length?cd.files:null;
         if(!fs){var it=cd.items||[];for(i=0;i<it.length;i++)if(it[i].kind==="file"){var f0=it[i].getAsFile();if(f0){fs=[f0];break;}}}}
@@ -485,13 +485,27 @@
   function wsAttHide(){var a=$("wsatt");if(a&&a.classList.contains("show")){a.classList.remove("show");$("wsplus").setAttribute("aria-expanded","false");}}
   function wsMentionHide(){var m=$("wsmen");if(m)m.classList.remove("show");WSH.mlist=[];}
   function wsMention(){var inp=$("wscmd"),box=$("wsmen"),pos=inp.selectionStart==null?inp.value.length:inp.selectionStart,m=inp.value.slice(0,pos).match(/(^|\s)@([^\s@]*)$/);
-    if(!m){wsMentionHide();return;}var q=m[2].toLowerCase(),list=agents.filter(function(a){return !q||a.code.toLowerCase().indexOf(q)===0||a.name.toLowerCase().indexOf(q)===0;});   // v1.39: the whole roster, no cap of six; the list scrolls
+    if(!m){wsMentionHide();return;}var q=m[2].toLowerCase(),list=wsMenPool().filter(function(a){return wsMenMatch(a,q);});   // v1.39: the whole roster, no cap of six; the list scrolls
     if(!list.length){wsMentionHide();return;}WSH.msel=Math.min(WSH.msel,list.length-1);WSH.mlist=list;box.innerHTML="";
     list.forEach(function(a,i){var b=wsEl("button",i===WSH.msel?"on":"");b.type="button";b.setAttribute("role","option");b.setAttribute("aria-selected",i===WSH.msel?"true":"false");
-      b.append(wsEl("b",null,a.code),wsEl("span",null,a.name),wsEl("small",null,a.role||""));b.onmousedown=function(ev){ev.preventDefault();wsMentionPick(a);};box.append(b);});
+      b.append(wsEl("b",null,a.code),wsEl("span",null,a.name),wsEl("small",null,a.role||""));b.onmousedown=function(ev){ev.preventDefault();wsMentionPick(a);};b.onclick=function(ev){ev.preventDefault();if(box.classList.contains("show"))wsMentionPick(a);};box.append(b);});   /* 27 Nov 2026 WS: onclick too, so the hand-gesture pinch (a real click) and a screen-reader activation pick the same row */
     box.classList.add("show");var sel=box.querySelector(".on");if(sel)try{box.scrollTop=Math.max(0,sel.offsetTop-box.clientHeight/2+sel.offsetHeight/2);}catch(e){}}
-  function wsMentionPick(a){if(!a)return;var inp=$("wscmd"),pos=inp.selectionStart==null?inp.value.length:inp.selectionStart,before=inp.value.slice(0,pos).replace(/@([^\s@]*)$/,"@"+a.code+" "),after=inp.value.slice(pos);
-    inp.value=before+after;inp.focus();try{inp.setSelectionRange(before.length,before.length);}catch(e){}wsMentionHide();}
+  /* 27 Nov 2026 WS: @mention front end. The list is the whole roster plus Hamza, filtered by code, name, alternate name or Arabic spelling (same folding as bnMentionKey).
+     A chosen row inserts the name (spaces removed, so "@ElGenerator" reads as one mention); recognised mentions show as cobalt chips above the bar and unknown ones show dim, live as you type.
+     Spoken "at Bilal" / "منشن بلبل" (dictation fires untrusted input events) is turned into "@Bilal". Nothing here sends or approves. */
+  var WS_HZ={code:"HZ",name:"Hamza",role:"Master agent. Opens Hamza's own chat",aka:[]};
+  function wsMenPool(){return [WS_HZ].concat(agents);}
+  function wsMenMatch(a,q){if(!q)return true;var n=bnNorm(q),ar=(typeof BN_AR!=="undefined"&&BN_AR[a.code]||"").split(",");
+    return [a.code,a.name].concat(a.aka||[],ar).some(function(w){return w&&bnNorm(w).indexOf(n)===0;});}
+  function wsMenName(a){return a.code==="HZ"?"Hamza":String(a.name||a.code).replace(/\s+/g,"");}
+  function wsMentionPick(a){if(!a)return;var inp=$("wscmd"),pos=inp.selectionStart==null?inp.value.length:inp.selectionStart,before=inp.value.slice(0,pos).replace(/@([^\s@]*)$/,"@"+wsMenName(a)+" "),after=inp.value.slice(pos);
+    inp.value=before+after;inp.focus();try{inp.setSelectionRange(before.length,before.length);}catch(e){}wsMentionHide();wsMenChips();try{wsxSnd("tap");wsxHap(8);}catch(e){}}
+  function wsMenChips(){var inp=$("wscmd"),D=$("wsD");if(!inp||!D)return;var r=$("wsmchips");if(!r){r=document.createElement("div");r.id="wsmchips";r.setAttribute("aria-label","Mentioned agents");D.insertBefore(r,D.firstChild);}
+    var seen={},out=[];String(inp.value||"").replace(/(^|[\s,،;(])@([^\s@,،;:]+)/g,function(_,p,nm){nm=nm.replace(/[.!?؟]+$/,"");if(!nm)return "";var k=bnMentionKey(nm)||findCode(nm);var id=k||("?"+nm.toLowerCase());if(seen[id])return "";seen[id]=1;out.push({k:k,nm:nm});return "";});
+    r.innerHTML="";out.forEach(function(o){var a=o.k==="HZ"?WS_HZ:agents.filter(function(x){return x.code===o.k;})[0],c=wsEl("span",o.k?"ok":"no");c.setAttribute("title",o.k?(a?a.name:o.k):L("No agent called ","مفيش agent اسمه ")+o.nm);
+      if(o.k){c.append(wsEl("b",null,o.k),wsEl("i",null,a?a.name:o.nm));}else c.append(wsEl("b",null,"@"),wsEl("i",null,o.nm));r.append(c);});
+    r.classList.toggle("has",out.length>0);}
+  function wsMenSpoken(inp){var v=inp.value,w=v.replace(/(^|\s)(?:at|mention|منشن|اتش)\s+([^\s@]+)/gi,function(m,p,nm){var k=bnMentionKey(nm);if(!k)return m;var a=k==="HZ"?WS_HZ:agents.filter(function(x){return x.code===k;})[0];return a?p+"@"+wsMenName(a):m;});if(w!==v)inp.value=w;}
   /* v1.36 SR-04a (Tarek's live prompt, 18 Nov 2026): any number of @mentions in one prompt. Every named agent gets the task directly
      and at the same time, as its own task; its receipt is the one the brain returns for that task, never one made up here.
      A name typed twice counts once. An unknown handle is never dropped: it is named as not sent and stays in the bar to be corrected.
@@ -501,7 +515,7 @@
      Before this, the second name was read as task text and only the first agent was tasked, with no notice. */
   function wsCmdParse(t){var m=String(t||"").match(/^((?:(?:and\s+|&\s*|و\s*)?@[^\s@,،;:]+[\s,،;]*)+)([\s\S]*)$/i);if(!m)return wsxParseAny(t);
     var codes=[],bad=[];m[1].replace(/@([^\s@,،;:]+)/g,function(_,nm){nm=nm.replace(/[.!?؟]+$/,"");if(!nm)return "";
-      var k=/^(karsa|kr|كارسا)$/i.test(nm)?"KR":findCode(nm);
+      var k=/^(karsa|kr|كارسا)$/i.test(nm)?"KR":(bnMentionKey(nm)||findCode(nm));
       if(k){if(codes.indexOf(k)<0)codes.push(k);}else if(bad.indexOf(nm)<0)bad.push(nm);return "";});
     var r2=m[2].replace(/^[:\-\s]+/,"").trim(),x2=wsxParseAny(r2);   // v1.39: names later in the same prompt count too
     if(x2){x2.codes.forEach(function(k){if(codes.indexOf(k)<0)codes.push(k);});r2=x2.rest;}
@@ -522,6 +536,9 @@
     var p=wsCmdParse(t);
     if(!p){inp.value="";try{hzSubmit(t);}catch(e){toast(L("Hamza did not take that: ","همزة ما استلمش: ")+(e&&e.message||e));}return;}
     var codes=p.codes,bad=p.bad,rest=p.rest,badTxt=bad.map(function(b){return "@"+b;}).join(", ");
+    if(codes.indexOf("HZ")>=0){codes=codes.filter(function(c){return c!=="HZ";});   // 27 Nov 2026 BN: @Hamza goes to Hamza's own chat, not the agent roster
+      if(!codes.length&&!bad.length){inp.value="";try{hzSubmit(rest||"hi");}catch(e){toast(L("Hamza did not take that: ","همزة ما استلمش: ")+(e&&e.message||e));}return;}
+      try{hzSubmit(rest||"hi");}catch(e){}}
     if(!codes.length){toast(L("Not sent. No agent called ","ما اتبعتش. مفيش agent اسمه ")+badTxt+L(". Type @ to see the crew.",". اكتب @ عشان تشوف الفريق."));return;}
     if(!rest){if(codes.length===1&&!bad.length){inp.value="";wsChatOpen(codes[0]);var ci=$("wsChat").querySelector(".wscf textarea");if(ci)try{ci.focus();}catch(e){}}else toast(L("Nothing sent yet. Add the task after the names.","لسه ما اتبعتش حاجة. اكتب المهمة بعد الأسماء."));return;}
     if(!wsOnline()){wsOff();return;}
@@ -610,7 +627,7 @@
     i=i<0?0:(i+dir+ks.length)%ks.length;try{wsKTab(ks[i]);}catch(e){return false;}return true;}
   function wsxParseAny(t){var codes=[];
     var rest=String(t||"").replace(/(^|[\s(،,])@([^\s@,،;:)]+)/g,function(all,pre,nm){nm=nm.replace(/[.!?؟]+$/,"");var q=nm.toLowerCase(),k=null;if(!q)return all;
-      if(/^(karsa|kr|كارسا)$/i.test(nm))k="KR";else if(/^(solver|ميزان)$/i.test(nm)&&agents.some(function(x){return x.code==="MZ";}))k="MZ";else{var a=agents.filter(function(x){return x.code.toLowerCase()===q||x.name.toLowerCase()===q;})[0];k=a?a.code:null;}
+      if(/^(karsa|kr|كارسا)$/i.test(nm))k="KR";else if(/^(solver|ميزان)$/i.test(nm)&&agents.some(function(x){return x.code==="MZ";}))k="MZ";else{k=bnMentionKey(nm);}
       if(!k)return all;if(codes.indexOf(k)<0)codes.push(k);return all;});   // the name stays in the sentence, so the task still reads as it was written
     if(!codes.length)return null;
     return {codes:codes,bad:[],rest:rest.trim()};}

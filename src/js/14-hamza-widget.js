@@ -126,12 +126,20 @@
     if(HZ.state==="off")hzAct(L("Hamza: ","همزة: ")+lab+(e.text?" — "+e.text:""));hzHand(e.code,lab);try{orbBump(ORB_READ[e.tool]?"read":"do",3200,lab);}catch(_){} }
 
   // --- Hamza can drive the stage (ElevenLabs client tool "stage_show") ---
-  function findCode(q){q=String(q||"").trim().toLowerCase();if(!q)return null;var a=agents.find(function(x){return x.code.toLowerCase()===q||x.name.toLowerCase()===q||x.name.toLowerCase().indexOf(q)===0;});return a?a.code:null;}
+  /* 27 Nov 2026 BN: @mention fix. The old matcher knew only code and roster name, so @Bilal @Fakir @Katib (aka names), Arabic spellings, case/diacritics, trailing punctuation or possessives and "@Hamza" all failed. bnMentionKey folds them all to one code; "HZ" means Hamza himself. */
+  var BN_AR={GD:"جراندي,جرانديه,جراندى",BL:"بلبل,بلال",EG:"جنراتور,جنيريتور,الجنراتور",MN:"منسي,منسى",DR:"درايفر,سواق",FK:"فكره,فكرة,فكير",KT:"مكتوب,كاتب",BN:"بنا,بانا,بنيا,بنّا",ZB:"زبده,زبدة",KR:"كارسا",MU:"موسى,موسي",RS:"رسمه,رسما,رسمة",SM:"سمنه,سمنا,سمنة",DW:"دوار,داوار",HR:"حركه,حركة",WS:"وصله,وصلة,وصلا",AM:"سردي,ساردي",HS:"حساب",BI:"بيليون,بيلين",MZ:"ميزان,سولفر",HZ:"همزه,همزة,همزا"};
+  function bnNorm(q){return String(q==null?"":q).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/['’]s$/,"").replace(/[^a-z0-9\u0600-\u06FF]+/g,"");}
+  function bnMentionKey(q){var n=bnNorm(q);if(!n)return null;if(n==="hamza"||n==="hz")return "HZ";
+    var a=agents.filter(function(x){return bnNorm(x.code)===n||bnNorm(x.name)===n||(x.aka||[]).some(function(k){return bnNorm(k)===n;});})[0];
+    if(a)return a.code;
+    for(var c in BN_AR){if(BN_AR[c].split(",").some(function(w){return bnNorm(w)===n;})){if(c==="HZ")return "HZ";if(agents.some(function(x){return x.code===c;}))return c;}}
+    return null;}
+  function findCode(q){q=String(q||"").trim().toLowerCase();if(!q)return null;var a=agents.find(function(x){return x.code.toLowerCase()===q||x.name.toLowerCase()===q||x.name.toLowerCase().indexOf(q)===0;});if(a)return a.code;var k=bnMentionKey(q);return k&&k!=="HZ"?k:null;}
   function stageShow(p){p=p||{};var act=String(p.action||""),code=findCode(p.agent);try{orbBump("move",2800,act.replace(/_/g," "));}catch(_){}
     if(act==="set_scene"||act==="scene"||act==="switch_scene"||p.scene)return (window.HamzaScene&&HamzaScene.say)?HamzaScene.say(p.scene||p.id||p.name||p.target||p.item):"The scene switcher is not loaded.";   // v1.47
     if(act==="usage_card"||act==="usage")return window.__hamza.usageCard(p);
     if(act==="tweaks"||act==="tweak")return window.__hamza.tweaks(p);
-    if(act==="pitch_ui"||act==="pitch_tweak"||act==="tweak")return wspuVoice(p);   // v1.60 (Wasla): Pitch Studio card and tweaks panel by voice
+    if(act==="onboarding"||act==="story")return window.__hamza.onboarding(p);   // v1.63 (Wasla): voice reach for the onboarding story (next, back, pause, skip, edit, set a draft; never Lock)
     if(act==="env_ui"||act==="world_card")return wsecVoice(p);   // v1.51 (Wasla): voice reach for the world cards
     if(act==="focus_agent"){if(!code)return "No agent called "+p.agent;focus(code);hzHand(code,"showing "+nodes[code].agent.name);return "Showing "+nodes[code].agent.name+" on the stage.";}
     if(act==="close"){closeCard();goFree();$("dock").classList.add("off");try{mwFsClose();}catch(_){}try{Object.keys(HQ.st).forEach(function(k){hqClose(k);});}catch(_){}hzHand(null,"");return "Closed. The stage is clear.";}

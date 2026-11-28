@@ -1,6 +1,6 @@
   /* ================= JOURNEY (online door) =================
-     Loader (5 s, with sound) -> code screen -> by scope:
-       owner    straight to the stage, with the morning brief
+     Loader (The Pause, 59-bn-onboarding.js) -> by scope. There is no code screen (removed 27 Nov 2026):
+       owner    straight to the stage, with the morning brief (a signed link with the key in it opens it, see jyKeyLink)
        partner  intro tour (10 s, every visit, Skip always there) -> What do you want to build? -> draft plan -> Try it with UNMADE Examples -> next step
      A partner session never opens the WebSocket and only ever calls /api/public/*. Everything it shows is labelled as example work. */
   var JY={on:false,scope:null,route:null,info:null,roster:[],want:"",plan:null,ex:null,step:null,tab:1,idx:0,timers:[],busy:false,conv:null,vstate:"off"};
@@ -9,33 +9,35 @@
   function jyBtn(text,cls,fn){var b=jyEl("button",cls,text);b.type="button";b.onclick=fn;return b;}
   function jyClear(){JY.timers.forEach(function(t){clearTimeout(t);clearInterval(t);});JY.timers=[];}
   function jyLater(fn,ms){var t=setTimeout(fn,ms);JY.timers.push(t);return t;}
-  function jyShow(id){["jyload","jycode","jypartner"].forEach(function(k){$(k).classList.toggle("on",k===id);});}
+  function jyShow(id){["jyload","jypartner"].forEach(function(k){$(k).classList.toggle("on",k===id);});}
   function jyApi(path,body){return fetch(path,{method:body?"POST":"GET",cache:"no-store",credentials:"include",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined});}
 
   function journey(w,keyInLink){
     JY.on=true;document.body.classList.add("jyon");$("jy").classList.add("show");
     // the stage's own shortcuts (V, W, F, H ...) must not fire behind the journey
     if(!JY.keys){JY.keys=true;window.addEventListener("keydown",function(e){if(!JY.on)return;
-      if(JYF.on&&document.body.classList.contains("jyfilm")){   // the film has no buttons on screen: Esc skips, Space or P pauses
+      if(JYF.on&&document.body.classList.contains("jyfilm")&&!(document.getElementById("wobp")&&document.getElementById("wobp").classList.contains("show"))){   /* Esc closes the tweaks panel first (Wasla) */   // the film has no buttons on screen: Esc skips, Space or P pauses
         if(e.key==="Escape"){e.preventDefault();jySkipFilm();}else if(e.key===" "||e.key==="Spacebar"||e.key==="p"||e.key==="P"){e.preventDefault();if(JYF.pp)JYF.pp.click();}}
-      e.stopPropagation();},true);}
+      if(!(e.target&&e.target.closest&&e.target.closest("#wobp")))e.stopPropagation();},true);}   // typing in the tweaks panel (Wasla)
     jyShow("jyload");
     jyLoader(function(){
       if(w.scope==="partner"){JY.route=w.route;return jyPartner();}
       if(w.authed)return jyOwner();
-      jyCode(keyInLink);
+      if(keyInLink)return jyKeyLink(keyInLink);
+      jyClosed();
     });
   }
 
-  /* ---------- 1. loader: five seconds, with sound ---------- */
+  /* ---------- 1. loader: "The Pause" (59-bn-onboarding.js draws it). Its length is real: settings, fonts and the animation library must be ready, and never under the shortest time ---------- */
   function jyLoader(done){
-    var t0=performance.now(),DUR=5000,pc=$("jypc"),bar=$("jybar"),played=false;
+    var t0=performance.now(),MIN=4000,MAX=12000,frac=0,ready=false,fin=false,gl=null,pc=$("jypc"),bar=$("jybar"),played=false,iv=0,lp=$("jylp"),sk=$("jyskipl"),snd=$("jysnd");
+    document.body.classList.add("jyloading");$("jyload").classList.remove("jyfade");
     function sound(){
-      if(played||!soundOn)return;try{audioInit();}catch(e){}if(!AC)return;
+      if(played||!soundOn||fin)return;try{audioInit();}catch(e){}if(!AC)return;
       if(AC.state==="suspended"){try{AC.resume();}catch(e){}}
       if(AC.state!=="running")return;                     // browsers keep sound off until the first tap or key
-      played=true;$("jysnd").classList.remove("on");
-      var left=Math.max(.6,(DUR-(performance.now()-t0))/1000),t=AC.currentTime,o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain();
+      played=true;snd.classList.remove("on");
+      var left=Math.max(.6,(MIN-(performance.now()-t0))/1000),t=AC.currentTime,o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain();
       o.type="sine";o2.type="triangle";o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(220,t+left);o2.frequency.setValueAtTime(165,t);o2.frequency.exponentialRampToValueAtTime(330,t+left);
       g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+Math.min(1.2,left*.4));g.gain.exponentialRampToValueAtTime(.0001,t+left+.5);
       o.connect(g);o2.connect(g);g.connect(master);o.start(t);o2.start(t);o.stop(t+left+.6);o2.stop(t+left+.6);
@@ -43,43 +45,42 @@
       tone(880,t+left-.15,.9,"sine",.09);tone(1320,t+left-.05,1.1,"sine",.06);
     }
     function wake(){sound();}
-    ["pointerdown","keydown","touchstart"].forEach(function(ev){window.addEventListener(ev,wake,true);});
-    sound();if(!played&&soundOn)$("jysnd").classList.add("on");
-    bar.style.transition="none";bar.style.transform="scaleX(0)";void bar.offsetWidth;bar.style.transition="transform "+DUR+"ms linear";bar.style.transform="scaleX(1)";
-    var iv=setInterval(function(){var p=Math.min(1,(performance.now()-t0)/DUR);pc.textContent=String(Math.round(p*100)).padStart(3,"0");
-      if(p>=1){clearInterval(iv);["pointerdown","keydown","touchstart"].forEach(function(ev){window.removeEventListener(ev,wake,true);});$("jysnd").classList.remove("on");done();}},60);
+    var evs=["pointerdown","keydown","touchstart"];evs.forEach(function(ev){window.addEventListener(ev,wake,true);});
+    function finish(){
+      if(fin)return;fin=true;clearInterval(iv);evs.forEach(function(ev){window.removeEventListener(ev,wake,true);});snd.classList.remove("on");
+      pc.textContent="100";bar.style.transform="scaleX(1)";if(gl)gl.setP(1);
+      $("jyload").classList.add("jyfade");   // the haze lifts over the stage instead of cutting
+      setTimeout(function(){if(gl)gl.stop();gl=null;document.body.classList.remove("jyloading");$("jyload").classList.remove("jyfade");done();},JY_RM?0:520);
+    }
+    sk.onclick=finish;
+    sound();if(!played&&soundOn)snd.classList.add("on");
+    bar.style.transition="none";bar.style.transform="scaleX(0)";
+    bnoPrepare(function(f){frac=f;}).then(function(){
+      ready=true;bnoApplyFilm();
+      lp.textContent=String(bnoS("loader.label","Preparing the stage"));snd.textContent=String(bnoS("loader.sound","Tap anywhere for sound"));sk.textContent=String(bnoS("loader.skip","Skip"));
+      MIN=Math.max(0,+bnoS("loader.seconds",4))*1000;MAX=Math.max(MIN,+bnoS("loader.maxSeconds",12))*1000;
+      if(!fin){gl=bnoLoaderStart($("jygl"));if(gl)$("jyload").classList.add("glon");}
+    });
+    iv=setInterval(function(){
+      var el=performance.now()-t0,p=Math.min(el/MIN,.1+.9*frac,1);if(frac>=1&&ready)p=Math.min(1,el/MIN);
+      pc.textContent=String(Math.round(p*100)).padStart(3,"0");bar.style.transform="scaleX("+p+")";if(gl)gl.setP(p);
+      if((ready&&p>=1)||el>=MAX)finish();},50);
   }
 
-  /* ---------- 2. the code screen ---------- */
-  function jyCode(keyInLink){
-    jyShow("jycode");var inp=$("jyin");
-    $("jyf").onsubmit=function(e){e.preventDefault();jySubmit();};
-    if(keyInLink){inp.value=keyInLink;jySubmit();}else setTimeout(function(){try{inp.focus();}catch(e){}},60);
+  /* ---------- 2. no code screen ----------
+     27 Nov 2026 (Tarek): the owner-code screen is gone. There is no field, no prompt and no button that asks for a code.
+     An owner link that carries the key (#key=...) is exchanged silently, and if the brain refuses it the visitor lands on the closed-door page. */
+  function jyKeyLink(k){
+    jyApi("/auth?code="+encodeURIComponent(k)).then(function(r){
+      if(r.status!==200)return jyClosed();
+      return r.json().then(function(j){if(j&&j.token){TOKEN=j.token;try{sessionStorage.setItem("cerebro.t",TOKEN);}catch(e){}}jyOwner();});
+    }).catch(function(){jyClosed();});
   }
-  function jyFail(msg,shake){var box=$("jycode");$("jyerr").textContent=msg;if(shake){box.classList.remove("shake");void box.offsetWidth;box.classList.add("shake");}
-    try{if(soundOn&&AC&&AC.state==="running"&&shake)lowTone();}catch(e){}$("jyin").select();}
-  function jySubmit(){
-    var c=$("jyin").value.trim();if(!c||JY.busy)return;JY.busy=true;$("jyerr").textContent="";$("jygo").disabled=true;
-    var end=function(){JY.busy=false;$("jygo").disabled=false;};
-    // The long Hamza key (four groups of five) goes to the key door first; everything else is an access code.
-    var keyish=/^[A-Za-z0-9]{5}(?:[- ]?[A-Za-z0-9]{5}){3}$/.test(c);
-    var tryKey=function(){return fetch("/auth?code="+encodeURIComponent(c),{cache:"no-store",credentials:"include"}).then(function(r){
-      if(r.status===200)return r.json().then(function(j){return {ok:true,scope:"owner",token:j&&j.token};});
-      if(r.status===429)return r.text().then(function(t){return {ok:false,stop:true,msg:t||"Too many tries. Try again in 15 minutes."};});
-      return {ok:false};});};
-    var tryCode=function(){return jyApi("/api/access",{code:c}).then(function(r){return r.json().catch(function(){return {};}).then(function(j){
-      if(r.status===200)return {ok:true,scope:j.scope,route:j.route,token:j.token};
-      if(r.status===429)return {ok:false,msg:"Too many tries. Try again in 15 minutes."};
-      if(r.status===403&&j.error==="device")return {ok:false,msg:j.message||"Owner access needs this device verified first",hint:true};
-      return {ok:false,msg:"That code didn't work. Ask Tarek for your code.",shake:true};});});};
-    (keyish?tryKey().then(function(a){return a.ok||a.stop?a:tryCode();}):tryCode()).then(function(a){
-      end();
-      if(!a.ok){jyFail(a.msg||"That code didn't work. Ask Tarek for your code.",!!a.shake);$("jyhint").textContent=a.hint?"Enter the long Hamza key once on this device, then the owner code will work here for 30 days.":"";return;}
-      $("jyin").value="";$("jyhint").textContent="";
-      if(a.scope==="partner"){JY.route=a.route;return jyPartner();}
-      if(a.token){TOKEN=a.token;try{sessionStorage.setItem("cerebro.t",TOKEN);}catch(e){}}
-      jyOwner();
-    }).catch(function(){end();jyFail("Cannot reach HAMZA right now. Try again in a moment.",false);});
+  function jyClosed(){
+    jyClear();jyFilmStop();document.body.classList.remove("partner");JY.scope=null;jyShow("jypartner");$("jylabel").textContent="";$("jyskip").hidden=true;$("jyvoice").hidden=true;
+    [].forEach.call($("jysteps").children,function(li){li.classList.remove("on");});
+    var b=$("jybody");b.textContent="";b.classList.remove("film");b.append(jyEl("h2","jyt",String(bnoS("closed.title","This door is closed"))),jyEl("p","jysub",String(bnoS("closed.body","Ask Tarek for a new link to HAMZA."))),
+      jyBtn(String(bnoS("closed.button","Try again")),"jyprimary",function(){location.reload();}));
   }
 
   /* ---------- 3a. owner: straight to the stage, with the briefing ---------- */
@@ -95,25 +96,15 @@
     Promise.all([jyApi("/api/public/route").then(function(r){if(!r.ok)throw new Error("closed");return r.json();}),
                  jyApi("/api/public/roster").then(function(r){return r.ok?r.json():{agents:[]};}).catch(function(){return {agents:[]};})])
     .then(function(a){JY.info=a[0];JY.roster=a[1].agents||[];$("jyroute").textContent=JY.info.open?"HAMZA":String(JY.info.name||JY.route||"").toUpperCase();
-      // the open door: no code for visitors. The owner gets in from the Owner button with the long key.
-      var ob=$("jyowner");if(!ob){ob=jyBtn("Owner","",function(){jyVoiceStop();jyClear();jyFilmStop();document.body.classList.remove("partner");JY.scope=null;jyShow("jycode");jyCode();
-          $("jycode").querySelector("h2").textContent="Owner access";$("jycode").querySelector("p").textContent="Enter your Hamza key to open your stage.";
-          if(!$("jyback")){var bk=jyBtn("Back to HAMZA","",function(){location.reload();});bk.id="jyback";$("jycode").append(bk);}});ob.id="jyowner";$("jyskip").before(ob);}
-      ob.hidden=!JY.info.open;
+      // the open door: no code for visitors, and no owner button. The owner comes in through the signed link.
       // voice only when a separate guide agent is set on the Mac. Never the owner's agent: without a guide, text only and no button.
       $("jyvoice").hidden=!(JY.info.voice&&window.ElevenLabsClient);
       // the team on the stage behind the story: names and roles only, drawn from the public roster (a partner never opens the owner's connection)
       try{var team=JY.roster.filter(function(a){return /^[A-Z]{2}$/.test(a.code||"");});if(GL_OK&&team.length&&!Object.keys(nodes).length)build(team.map(function(a){return {code:a.code,name:a.name,role:a.role};}));}catch(e){}
-      jyPartnerDirect();})
-    .catch(function(){jyExpired();});
+      jyTour(0);})
+    .catch(function(){jyClosed();});
   }
-  
-  /* Direct load: bypass onboarding modal and draft plan workflow */
-  function jyPartnerDirect(){
-    JY.on=false;jyClear();document.body.classList.remove("jyon","partner");$("jy").classList.remove("show");
-    if(GL_OK){Object.keys(nodes).forEach(function(k){var n=nodes[k];if(n.group&&n.jyHome)n.group.position.copy(n.jyHome);});try{hzRelease();hzCamera("overview");}catch(e){}}}
-
-  function jyExpired(){jyClear();jyFilmStop();document.body.classList.remove("partner");JY.scope=null;jyShow("jycode");jyCode();$("jyerr").textContent="Your session ended. Enter your code again.";}
+  function jyExpired(){jyClosed();}
   function jyStage(step,title){JY.step=step;jyClear();if(step!=="tour")jyFilmStop();var b=$("jybody");b.textContent="";b.scrollTop=0;b.classList.remove("film");$("jypartner").setAttribute("data-step",step);$("jyskip").hidden=step!=="tour";
     [].forEach.call($("jysteps").children,function(li){li.classList.toggle("on",li.getAttribute("data-s")===step);});
     if(title){var h=jyEl("h2","jyt",title);b.append(h);}return b;}
@@ -148,10 +139,11 @@
   function jyScatter(){if(!GL_OK||JY_RM)return;Object.keys(nodes).forEach(function(k,i){var n=nodes[k];if(!n.group)return;if(!n.jyHome)n.jyHome=n.group.position.clone();
       var r=function(s){return (Math.sin(i*12.9898+s*78.233)*43758.5453%1+1)%1;};
       n.jyGoal=n.jyHome.clone().multiplyScalar(1.25+r(1)*.75).add(new THREE.Vector3((r(2)-.5)*3.2,(r(3)-.5)*3.2,(r(4)-.5)*3.2));if(n.wire)n.wire.visible=false;});}
-  function jyCam(code,dist,lift){if(!GL_OK||JY_RM)return;try{hzCamFrame(code?worldOf(code):new THREE.Vector3(0,0,0),dist,lift);}catch(e){}}
+  var JYCAMOK=false;   // true while a chapter starts and the GSAP rig (59-bn-onboarding.js) already owns its camera move
+  function jyCam(code,dist,lift){if(!GL_OK||JY_RM||(JYCAMOK&&!code))return;bnoRigStop();try{hzCamFrame(code?worldOf(code):new THREE.Vector3(0,0,0),dist,lift);}catch(e){}}
   function jyAux(node){var a=JYF.el.aux;if(!a)return;a.textContent="";if(node)a.append(node);}
   function jyChapter(i){   // every chapter starts from a known stage, so it can be entered from anywhere
-    var c=JY_FILM[i];JYF.ch=i;JYF.t=0;JYF.line=-1;JYF.fired={};JYF.resume=i;jyHome();jyAux(null);document.body.classList.toggle("jystill",c.id==="pause");
+    var c=JY_FILM[i];JYF.ch=i;JYF.t=0;JYF.line=-1;JYF.fired={};JYF.resume=i;jyHome();jyAux(null);document.body.classList.toggle("jystill",c.id==="pause");JYCAMOK=bnoRig(c);
     JYF.el.name.textContent=c.name;JYF.el.num.textContent=String(i+1).padStart(2,"0")+" / "+String(JY_FILM.length).padStart(2,"0");
     [].forEach.call(JYF.el.dots.children,function(b,k){b.classList.toggle("on",k===i);b.classList.toggle("was",k<i);b.setAttribute("aria-current",k===i?"step":"false");});
     if(c.id==="origin"){jyCam(null,34,7);jyPad([110,164.8,220],.03);jySign();}
@@ -162,9 +154,13 @@
     if(c.id==="plan"){jyCam(null,18,3);jyPad([130.8,196,246.9],.03);var who=jyEl("div","jywho");jyAux(who);JYF.el.who=who;}
     if(c.id==="outputs"){jyCam(null,22,4);jyPad([146.8,220,293.7],.03);var o=jyEl("div","jyouts");jyAux(o);JYF.el.outs=o;}
     if(c.id==="invite"){jyCam(null,24,5);jyPad([130.8,164.8,196],.035);}
+    if(c.id==="hierarchy"){jyCam(null,25,16);jyPad([110,146.8,220],.03);bnoChapterAux(c);}
+    if(c.id==="workflow"){jyCam(null,20,4);jyPad([130.8,196,261.6],.03);bnoChapterAux(c);}
+    JYCAMOK=false;
   }
   function jyOnce(key,at,fn){if(JYF.t>=at&&!JYF.fired[key]){JYF.fired[key]=1;fn();}}
   function jyBeat(c){   // what happens inside a chapter as its time passes
+    bnoBeatCards(c);
     if(c.id==="pause")jyOnce("g",1.2,function(){var g=JYF.el.aux.firstChild;if(g)g.classList.add("in");jyTick(784,.035);});
     if(c.id==="intent"){var txt="I want to produce a launch film.",n=Math.max(0,Math.min(txt.length,Math.floor((JYF.t-1.5)/3.5*txt.length)));if(JYF.el.say&&JYF.el.say.textContent.length!==n)JYF.el.say.textContent=txt.slice(0,n);
       [["o",6,"Outcome","A launch film people remember."],["m",8,"Still missing","The length, and where it will run."],["q",10.5,"HAMZA asks","Where will people see it first?"]].forEach(function(r){jyOnce(r[0],r[1],function(){var d=jyEl("div","jyrd");d.append(jyEl("b",null,r[2]),jyEl("span",null,r[3]));JYF.el.read.append(d);jyTick(r[0]==="q"?660:520);});});}
@@ -211,7 +207,7 @@
       var now=performance.now();if(now-lastT<380&&Math.hypot(e.clientX-lx,e.clientY-ly)<40){lastT=0;jySkipFilm();}else{lastT=now;lx=e.clientX;ly=e.clientY;}});
     ov.addEventListener("pointercancel",function(){clearTimeout(hold);hold=0;if(held&&paused&&JYF.paused&&JYF.pp)JYF.pp.click();held=false;paused=false;});
     ov.addEventListener("contextmenu",function(e){if(live())e.preventDefault();});}
-  function jyFilmStop(){if(!JYF.on)return;JYF.on=false;cancelAnimationFrame(JYF.raf);jyPadStop();document.body.classList.remove("jyfilm","jystill");jyHome();
+  function jyFilmStop(){bnoRigStop();if(!JYF.on)return;JYF.on=false;cancelAnimationFrame(JYF.raf);jyPadStop();document.body.classList.remove("jyfilm","jystill");jyHome();
     if(GL_OK){Object.keys(nodes).forEach(function(k){var n=nodes[k];if(n.group&&n.jyHome)n.group.position.copy(n.jyHome);});try{hzRelease();hzCamera("overview");}catch(e){}}}
   function jyTour(from){
     var b=jyStage("tour");document.body.classList.add("jyfilm");b.classList.add("film");
@@ -302,7 +298,7 @@
     jyRow(b,"What was kept","Nothing. Your sentence and the draft plan were not saved or sent to anyone.");
     if(!$("jyvoice").hidden)jyRow(b,"Talk it through","Use Talk to the guide at the top to ask questions by voice.");
     var acts=jyEl("div","jyacts");acts.append(jyBtn("Start again","jyprimary",function(){JY.want="";JY.plan=null;jyAsk();}),jyBtn("See the examples again","jyghost",jyTry),
-      jyBtn("Use another code","jyghost",function(){jyVoiceStop();jyApi("/api/access/leave",{}).catch(function(){}).then(function(){location.reload();});}));b.append(acts);
+      jyBtn(String(bnoS("leave.button","Close this session")),"jyghost",function(){jyVoiceStop();jyApi("/api/access/leave",{}).catch(function(){}).then(function(){location.reload();});}));b.append(acts);
   }
 
   /* ---------- partner voice: the guide agent only ---------- */

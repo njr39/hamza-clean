@@ -121,7 +121,7 @@
       // v1.22 the page is served fresh from disk, the brain only changes on restart: say so when they differ
       window.__brainVersion=w.version||"old";if(w.scope!=="partner"&&w.version!=="1.25")setTimeout(function(){toast(L("The brain on the Mac is running old code, so agents have no web access. Restart it: stop it, then npm run online.","الـ brain على الماك شغال بكود قديم، فالـ agents مش واصلين للنت. اعمل له restart: وقّفه وبعدين npm run online."));
         statusEl.textContent=L("Brain needs a restart on the Mac (old version running).","الـ brain محتاج restart على الماك.");},1500);
-      // the online door of a brain that knows access codes: loader, code screen, then the owner stage or the partner journey (31-journey.js)
+      // the online door: loader, then the owner stage or the partner journey, with no code screen (31-journey.js)
       if(w.online&&w.journey){if(!w.authed&&TOKEN){TOKEN=null;try{sessionStorage.removeItem("cerebro.t");}catch(e){}}return journey(w,keyInLink);}
       if(w.authed)return connect();
       if(TOKEN){TOKEN=null;try{sessionStorage.removeItem("cerebro.t");}catch(e){}}

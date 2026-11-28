@@ -59,10 +59,7 @@
 <div id="gate"><img src="assets/nojara-logo-white.png" alt="NOJARA"><p id="gtxt">Enter the access code shown in the Terminal window on the Mac.</p>
   <input id="gcode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="000000"><button id="gbtn" type="button">Connect</button><div class="err" id="gerr"></div></div>
 <div id="jy" aria-label="HAMZA access">
-  <section id="jyload" class="jys" aria-label="Loading HAMZA"><div class="jyline"><i id="jybar"></i></div><div class="jynum"><b id="jypc">000</b> / 100</div><p>Preparing the stage</p><span id="jysnd">Tap anywhere for sound</span></section>
-  <section id="jycode" class="jys" aria-label="Access code"><h2>Enter your access code</h2><p>Your code opens your own route into HAMZA.</p>
-    <form id="jyf" autocomplete="off"><input id="jyin" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="128" aria-label="Access code" aria-describedby="jyerr"><button id="jygo" type="submit">Enter</button></form>
-    <div id="jyerr" role="alert"></div><div id="jyhint"></div></section>
+  <section id="jyload" class="jys" aria-label="Loading HAMZA"><canvas id="jygl" aria-hidden="true"></canvas><div class="jyglyphfb" aria-hidden="true">&#1569;</div><div class="jyline"><i id="jybar"></i></div><div class="jynum"><b id="jypc">000</b> / 100</div><p id="jylp">Preparing the stage</p><span id="jysnd">Tap anywhere for sound</span><button id="jyskipl" type="button">Skip</button></section>
   <section id="jypartner" class="jys" aria-label="HAMZA partner journey">
     <header id="jyh"><b id="jyroute"></b><span id="jylabel">Example work. Not a real client.</span><span class="sp"></span><button id="jyvoice" type="button" aria-pressed="false" hidden>Talk to the guide</button><button id="jyskip" type="button">Skip</button></header>
     <ol id="jysteps" aria-label="Steps"><li data-s="ask"><em>1</em><span>Ask</span></li><li data-s="plan"><em>2</em><span>Draft plan</span></li><li data-s="try"><em>3</em><span>Try it</span></li><li data-s="next"><em>4</em><span>Next step</span></li></ol>

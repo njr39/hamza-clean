@@ -1,0 +1,32 @@
+{
+ "verdict": "FAIL",
+ "failed": [
+  "2 browser/network error(s)"
+ ],
+ "errors": [
+  "console: THREE.WebGLRenderer: Context Lost.",
+  "console: THREE.WebGLRenderer: Context Restored."
+ ],
+ "kind": "synthetic",
+ "file": "vendor/pitch-studio-v3.html",
+ "viewport": [
+  480,
+  270
+ ],
+ "real_camera": false,
+ "swiftshader": true,
+ "ms": 43955,
+ "probe": {
+  "ok": true,
+  "recovery": {
+   "errors": 3,
+   "doneAfter": 8,
+   "shutdown": false
+  },
+  "shutdown": {
+   "errors": 11,
+   "shutdown": true
+  },
+  "noMoreCallsAfterShutdown": true
+ }
+}

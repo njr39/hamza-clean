@@ -32,7 +32,7 @@
       "shape": "lattice",
       "labelY": 4.6,
       "noGlow": true,
-      "purpose": "EEA, Egypt's Entrepreneur Awards: '48 Hours to Doors', a private simulated T\u22122 prototype. A glass sphere with a real-time reflective trophy (CubeCamera) at its centre and three orbiting stations: Founder's Vision (neutral unless a cleared portrait exists), Awards Landscape (verified context only) and Build a Brief (a fictional 30-second brief becomes owner, draft, approver, next step). HAMZA is the product; the awards are the example. No capture, sending, endorsement or investment claim. One tether to Core.",
+      "purpose": "EEA, Egypt's Entrepreneur Awards: '48 Hours to Doors', a private simulated T−2 prototype. A glass sphere with a real-time reflective trophy (CubeCamera) at its centre and three orbiting stations: Founder's Vision (neutral unless a cleared portrait exists), Awards Landscape (verified context only) and Build a Brief (a fictional 30-second brief becomes owner, draft, approver, next step). HAMZA is the product; the awards are the example. No capture, sending, endorsement or investment claim. One tether to Core.",
       "created": "2026-11-21T10:00:00.000Z",
       "chroma": {
         "core": "#EAB308",
@@ -58,21 +58,6 @@
       }
     },
     {
-      "id": "pitch-studio",
-      "name": "Pitch Studio",
-      "palette": "ice",
-      "labelY": 5.6,
-      "purpose": "HAMZA Spatial Pitch Studio, rebuilt from Tarek's lab page: the HAMZA Core in a glass lens with six glass nodes (Intent, Context, Blueprint, Build, Validate, Operate) on elastic tethers. Pull a node and it settles back in about a second. Own radial slot and spring tether to Core. All words and values live in pitch-studio.settings.json.",
-      "created": "2026-11-25T14:10:00.000Z",
-      "chroma": {
-        "core": "#2F7BFF",
-        "rim": "#7FE9FF",
-        "fog": "#050B18",
-        "tether": "elastic fibre, pitch pulse",
-        "source": "BN+WS build 25 Nov 2026 from Tarek's lab page"
-      }
-    },
-    {
       "id": "showclock",
       "name": "Show Clock",
       "palette": "ice",
@@ -85,6 +70,21 @@
         "fog": "#050B18",
         "tether": "cue light pulse",
         "source": "BN build 25 Nov 2026; amber cue token flagged for Tarek"
+      }
+    },
+    {
+      "id": "campaign-os",
+      "name": "Campaign OS",
+      "palette": "ice",
+      "labelY": 4.6,
+      "purpose": "UNMADE's campaign journey U19 to U26 as eight approval gates on one rail. An ice-cyan cue sits on the first gate not yet approved and pulls back when an approval goes stale. Journey from the SOP pp.28-35; the live app at service-39-campaign-os.ai.studio was unreadable. Approval stays a human click. Own slot and spring tether to Core.",
+      "created": "2026-11-27T09:00:00.000Z",
+      "chroma": {
+        "core": "#2F7BFF",
+        "rim": "#7FE9FF",
+        "fog": "#050B18",
+        "tether": "cue line pulse",
+        "source": "BN build 27 Nov 2026; direction B from FK, screens from WS"
       }
     }
   ],

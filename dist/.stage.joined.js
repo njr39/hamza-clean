@@ -1472,12 +1472,20 @@
     if(HZ.state==="off")hzAct(L("Hamza: ","همزة: ")+lab+(e.text?" — "+e.text:""));hzHand(e.code,lab);try{orbBump(ORB_READ[e.tool]?"read":"do",3200,lab);}catch(_){} }
 
   // --- Hamza can drive the stage (ElevenLabs client tool "stage_show") ---
-  function findCode(q){q=String(q||"").trim().toLowerCase();if(!q)return null;var a=agents.find(function(x){return x.code.toLowerCase()===q||x.name.toLowerCase()===q||x.name.toLowerCase().indexOf(q)===0;});return a?a.code:null;}
+  /* 27 Nov 2026 BN: @mention fix. The old matcher knew only code and roster name, so @Bilal @Fakir @Katib (aka names), Arabic spellings, case/diacritics, trailing punctuation or possessives and "@Hamza" all failed. bnMentionKey folds them all to one code; "HZ" means Hamza himself. */
+  var BN_AR={GD:"جراندي,جرانديه,جراندى",BL:"بلبل,بلال",EG:"جنراتور,جنيريتور,الجنراتور",MN:"منسي,منسى",DR:"درايفر,سواق",FK:"فكره,فكرة,فكير",KT:"مكتوب,كاتب",BN:"بنا,بانا,بنيا,بنّا",ZB:"زبده,زبدة",KR:"كارسا",MU:"موسى,موسي",RS:"رسمه,رسما,رسمة",SM:"سمنه,سمنا,سمنة",DW:"دوار,داوار",HR:"حركه,حركة",WS:"وصله,وصلة,وصلا",AM:"سردي,ساردي",HS:"حساب",BI:"بيليون,بيلين",MZ:"ميزان,سولفر",HZ:"همزه,همزة,همزا"};
+  function bnNorm(q){return String(q==null?"":q).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/['’]s$/,"").replace(/[^a-z0-9\u0600-\u06FF]+/g,"");}
+  function bnMentionKey(q){var n=bnNorm(q);if(!n)return null;if(n==="hamza"||n==="hz")return "HZ";
+    var a=agents.filter(function(x){return bnNorm(x.code)===n||bnNorm(x.name)===n||(x.aka||[]).some(function(k){return bnNorm(k)===n;});})[0];
+    if(a)return a.code;
+    for(var c in BN_AR){if(BN_AR[c].split(",").some(function(w){return bnNorm(w)===n;})){if(c==="HZ")return "HZ";if(agents.some(function(x){return x.code===c;}))return c;}}
+    return null;}
+  function findCode(q){q=String(q||"").trim().toLowerCase();if(!q)return null;var a=agents.find(function(x){return x.code.toLowerCase()===q||x.name.toLowerCase()===q||x.name.toLowerCase().indexOf(q)===0;});if(a)return a.code;var k=bnMentionKey(q);return k&&k!=="HZ"?k:null;}
   function stageShow(p){p=p||{};var act=String(p.action||""),code=findCode(p.agent);try{orbBump("move",2800,act.replace(/_/g," "));}catch(_){}
     if(act==="set_scene"||act==="scene"||act==="switch_scene"||p.scene)return (window.HamzaScene&&HamzaScene.say)?HamzaScene.say(p.scene||p.id||p.name||p.target||p.item):"The scene switcher is not loaded.";   // v1.47
     if(act==="usage_card"||act==="usage")return window.__hamza.usageCard(p);
     if(act==="tweaks"||act==="tweak")return window.__hamza.tweaks(p);
-    if(act==="pitch_ui"||act==="pitch_tweak"||act==="tweak")return wspuVoice(p);   // v1.60 (Wasla): Pitch Studio card and tweaks panel by voice
+    if(act==="onboarding"||act==="story")return window.__hamza.onboarding(p);   // v1.63 (Wasla): voice reach for the onboarding story (next, back, pause, skip, edit, set a draft; never Lock)
     if(act==="env_ui"||act==="world_card")return wsecVoice(p);   // v1.51 (Wasla): voice reach for the world cards
     if(act==="focus_agent"){if(!code)return "No agent called "+p.agent;focus(code);hzHand(code,"showing "+nodes[code].agent.name);return "Showing "+nodes[code].agent.name+" on the stage.";}
     if(act==="close"){closeCard();goFree();$("dock").classList.add("off");try{mwFsClose();}catch(_){}try{Object.keys(HQ.st).forEach(function(k){hqClose(k);});}catch(_){}hzHand(null,"");return "Closed. The stage is clear.";}
@@ -2046,7 +2054,7 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
       // v1.22 the page is served fresh from disk, the brain only changes on restart: say so when they differ
       window.__brainVersion=w.version||"old";if(w.scope!=="partner"&&w.version!=="1.25")setTimeout(function(){toast(L("The brain on the Mac is running old code, so agents have no web access. Restart it: stop it, then npm run online.","الـ brain على الماك شغال بكود قديم، فالـ agents مش واصلين للنت. اعمل له restart: وقّفه وبعدين npm run online."));
         statusEl.textContent=L("Brain needs a restart on the Mac (old version running).","الـ brain محتاج restart على الماك.");},1500);
-      // the online door of a brain that knows access codes: loader, code screen, then the owner stage or the partner journey (31-journey.js)
+      // the online door: loader, then the owner stage or the partner journey, with no code screen (31-journey.js)
       if(w.online&&w.journey){if(!w.authed&&TOKEN){TOKEN=null;try{sessionStorage.removeItem("cerebro.t");}catch(e){}}return journey(w,keyInLink);}
       if(w.authed)return connect();
       if(TOKEN){TOKEN=null;try{sessionStorage.removeItem("cerebro.t");}catch(e){}}
@@ -3735,8 +3743,8 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
 
 /* 31-journey.js */
   /* ================= JOURNEY (online door) =================
-     Loader (5 s, with sound) -> code screen -> by scope:
-       owner    straight to the stage, with the morning brief
+     Loader (The Pause, 59-bn-onboarding.js) -> by scope. There is no code screen (removed 27 Nov 2026):
+       owner    straight to the stage, with the morning brief (a signed link with the key in it opens it, see jyKeyLink)
        partner  intro tour (10 s, every visit, Skip always there) -> What do you want to build? -> draft plan -> Try it with UNMADE Examples -> next step
      A partner session never opens the WebSocket and only ever calls /api/public/*. Everything it shows is labelled as example work. */
   var JY={on:false,scope:null,route:null,info:null,roster:[],want:"",plan:null,ex:null,step:null,tab:1,idx:0,timers:[],busy:false,conv:null,vstate:"off"};
@@ -3745,33 +3753,35 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
   function jyBtn(text,cls,fn){var b=jyEl("button",cls,text);b.type="button";b.onclick=fn;return b;}
   function jyClear(){JY.timers.forEach(function(t){clearTimeout(t);clearInterval(t);});JY.timers=[];}
   function jyLater(fn,ms){var t=setTimeout(fn,ms);JY.timers.push(t);return t;}
-  function jyShow(id){["jyload","jycode","jypartner"].forEach(function(k){$(k).classList.toggle("on",k===id);});}
+  function jyShow(id){["jyload","jypartner"].forEach(function(k){$(k).classList.toggle("on",k===id);});}
   function jyApi(path,body){return fetch(path,{method:body?"POST":"GET",cache:"no-store",credentials:"include",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined});}
 
   function journey(w,keyInLink){
     JY.on=true;document.body.classList.add("jyon");$("jy").classList.add("show");
     // the stage's own shortcuts (V, W, F, H ...) must not fire behind the journey
     if(!JY.keys){JY.keys=true;window.addEventListener("keydown",function(e){if(!JY.on)return;
-      if(JYF.on&&document.body.classList.contains("jyfilm")){   // the film has no buttons on screen: Esc skips, Space or P pauses
+      if(JYF.on&&document.body.classList.contains("jyfilm")&&!(document.getElementById("wobp")&&document.getElementById("wobp").classList.contains("show"))){   /* Esc closes the tweaks panel first (Wasla) */   // the film has no buttons on screen: Esc skips, Space or P pauses
         if(e.key==="Escape"){e.preventDefault();jySkipFilm();}else if(e.key===" "||e.key==="Spacebar"||e.key==="p"||e.key==="P"){e.preventDefault();if(JYF.pp)JYF.pp.click();}}
-      e.stopPropagation();},true);}
+      if(!(e.target&&e.target.closest&&e.target.closest("#wobp")))e.stopPropagation();},true);}   // typing in the tweaks panel (Wasla)
     jyShow("jyload");
     jyLoader(function(){
       if(w.scope==="partner"){JY.route=w.route;return jyPartner();}
       if(w.authed)return jyOwner();
-      jyCode(keyInLink);
+      if(keyInLink)return jyKeyLink(keyInLink);
+      jyClosed();
     });
   }
 
-  /* ---------- 1. loader: five seconds, with sound ---------- */
+  /* ---------- 1. loader: "The Pause" (59-bn-onboarding.js draws it). Its length is real: settings, fonts and the animation library must be ready, and never under the shortest time ---------- */
   function jyLoader(done){
-    var t0=performance.now(),DUR=5000,pc=$("jypc"),bar=$("jybar"),played=false;
+    var t0=performance.now(),MIN=4000,MAX=12000,frac=0,ready=false,fin=false,gl=null,pc=$("jypc"),bar=$("jybar"),played=false,iv=0,lp=$("jylp"),sk=$("jyskipl"),snd=$("jysnd");
+    document.body.classList.add("jyloading");$("jyload").classList.remove("jyfade");
     function sound(){
-      if(played||!soundOn)return;try{audioInit();}catch(e){}if(!AC)return;
+      if(played||!soundOn||fin)return;try{audioInit();}catch(e){}if(!AC)return;
       if(AC.state==="suspended"){try{AC.resume();}catch(e){}}
       if(AC.state!=="running")return;                     // browsers keep sound off until the first tap or key
-      played=true;$("jysnd").classList.remove("on");
-      var left=Math.max(.6,(DUR-(performance.now()-t0))/1000),t=AC.currentTime,o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain();
+      played=true;snd.classList.remove("on");
+      var left=Math.max(.6,(MIN-(performance.now()-t0))/1000),t=AC.currentTime,o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain();
       o.type="sine";o2.type="triangle";o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(220,t+left);o2.frequency.setValueAtTime(165,t);o2.frequency.exponentialRampToValueAtTime(330,t+left);
       g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+Math.min(1.2,left*.4));g.gain.exponentialRampToValueAtTime(.0001,t+left+.5);
       o.connect(g);o2.connect(g);g.connect(master);o.start(t);o2.start(t);o.stop(t+left+.6);o2.stop(t+left+.6);
@@ -3779,43 +3789,42 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
       tone(880,t+left-.15,.9,"sine",.09);tone(1320,t+left-.05,1.1,"sine",.06);
     }
     function wake(){sound();}
-    ["pointerdown","keydown","touchstart"].forEach(function(ev){window.addEventListener(ev,wake,true);});
-    sound();if(!played&&soundOn)$("jysnd").classList.add("on");
-    bar.style.transition="none";bar.style.transform="scaleX(0)";void bar.offsetWidth;bar.style.transition="transform "+DUR+"ms linear";bar.style.transform="scaleX(1)";
-    var iv=setInterval(function(){var p=Math.min(1,(performance.now()-t0)/DUR);pc.textContent=String(Math.round(p*100)).padStart(3,"0");
-      if(p>=1){clearInterval(iv);["pointerdown","keydown","touchstart"].forEach(function(ev){window.removeEventListener(ev,wake,true);});$("jysnd").classList.remove("on");done();}},60);
+    var evs=["pointerdown","keydown","touchstart"];evs.forEach(function(ev){window.addEventListener(ev,wake,true);});
+    function finish(){
+      if(fin)return;fin=true;clearInterval(iv);evs.forEach(function(ev){window.removeEventListener(ev,wake,true);});snd.classList.remove("on");
+      pc.textContent="100";bar.style.transform="scaleX(1)";if(gl)gl.setP(1);
+      $("jyload").classList.add("jyfade");   // the haze lifts over the stage instead of cutting
+      setTimeout(function(){if(gl)gl.stop();gl=null;document.body.classList.remove("jyloading");$("jyload").classList.remove("jyfade");done();},JY_RM?0:520);
+    }
+    sk.onclick=finish;
+    sound();if(!played&&soundOn)snd.classList.add("on");
+    bar.style.transition="none";bar.style.transform="scaleX(0)";
+    bnoPrepare(function(f){frac=f;}).then(function(){
+      ready=true;bnoApplyFilm();
+      lp.textContent=String(bnoS("loader.label","Preparing the stage"));snd.textContent=String(bnoS("loader.sound","Tap anywhere for sound"));sk.textContent=String(bnoS("loader.skip","Skip"));
+      MIN=Math.max(0,+bnoS("loader.seconds",4))*1000;MAX=Math.max(MIN,+bnoS("loader.maxSeconds",12))*1000;
+      if(!fin){gl=bnoLoaderStart($("jygl"));if(gl)$("jyload").classList.add("glon");}
+    });
+    iv=setInterval(function(){
+      var el=performance.now()-t0,p=Math.min(el/MIN,.1+.9*frac,1);if(frac>=1&&ready)p=Math.min(1,el/MIN);
+      pc.textContent=String(Math.round(p*100)).padStart(3,"0");bar.style.transform="scaleX("+p+")";if(gl)gl.setP(p);
+      if((ready&&p>=1)||el>=MAX)finish();},50);
   }
 
-  /* ---------- 2. the code screen ---------- */
-  function jyCode(keyInLink){
-    jyShow("jycode");var inp=$("jyin");
-    $("jyf").onsubmit=function(e){e.preventDefault();jySubmit();};
-    if(keyInLink){inp.value=keyInLink;jySubmit();}else setTimeout(function(){try{inp.focus();}catch(e){}},60);
+  /* ---------- 2. no code screen ----------
+     27 Nov 2026 (Tarek): the owner-code screen is gone. There is no field, no prompt and no button that asks for a code.
+     An owner link that carries the key (#key=...) is exchanged silently, and if the brain refuses it the visitor lands on the closed-door page. */
+  function jyKeyLink(k){
+    jyApi("/auth?code="+encodeURIComponent(k)).then(function(r){
+      if(r.status!==200)return jyClosed();
+      return r.json().then(function(j){if(j&&j.token){TOKEN=j.token;try{sessionStorage.setItem("cerebro.t",TOKEN);}catch(e){}}jyOwner();});
+    }).catch(function(){jyClosed();});
   }
-  function jyFail(msg,shake){var box=$("jycode");$("jyerr").textContent=msg;if(shake){box.classList.remove("shake");void box.offsetWidth;box.classList.add("shake");}
-    try{if(soundOn&&AC&&AC.state==="running"&&shake)lowTone();}catch(e){}$("jyin").select();}
-  function jySubmit(){
-    var c=$("jyin").value.trim();if(!c||JY.busy)return;JY.busy=true;$("jyerr").textContent="";$("jygo").disabled=true;
-    var end=function(){JY.busy=false;$("jygo").disabled=false;};
-    // The long Hamza key (four groups of five) goes to the key door first; everything else is an access code.
-    var keyish=/^[A-Za-z0-9]{5}(?:[- ]?[A-Za-z0-9]{5}){3}$/.test(c);
-    var tryKey=function(){return fetch("/auth?code="+encodeURIComponent(c),{cache:"no-store",credentials:"include"}).then(function(r){
-      if(r.status===200)return r.json().then(function(j){return {ok:true,scope:"owner",token:j&&j.token};});
-      if(r.status===429)return r.text().then(function(t){return {ok:false,stop:true,msg:t||"Too many tries. Try again in 15 minutes."};});
-      return {ok:false};});};
-    var tryCode=function(){return jyApi("/api/access",{code:c}).then(function(r){return r.json().catch(function(){return {};}).then(function(j){
-      if(r.status===200)return {ok:true,scope:j.scope,route:j.route,token:j.token};
-      if(r.status===429)return {ok:false,msg:"Too many tries. Try again in 15 minutes."};
-      if(r.status===403&&j.error==="device")return {ok:false,msg:j.message||"Owner access needs this device verified first",hint:true};
-      return {ok:false,msg:"That code didn't work. Ask Tarek for your code.",shake:true};});});};
-    (keyish?tryKey().then(function(a){return a.ok||a.stop?a:tryCode();}):tryCode()).then(function(a){
-      end();
-      if(!a.ok){jyFail(a.msg||"That code didn't work. Ask Tarek for your code.",!!a.shake);$("jyhint").textContent=a.hint?"Enter the long Hamza key once on this device, then the owner code will work here for 30 days.":"";return;}
-      $("jyin").value="";$("jyhint").textContent="";
-      if(a.scope==="partner"){JY.route=a.route;return jyPartner();}
-      if(a.token){TOKEN=a.token;try{sessionStorage.setItem("cerebro.t",TOKEN);}catch(e){}}
-      jyOwner();
-    }).catch(function(){end();jyFail("Cannot reach HAMZA right now. Try again in a moment.",false);});
+  function jyClosed(){
+    jyClear();jyFilmStop();document.body.classList.remove("partner");JY.scope=null;jyShow("jypartner");$("jylabel").textContent="";$("jyskip").hidden=true;$("jyvoice").hidden=true;
+    [].forEach.call($("jysteps").children,function(li){li.classList.remove("on");});
+    var b=$("jybody");b.textContent="";b.classList.remove("film");b.append(jyEl("h2","jyt",String(bnoS("closed.title","This door is closed"))),jyEl("p","jysub",String(bnoS("closed.body","Ask Tarek for a new link to HAMZA."))),
+      jyBtn(String(bnoS("closed.button","Try again")),"jyprimary",function(){location.reload();}));
   }
 
   /* ---------- 3a. owner: straight to the stage, with the briefing ---------- */
@@ -3831,25 +3840,15 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     Promise.all([jyApi("/api/public/route").then(function(r){if(!r.ok)throw new Error("closed");return r.json();}),
                  jyApi("/api/public/roster").then(function(r){return r.ok?r.json():{agents:[]};}).catch(function(){return {agents:[]};})])
     .then(function(a){JY.info=a[0];JY.roster=a[1].agents||[];$("jyroute").textContent=JY.info.open?"HAMZA":String(JY.info.name||JY.route||"").toUpperCase();
-      // the open door: no code for visitors. The owner gets in from the Owner button with the long key.
-      var ob=$("jyowner");if(!ob){ob=jyBtn("Owner","",function(){jyVoiceStop();jyClear();jyFilmStop();document.body.classList.remove("partner");JY.scope=null;jyShow("jycode");jyCode();
-          $("jycode").querySelector("h2").textContent="Owner access";$("jycode").querySelector("p").textContent="Enter your Hamza key to open your stage.";
-          if(!$("jyback")){var bk=jyBtn("Back to HAMZA","",function(){location.reload();});bk.id="jyback";$("jycode").append(bk);}});ob.id="jyowner";$("jyskip").before(ob);}
-      ob.hidden=!JY.info.open;
+      // the open door: no code for visitors, and no owner button. The owner comes in through the signed link.
       // voice only when a separate guide agent is set on the Mac. Never the owner's agent: without a guide, text only and no button.
       $("jyvoice").hidden=!(JY.info.voice&&window.ElevenLabsClient);
       // the team on the stage behind the story: names and roles only, drawn from the public roster (a partner never opens the owner's connection)
       try{var team=JY.roster.filter(function(a){return /^[A-Z]{2}$/.test(a.code||"");});if(GL_OK&&team.length&&!Object.keys(nodes).length)build(team.map(function(a){return {code:a.code,name:a.name,role:a.role};}));}catch(e){}
-      jyPartnerDirect();})
-    .catch(function(){jyExpired();});
+      jyTour(0);})
+    .catch(function(){jyClosed();});
   }
-  
-  /* Direct load: bypass onboarding modal and draft plan workflow */
-  function jyPartnerDirect(){
-    JY.on=false;jyClear();document.body.classList.remove("jyon","partner");$("jy").classList.remove("show");
-    if(GL_OK){Object.keys(nodes).forEach(function(k){var n=nodes[k];if(n.group&&n.jyHome)n.group.position.copy(n.jyHome);});try{hzRelease();hzCamera("overview");}catch(e){}}}
-
-  function jyExpired(){jyClear();jyFilmStop();document.body.classList.remove("partner");JY.scope=null;jyShow("jycode");jyCode();$("jyerr").textContent="Your session ended. Enter your code again.";}
+  function jyExpired(){jyClosed();}
   function jyStage(step,title){JY.step=step;jyClear();if(step!=="tour")jyFilmStop();var b=$("jybody");b.textContent="";b.scrollTop=0;b.classList.remove("film");$("jypartner").setAttribute("data-step",step);$("jyskip").hidden=step!=="tour";
     [].forEach.call($("jysteps").children,function(li){li.classList.toggle("on",li.getAttribute("data-s")===step);});
     if(title){var h=jyEl("h2","jyt",title);b.append(h);}return b;}
@@ -3884,10 +3883,11 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
   function jyScatter(){if(!GL_OK||JY_RM)return;Object.keys(nodes).forEach(function(k,i){var n=nodes[k];if(!n.group)return;if(!n.jyHome)n.jyHome=n.group.position.clone();
       var r=function(s){return (Math.sin(i*12.9898+s*78.233)*43758.5453%1+1)%1;};
       n.jyGoal=n.jyHome.clone().multiplyScalar(1.25+r(1)*.75).add(new THREE.Vector3((r(2)-.5)*3.2,(r(3)-.5)*3.2,(r(4)-.5)*3.2));if(n.wire)n.wire.visible=false;});}
-  function jyCam(code,dist,lift){if(!GL_OK||JY_RM)return;try{hzCamFrame(code?worldOf(code):new THREE.Vector3(0,0,0),dist,lift);}catch(e){}}
+  var JYCAMOK=false;   // true while a chapter starts and the GSAP rig (59-bn-onboarding.js) already owns its camera move
+  function jyCam(code,dist,lift){if(!GL_OK||JY_RM||(JYCAMOK&&!code))return;bnoRigStop();try{hzCamFrame(code?worldOf(code):new THREE.Vector3(0,0,0),dist,lift);}catch(e){}}
   function jyAux(node){var a=JYF.el.aux;if(!a)return;a.textContent="";if(node)a.append(node);}
   function jyChapter(i){   // every chapter starts from a known stage, so it can be entered from anywhere
-    var c=JY_FILM[i];JYF.ch=i;JYF.t=0;JYF.line=-1;JYF.fired={};JYF.resume=i;jyHome();jyAux(null);document.body.classList.toggle("jystill",c.id==="pause");
+    var c=JY_FILM[i];JYF.ch=i;JYF.t=0;JYF.line=-1;JYF.fired={};JYF.resume=i;jyHome();jyAux(null);document.body.classList.toggle("jystill",c.id==="pause");JYCAMOK=bnoRig(c);
     JYF.el.name.textContent=c.name;JYF.el.num.textContent=String(i+1).padStart(2,"0")+" / "+String(JY_FILM.length).padStart(2,"0");
     [].forEach.call(JYF.el.dots.children,function(b,k){b.classList.toggle("on",k===i);b.classList.toggle("was",k<i);b.setAttribute("aria-current",k===i?"step":"false");});
     if(c.id==="origin"){jyCam(null,34,7);jyPad([110,164.8,220],.03);jySign();}
@@ -3898,9 +3898,13 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     if(c.id==="plan"){jyCam(null,18,3);jyPad([130.8,196,246.9],.03);var who=jyEl("div","jywho");jyAux(who);JYF.el.who=who;}
     if(c.id==="outputs"){jyCam(null,22,4);jyPad([146.8,220,293.7],.03);var o=jyEl("div","jyouts");jyAux(o);JYF.el.outs=o;}
     if(c.id==="invite"){jyCam(null,24,5);jyPad([130.8,164.8,196],.035);}
+    if(c.id==="hierarchy"){jyCam(null,25,16);jyPad([110,146.8,220],.03);bnoChapterAux(c);}
+    if(c.id==="workflow"){jyCam(null,20,4);jyPad([130.8,196,261.6],.03);bnoChapterAux(c);}
+    JYCAMOK=false;
   }
   function jyOnce(key,at,fn){if(JYF.t>=at&&!JYF.fired[key]){JYF.fired[key]=1;fn();}}
   function jyBeat(c){   // what happens inside a chapter as its time passes
+    bnoBeatCards(c);
     if(c.id==="pause")jyOnce("g",1.2,function(){var g=JYF.el.aux.firstChild;if(g)g.classList.add("in");jyTick(784,.035);});
     if(c.id==="intent"){var txt="I want to produce a launch film.",n=Math.max(0,Math.min(txt.length,Math.floor((JYF.t-1.5)/3.5*txt.length)));if(JYF.el.say&&JYF.el.say.textContent.length!==n)JYF.el.say.textContent=txt.slice(0,n);
       [["o",6,"Outcome","A launch film people remember."],["m",8,"Still missing","The length, and where it will run."],["q",10.5,"HAMZA asks","Where will people see it first?"]].forEach(function(r){jyOnce(r[0],r[1],function(){var d=jyEl("div","jyrd");d.append(jyEl("b",null,r[2]),jyEl("span",null,r[3]));JYF.el.read.append(d);jyTick(r[0]==="q"?660:520);});});}
@@ -3947,7 +3951,7 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
       var now=performance.now();if(now-lastT<380&&Math.hypot(e.clientX-lx,e.clientY-ly)<40){lastT=0;jySkipFilm();}else{lastT=now;lx=e.clientX;ly=e.clientY;}});
     ov.addEventListener("pointercancel",function(){clearTimeout(hold);hold=0;if(held&&paused&&JYF.paused&&JYF.pp)JYF.pp.click();held=false;paused=false;});
     ov.addEventListener("contextmenu",function(e){if(live())e.preventDefault();});}
-  function jyFilmStop(){if(!JYF.on)return;JYF.on=false;cancelAnimationFrame(JYF.raf);jyPadStop();document.body.classList.remove("jyfilm","jystill");jyHome();
+  function jyFilmStop(){bnoRigStop();if(!JYF.on)return;JYF.on=false;cancelAnimationFrame(JYF.raf);jyPadStop();document.body.classList.remove("jyfilm","jystill");jyHome();
     if(GL_OK){Object.keys(nodes).forEach(function(k){var n=nodes[k];if(n.group&&n.jyHome)n.group.position.copy(n.jyHome);});try{hzRelease();hzCamera("overview");}catch(e){}}}
   function jyTour(from){
     var b=jyStage("tour");document.body.classList.add("jyfilm");b.classList.add("film");
@@ -4038,7 +4042,7 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     jyRow(b,"What was kept","Nothing. Your sentence and the draft plan were not saved or sent to anyone.");
     if(!$("jyvoice").hidden)jyRow(b,"Talk it through","Use Talk to the guide at the top to ask questions by voice.");
     var acts=jyEl("div","jyacts");acts.append(jyBtn("Start again","jyprimary",function(){JY.want="";JY.plan=null;jyAsk();}),jyBtn("See the examples again","jyghost",jyTry),
-      jyBtn("Use another code","jyghost",function(){jyVoiceStop();jyApi("/api/access/leave",{}).catch(function(){}).then(function(){location.reload();});}));b.append(acts);
+      jyBtn(String(bnoS("leave.button","Close this session")),"jyghost",function(){jyVoiceStop();jyApi("/api/access/leave",{}).catch(function(){}).then(function(){location.reload();});}));b.append(acts);
   }
 
   /* ---------- partner voice: the guide agent only ---------- */
@@ -4185,7 +4189,7 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
         if(e.key==="Escape"){e.preventDefault();wsMentionHide();return;}}
       if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();wsCmdSubmit();}
       else if(e.key==="Escape"){inp.blur();}});
-    inp.addEventListener("input",function(){WSH.msel=0;wsMention();wsBarGrow();});
+    inp.addEventListener("input",function(e){if(e&&e.isTrusted===false){try{wsMenSpoken(inp);}catch(_){}}WSH.msel=0;wsMention();wsMenChips();wsBarGrow();});
     // 21 Nov 2026 BN: the bar grows with its text, then scrolls. A pasted image or file goes to the direct chat (the @-named agent, the open chat, else Karsa); pasted text and links go in whole, never cut.
     inp.addEventListener("paste",function(e){var cd=e.clipboardData,fs=null,i;if(cd){fs=cd.files&&cd.files.length?cd.files:null;
         if(!fs){var it=cd.items||[];for(i=0;i<it.length;i++)if(it[i].kind==="file"){var f0=it[i].getAsFile();if(f0){fs=[f0];break;}}}}
@@ -4543,13 +4547,27 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
   function wsAttHide(){var a=$("wsatt");if(a&&a.classList.contains("show")){a.classList.remove("show");$("wsplus").setAttribute("aria-expanded","false");}}
   function wsMentionHide(){var m=$("wsmen");if(m)m.classList.remove("show");WSH.mlist=[];}
   function wsMention(){var inp=$("wscmd"),box=$("wsmen"),pos=inp.selectionStart==null?inp.value.length:inp.selectionStart,m=inp.value.slice(0,pos).match(/(^|\s)@([^\s@]*)$/);
-    if(!m){wsMentionHide();return;}var q=m[2].toLowerCase(),list=agents.filter(function(a){return !q||a.code.toLowerCase().indexOf(q)===0||a.name.toLowerCase().indexOf(q)===0;});   // v1.39: the whole roster, no cap of six; the list scrolls
+    if(!m){wsMentionHide();return;}var q=m[2].toLowerCase(),list=wsMenPool().filter(function(a){return wsMenMatch(a,q);});   // v1.39: the whole roster, no cap of six; the list scrolls
     if(!list.length){wsMentionHide();return;}WSH.msel=Math.min(WSH.msel,list.length-1);WSH.mlist=list;box.innerHTML="";
     list.forEach(function(a,i){var b=wsEl("button",i===WSH.msel?"on":"");b.type="button";b.setAttribute("role","option");b.setAttribute("aria-selected",i===WSH.msel?"true":"false");
-      b.append(wsEl("b",null,a.code),wsEl("span",null,a.name),wsEl("small",null,a.role||""));b.onmousedown=function(ev){ev.preventDefault();wsMentionPick(a);};box.append(b);});
+      b.append(wsEl("b",null,a.code),wsEl("span",null,a.name),wsEl("small",null,a.role||""));b.onmousedown=function(ev){ev.preventDefault();wsMentionPick(a);};b.onclick=function(ev){ev.preventDefault();if(box.classList.contains("show"))wsMentionPick(a);};box.append(b);});   /* 27 Nov 2026 WS: onclick too, so the hand-gesture pinch (a real click) and a screen-reader activation pick the same row */
     box.classList.add("show");var sel=box.querySelector(".on");if(sel)try{box.scrollTop=Math.max(0,sel.offsetTop-box.clientHeight/2+sel.offsetHeight/2);}catch(e){}}
-  function wsMentionPick(a){if(!a)return;var inp=$("wscmd"),pos=inp.selectionStart==null?inp.value.length:inp.selectionStart,before=inp.value.slice(0,pos).replace(/@([^\s@]*)$/,"@"+a.code+" "),after=inp.value.slice(pos);
-    inp.value=before+after;inp.focus();try{inp.setSelectionRange(before.length,before.length);}catch(e){}wsMentionHide();}
+  /* 27 Nov 2026 WS: @mention front end. The list is the whole roster plus Hamza, filtered by code, name, alternate name or Arabic spelling (same folding as bnMentionKey).
+     A chosen row inserts the name (spaces removed, so "@ElGenerator" reads as one mention); recognised mentions show as cobalt chips above the bar and unknown ones show dim, live as you type.
+     Spoken "at Bilal" / "منشن بلبل" (dictation fires untrusted input events) is turned into "@Bilal". Nothing here sends or approves. */
+  var WS_HZ={code:"HZ",name:"Hamza",role:"Master agent. Opens Hamza's own chat",aka:[]};
+  function wsMenPool(){return [WS_HZ].concat(agents);}
+  function wsMenMatch(a,q){if(!q)return true;var n=bnNorm(q),ar=(typeof BN_AR!=="undefined"&&BN_AR[a.code]||"").split(",");
+    return [a.code,a.name].concat(a.aka||[],ar).some(function(w){return w&&bnNorm(w).indexOf(n)===0;});}
+  function wsMenName(a){return a.code==="HZ"?"Hamza":String(a.name||a.code).replace(/\s+/g,"");}
+  function wsMentionPick(a){if(!a)return;var inp=$("wscmd"),pos=inp.selectionStart==null?inp.value.length:inp.selectionStart,before=inp.value.slice(0,pos).replace(/@([^\s@]*)$/,"@"+wsMenName(a)+" "),after=inp.value.slice(pos);
+    inp.value=before+after;inp.focus();try{inp.setSelectionRange(before.length,before.length);}catch(e){}wsMentionHide();wsMenChips();try{wsxSnd("tap");wsxHap(8);}catch(e){}}
+  function wsMenChips(){var inp=$("wscmd"),D=$("wsD");if(!inp||!D)return;var r=$("wsmchips");if(!r){r=document.createElement("div");r.id="wsmchips";r.setAttribute("aria-label","Mentioned agents");D.insertBefore(r,D.firstChild);}
+    var seen={},out=[];String(inp.value||"").replace(/(^|[\s,،;(])@([^\s@,،;:]+)/g,function(_,p,nm){nm=nm.replace(/[.!?؟]+$/,"");if(!nm)return "";var k=bnMentionKey(nm)||findCode(nm);var id=k||("?"+nm.toLowerCase());if(seen[id])return "";seen[id]=1;out.push({k:k,nm:nm});return "";});
+    r.innerHTML="";out.forEach(function(o){var a=o.k==="HZ"?WS_HZ:agents.filter(function(x){return x.code===o.k;})[0],c=wsEl("span",o.k?"ok":"no");c.setAttribute("title",o.k?(a?a.name:o.k):L("No agent called ","مفيش agent اسمه ")+o.nm);
+      if(o.k){c.append(wsEl("b",null,o.k),wsEl("i",null,a?a.name:o.nm));}else c.append(wsEl("b",null,"@"),wsEl("i",null,o.nm));r.append(c);});
+    r.classList.toggle("has",out.length>0);}
+  function wsMenSpoken(inp){var v=inp.value,w=v.replace(/(^|\s)(?:at|mention|منشن|اتش)\s+([^\s@]+)/gi,function(m,p,nm){var k=bnMentionKey(nm);if(!k)return m;var a=k==="HZ"?WS_HZ:agents.filter(function(x){return x.code===k;})[0];return a?p+"@"+wsMenName(a):m;});if(w!==v)inp.value=w;}
   /* v1.36 SR-04a (Tarek's live prompt, 18 Nov 2026): any number of @mentions in one prompt. Every named agent gets the task directly
      and at the same time, as its own task; its receipt is the one the brain returns for that task, never one made up here.
      A name typed twice counts once. An unknown handle is never dropped: it is named as not sent and stays in the bar to be corrected.
@@ -4559,7 +4577,7 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
      Before this, the second name was read as task text and only the first agent was tasked, with no notice. */
   function wsCmdParse(t){var m=String(t||"").match(/^((?:(?:and\s+|&\s*|و\s*)?@[^\s@,،;:]+[\s,،;]*)+)([\s\S]*)$/i);if(!m)return wsxParseAny(t);
     var codes=[],bad=[];m[1].replace(/@([^\s@,،;:]+)/g,function(_,nm){nm=nm.replace(/[.!?؟]+$/,"");if(!nm)return "";
-      var k=/^(karsa|kr|كارسا)$/i.test(nm)?"KR":findCode(nm);
+      var k=/^(karsa|kr|كارسا)$/i.test(nm)?"KR":(bnMentionKey(nm)||findCode(nm));
       if(k){if(codes.indexOf(k)<0)codes.push(k);}else if(bad.indexOf(nm)<0)bad.push(nm);return "";});
     var r2=m[2].replace(/^[:\-\s]+/,"").trim(),x2=wsxParseAny(r2);   // v1.39: names later in the same prompt count too
     if(x2){x2.codes.forEach(function(k){if(codes.indexOf(k)<0)codes.push(k);});r2=x2.rest;}
@@ -4580,6 +4598,9 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     var p=wsCmdParse(t);
     if(!p){inp.value="";try{hzSubmit(t);}catch(e){toast(L("Hamza did not take that: ","همزة ما استلمش: ")+(e&&e.message||e));}return;}
     var codes=p.codes,bad=p.bad,rest=p.rest,badTxt=bad.map(function(b){return "@"+b;}).join(", ");
+    if(codes.indexOf("HZ")>=0){codes=codes.filter(function(c){return c!=="HZ";});   // 27 Nov 2026 BN: @Hamza goes to Hamza's own chat, not the agent roster
+      if(!codes.length&&!bad.length){inp.value="";try{hzSubmit(rest||"hi");}catch(e){toast(L("Hamza did not take that: ","همزة ما استلمش: ")+(e&&e.message||e));}return;}
+      try{hzSubmit(rest||"hi");}catch(e){}}
     if(!codes.length){toast(L("Not sent. No agent called ","ما اتبعتش. مفيش agent اسمه ")+badTxt+L(". Type @ to see the crew.",". اكتب @ عشان تشوف الفريق."));return;}
     if(!rest){if(codes.length===1&&!bad.length){inp.value="";wsChatOpen(codes[0]);var ci=$("wsChat").querySelector(".wscf textarea");if(ci)try{ci.focus();}catch(e){}}else toast(L("Nothing sent yet. Add the task after the names.","لسه ما اتبعتش حاجة. اكتب المهمة بعد الأسماء."));return;}
     if(!wsOnline()){wsOff();return;}
@@ -4668,7 +4689,7 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     i=i<0?0:(i+dir+ks.length)%ks.length;try{wsKTab(ks[i]);}catch(e){return false;}return true;}
   function wsxParseAny(t){var codes=[];
     var rest=String(t||"").replace(/(^|[\s(،,])@([^\s@,،;:)]+)/g,function(all,pre,nm){nm=nm.replace(/[.!?؟]+$/,"");var q=nm.toLowerCase(),k=null;if(!q)return all;
-      if(/^(karsa|kr|كارسا)$/i.test(nm))k="KR";else if(/^(solver|ميزان)$/i.test(nm)&&agents.some(function(x){return x.code==="MZ";}))k="MZ";else{var a=agents.filter(function(x){return x.code.toLowerCase()===q||x.name.toLowerCase()===q;})[0];k=a?a.code:null;}
+      if(/^(karsa|kr|كارسا)$/i.test(nm))k="KR";else if(/^(solver|ميزان)$/i.test(nm)&&agents.some(function(x){return x.code==="MZ";}))k="MZ";else{k=bnMentionKey(nm);}
       if(!k)return all;if(codes.indexOf(k)<0)codes.push(k);return all;});   // the name stays in the sentence, so the task still reads as it was written
     if(!codes.length)return null;
     return {codes:codes,bad:[],rest:rest.trim()};}
@@ -5972,7 +5993,7 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     var id=Math.random();WSV.busy[id]=1;if(b){b.classList.add("busy");wsvState(b,"busy");}wsvLive(L("Transcribing…","بحوّل الصوت لنص…"),true);
     function done(){delete WSV.busy[id];if(!Object.keys(WSV.busy).length){if(b)b.classList.remove("busy");if(!WSV.btn)wsvLive("",false);}}
     fetch("/api/stt",{method:"POST",headers:{"Content-Type":blob.type||"audio/webm","X-STT-Lang":LANG==="ar"?"ar":"en"},body:blob,credentials:"same-origin"})
-      .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok)throw new Error(j.error||(r.status===401?"Access code needed":"Server answered "+r.status));return j;});})
+      .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok)throw new Error(j.error||(r.status===401?"Sign-in needed":"Server answered "+r.status));return j;});})
       .then(function(j){done();var t=String(j.text||"").trim();
         if(!t){wsvErr(b,"The recording was transcribed but no words were found. Speak closer to the mic and try again.","التسجيل اتحوّل بس مفيش كلام ظاهر. قرّب من الميكروفون وجرّب تاني.");return;}
         inp.value=(inp.value?inp.value.replace(/\s+$/,"")+" ":"")+t;inp.dispatchEvent(new Event("input",{bubbles:true}));try{wsvGrow(inp);inp.focus();}catch(_){}wsvToNewest(inp);wsvState(b,"done",2200);wsvBuzz(10);})
@@ -6836,235 +6857,6 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     window.__hamza.linkedOpen=function(host,n){var s=LW.sets[host];if(!s)return "no linked cards in "+host;var c=s.cards[n-1];if(!c)return "no card "+n;envPicked({kind:"phase",env:host,phase:c.m.userData.hzPhase});return "ok";};window.__hamza.linkedRay=function(host,n){var s=LW.sets[host];if(!s)return null;var c=s.cards[n-1],v=c.m.getWorldPosition(new THREE.Vector3()).project(camera),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2(v.x,v.y),camera);
       var h=envPickAt(rc);return {ndc:[+v.x.toFixed(3),+v.y.toFixed(3)],hit:h&&h.phase?h.phase.nums[0]:null,linked:h&&h.phase&&h.phase.meta?h.phase.meta.linked||null:null,env:h?h.env:null};};}catch(_){}
 
-/* 56-ws-pitch-ui.js */
-  /* ================= v1.60 PITCH STUDIO INTERFACE LAYER (Wasla, 25 Nov 2026) =================
-     Cinematic, Live-Edit and Open-Library Standard v1, item 3 (Wasla builds the tweaks panel and the double-click behaviour).
-     Scope: ONLY the world "pitch-studio" (Banna's scene, vendor/env/pitch-studio.js). Nothing here touches a 3D model, another world, the camera or an approval.
-     1. Spatial glass card (Status / Metrics / Physics / Workflow tabs) tethered by an SVG filament to the selected object (Core, node 1-6, headline, table, scene).
-     2. Corner-bracket reticle on the selected object.
-     3. Double-click (double-tap on touch) on an object opens the TWEAKS panel for that object only: text (words, font, colour), colour (palette chips + picker),
-        number (slider, presets), toggle. Smart tips, what-changed list, undo / redo, draft until 39 presses Lock. Values live in vendor/env/pitch-studio.settings.json.
-     4. Live preview: the draft is merged into the settings fetch the scene already does, then the stage's own world rebuild (same path as the "world" event) re-reads it.
-     5. Lock needs a real press (isTrusted). A pinch-click, a swipe or a voice command never locks: no gesture approves.
-     6. Voice: stageShow action "pitch_ui" (ops select, tweak, close, tab, next, prev, set, undo, redo, discard, export, enter, leave, status).
-        Gesture: every control is a real button, so the pinch-click in 17-hands.js presses it.
-     7. stage_state: wspuPanels() is added to the panels list the brain gets (23-hq-panels.js hqReport).
-     Palette: locked tokens. Fonts: Vonca, GE, JetBrains Mono. No WebGL: card docks in a column, tweaks panel still works. */
-  var WSPU={ID:"pitch-studio",layer:null,svg:null,card:null,pan:null,ret:null,chip:null,sel:null,tab:"status",open:false,
-    meta:null,order:[],draft:{},locked:{},undo:[],redo:[],cx:0,cy:0,off:{x:0,y:0},pdrag:null,t:0,ap:0,apBusy:false,lastSig:"",lastPan:"",
-    v:GL_OK?new THREE.Vector3():null,nat:null,exportedAt:0,msg:""};
-  var WSPU_PAL=["#F4F7FB","#5EE1FF","#89CFF0","#B4DDFF","#E6F6FF","#7FE9FF","#3A6FB0","#4A7FC0","#7DB4FF","#8CE6FF"];
-  var WSPU_FONTS=[["Vonca","Vonca (English)"],["GE","GE (Arabic)"],["JetBrains Mono","JetBrains Mono (numbers)"]];
-  var WSPU_RNG={"shader.coreDrift":[0,1.5,.01],"shader.coreAtmosphere":[0,1.5,.01],"shader.coreScale":[.5,1.6,.01],"shader.nodeScale":[.5,1.4,.01],"shader.floorPulse":[0,2,.01],"shader.dust":[0,900,10],
-    "post.bloom":[0,1,.01],"post.grain":[0,.12,.005],"physics.spread":[0,1,.01],"physics.stiffness":[8,90,1],"physics.neighbour":[0,40,1],"physics.spin":[0,.6,.01],"camera.filmSeconds":[6,40,1]};
-  var WSPU_TARGETS=["core","node1","node2","node3","node4","node5","node6","headline","table","scene"];
-  function wspuEsc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-  function wspuLs(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));}catch(_){}return null;}
-  WSPU.draft=wspuLs("wspu.draft")||{};WSPU.locked=wspuLs("wspu.locked")||{};
-  /* the scene reads its settings with fetch: hand it the base file with the locked values and the draft laid over it. The base file itself is never edited here. */
-  var WSPU_FETCH=window.fetch?window.fetch.bind(window):null;
-  if(WSPU_FETCH&&!window.__wspuFetch){window.__wspuFetch=1;window.fetch=function(u,o){
-    try{var s=typeof u==="string"?u:(u&&u.url)||"";if(s.indexOf("vendor/env/pitch-studio.settings.json")>=0&&!(o&&o.__wspu)){
-      return WSPU_FETCH(u,o).then(function(r){return r.clone().json().then(function(j){(j.objects||[]).forEach(function(ob){var v=wspuEff(ob.id,ob);if(v!==undefined&&v!==null)ob.value=v;});
-        return new Response(JSON.stringify(j),{status:200,headers:{"Content-Type":"application/json"}});}).catch(function(){return r;});});}}catch(_){}
-    return WSPU_FETCH(u,o);};}
-  function wspuBase(id){var m=WSPU.meta&&WSPU.meta[id];return m?(m.value!=null?m.value:m.default):undefined;}
-  function wspuEff(id,ob){if(id in WSPU.draft)return WSPU.draft[id];if(id in WSPU.locked)return WSPU.locked[id];return ob?(ob.value!=null?ob.value:ob.default):wspuBase(id);}
-  function wspuLoadMeta(cb){if(WSPU.meta)return cb&&cb();if(!WSPU_FETCH)return;
-    WSPU_FETCH("vendor/env/pitch-studio.settings.json?t="+Date.now(),{cache:"no-store",__wspu:1}).then(function(r){return r.json();}).then(function(j){WSPU.meta={};WSPU.order=[];(j.objects||[]).forEach(function(o){WSPU.meta[o.id]=o;WSPU.order.push(o.id);});WSPU.lastSig="";cb&&cb();}).catch(function(){});}
-  /* no WebGL: the stage builds no worlds, so the card reads the world definition itself and "inside" is a flag set by the chip */
-  function wspuEnv(){var e=(window.__envList||[]).filter(function(x){return x.id===WSPU.ID;})[0];if(e||GL_OK)return e||null;
-    if(!WSPU.fbw&&!WSPU.fbf&&WSPU_FETCH){WSPU.fbf=1;WSPU_FETCH("/api/world",{cache:"no-store",__wspu:1}).then(function(r){return r.json();}).then(function(w){var x=(w.environments||[]).filter(function(q){return (q.id||q.name)===WSPU.ID;})[0];if(x)WSPU.fbw={id:WSPU.ID,name:x.name,workflow:x.workflow||[],g:null};}).catch(function(){});}
-    return WSPU.fbw||null;}
-  function wspuInside(){if(!GL_OK)return !!WSPU.fb;try{return !!(HZORB&&HZORB.id===WSPU.ID);}catch(_){return false;}}
-  function wspuNodeName(i){var v=wspuEff("node"+i+".name");return v||("Node "+i);}
-  function wspuTName(t){if(t==="core")return L("HAMZA Core","نواة حمزة");if(t==="headline")return L("Headline card","كارت العنوان");if(t==="table")return L("Pitch table","طاولة العرض");if(t==="scene")return L("Whole scene","المشهد كله");
-    var i=+t.slice(4);return L("Node ","عقدة ")+i+" · "+wspuNodeName(i);}
-  function wspuKeys(t){var k=WSPU.order,pre=function(p){return k.filter(function(x){return x.indexOf(p)===0;});};
-    if(t==="core")return ["color.core","shader.coreScale","shader.coreDrift","shader.coreAtmosphere"].filter(function(x){return k.indexOf(x)>=0;});
-    if(/^node\d$/.test(t))return pre(t+".").concat(["color.node","shader.nodeScale"].filter(function(x){return k.indexOf(x)>=0;}));
-    if(t==="headline")return pre("headline.");
-    if(t==="table")return ["color.floor","shader.floorPulse","shader.dust","floor.visible"].filter(function(x){return k.indexOf(x)>=0;});
-    return pre("physics.").concat(pre("post."),pre("camera."),["color.rim"].filter(function(x){return k.indexOf(x)>=0;}));}
-  function wspuDirty(){return Object.keys(WSPU.draft).filter(function(k){return String(WSPU.draft[k])!==String(WSPU.locked[k]!==undefined?WSPU.locked[k]:wspuBase(k));});}
-  /* ---- tone and palette gate for colours: purple, magenta, gold, brown, bright green and royal blue are snapped to the nearest locked colour ---- */
-  function wspuHsv(h){h=String(h).replace("#","");if(h.length===3)h=h.replace(/./g,"$&$&");var r=parseInt(h.substr(0,2),16)/255,g=parseInt(h.substr(2,2),16)/255,b=parseInt(h.substr(4,2),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,H=0;
-    if(d){if(mx===r)H=((g-b)/d)%6;else if(mx===g)H=(b-r)/d+2;else H=(r-g)/d+4;H*=60;if(H<0)H+=360;}return [H,mx?d/mx:0,mx];}
-  function wspuBanned(h){var a=wspuHsv(h),H=a[0],S=a[1],V=a[2];if(S<.18)return false;if(H>=255&&H<=345)return "purple or magenta";if(H>=25&&H<=70)return V<.62?"brown":"gold or cream";if(H>=85&&H<=160&&S>.5&&V>.55)return "bright green";if(H>=212&&H<=235&&S>.85&&V>.85)return "royal blue";return false;}
-  function wspuNearest(h){var a=wspuHsv(h),best=WSPU_PAL[0],bd=9;WSPU_PAL.forEach(function(p){var b=wspuHsv(p),dh=Math.min(Math.abs(a[0]-b[0]),360-Math.abs(a[0]-b[0]))/180,d=dh+Math.abs(a[1]-b[1])*.4+Math.abs(a[2]-b[2])*.4;if(d<bd){bd=d;best=p;}});return best;}
-  function wspuNorm(h){h=String(h||"").trim();if(h[0]!=="#")h="#"+h;if(/^#[0-9a-f]{3}$/i.test(h))h=h.replace(/./g,function(c,i){return i?c+c:c;});return /^#[0-9a-f]{6}$/i.test(h)?h.toUpperCase():null;}
-  /* ---- the draft: set, undo, redo, discard, lock, export ---- */
-  function wspuSet(id,val,why){if(!WSPU.meta||!(id in WSPU.meta))return "No setting called "+id+".";var m=WSPU.meta[id],cur=wspuEff(id),note="";
-    if(m.type==="number"){var r=WSPU_RNG[id]||[-1e9,1e9,1];val=Number(val);if(isNaN(val))return "That is not a number.";var c=Math.max(r[0],Math.min(r[1],val));if(c!==val)note=" Kept inside "+r[0]+" to "+r[1]+".";val=c;}
-    else if(m.type==="toggle")val=(val===true||val==="true"||val==="on"||val==="yes");
-    else if(m.type==="colour"){var n=wspuNorm(val);if(!n)return "That colour is not valid.";var bn=wspuBanned(n);if(bn){var np=wspuNearest(n);note=" "+n+" is "+bn+", outside the locked palette; used "+np+" instead.";n=np;}val=n;}
-    else val=String(val==null?"":val).slice(0,400);
-    if(String(cur)===String(val))return note?note.trim():"No change.";
-    var top=WSPU.undo[WSPU.undo.length-1],now=Date.now();
-    if(top&&top.id===id&&now-top.t<900&&why!=="step"){top.to=val;top.t=now;}else{WSPU.undo.push({id:id,from:cur,to:val,t:now});if(WSPU.undo.length>80)WSPU.undo.shift();}
-    WSPU.redo=[];WSPU.draft[id]=val;wspuPersist();wspuPreview();return "Draft: "+(m.label||id)+" is now "+val+"."+note;}
-  function wspuApplyRaw(id,val){if(String(val)===String(WSPU.locked[id]!==undefined?WSPU.locked[id]:wspuBase(id)))delete WSPU.draft[id];else WSPU.draft[id]=val;}
-  function wspuUndo(){var e=WSPU.undo.pop();if(!e)return "Nothing to undo.";WSPU.redo.push(e);wspuApplyRaw(e.id,e.from);wspuPersist();wspuPreview();return "Undone: "+((WSPU.meta[e.id]||{}).label||e.id)+".";}
-  function wspuRedo(){var e=WSPU.redo.pop();if(!e)return "Nothing to redo.";WSPU.undo.push(e);wspuApplyRaw(e.id,e.to);wspuPersist();wspuPreview();return "Redone: "+((WSPU.meta[e.id]||{}).label||e.id)+".";}
-  function wspuReset(id){var b=WSPU.locked[id]!==undefined?WSPU.locked[id]:wspuBase(id);var cur=wspuEff(id);if(String(cur)===String(b))return;WSPU.undo.push({id:id,from:cur,to:b,t:0});WSPU.redo=[];delete WSPU.draft[id];wspuPersist();wspuPreview();}
-  function wspuDiscard(){var n=Object.keys(WSPU.draft).length;if(!n)return "No draft to discard.";Object.keys(WSPU.draft).forEach(function(k){WSPU.undo.push({id:k,from:WSPU.draft[k],to:WSPU.locked[k]!==undefined?WSPU.locked[k]:wspuBase(k),t:0});});WSPU.redo=[];WSPU.draft={};wspuPersist();wspuPreview();return "Draft discarded ("+n+").";}
-  function wspuPersist(){wspuLs("wspu.draft",Object.keys(WSPU.draft).length?WSPU.draft:null);WSPU.lastSig="";try{hqReport();}catch(_){}wspuRender();}
-  function wspuFile(){var out={id:WSPU.ID,note:"Edited and locked from the stage tweaks panel. Value is the locked value; default is the shipped value.",objects:[]};
-    WSPU.order.forEach(function(k){var o=Object.assign({},WSPU.meta[k]);var v=k in WSPU.locked?WSPU.locked[k]:o.value;o.value=v;out.objects.push(o);});return JSON.stringify(out,null,1);}
-  function wspuLock(ev){if(!ev||ev.isTrusted!==true){wspuToast(L("Lock needs your own press (mouse or touch). A pinch, swipe or voice cannot lock.","القفل محتاج ضغطتك أنت (ماوس أو لمس). القرص أو السحب أو الصوت ما يقفلوش."));return "Lock needs 39's own press on the Lock button.";}
-    var d=wspuDirty();if(!d.length){WSPU.draft={};wspuPersist();return "Nothing to lock.";}
-    d.forEach(function(k){WSPU.locked[k]=WSPU.draft[k];});WSPU.draft={};WSPU.undo=[];WSPU.redo=[];wspuLs("wspu.locked",WSPU.locked);wspuPersist();
-    var body=wspuFile();try{WSPU_FETCH("/api/env-settings/"+WSPU.ID,{method:"POST",headers:{"Content-Type":"application/json"},body:body,__wspu:1}).then(function(r){WSPU.msg=r.ok?L("Locked and saved to vendor/env/pitch-studio.settings.json.","اتقفل واتحفظ في ملف الإعدادات."):L("Locked on this Mac. The brain has no save route yet: use Export file.","اتقفل على الجهاز ده. المخ مفيهوش مسار حفظ لسه: استعمل تصدير الملف.");wspuRender();}).catch(function(){WSPU.msg=L("Locked on this Mac. The brain has no save route yet: use Export file.","اتقفل على الجهاز ده. المخ مفيهوش مسار حفظ لسه: استعمل تصدير الملف.");wspuRender();});}catch(_){}
-    wspuBeep();return "Locked "+d.length+" change"+(d.length>1?"s":"")+" by 39.";}
-  function wspuExport(){try{var b=new Blob([wspuFile()],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="pitch-studio.settings.json";document.body.append(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href);},800);}catch(_){}
-    try{navigator.clipboard&&navigator.clipboard.writeText(wspuFile());}catch(_){}WSPU.exportedAt=Date.now();return "Settings file exported (the locked values) and copied.";}
-  function wspuToast(t){try{toast(t);}catch(_){}}
-  function wspuBeep(){try{if(soundOn&&typeof tick==="function")tick("KR");}catch(_){}try{if(soundOn&&navigator.vibrate)navigator.vibrate(10);}catch(_){}}
-  /* live preview: the stage's own world rebuild, debounced. It reads the draft through the settings fetch above. The camera is not touched. */
-  var wspuPrevT=null;
-  function wspuPreview(){clearTimeout(wspuPrevT);wspuPrevT=setTimeout(function(){if(WSPU.apBusy||!WSPU_FETCH||!GL_OK)return;WSPU.apBusy=true;
-    WSPU_FETCH("/api/world",{cache:"no-store",__wspu:1}).then(function(r){return r.json();}).then(function(w){try{applyWorld(w);}catch(_){}}).catch(function(){}).then(function(){setTimeout(function(){WSPU.apBusy=false;},500);});},800);}
-  /* ---- DOM ---- */
-  function wspuMount(){if(WSPU.layer||!document.body)return;var l=document.createElement("div");l.id="wspu";
-    l.innerHTML='<svg id="wspuT" aria-hidden="true"><path class="tt"></path><circle class="td" r="3"></circle></svg><div id="wspuR" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><span></span></div>'+
-      '<section id="wspuC" role="group" aria-label="Pitch Studio card"></section><section id="wspuP" role="dialog" aria-label="Tweaks" hidden></section><button type="button" id="wspuChip" data-op="enter"></button>';
-    document.body.append(l);WSPU.layer=l;WSPU.svg=l.querySelector("#wspuT");WSPU.card=l.querySelector("#wspuC");WSPU.pan=l.querySelector("#wspuP");WSPU.ret=l.querySelector("#wspuR");WSPU.chip=l.querySelector("#wspuChip");
-    ["pointerdown","pointerup","mousedown","mouseup","touchstart","touchend","wheel","dblclick","contextmenu"].forEach(function(t){[WSPU.card,WSPU.pan,WSPU.chip].forEach(function(e){e.addEventListener(t,function(ev){ev.stopPropagation();},{passive:true});});});
-    WSPU.chip.onclick=function(ev){ev.stopPropagation();try{userInput();}catch(_){}wspuOp("enter");};
-    WSPU.card.addEventListener("click",function(ev){var b=ev.target.closest("[data-op]");if(!b)return;ev.stopPropagation();try{userInput();}catch(_){}wspuOp(b.getAttribute("data-op"),b.getAttribute("data-a"));});
-    WSPU.pan.addEventListener("click",function(ev){var b=ev.target.closest("[data-op]");if(!b)return;ev.stopPropagation();try{userInput();}catch(_){}var op=b.getAttribute("data-op"),a=b.getAttribute("data-a"),k=b.getAttribute("data-k");
-      if(op==="lock")return void wspuToast(wspuLock(ev));if(op==="set"){wspuSet(k,a);return;}if(op==="reset")return void wspuReset(k);wspuOp(op,a);});
-    WSPU.pan.addEventListener("input",function(ev){var e=ev.target,k=e.getAttribute("data-k");if(!k)return;var f=e.getAttribute("data-f");
-      if(f==="num"||f==="rng"){wspuSet(k,e.value);var o=WSPU.pan.querySelector('[data-k="'+k+'"][data-f="'+(f==="rng"?"num":"rng")+'"]');if(o)o.value=wspuEff(k);}
-      else if(f==="txt")wspuSet(k,e.value);else if(f==="chk")wspuSet(k,e.checked);else if(f==="col"){wspuSet(k,e.value);}});
-    WSPU.pan.addEventListener("change",function(ev){var e=ev.target,k=e.getAttribute("data-k"),f=e.getAttribute("data-f");if(!k)return;
-      if(f==="hex"){var m=wspuSet(k,e.value);if(/palette|not valid/.test(m))wspuToast(m);wspuRender(true);}else if(f==="font")wspuSet(k+".font",e.value);else if(f==="tcol")wspuSet(k+".color",e.value);});
-    wspuDrag(WSPU.pan,".th",function(){return {x:"px",y:"py"};});wspuDrag(WSPU.card,".ch",null);
-    var dz=WSPU.pan;["dragover","drop"].forEach(function(n){dz.addEventListener(n,function(ev){ev.preventDefault();if(n==="drop"){wspuToast(L("This world has no image, video or PDF cards. Nothing to replace.","العالم ده مفيهوش كروت صور أو فيديو. مفيش حاجة تتبدل."));}});});}
-  function wspuDrag(el,hs,keys){var d=null;el.addEventListener("pointerdown",function(ev){var h=ev.target.closest(hs);if(!h||ev.target.closest("button,input,select,textarea"))return;ev.stopPropagation();d={x:ev.clientX,y:ev.clientY,ox:el===WSPU.card?WSPU.off.x:(parseFloat(el.style.left)||el.getBoundingClientRect().left),oy:el===WSPU.card?WSPU.off.y:(parseFloat(el.style.top)||el.getBoundingClientRect().top),id:ev.pointerId};try{el.setPointerCapture(ev.pointerId);}catch(_){}el.classList.add("drag");});
-    el.addEventListener("pointermove",function(ev){if(!d||ev.pointerId!==d.id)return;var nx=d.ox+ev.clientX-d.x,ny=d.oy+ev.clientY-d.y;
-      if(el===WSPU.card){WSPU.off.x=nx;WSPU.off.y=ny;}else{var W=innerWidth,H=innerHeight,w=el.offsetWidth,h=el.offsetHeight;el.style.left=Math.max(4,Math.min(W-w-4,nx))+"px";el.style.top=Math.max(60,Math.min(H-h-70,ny))+"px";el.style.right=el.style.bottom="auto";el.classList.add("placed");}});
-    var end=function(ev){if(!d)return;d=null;el.classList.remove("drag");try{el.releasePointerCapture(ev.pointerId);}catch(_){}if(el===WSPU.pan)wspuLs("wspu.pos",{l:el.style.left,t:el.style.top});else wspuLs("wspu.off",WSPU.off);};
-    el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);}
-  /* ---- data for the card ---- */
-  function wspuData(){var en=wspuEnv(),st=[],wf=en?en.workflow||[]:[],cp=null;try{st=(window.__hamza&&__hamza.envSteps?__hamza.envSteps(WSPU.ID):[])||[];}catch(_){}
-    var done=0,ask=0,work=0;wf.forEach(function(w,i){var s=st[i]||"next";if(s==="done")done++;else if(s==="asking")ask++;else if(s==="working")work++;});
-    var nodes=(window.__pitchStudio&&__pitchStudio.nodes)||[],stretch=0,held=0;nodes.forEach(function(n){if(n.held)held++;});
-    var ni=/^node\d$/.test(WSPU.sel||"")?+WSPU.sel.slice(4)-1:-1;if(ni>=0&&nodes[ni]){stretch=nodes[ni].p.distanceTo(nodes[ni].home);}else nodes.forEach(function(n){stretch=Math.max(stretch,n.p.distanceTo(n.home));});
-    var off=0;try{var o=window.Elastic&&Elastic.offset?Elastic.offset("env:"+WSPU.ID):null;if(o)off=Math.sqrt(o.x*o.x+o.y*o.y+o.z*o.z);}catch(_){}
-    return {en:en,wf:wf,st:st,done:done,ask:ask,work:work,total:wf.length,stretch:stretch,held:held,off:off,ni:ni};}
-  function wspuStateOf(d){if(!d.total)return ["queued",L("Queued","في الطابور")];if(d.ni>=0){var s=d.st[d.ni]||"next";return s==="asking"?["hold",L("Needs you","محتاجك")]:s==="working"?["running",L("Running","شغال")]:s==="done"?["audit",L("Done, for audit","خلص، للمراجعة")]:s==="stopped"?["stop",L("Stopped","واقف")]:["queued",L("Queued","في الطابور")];}
-    if(d.ask)return ["hold",L("Needs you","محتاجك")];if(d.work)return ["running",L("Running","شغال")];if(d.done===d.total)return ["audit",L("Ready for audit","جاهز للمراجعة")];return ["queued",L("Queued","في الطابور")];}
-  function wspuTabs(){return [["status",L("Status","الحالة")],["metrics",L("Metrics","القياسات")],["physics",L("Physics","الفيزياء")],["workflow",L("Workflow","المسار")]];}
-  function wspuRender(force){if(!WSPU.layer||!WSPU.meta)return;var d=wspuData(),stt=wspuStateOf(d),dirty=wspuDirty().length;
-    var sig=[WSPU.sel,WSPU.tab,WSPU.open,stt[0],d.done,d.work,d.ask,d.total,dirty,LANG,WSPU.undo.length,WSPU.redo.length,WSPU.msg,Math.round(d.stretch*10),d.held,Object.keys(WSPU.draft).join()+Object.keys(WSPU.locked).join()].join("|");
-    if(!force&&sig===WSPU.lastSig)return;WSPU.lastSig=sig;
-    if(WSPU.sel){var t=WSPU.sel,ni=d.ni,e=wspuEff,body="";
-      if(WSPU.tab==="status"){var nm=ni>=0?e("node"+(ni+1)+".name"):(t==="headline"?e("headline.title"):wspuTName(t)),dt=ni>=0?e("node"+(ni+1)+".detail"):(t==="headline"?e("headline.detail"):"");
-        body='<div class="st"><span class="stp s-'+stt[0]+'">'+stt[1]+'</span>'+(ni>=0&&d.wf[ni]?'<small>'+wspuEsc(d.wf[ni].agent||"")+'</small>':'')+'</div><h4>'+wspuEsc(nm)+'</h4><p>'+wspuEsc(dt||L("Select a node, or press Tweak to edit this object.","اختار عقدة، أو دوس تعديل."))+'</p>'+(dirty?'<p class="dr">'+L("Draft: ","مسودة: ")+dirty+L(" change(s) wait for Lock."," تعديل مستني القفل.")+'</p>':'');}
-      else if(WSPU.tab==="metrics")body='<div class="mx"><div><small>'+L("Steps","الخطوات")+'</small><b>'+d.done+' / '+d.total+'</b></div><div><small>'+L("Working","شغال")+'</small><b>'+d.work+'</b></div><div><small>'+L("Needs you","محتاجك")+'</small><b>'+d.ask+'</b></div><div><small>'+L("Draft","مسودة")+'</small><b>'+dirty+'</b></div><div><small>'+L("Held","ماسك")+'</small><b>'+d.held+'</b></div><div><small>'+L("Locked","مقفول")+'</small><b>'+Object.keys(WSPU.locked).length+'</b></div></div>';
-      else if(WSPU.tab==="physics")body='<ul class="ph"><li><small>'+L("Tether stretch","مط الربط")+'</small><b>'+d.stretch.toFixed(2)+' u</b></li><li><small>'+L("Stiffness","الصلابة")+'</small><b>'+e("physics.stiffness")+'</b></li><li><small>'+L("Neighbour spring","نابض الجار")+'</small><b>'+e("physics.neighbour")+'</b></li><li><small>'+L("Open (0 to 1)","الفتح")+'</small><b>'+e("physics.spread")+'</b></li><li><small>'+L("Tether to Core","الربط بالنواة")+'</small><b>'+d.off.toFixed(2)+' u</b></li></ul><p class="ph2">'+L("Let go of a node and it settles back in about a second.","سيب العقدة وترجع في حوالي ثانية.")+'</p>';
-      else body='<ol class="wf">'+d.wf.map(function(w,i){var s=d.st[i]||"next";return '<li class="w-'+s+(i===ni?" cur":"")+'"><button type="button" data-op="select" data-a="node'+(i+1)+'"><i>'+(i+1)+'</i><span><b>'+wspuEsc(e("node"+(i+1)+".name")||w.title)+'</b><small>'+wspuEsc((w.agent?w.agent+" · ":"")+(w.title||""))+'</small></span></button></li>';}).join("")+'</ol>';
-      WSPU.card.className="wspu-card k-"+stt[0]+(wspuInside()?" in":" tag");
-      WSPU.card.innerHTML='<header class="ch"><b>'+wspuEsc(wspuTName(t))+'</b><em class="stp s-'+stt[0]+'">'+stt[1]+'</em></header><nav class="tb" role="tablist">'+wspuTabs().map(function(x){return '<button type="button" role="tab" aria-selected="'+(WSPU.tab===x[0])+'" class="'+(WSPU.tab===x[0]?"on":"")+'" data-op="tab" data-a="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</nav><div class="bd">'+body+'</div>'+
-        '<div class="ct"><button type="button" data-op="prev" aria-label="'+L("Previous object","الشيء اللي قبله")+'">&lsaquo;</button><button type="button" data-op="next" aria-label="'+L("Next object","الشيء اللي بعده")+'">&rsaquo;</button><button type="button" class="pr" data-op="tweak">'+L("Tweak","تعديل")+'</button><button type="button" data-op="leave">'+L("Back to stage","ارجع للمسرح")+'</button></div>';}
-    wspuRenderPanel();}
-  function wspuTips(t,keys){var tips=[],S=wspuEff;
-    keys.forEach(function(k){var m=WSPU.meta[k],v=S(k);if(!m)return;
-      if(m.type==="text"&&String(v).length>(/title|name/.test(k)?24:140))tips.push(L("Shorter reads better: ","الأقصر أوضح: ")+(m.label||k)+" "+String(v).length+L(" characters."," حرف."));
-      if(m.type==="text"&&/\b(guarantee|best|revolutionary)\b/i.test(String(v)))tips.push(L("Claim wording: label it sourced or assumed.","صياغة ادعاء: حدد مصدر أو افتراض."));});
-    if(keys.indexOf("physics.stiffness")>=0&&+S("physics.stiffness")>70)tips.push(L("Very stiff tethers feel rigid. Try 30 to 50.","الربط الصلب جامد. جرب 30 لـ 50."));
-    if(keys.indexOf("physics.neighbour")>=0&&+S("physics.neighbour")>+S("physics.stiffness"))tips.push(L("Neighbour spring above stiffness makes nodes jitter.","نابض الجار أعلى من الصلابة بيهز العقد."));
-    if(keys.indexOf("post.bloom")>=0&&+S("post.bloom")>.75)tips.push(L("High bloom washes out the glass. The stage caps it anyway.","البلوم العالي بيبهت الزجاج. المسرح بيحدّه."));
-    if(keys.indexOf("shader.dust")>=0&&+S("shader.dust")>600)tips.push(L("Over 600 dust points can slow phones.","فوق 600 نقطة غبار ممكن تبطئ الموبايل."));
-    if(keys.indexOf("shader.nodeScale")>=0&&+S("shader.nodeScale")>1.15)tips.push(L("Large nodes crowd the Core when the table is open.","العقد الكبيرة بتزحم النواة."));
-    if(t==="scene"&&S("camera.filmEnabled")===false)tips.push(L("Film off: the camera stays on the free orbit.","الفيلم مقفول: الكاميرا على المدار الحر."));
-    return tips.slice(0,3);}
-  function wspuField(k){var m=WSPU.meta[k],v=wspuEff(k),b=WSPU.locked[k]!==undefined?WSPU.locked[k]:wspuBase(k),ch=String(v)!==String(b),h='<div class="fd'+(ch?" chg":"")+'"><label><span>'+wspuEsc(m.label||k)+'</span>'+(ch?'<button type="button" class="rs" data-op="reset" data-k="'+k+'" aria-label="'+L("Reset","رجّع")+'">'+L("Reset","رجّع")+'</button>':'')+'</label>';
-    if(m.type==="text"){var long=String(v).length>50||/detail/.test(k),fnt=wspuEff(k+".font")||"Vonca",tc=wspuEff(k+".color")||"#EEF4F7";
-      h+=(long?'<textarea rows="3" data-k="'+k+'" data-f="txt" maxlength="400">'+wspuEsc(v)+'</textarea>':'<input type="text" data-k="'+k+'" data-f="txt" maxlength="120" value="'+wspuEsc(v)+'">')+
-        '<div class="row2"><select data-k="'+k+'" data-f="font" aria-label="Font">'+WSPU_FONTS.map(function(f){return '<option value="'+f[0]+'"'+(f[0]===fnt?" selected":"")+'>'+f[1]+'</option>';}).join("")+'</select><input type="color" data-k="'+k+'" data-f="tcol" value="'+tc.toLowerCase()+'" aria-label="Text colour"></div>';}
-    else if(m.type==="colour"){h+='<div class="chips">'+WSPU_PAL.slice(0,8).map(function(p){return '<button type="button" class="sw'+(String(v).toUpperCase()===p?" on":"")+'" style="--c:'+p+'" data-op="set" data-k="'+k+'" data-a="'+p+'" aria-label="'+p+'"></button>';}).join("")+'</div><div class="row2"><input type="color" data-k="'+k+'" data-f="col" value="'+String(v).toLowerCase()+'" aria-label="Picker"><input type="text" data-k="'+k+'" data-f="hex" value="'+wspuEsc(String(v).toUpperCase())+'" maxlength="7" spellcheck="false"></div>';}
-    else if(m.type==="number"){var r=WSPU_RNG[k]||[0,Math.max(10,v*2),1];h+='<div class="row2"><input type="range" min="'+r[0]+'" max="'+r[1]+'" step="'+r[2]+'" value="'+v+'" data-k="'+k+'" data-f="rng"><input type="number" min="'+r[0]+'" max="'+r[1]+'" step="'+r[2]+'" value="'+v+'" data-k="'+k+'" data-f="num"></div><div class="chips pre"><button type="button" data-op="set" data-k="'+k+'" data-a="'+r[0]+'">'+L("Min","أقل")+'</button><button type="button" data-op="set" data-k="'+k+'" data-a="'+(m.default!=null?m.default:b)+'">'+L("Default","الأصلي")+'</button><button type="button" data-op="set" data-k="'+k+'" data-a="'+r[1]+'">'+L("Max","أعلى")+'</button></div>';}
-    else if(m.type==="toggle"){h+='<label class="sw2"><input type="checkbox" data-k="'+k+'" data-f="chk"'+(v===true||v==="true"?" checked":"")+'><i></i><span>'+(v===true||v==="true"?L("On","شغال"):L("Off","مقفول"))+'</span></label>';}
-    return h+'</div>';}
-  function wspuRenderPanel(){var p=WSPU.pan;if(!WSPU.open||!WSPU.sel){p.hidden=true;return;}
-    var act=document.activeElement,keep=act&&p.contains(act)&&/INPUT|TEXTAREA|SELECT/.test(act.tagName)?act:null;
-    if(keep&&WSPU.keepSig===WSPU.lastSig)return;
-    var t=WSPU.sel,keys=wspuKeys(t),ch=wspuDirty().length,tips=wspuTips(t,keys);
-    var chg=Object.keys(WSPU.draft).map(function(k){var m=WSPU.meta[k]||{},b=WSPU.locked[k]!==undefined?WSPU.locked[k]:wspuBase(k);return String(WSPU.draft[k])===String(b)?"":'<li><b>'+wspuEsc(m.label||k)+'</b><small>'+wspuEsc(String(b).slice(0,24))+' &rarr; '+wspuEsc(String(WSPU.draft[k]).slice(0,24))+'</small></li>';}).join("");
-    if(keep){/* do not rebuild a field the person is typing in: update only the footer */var f=p.querySelector(".ft");if(f)f.innerHTML=wspuFoot(ch);return;}
-    p.hidden=false;p.innerHTML='<header class="th"><b>'+L("Tweaks","تعديلات")+' · '+wspuEsc(wspuTName(t))+'</b><em class="'+(ch?"dft":"")+'">'+(ch?L("DRAFT","مسودة"):L("LOCKED","مقفول"))+'</em><button type="button" class="x" data-op="close" aria-label="'+L("Close","اقفل")+'">&times;</button></header>'+
-      '<div class="tb2">'+(tips.length?'<ul class="tips">'+tips.map(function(x){return '<li>'+wspuEsc(x)+'</li>';}).join("")+'</ul>':'')+keys.map(wspuField).join("")+(chg?'<h5>'+L("What changed","اللي اتغير")+'</h5><ul class="chg">'+chg+'</ul>':'')+'</div><footer class="ft">'+wspuFoot(ch)+'</footer>';
-    var pos=wspuLs("wspu.pos");if(pos&&pos.l&&innerWidth>640){p.style.left=pos.l;p.style.top=pos.t;p.style.right=p.style.bottom="auto";p.classList.add("placed");}}
-  function wspuFoot(ch){return '<div class="msg">'+(WSPU.msg?wspuEsc(WSPU.msg):(ch?L("Draft: nothing is saved until 39 presses Lock.","مسودة: مفيش حاجة بتتحفظ لحد ما 39 يدوس قفل."):L("Matches the locked file.","زي الملف المقفول.")))+'</div><div class="bt"><button type="button" data-op="undo"'+(WSPU.undo.length?"":" disabled")+'>'+L("Undo","تراجع")+'</button><button type="button" data-op="redo"'+(WSPU.redo.length?"":" disabled")+'>'+L("Redo","إعادة")+'</button><button type="button" data-op="discard"'+(ch?"":" disabled")+'>'+L("Discard","إلغاء")+'</button><button type="button" data-op="export">'+L("Export file","تصدير الملف")+'</button><button type="button" class="pr" data-op="lock"'+(ch?"":" disabled")+'>'+L("Lock","قفل")+'</button></div>';}
-  /* ---- operations (used by clicks, pinch-clicks and voice) ---- */
-  function wspuResolve(q){q=String(q||"").trim().toLowerCase();if(!q)return null;if(WSPU_TARGETS.indexOf(q)>=0)return q;var m=q.match(/(\d)/);if(m&&+m[1]>=1&&+m[1]<=6&&/node|عقدة|step|خطوة|^\d$/.test(q))return "node"+m[1];
-    if(/core|نواة/.test(q))return "core";if(/head|title|عنوان/.test(q))return "headline";if(/table|floor|طاولة/.test(q))return "table";if(/scene|world|whole|مشهد/.test(q))return "scene";
-    for(var i=1;i<=6;i++){var n=wspuNodeName(i).toLowerCase();if(n&&(q.indexOf(n)>=0||n.indexOf(q)===0))return "node"+i;}return null;}
-  function wspuOp(op,a){op=String(op||"").toLowerCase();wspuLoadMeta();
-    if(op==="enter"){var en=wspuEnv();if(!en)return "The Pitch Studio world is not on the stage yet.";if(!GL_OK)WSPU.fb=true;else try{/* 57-ws-pitch-lab.js makes a click on this world open Tarek's lab page; this path keeps the in-stage scene reachable for editing */(typeof plabEnter==="function"?plabEnter:hzOrbEnter)(en);}catch(_){return "Could not fly in.";}WSPU.sel=WSPU.sel||"core";WSPU.lastSig="";hqReportSafe();return "Entering Pitch Studio.";}
-    if(op==="leave"){WSPU.fb=false;try{if(GL_OK)hzOrbLeave();}catch(_){}WSPU.sel=null;WSPU.open=false;WSPU.lastSig="";hqReportSafe();wspuRender(true);return "Back on the stage.";}
-    if(op==="select"){var t=wspuResolve(a)||WSPU.sel||"core";WSPU.sel=t;WSPU.lastSig="";hqReportSafe();wspuRender(true);return wspuTName(t)+" selected.";}
-    if(op==="tweak"||op==="open"){if(a){var t2=wspuResolve(a);if(t2)WSPU.sel=t2;}WSPU.sel=WSPU.sel||"core";WSPU.open=true;WSPU.lastSig="";WSPU.keepSig=null;hqReportSafe();wspuRender(true);return "Tweaks open for "+wspuTName(WSPU.sel)+".";}
-    if(op==="close"){WSPU.open=false;WSPU.lastSig="";hqReportSafe();wspuRender(true);return "Tweaks closed.";}
-    if(op==="tab"){var tb=String(a||"status");if(["status","metrics","physics","workflow"].indexOf(tb)<0)return "No tab "+tb;WSPU.tab=tb;WSPU.lastSig="";wspuRender(true);return "Tab "+tb+".";}
-    if(op==="next"||op==="prev"){var i=Math.max(0,WSPU_TARGETS.indexOf(WSPU.sel||"core")),n=WSPU_TARGETS.length;WSPU.sel=WSPU_TARGETS[(i+(op==="next"?1:n-1))%n];WSPU.lastSig="";WSPU.keepSig=null;hqReportSafe();wspuRender(true);return wspuTName(WSPU.sel)+" selected.";}
-    if(op==="undo"){var r=wspuUndo();WSPU.keepSig=null;wspuRender(true);return r;}if(op==="redo"){var r2=wspuRedo();WSPU.keepSig=null;wspuRender(true);return r2;}
-    if(op==="discard"){var r3=wspuDiscard();WSPU.keepSig=null;wspuRender(true);return r3;}
-    if(op==="export")return wspuExport();
-    if(op==="lock"||op==="approve")return "Lock needs 39's own press on the Lock button in the tweaks panel. Voice, pinch and swipe cannot lock.";
-    return "Unknown op "+op;}
-  function hqReportSafe(){try{hqReport();}catch(_){}}
-  function wspuVoice(p){p=p||{};var op=String(p.op||p.operation||"status").toLowerCase();wspuLoadMeta();
-    if(op==="status"){var d=wspuData();return "Pitch Studio: "+(wspuInside()?"inside":"outside")+"; "+(WSPU.sel?wspuTName(WSPU.sel)+" selected":"nothing selected")+"; tweaks "+(WSPU.open?"open":"closed")+"; "+wspuDirty().length+" draft change(s); steps "+d.done+"/"+d.total+".";}
-    if(op==="set"){if(!WSPU.meta)return "Settings are still loading, try again.";var k=String(p.key||p.field||p.setting||"").trim(),val=p.value;if(!(k in WSPU.meta)){var kk=Object.keys(WSPU.meta).filter(function(x){return (WSPU.meta[x].label||"").toLowerCase().indexOf(k.toLowerCase())>=0&&k;})[0];if(kk)k=kk;}
-      if(!(k in WSPU.meta)&&p.target&&p.field){var t=wspuResolve(p.target);if(t){var fk=wspuKeys(t).filter(function(x){return x.toLowerCase().indexOf(String(p.field).toLowerCase())>=0;})[0];if(fk)k=fk;}}
-      var r=wspuSet(k,val);wspuRender(true);return r;}
-    if(p.target&&(op==="select"||op==="tweak"||op==="open"))return wspuOp(op,p.target);
-    return wspuOp(op,p.tab||p.target||p.value);}
-  try{window.__hamza=window.__hamza||{};window.__hamza.pitchUi=wspuVoice;}catch(_){}
-  /* stage_state: what is open here goes to the brain through hqReport */
-  function wspuPanels(){if(!WSPU.sel&&!WSPU.open)return [];var d=wspuDirty().length;return [{id:"pitch-card",title:"Pitch Studio card",state:WSPU.sel?"open":"hidden",focus:!WSPU.open,detail:(WSPU.sel?wspuTName(WSPU.sel)+" · "+WSPU.tab:"")},{id:"pitch-tweaks",title:"Pitch Studio tweaks",state:WSPU.open?"open":"hidden",focus:WSPU.open,detail:WSPU.open?wspuTName(WSPU.sel)+" · "+d+" draft, "+Object.keys(WSPU.locked).length+" locked":""}];}
-  try{window.__hamza.pitchPanels=wspuPanels;}catch(_){}
-  /* ---- double-click / double-tap on an object: nearest object on screen ---- */
-  function wspuPts(){var en=wspuEnv(),W=innerWidth,H=innerHeight,out=[];if(!en||!en.g||!GL_OK)return out;var ps=window.__pitchStudio,nodes=ps&&ps.nodes||[],v=new THREE.Vector3();
-    function pr(x,y,z,local){if(local)v.set(x,y,z),en.g.localToWorld(v);else v.set(x,y,z);v.project(camera);return {x:(v.x*.5+.5)*W,y:(-v.y*.5+.5)*H,f:v.z<1};}
-    nodes.forEach(function(n,i){n.g.getWorldPosition(v);var w=v.clone();v.project(camera);out.push({t:"node"+(i+1),x:(v.x*.5+.5)*W,y:(-v.y*.5+.5)*H,r:58,f:v.z<1});});
-    if(nodes[0]&&nodes[0].g.parent){nodes[0].g.parent.getWorldPosition(v);v.project(camera);out.push({t:"core",x:(v.x*.5+.5)*W,y:(-v.y*.5+.5)*H,r:96,f:v.z<1});}else{var c=pr(0,.2,0,true);out.push({t:"core",x:c.x,y:c.y,r:96,f:c.f});}
-    var hd=pr(0,-3.1,2.4,true);out.push({t:"headline",x:hd.x,y:hd.y,r:90,f:hd.f});var tb=pr(0,-2.25,0,true);out.push({t:"table",x:tb.x,y:tb.y,r:130,f:tb.f});var sc=pr(0,0,0,true);out.push({t:"scene",x:sc.x,y:sc.y,r:9999,f:sc.f});return out;}
-  function wspuHit(x,y){var best=null,bd=1e9,pri={node:0,core:1,headline:2,table:3,scene:4};wspuPts().forEach(function(p){if(!p.f)return;var d=Math.hypot(p.x-x,p.y-y);if(d>p.r)return;if(p.t==="scene")d=5000;var key=d+(p.t.indexOf("node")===0?0:p.t==="core"?30:80);if(key<bd){bd=key;best=p.t;}});return best;}
-  var wspuLast={t:0,x:0,y:0};
-  function wspuDbl(x,y){if(!wspuInside())return false;wspuLoadMeta();var t=wspuHit(x,y)||"scene";WSPU.sel=t;WSPU.tab="status";WSPU.open=true;WSPU.lastSig="";WSPU.keepSig=null;hqReportSafe();wspuRender(true);wspuBeep();return true;}
-  window.addEventListener("dblclick",function(ev){if(!ev.target||ev.target.tagName!=="CANVAS")return;if(wspuDbl(ev.clientX,ev.clientY)){ev.preventDefault();ev.stopImmediatePropagation();/* this world has its own tweaks panel: the generic one (56-ws-tweaks.js) stays shut here */}},true);
-  window.addEventListener("hz-tweak",function(ev){var d=ev.detail||{};if(typeof d.x==="number"&&wspuDbl(d.x,d.y))ev.stopImmediatePropagation();},true);   // hand double-pinch
-  window.addEventListener("pointerup",function(ev){if(ev.pointerType==="mouse"||!ev.target||ev.target.tagName!=="CANVAS")return;var n=Date.now();if(n-wspuLast.t<360&&Math.hypot(ev.clientX-wspuLast.x,ev.clientY-wspuLast.y)<28){wspuLast.t=0;wspuDbl(ev.clientX,ev.clientY);}else{wspuLast={t:n,x:ev.clientX,y:ev.clientY};}},true);
-  window.addEventListener("keydown",function(ev){if(!WSPU.open)return;var tg=ev.target;if(ev.key==="Escape"){WSPU.open=false;WSPU.lastSig="";wspuRender(true);}
-    else if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==="z"&&!(tg&&/INPUT|TEXTAREA/.test(tg.tagName)&&tg.type==="text")){ev.preventDefault();wspuOp(ev.shiftKey?"redo":"undo");}},true);
-  /* ---- per-frame: follow the object, tether, reticle, layering ---- */
-  function wspuTick(){requestAnimationFrame(wspuTick);if(document.hidden)return;WSPU.t++;if(WSPU.t%2)return;wspuMount();if(!WSPU.layer)return;
-    var en=wspuEnv(),inside=wspuInside(),W=innerWidth,H=innerHeight,phone=W<640;
-    if(en&&!WSPU.meta)wspuLoadMeta();
-    if(inside&&!WSPU.sel&&WSPU.meta){WSPU.sel="core";WSPU.lastSig="";}
-    if(!inside&&WSPU.sel&&GL_OK){/* left the world: the card and panel go with it */WSPU.sel=null;WSPU.open=false;WSPU.lastSig="";hqReportSafe();}
-    var show=!!(en&&WSPU.sel&&WSPU.meta&&(inside||!GL_OK)),rt=WSPU.ret,card=WSPU.card,tt=WSPU.svg.querySelector(".tt"),td=WSPU.svg.querySelector(".td");
-    var chipOn=!!(en&&!inside);WSPU.chip.style.display=chipOn?"":"none";if(chipOn)WSPU.chip.textContent=L("Pitch Studio tweaks","تعديلات ستوديو العرض");
-    if(!show){card.style.display="none";rt.style.display="none";tt.style.display=td.style.display="none";WSPU.pan.hidden=true;document.body.classList.remove("wspu-in");return;}
-    document.body.classList.add("wspu-in");wspuRender();card.style.display=(phone&&WSPU.open)?"none":"";if(WSPU.open)WSPU.pan.hidden=false;
-    var pt=null,pts=GL_OK?wspuPts():[];for(var i=0;i<pts.length;i++)if(pts[i].t===WSPU.sel){pt=pts[i];break;}
-    var ax=W*.5,ay=H*.5,vis=false;if(pt&&pt.f&&WSPU.sel!=="scene"){ax=pt.x;ay=pt.y;vis=true;}else if(pt&&WSPU.sel==="scene"){ax=pt.x;ay=pt.y;vis=false;}
-    var cw=card.offsetWidth||250,ch=card.offsetHeight||150,tx,ty;
-    if(!GL_OK){tx=12;ty=86;}else if(phone){tx=(W-cw)/2;ty=H-ch-(WSPU.open?Math.min(H*.6,420):96);}else{tx=ax+34+WSPU.off.x;ty=ay-ch-20+WSPU.off.y;if(tx+cw>W-8)tx=ax-cw-34+WSPU.off.x;}
-    tx=Math.max(8,Math.min(W-cw-8,tx));ty=Math.max(70,Math.min(H-ch-80,ty));
-    if(!WSPU.cx&&!WSPU.cy){WSPU.cx=tx;WSPU.cy=ty;}WSPU.cx+=(tx-WSPU.cx)*(REDUCED?1:.22);WSPU.cy+=(ty-WSPU.cy)*(REDUCED?1:.22);
-    card.style.transform="translate3d("+WSPU.cx.toFixed(1)+"px,"+WSPU.cy.toFixed(1)+"px,0)";
-    var showT=GL_OK&&vis&&!phone&&!(ax>WSPU.cx&&ax<WSPU.cx+cw&&ay>WSPU.cy&&ay<WSPU.cy+ch);tt.style.display=td.style.display=showT?"":"none";
-    if(showT){var sx=Math.max(WSPU.cx,Math.min(WSPU.cx+cw,ax)),sy=ay<WSPU.cy?WSPU.cy:(ay>WSPU.cy+ch?WSPU.cy+ch:WSPU.cy+ch/2),mx=(sx+ax)/2,my=(sy+ay)/2-14;tt.setAttribute("d","M"+sx.toFixed(1)+" "+sy.toFixed(1)+" Q"+mx.toFixed(1)+" "+my.toFixed(1)+" "+ax.toFixed(1)+" "+ay.toFixed(1));td.setAttribute("cx",ax.toFixed(1));td.setAttribute("cy",ay.toFixed(1));}
-    if(GL_OK&&vis){var sz=/^node/.test(WSPU.sel)?84:WSPU.sel==="core"?150:120;rt.style.cssText="display:block;width:"+sz+"px;height:"+sz+"px;transform:translate3d("+(ax-sz/2).toFixed(1)+"px,"+(ay-sz/2).toFixed(1)+"px,0)";rt.querySelector("span").textContent=wspuTName(WSPU.sel);}else rt.style.display="none";
-    var sg=wspuPanels().map(function(p){return p.state+p.detail;}).join("|");if(sg!==WSPU.lastPan){WSPU.lastPan=sg;hqReportSafe();}}
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){requestAnimationFrame(wspuTick);});else requestAnimationFrame(wspuTick);
-  try{var wo=wspuLs("wspu.off");if(wo&&typeof wo.x==="number")WSPU.off=wo;}catch(_){}
-
 /* 56-ws-tweaks.js */
   /* ================= v1.60 DOUBLE-CLICK TWEAKS PANEL (Wasla, 25 Nov 2026) =================
      Double-click (or a hand double-pinch that sends a dblclick) on an object inside a world opens a frosted glass card for THAT object only,
@@ -7152,70 +6944,6 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
       if(op==="close")return wsTwClose(),"closed";if(op==="undo")return wsTwUndo()?"undone":"nothing to undo";
       if(op==="set"&&WSTW.env&&p.id)return wsTwSet(String(p.id),p.value)?"shown live":"draft only";   // a draft, never a lock
       if(op==="open")return wsTwOpenAt(p.x!=null?p.x:innerWidth/2,p.y!=null?p.y:innerHeight/2);return "unknown op";}});}catch(_){}
-
-/* 57-ws-pitch-lab.js */
-  /* ================= v1.61 PITCH STUDIO LAB LAUNCH (25 Nov 2026, Tarek's order) =================
-     The world "pitch-studio" opens the Pitch Studio page in a new tab: vendor/pitch-studio-v3.html (V3, 25 Nov 2026; V2 stays beside it). Tarek's original, untouched, stays beside it as vendor/pitch-studio-v1.html. Entering that world
-     (a click on it, or the Enter button of its card) does this instead of flying in. The page file is a byte-for-byte copy and is never edited.
-     Full screen: the new tab goes full screen on the first real click or key press inside it. The page itself is not touched: this stage tab is on the
-     same origin, so it listens in the new tab's document and asks for full screen there. A browser only allows full screen after a real press.
-     A voice command is not a press, so it shows a button on the stage instead of opening a tab the browser would block; pressing that button opens it.
-     The in-stage Pitch Studio scene files stay where they are. Remove the "pitch-studio" line from PLAB to use them again.
-     Nothing else changes: other worlds, the camera, approvals. Palette: locked tokens. */
-  var PLAB={"pitch-studio":{url:"/vendor/pitch-studio-v3.html",name:"Pitch Studio"}},plabWin=null,plabPill=null,plabTm=0;
-  function plabOf(env){var id=env&&(env.id||env.name);return id&&PLAB.hasOwnProperty(id)?{id:id,cfg:PLAB[id]}:null;}
-  function plabStyle(){if(document.getElementById("plab-css"))return;var s=document.createElement("style");s.id="plab-css";
-    s.textContent="#plab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;gap:8px;align-items:center;max-width:calc(100vw - 32px);"+
-      "background:rgba(20,38,50,.88);border:1px solid rgba(180,221,255,.22);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:999px;padding:4px;box-shadow:0 18px 50px rgba(0,0,0,.42)}"+
-      "#plab button{font:600 13px/1 inherit;font-family:inherit;color:#eef4f7;background:rgba(180,221,255,.12);border:1px solid rgba(180,221,255,.22);border-radius:999px;min-height:48px;padding:0 20px;cursor:pointer;white-space:nowrap}"+
-      "#plab button:focus-visible{outline:2px solid #5ee1ff;outline-offset:2px}#plab .plx{min-width:48px;padding:0;color:#9fb3c2}";
-    document.head.appendChild(s);}
-  function plabHide(){clearTimeout(plabTm);if(plabPill){try{plabPill.remove();}catch(_){}plabPill=null;}}
-  function plabShow(l){plabStyle();plabHide();var box=document.createElement("div");box.id="plab";box.setAttribute("role","group");
-    var b=document.createElement("button");b.type="button";b.textContent=L("Open "+l.cfg.name+" (new tab)","افتح "+l.cfg.name+" (تاب جديد)");b.onclick=function(){plabOpen(l);};
-    var x=document.createElement("button");x.type="button";x.className="plx";x.setAttribute("aria-label",L("Close","اقفل"));x.textContent="×";x.onclick=plabHide;
-    box.appendChild(b);box.appendChild(x);document.body.appendChild(box);plabPill=box;plabTm=setTimeout(plabHide,30000);}
-  // Listen in the new tab's own document (same origin) and request full screen on the first real press there. The page file is not edited.
-  function plabHook(w){var hooked=null,t=setInterval(function(){try{if(!w||w.closed){clearInterval(t);return;}
-      var d=w.document;if(!d||d===hooked||!d.documentElement||String(w.location.pathname).indexOf("pitch-studio-v")<0)return;hooked=d;
-      var n=0,ev=["pointerdown","click","keydown","touchend"],off=function(){ev.forEach(function(k){try{d.removeEventListener(k,go,true);}catch(_){}});},
-          go=function(e){if(e&&e.isTrusted===false)return;try{if(d.fullscreenElement){off();return;}var el=d.documentElement,fn=el.requestFullscreen||el.webkitRequestFullscreen;if(!fn)return;n++;
-            var r=fn.call(el);if(r&&r.then)r.then(off,function(){if(n>=6)off();});else off();}catch(_){if(n>=6)off();}};
-      ev.forEach(function(k){d.addEventListener(k,go,true);});}catch(_){/* page not ready yet */}},200);}
-  function plabOpen(l){
-    if(plabWin&&!plabWin.closed){try{plabWin.focus();}catch(_){}plabHide();window.__hzLab={id:l.id,at:performance.now(),state:"opened"};return true;}
-    var w=null;try{w=window.open(l.cfg.url,"_blank");}catch(_){}
-    if(!w){plabShow(l);window.__hzLab={id:l.id,at:performance.now(),state:"held"};return false;}
-    plabWin=w;try{w.focus();}catch(_){}plabHook(w);plabHide();window.__hzLab={id:l.id,at:performance.now(),state:"opened"};
-    try{toast(L(l.cfg.name+" opened in a new tab. Click or press a key in it for full screen.",l.cfg.name+" اتفتحت في تاب جديد. دوس في أي حتة أو اضغط أي زرار فيها وتبقى full screen."));}catch(_){}
-    return true;}
-  var plabEnter=hzOrbEnter;
-  hzOrbEnter=function(env,fromP){var l=plabOf(env);if(!l)return plabEnter.apply(this,arguments);
-    var ua=navigator.userActivation;
-    if(ua&&!ua.isActive&&!(plabWin&&!plabWin.closed)){plabShow(l);window.__hzLab={id:l.id,at:performance.now(),state:"held"};return;}   // no real press: show the button instead of a blocked tab
-    plabOpen(l);};
-
-  /* ================= v1.62 PITCH STUDIO BUTTON (26 Nov 2026, Tarek: "nothing I see there allows me to click to open") =================
-     The world orb was the only way in: a small orb in the sphere (owner stage only; a partner or guest session has no world list at all) and a row in the globe menu.
-     An always-visible button now sits at the top of the stage, and the same entry is the first row of the mobile menu sheet. Both are real links
-     (target _blank), so a browser or an embed that blocks window.open still opens the page; when window.open works the new tab goes full screen on the first press, as before.
-     It is hidden only while the intro film runs and while the access screens cover the stage. The world entry above still works. Palette: locked tokens. */
-  (function(){
-    var URL_=PLAB["pitch-studio"].url,ICON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
-    function css(){if(document.getElementById("pstudio-css"))return;var s=document.createElement("style");s.id="pstudio-css";
-      s.textContent="#pstudio{position:fixed;top:calc(max(env(safe-area-inset-top),0px) + 104px);left:50%;transform:translateX(-50%);z-index:45;display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:0 20px;border-radius:999px;"+
-        "background:rgba(20,38,50,.88);border:1px solid rgba(180,221,255,.22);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#eef4f7;font-weight:600;font-size:14px;line-height:1;font-family:inherit;text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 12px 34px rgba(0,0,0,.35)}"+
-        "#pstudio svg,.pstudio-row svg{color:#5ee1ff;flex:none}#pstudio:focus-visible,.pstudio-row:focus-visible{outline:2px solid #5ee1ff;outline-offset:2px}body.jyfilm #pstudio{display:none}"+
-        ".pstudio-row{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 16px;margin:0 0 10px;border-radius:14px;background:rgba(20,38,50,.88);border:1px solid rgba(180,221,255,.22);color:#eef4f7;font-weight:600;font-size:14px;line-height:1;font-family:inherit;text-decoration:none;box-sizing:border-box}";
-      document.head.appendChild(s);}
-    function go(ev){var w=null;try{if(plabWin&&!plabWin.closed){plabWin.focus();ev.preventDefault();return;}w=window.open(URL_,"_blank");}catch(_){}
-      if(w){plabWin=w;try{w.focus();}catch(_){}plabHook(w);ev.preventDefault();}}   // no window handle (blocked or embedded): the link itself opens the tab
-    function make(cls,id){var a=document.createElement("a");if(id)a.id=id;a.className=cls||"";a.href=URL_;a.target="_blank";a.rel="noopener";a.innerHTML=ICON+"<span>"+L("Pitch Studio","Pitch Studio")+"</span>";
-      a.setAttribute("aria-label",L("Open Pitch Studio in a new tab","افتح Pitch Studio في تاب جديد"));a.addEventListener("click",go);a.addEventListener("pointerdown",function(e){e.stopPropagation();});return a;}
-    function mount(){if(!document.body)return;css();if(!document.getElementById("pstudio"))document.body.appendChild(make("","pstudio"));
-      var sh=document.getElementById("wsmSheet");if(sh&&!sh.querySelector(".pstudio-row"))sh.insertBefore(make("pstudio-row"),sh.firstChild);}
-    mount();setInterval(mount,1500);   // the mobile sheet is built later and may be rebuilt; this keeps both entries present
-  })();
 
 /* 58-ws-captions.js */
   /* ================= v1.62 STAGE CAPTIONS (25 Nov 2026, Tarek's order) =================
@@ -7405,5 +7133,328 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
   try{window.__hamza=window.__hamza||{};window.__hamza.captions=function(p){return wscapSet(p&&typeof p==="object"?p.on!==false&&p.on!=="off":p!==false);};window.__hamza.captionTest=function(who,text){wscapEng();WSCAP.boot=-1e9;if(who==="hamza"){var s=HZ.state;wscapHamza(text);}else wscapMe(text);};}catch(_){}
   var wscapShow0=stageShow;
   stageShow=function(p){if(p&&(p.action==="captions"||p.action==="caption"))return wscapSet(!(p.on===false||p.on==="off"||p.op==="off"));return wscapShow0.apply(this,arguments);};
+
+/* 59-bn-onboarding.js */
+  /* ================= 59-bn-onboarding.js (Banna, 27 Nov 2026) =================
+     Cinematic onboarding pieces used by 31-journey.js. Prefix bno / BNO so nothing here clashes with the shared scope.
+       1. Settings   vendor/env/onboarding.settings.json: every word, colour and number of the loader and the story (value, else default).
+       2. Loader     "The Pause": its own small WebGL canvas, custom GLSL (haze, particles, the drawn mark, a progress line) rendered to a texture,
+                     then one post pass (bloom + film grain + vignette). No flat fill at any frame. Falls back to CSS (no WebGL, reduced motion).
+       3. Camera rig GSAP + CustomEase, one authored move per story beat. It writes the stage's own camera target (HZCAM), so the stage camera
+                     springs after it, nothing is reset and every Hamza camera action (stage_show) keeps working.
+       4. Beat cards the hierarchy and workflow beats draw small glass cards. The hierarchy card is labelled Proposed: Hamza above Karsa is not approved. */
+  var BNO={on:false,vals:{},order:null,gl:null},BNOR={tw:null,eases:{}};
+  function bnoS(id,fb){var v=BNO.vals[id];return v===undefined||v===null||v===""?fb:v;}
+  function bnoLoadSettings(){
+    return fetch("vendor/env/onboarding.settings.json",{cache:"no-store",credentials:"include"}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+      if(!j||!j.objects)return false;BNO.vals={};j.objects.forEach(function(o){BNO.vals[o.id]=o.value!==undefined?o.value:o.default;});BNO.order=j.order||null;BNO.on=true;return true;
+    }).catch(function(){return false;});
+  }
+  // settings, fonts and the animation library, loaded while the loader runs; the loader's progress is how many of the three are ready
+  function bnoPrepare(onFrac){
+    var total=3,done=0,tick=function(){done++;try{onFrac(done/total);}catch(e){}};
+    var a=bnoLoadSettings().then(function(ok){tick();return ok;});
+    var b=(document.fonts&&document.fonts.load?Promise.all([document.fonts.load('500 40px "GE"'),document.fonts.load('600 16px "Vonca"')]).catch(function(){}):Promise.resolve()).then(tick);
+    var c=envNeed(["gsap","CustomEase"]).then(function(){try{gsap.registerPlugin(CustomEase);}catch(e){}tick();},function(){tick();});
+    return Promise.all([a,b,c]);
+  }
+  // rebuild the story from the settings file. Without the file the story that ships in 31-journey.js plays unchanged.
+  function bnoApplyFilm(){
+    if(!BNO.on||!BNO.order||typeof JY_FILM==="undefined")return;
+    var film=[];BNO.order.forEach(function(id){
+      var lines=[],i=0;while(BNO.vals["beat."+id+".l"+i]!==undefined){lines.push([+bnoS("beat."+id+".l"+i+".t",0),String(bnoS("beat."+id+".l"+i,""))]);i++;}
+      if(!lines.length)return;
+      film.push({id:id,name:String(bnoS("beat."+id+".name",id)),d:+bnoS("beat."+id+".d",12),lines:lines,
+        cam:{target:"core",dist:+bnoS("beat."+id+".cam.dist",20),lift:+bnoS("beat."+id+".cam.lift",3),yaw:+bnoS("beat."+id+".cam.yaw",0),dur:+bnoS("beat."+id+".cam.dur",4),ease:String(bnoS("beat."+id+".cam.ease","soft"))}});});
+    if(film.length){JY_FILM.length=0;film.forEach(function(c){JY_FILM.push(c);});}
+  }
+  /* ---------- the camera rig ---------- */
+  function bnoEase(name){
+    if(window.gsap&&window.CustomEase){var key="hz_"+name;try{if(!BNOR.eases[key]){CustomEase.create(key,String(bnoS("ease."+name,"0.45,0.05,0.15,1")));BNOR.eases[key]=1;}return key;}catch(e){}}
+    return "power2.inOut";
+  }
+  function bnoRigStop(){if(BNOR.tw){try{BNOR.tw.kill();}catch(e){}BNOR.tw=null;}}
+  function bnoRig(c){   // one move: an arc around the target (angle, distance and height each eased), the look point travelling with it
+    if(!GL_OK||JY_RM||!c||!c.cam||!window.gsap)return false;
+    try{
+      var cam=c.cam;cancelCameraWarp("onboarding-rig");bnoRigStop();
+      var P=cam.target&&cam.target!=="core"?worldOf(cam.target):new THREE.Vector3(0,0,0),
+          dir=P.clone();if(dir.lengthSq()<.01)dir.set(0,.15,1);dir.normalize();dir.applyAxisAngle(new THREE.Vector3(0,1,0),(cam.yaw||0)*Math.PI/180);
+      var endW=P.clone().addScaledVector(dir,cam.dist).add(new THREE.Vector3(0,cam.lift,0)),
+          s=camPos.clone().sub(P),r0=Math.hypot(s.x,s.z),th0=Math.atan2(s.z,s.x),y0=s.y,
+          e=endW.clone().sub(P),r1=Math.hypot(e.x,e.z),th1=Math.atan2(e.z,e.x),y1=e.y,
+          dth=((th1-th0+Math.PI*3)%(Math.PI*2))-Math.PI,L0=camLook.clone();
+      if(mode!=="free"){closeCard();mode="free";focusCode=null;}
+      if(!HZCAM)HZCAM={want:camPos.clone(),look:camLook.clone()};
+      var o={t:0};
+      BNOR.tw=gsap.to(o,{t:1,duration:Math.max(.5,cam.dur||4),ease:bnoEase(cam.ease),onUpdate:function(){
+        if(!HZCAM)return;var t=o.t,r=r0+(r1-r0)*t,th=th0+dth*t;
+        HZCAM.want.set(P.x+r*Math.cos(th),P.y+y0+(y1-y0)*t,P.z+r*Math.sin(th));HZCAM.look.lerpVectors(L0,P,t);}});
+      return true;
+    }catch(err){return false;}
+  }
+  /* ---------- beat cards (hierarchy, workflow) ---------- */
+  function bnoCardRows(c){
+    if(c.id==="hierarchy")return {cls:"jyhier",rows:[["hier.you","You"],["hier.hamza","HAMZA"],["hier.karsa","Karsa"],["hier.grandy","Grandy"],["hier.team","The team"]],at:[3.5,4.6,5.7,6.8,7.6],proposed:"hier.hamza"};
+    if(c.id==="workflow")return {cls:"jyflow",rows:[["flow.in","Inputs"],["flow.out","Outputs"],["flow.owner","Owner"],["flow.check","Check"]],at:[1.2,3,4.8,6.6]};
+    return null;
+  }
+  function bnoChapterAux(c){var spec=bnoCardRows(c);if(!spec)return;var w=jyEl("div","jywho "+spec.cls);jyAux(w);JYF.el.who=w;}
+  function bnoBeatCards(c){
+    var spec=bnoCardRows(c);if(!spec)return;
+    spec.rows.forEach(function(r,i){jyOnce(c.id+i,spec.at[i],function(){
+      var d=jyEl("div","jywc"+(r[0]==="hier.you"?" you":""));d.append(jyEl("b",null,String(bnoS(r[0],r[1]))));
+      if(spec.proposed===r[0])d.append(jyEl("small",null,"Proposed"));
+      d.append(jyEl("span",null,String(bnoS(r[0]+".d",""))));JYF.el.who.append(d);jyTick(440+i*70,.04);});});
+  }
+  /* ---------- the loader: custom GLSL, one scene pass into a texture, one post pass ---------- */
+  var BNO_VS="attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
+  var BNO_HEAD="#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nfloat h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}"+
+    "float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}";
+  var BNO_SCENE=BNO_HEAD+
+    "uniform vec2 uRes;uniform float uT,uP,uPart;uniform vec3 uHaze,uLine;uniform sampler2D uGlyph;"+
+    "float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}"+
+    "void main(){"+
+    " vec2 p=(gl_FragCoord.xy-.5*uRes)/min(uRes.x,uRes.y);float r=length(p);"+
+    " float f=fbm(p*1.7+vec2(uT*.035,-uT*.022)+fbm(p*2.3-uT*.05)*.7);"+
+    " float hz=smoothstep(.2,.9,f)*(.7-.45*smoothstep(.15,1.1,r))*(.45+.55*uP);"+
+    " vec3 obs=vec3(.012,.02,.04);float baseA=.5+.32*smoothstep(.15,1.,r);"+
+    " vec3 col=obs*baseA+uHaze*hz*.9;float a=baseA+hz*.45;"+
+    // particles
+    " float pt=0.;for(int i=0;i<28;i++){float fi=float(i);vec2 q=vec2(h(vec2(fi,1.))*2.-1.,fract(h(vec2(fi,2.))+uT*(.012+.03*h(vec2(fi,3.))))*2.-1.);q.x*=uRes.x/min(uRes.x,uRes.y)*.5;q.y*=uRes.y/min(uRes.x,uRes.y)*.5;"+
+    "  q.x+=sin(uT*.4+fi)*.03;float d=length(p-q);pt+=(.0009/(d*d+.0009))*(.35+.65*h(vec2(fi,4.)));}"+
+    " col+=uLine*pt*.08*uPart;a+=pt*.05*uPart;"+
+    // the mark, drawn by the line
+    " float S=.34;vec2 gp=(p-vec2(0.,.08))/S+.5;float inb=step(0.,gp.x)*step(gp.x,1.)*step(0.,gp.y)*step(gp.y,1.);"+
+    " float m=texture2D(uGlyph,gp).a*inb;float ord=(1.-gp.y)*.72+n(gp*7.)*.28;float head=uP*1.3;"+
+    " float vis=smoothstep(ord-.05,ord,head);float edge=exp(-abs(ord-head)*26.)*step(ord,head+.02);"+
+    " col+=uLine*m*(vis*1.15+edge*1.4);a=max(a,m*(vis+edge));"+
+    // the progress line under the mark: its length is the progress
+    " float by=abs(p.y+.17);float bx=step(-.26,p.x)*step(p.x,-.26+.52*uP);float bl=exp(-by*by*90000.)*bx;col+=uLine*bl*1.6;a=max(a,bl);"+
+    " float tip=exp(-(length(p-vec2(-.26+.52*uP,-.17)))*55.);col+=uLine*tip*uP;a=max(a,tip*uP);"+
+    " gl_FragColor=vec4(col,clamp(a,0.,1.));}";
+  var BNO_POST=BNO_HEAD+
+    "uniform sampler2D uTex;uniform vec2 uRes,uSrc;uniform float uBloom,uGrain,uT;"+
+    "vec4 s(vec2 uv){return texture2D(uTex,uv);}"+
+    "void main(){vec2 uv=gl_FragCoord.xy/uRes;vec4 c=s(uv);vec4 b=vec4(0.);float tw=0.;"+
+    " for(int i=-3;i<=3;i++)for(int j=-3;j<=3;j++){vec2 o=vec2(float(i),float(j))*2./uSrc;float w=exp(-float(i*i+j*j)/7.);vec4 t=s(uv+o);float l=max(max(t.r,t.g),t.b);t*=smoothstep(.5,.95,l);b+=t*w;tw+=w;}"+
+    " b/=tw;c.rgb+=b.rgb*uBloom*2.4;c.a=max(c.a,min(1.,max(max(b.r,b.g),b.b)*uBloom*4.));"+
+    " float g=(h(gl_FragCoord.xy+fract(uT)*173.)-.5)*uGrain;c.rgb+=g*(.4+c.a);"+
+    " vec2 v=uv-.5;float vg=smoothstep(.95,.25,length(v*vec2(1.,uRes.y/uRes.x)));c.rgb*=mix(.7,1.,vg);c.a=max(c.a,.18*(1.-vg));"+
+    " c.rgb=min(c.rgb,vec3(c.a));gl_FragColor=c;}";   // premultiplied: colour never above alpha
+  function bnoHex(h){var v=parseInt(String(h).replace("#",""),16)||0;return [(v>>16&255)/255,(v>>8&255)/255,(v&255)/255];}
+  function bnoLoaderStart(cv){
+    if(!cv||JY_RM)return null;
+    var gl=null;try{gl=cv.getContext("webgl",{alpha:true,premultipliedAlpha:true,antialias:false,powerPreference:"low-power"});}catch(e){}
+    if(!gl)return null;
+    function sh(t,src){var s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){var m=gl.getShaderInfoLog(s);gl.deleteShader(s);throw new Error("shader: "+m);}return s;}
+    function prog(fs){var p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,BNO_VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(p,0,"a");gl.linkProgram(p);
+      if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error("link: "+gl.getProgramInfoLog(p));return p;}
+    var pS,pP,buf,glyph,fbo,tex,sw=0,sh2=0,raf=0,alive=true,P=0,t0=performance.now(),U={};
+    try{pS=prog(BNO_SCENE);pP=prog(BNO_POST);}catch(e){try{console.warn("HAMZA loader shader failed, using the CSS loader:",e.message);}catch(_){}return null;}
+    buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+    function u(p,k){var key=(p===pS?"s":"p")+k;return U[key]||(U[key]=gl.getUniformLocation(p,k));}
+    function glyphTex(){   // the mark is the real glyph of the locked Arabic font, drawn to a canvas once
+      var c=document.createElement("canvas");c.width=c.height=512;var x=c.getContext("2d");x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";
+      x.font='500 360px "GE","Cairo",sans-serif';x.fillText(String(bnoS("loader.glyph","ء")),256,236);
+      var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);return t;}
+    glyph=glyphTex();
+    function size(){
+      var dpr=Math.min(window.devicePixelRatio||1,1.25),w=Math.max(2,Math.round(cv.clientWidth*dpr)),h=Math.max(2,Math.round(cv.clientHeight*dpr));
+      if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+      var fw=w,fh=h;
+      if(fw!==sw||fh!==sh2){sw=fw;sh2=fh;if(tex)gl.deleteTexture(tex);if(fbo)gl.deleteFramebuffer(fbo);
+        tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,sw,sh2,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+        fbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
+    }
+    var haze=bnoHex(bnoS("loader.haze","#2F7BFF")),line=bnoHex(bnoS("loader.line","#7FE9FF")),grain=+bnoS("loader.grain",.06),bloom=+bnoS("loader.bloom",.85),part=bnoS("loader.particles",true)===false?0:1;
+    function frame(now){
+      if(!alive)return;raf=requestAnimationFrame(frame);size();var T=(now-t0)/1000;
+      gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,sw,sh2);gl.disable(gl.BLEND);gl.useProgram(pS);
+      gl.uniform2f(u(pS,"uRes"),sw,sh2);gl.uniform1f(u(pS,"uT"),T);gl.uniform1f(u(pS,"uP"),P);gl.uniform1f(u(pS,"uPart"),part);gl.uniform3f(u(pS,"uHaze"),haze[0],haze[1],haze[2]);gl.uniform3f(u(pS,"uLine"),line[0],line[1],line[2]);
+      gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,glyph);gl.uniform1i(u(pS,"uGlyph"),0);gl.drawArrays(gl.TRIANGLES,0,3);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(pP);
+      gl.uniform2f(u(pP,"uRes"),cv.width,cv.height);gl.uniform2f(u(pP,"uSrc"),sw,sh2);gl.uniform1f(u(pP,"uBloom"),bloom);gl.uniform1f(u(pP,"uGrain"),grain);gl.uniform1f(u(pP,"uT"),T);
+      gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(u(pP,"uTex"),0);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);
+    }
+    raf=requestAnimationFrame(frame);
+    return {setP:function(v){P=Math.max(0,Math.min(1,v));},stop:function(){alive=false;cancelAnimationFrame(raf);try{var x=gl.getExtension("WEBGL_lose_context");if(x)x.loseContext();}catch(e){}}};
+  }
+  // read-only telemetry for tests and for Grandy's stage_state snapshot: where the camera is and whether the rig is moving
+  try{window.__hamza=window.__hamza||{};window.__hamza.bnoPose=function(){return GL_OK&&camPos?{x:+camPos.x.toFixed(2),y:+camPos.y.toFixed(2),z:+camPos.z.toFixed(2),rig:!!BNOR.tw&&BNOR.tw.isActive&&BNOR.tw.isActive(),settings:BNO.on,beats:typeof JY_FILM!=="undefined"?JY_FILM.map(function(c){return c.id;}):[]}:null;};}catch(e){}
+
+/* 60-ws-onboard-ui.js */
+  /* ================= 60-ws-onboard-ui.js (Wasla, 27 Nov 2026) =================
+     The front end of the cinematic onboarding. Prefix wob / WOB so nothing clashes in the shared scope. It reads Banna's module (59-bn-onboarding.js) and the film in 31-journey.js and changes neither.
+       1. Controls   a glass pill at the top of the story (the caption owns the bottom): Back, Pause or Play, Next, Skip, Edit. Real buttons (48px), so the hand layer's pinch-click presses them. ArrowLeft / ArrowRight work too.
+       2. Tweaks     double-tap (or double-click, or a hand double-pinch that sends hz-tweak) on a caption, a hierarchy or workflow card, or a loader line opens ONE panel for THAT object:
+                     words in a text box, colour from the locked tokens, numbers with a slider. The film pauses while it is open and a corner-bracket reticle sits on the object.
+                     The panel shows what changed ("was"), suggests, undoes, resets, and is draggable by its header.
+       3. Drafts     every edit is a draft on this device (localStorage wob.draft), laid over vendor/env/onboarding.settings.json when the story loads. Only a trusted click on Lock sends them
+                     to POST /api/onboarding/lock (owner session only), which writes the file. No voice, hook or script can press Lock.
+       4. Voice      stage_show {action:"onboarding", op:"next"|"back"|"pause"|"play"|"skip"|"edit"|"undo"|"close"|"set", id, value}. A draft only, never a lock.
+     Only the owner session gets the panel; a partner or guest keeps the old behaviour (double-tap skips). No WebGL needed: this is all DOM. */
+  var WOB={defs:null,draft:{},undo:[],id:null,el:null,ret:null,bar:null,tgt:null,raf:0,owner:null,paused:false,all:false,note:"",lastLive:null,tap:{t:0,x:0,y:0}};
+  var WOB_TOK=[["Ice-cyan","#7FE9FF"],["Cobalt","#2F7BFF"],["Cyan","#5EE1FF"],["Ice","#B4DDFF"],["White","#F4F7FB"],["UI cobalt","#3A6FB0"]];
+  var WOB_RG={"loader.bloom":[0,1.5,.05],"loader.grain":[0,.12,.01],"loader.seconds":[0,10,.5],"loader.maxSeconds":[4,30,1]};
+  var WOB_CAM={"dist":[6,40,.5],"lift":[-5,20,.5],"yaw":[-180,180,5],"dur":[1,12,.5]};
+  try{WOB.draft=JSON.parse(localStorage.getItem("wob.draft")||"{}")||{};}catch(_){WOB.draft={};}
+  function wobSave(){try{if(Object.keys(WOB.draft).length)localStorage.setItem("wob.draft",JSON.stringify(WOB.draft));else localStorage.removeItem("wob.draft");}catch(_){}}
+  function wobE(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+  function wobBtn(text,cls,fn,label){var b=wobE("button",cls,text);b.type="button";if(label)b.setAttribute("aria-label",label);b.onclick=fn;return b;}
+  function wobDefs(){   // the shipped file again, for each id's type, label, default and locked value
+    if(WOB.defs)return Promise.resolve(WOB.defs);
+    return fetch("vendor/env/onboarding.settings.json",{cache:"no-store",credentials:"include"}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+      var d={};((j&&j.objects)||[]).forEach(function(o){d[o.id]=o;});WOB.defs=d;return d;}).catch(function(){WOB.defs={};return WOB.defs;});}
+  function wobBase(id){var o=(WOB.defs||{})[id];return o?(o.value!=null?o.value:o.default):undefined;}
+  function wobCur(id){return id in WOB.draft?WOB.draft[id]:(BNO.vals[id]!==undefined?BNO.vals[id]:wobBase(id));}
+  function wobIsOwner(){   // owner session only: a partner or guest never gets the panel
+    if(WOB.owner!==null)return Promise.resolve(WOB.owner);
+    return fetch("/api/whoami",{cache:"no-store",credentials:"include"}).then(function(r){return r.json();}).then(function(j){WOB.owner=!!(j&&j.authed&&j.scope!=="partner");return WOB.owner;}).catch(function(){WOB.owner=false;return false;});}
+  // drafts lie over the shipped values the moment the story is built from the file
+  (function(){var orig=bnoApplyFilm;bnoApplyFilm=function(){try{Object.keys(WOB.draft).forEach(function(k){BNO.vals[k]=WOB.draft[k];});}catch(_){}return orig.apply(this,arguments);};})();
+
+  /* ---------- finding the object under a tap ---------- */
+  function wobFilmIx(bid){for(var i=0;i<JY_FILM.length;i++)if(JY_FILM[i].id===bid)return i;return -1;}
+  function wobCamKeys(bid){return ["beat."+bid+".d","beat."+bid+".cam.dist","beat."+bid+".cam.lift","beat."+bid+".cam.yaw","beat."+bid+".cam.dur"];}
+  function wobFind(t){   // {title, keys, extra, el}: the keys are ids in the settings file; extra are shown under "All values"
+    if(!t||!t.closest)return null;var el;
+    if((el=t.closest(".jycapline"))&&typeof JYF!=="undefined"&&JYF.on){var c=JY_FILM[JYF.ch];if(!c||JYF.line<0)return null;var base="beat."+c.id;
+      return {el:el,title:(L("Caption","الكابشن")+" · "+c.name),keys:[base+".l"+JYF.line],extra:[base+".l"+JYF.line+".t",base+".name"].concat(wobCamKeys(c.id)),bid:c.id};}
+    if((el=t.closest(".jywc"))){var b=el.querySelector("b"),tx=b?b.textContent:"",k=null;
+      Object.keys(BNO.vals).forEach(function(id){if(!k&&/^(hier|flow)\.[a-z]+$/.test(id)&&String(BNO.vals[id])===tx)k=id;});
+      return k?{el:el,title:tx,keys:[k,k+".d"],extra:[]}:null;}
+    if((el=t.closest("#jylp")))return {el:el,title:L("Loader caption","كابشن اللودر"),keys:["loader.label"],extra:["loader.haze","loader.line","loader.bloom","loader.grain","loader.seconds","loader.maxSeconds"]};
+    if((el=t.closest("#jysnd")))return {el:el,title:L("Loader sound hint","تلميح الصوت"),keys:["loader.sound"],extra:[]};
+    if((el=t.closest("#jyskipl")))return {el:el,title:L("Loader skip button","زر التخطي"),keys:["loader.skip"],extra:[]};
+    if((el=t.closest("#jygl,.jyline,.jyglyphfb")))return {el:el,title:L("Loader look","شكل اللودر"),keys:["loader.haze","loader.line","loader.bloom","loader.grain"],extra:["loader.seconds","loader.maxSeconds","loader.glyph"]};
+    return null;}
+
+  /* ---------- showing a change at once ---------- */
+  function wobApply(id,v,prev){
+    BNO.vals[id]=v;var m,live=false;
+    try{
+      if((m=/^beat\.([a-z]+)\.l(\d+)$/.exec(id))){var i=wobFilmIx(m[1]);if(i>=0){var c=JY_FILM[i];if(c.lines[+m[2]])c.lines[+m[2]][1]=String(v);c.ks=null;
+        if(JYF.on&&JYF.ch===i&&JYF.line===+m[2]&&JYF.el&&JYF.el.cap){JYF.el.cap.textContent=String(v);}live=true;}}
+      else if((m=/^beat\.([a-z]+)\.l(\d+)\.t$/.exec(id))){var j=wobFilmIx(m[1]);if(j>=0&&JY_FILM[j].lines[+m[2]]){JY_FILM[j].lines[+m[2]][0]=+v;JY_FILM[j].ks=null;live=true;}}
+      else if((m=/^beat\.([a-z]+)\.name$/.exec(id))){var n=wobFilmIx(m[1]);if(n>=0){JY_FILM[n].name=String(v);if(JYF.on&&JYF.ch===n&&JYF.el&&JYF.el.name)JYF.el.name.textContent=String(v);live=true;}}
+      else if((m=/^beat\.([a-z]+)\.d$/.exec(id))){var q=wobFilmIx(m[1]);if(q>=0){JY_FILM[q].d=+v;JY_FILM[q].ks=null;live=true;}}
+      else if((m=/^beat\.([a-z]+)\.cam\.(dist|lift|yaw|dur|ease)$/.exec(id))){var r=wobFilmIx(m[1]);if(r>=0){JY_FILM[r].cam[m[2]]=m[2]==="ease"?String(v):+v;
+        if(JYF.on&&JYF.ch===r)live=!!bnoRig(JY_FILM[r]);else live=true;}}
+      else if(/^(hier|flow)\.[a-z]+$/.test(id)){[].forEach.call(document.querySelectorAll("#jy .jywc b"),function(b){if(b.textContent===String(prev)){b.textContent=String(v);live=true;}});}
+      else if(/^(hier|flow)\.[a-z]+\.d$/.test(id)){var own=String(BNO.vals[id.slice(0,-2)]);[].forEach.call(document.querySelectorAll("#jy .jywc"),function(card){var b=card.querySelector("b"),s=card.querySelector("span");if(b&&s&&b.textContent===own){s.textContent=String(v);live=true;}});}
+      else if(id==="loader.label"){var a=$("jylp");if(a){a.textContent=String(v);live=true;}}
+      else if(id==="loader.sound"){var s2=$("jysnd");if(s2){s2.textContent=String(v);live=true;}}
+      else if(id==="loader.skip"){var s3=$("jyskipl");if(s3){s3.textContent=String(v);live=true;}}
+    }catch(_){}
+    return live;}
+  function wobSet(id,v,noUndo){var prev=wobCur(id);if(String(prev)===String(v))return false;if(!noUndo){WOB.undo.push({id:id,v:prev});if(WOB.undo.length>60)WOB.undo.shift();}
+    var b=wobBase(id);if(String(b)===String(v))delete WOB.draft[id];else WOB.draft[id]=v;wobSave();WOB.note="";WOB.lastKey=id;WOB.lastLive=wobApply(id,v,prev);wobRender();return WOB.lastLive;}
+  function wobUndo(){var u=WOB.undo.pop();if(!u)return false;wobSet(u.id,u.v,true);return true;}
+  function wobSug(id,v){var s=String(v);
+    if(/^beat\.[a-z]+\.l\d+$/.test(id)){
+      if(/حمزة/.test(s))return {t:L("Hamza is said همزة, with an initial ه, not ح.","همزة بهاء في الأول، مش حاء."),fix:s.replace(/حمزة/g,"همزة")};
+      if(s.length>90)return {t:L("Long for one caption. Under 90 characters reads in one breath.","طويل على كابشن. أقل من 90 حرف أوضح.")};}
+    if(id==="loader.bloom"&&+v>1)return {t:L("Bloom above 1 washes out the mark. Around 0.85 is the shipped look.","البلوم فوق 1 بيطمّس العلامة. 0.85 هو الأصلي.")};
+    if(id==="loader.grain"&&+v>.08)return {t:L("Grain above 0.08 reads as noise.","الحبيبات فوق 0.08 تشويش.")};
+    if(id==="loader.seconds"&&+v<2)return {t:L("Under 2 seconds the loader flashes past before the mark draws.","أقل من ثانيتين واللودر بيعدّي قبل ما العلامة تترسم.")};
+    if(/\.cam\.dur$/.test(id)&&+v<2)return {t:L("A camera move under 2 seconds feels like a cut.","حركة كاميرا أقل من ثانيتين بتبان قطع.")};
+    if(/\.cam\.dist$/.test(id)&&+v<9)return {t:L("Closer than 9 can put the camera inside the nodes.","أقرب من 9 ممكن تدخل الكاميرا جوه العقد.")};
+    return null;}
+
+  /* ---------- the panel ---------- */
+  function wobMount(){if(WOB.el||!document.body)return;
+    var r=wobE("div");r.id="wobR";r.setAttribute("aria-hidden","true");r.innerHTML="<i></i><i></i><i></i><i></i>";document.body.append(r);WOB.ret=r;
+    var p=wobE("section");p.id="wobp";p.setAttribute("role","dialog");p.setAttribute("aria-label",L("Tweaks","تعديلات"));document.body.append(p);WOB.el=p;
+    ["pointerup","mousedown","mouseup","touchstart","touchend","wheel","dblclick","contextmenu","click","keydown"].forEach(function(t){p.addEventListener(t,function(ev){ev.stopPropagation();},{passive:true});});
+    var d=null;   // drag by the header
+    p.addEventListener("pointerdown",function(e){var h=e.target.closest&&e.target.closest("header");if(!h||e.target.closest("button"))return;var rc=p.getBoundingClientRect();d={dx:e.clientX-rc.left,dy:e.clientY-rc.top};
+      p.classList.add("moved","drag");p.style.left=rc.left+"px";p.style.top=rc.top+"px";p.style.right="auto";p.style.bottom="auto";try{h.setPointerCapture(e.pointerId);}catch(_){}e.stopPropagation();});
+    p.addEventListener("pointermove",function(e){if(!d)return;var w=p.offsetWidth,h=p.offsetHeight;p.style.left=Math.max(4,Math.min(innerWidth-w-4,e.clientX-d.dx))+"px";p.style.top=Math.max(4,Math.min(innerHeight-h-4,e.clientY-d.dy))+"px";});
+    var end=function(){d=null;p.classList.remove("drag");};p.addEventListener("pointerup",end);p.addEventListener("pointercancel",end);
+    window.addEventListener("keydown",function(e){if(e.key==="Escape"&&p.classList.contains("show")){e.stopPropagation();wobClose();}},true);}
+  function wobKeys(){var k=WOB.tgt?WOB.tgt.keys.slice():[];if(WOB.all&&WOB.tgt)k=k.concat(WOB.tgt.extra);return k.filter(function(x){return (WOB.defs||{})[x];});}
+  function wobRow(k){
+    var o=WOB.defs[k],v=wobCur(k),was=wobBase(k),chg=String(v)!==String(was),row=wobE("div","rw"+(chg?" ch":"")),lab=wobE("label",null,o.label||k);row.append(lab);
+    var inp=null,t=o.type;
+    if(t==="colour"){var sw=wobE("div","sw");WOB_TOK.forEach(function(c){var b=wobE("button","c"+(String(v).toUpperCase()===c[1]?" on":""));b.type="button";b.title=c[0];b.setAttribute("aria-label",c[0]);b.style.background=c[1];b.onclick=function(){wobSet(k,c[1]);};sw.append(b);});row.append(sw);}
+    else if(typeof o.default==="number"){var rg=WOB_RG[k]||(/\.cam\.(\w+)$/.exec(k)&&WOB_CAM[/\.cam\.(\w+)$/.exec(k)[1]])||(/\.l\d+\.t$/.test(k)?[0,40,.5]:/\.d$/.test(k)?[4,40,.5]:[0,Math.max(1,o.default*3),Math.max(.01,o.default/20)]);
+      inp=wobE("input");inp.type="range";inp.min=rg[0];inp.max=rg[1];inp.step=rg[2];inp.value=v;var out=wobE("output",null,String(v));inp.oninput=function(){out.textContent=inp.value;};inp.onchange=function(){wobSet(k,parseFloat(inp.value));};row.append(inp,out);}
+    else if(typeof o.default==="boolean"){inp=wobE("input");inp.type="checkbox";inp.checked=v===true||v==="true";inp.onchange=function(){wobSet(k,inp.checked);};row.append(inp);}
+    else if(/^beat\.[a-z]+\.l\d+$/.test(k)||/\.d$/.test(k)){inp=wobE("textarea");inp.maxLength=240;inp.value=String(v);inp.setAttribute("aria-label",o.label||k);if(/[؀-ۿ]/.test(String(v)))inp.dir="rtl";inp.onchange=function(){wobSet(k,inp.value);};row.append(inp);}
+    else{inp=wobE("input");inp.type="text";inp.maxLength=120;inp.value=String(v);inp.onchange=function(){wobSet(k,inp.value);};row.append(inp);}
+    if(chg)row.append(wobE("small","was",L("was","كان")+": "+String(was)));
+    var sg=wobSug(k,v);if(sg){var s=wobE("small","sg",sg.t);if(sg.fix){var fx=wobBtn(L("Fix it","صلّحها"),"c",function(){wobSet(k,sg.fix);});fx.style.cssText="width:auto;height:32px;border-radius:10px;margin-left:8px;padding:0 10px;font:inherit;background:rgba(180,221,255,.12);color:#eef4f7;border:1px solid rgba(180,221,255,.22)";s.append(fx);}row.append(s);}
+    if(chg&&WOB.lastKey===k)row.append(wobE("small","lv",WOB.lastLive?L("Shown on screen now.","ظاهر على الشاشة دلوقتي."):L("Draft only. The loader shows it the next time it plays.","مسودة. اللودر هيعرضها في المرة الجاية.")));
+    return row;}
+  function wobRender(){var p=WOB.el;if(!p||!WOB.tgt)return;var ch=Object.keys(WOB.draft).length;p.textContent="";
+    var h=wobE("header");h.append(wobE("b",null,WOB.tgt.title),wobE("span","st",ch?L("Draft","مسودة")+" · "+ch:L("No changes","مفيش تغيير")));var x=wobBtn("×","x",wobClose,L("Close","اقفل"));h.append(x);p.append(h);
+    var bd=wobE("div","bd"),ks=wobKeys();if(!ks.length)bd.append(wobE("p","mt",L("No editable values for this object yet.","مفيش قيم قابلة للتعديل للعنصر ده لسه.")));ks.forEach(function(k){bd.append(wobRow(k));});
+    if(WOB.note)bd.append(wobE("small","sg",WOB.note));p.append(bd);
+    var f=wobE("footer"),al=wobBtn(WOB.all?L("This object","العنصر ده"):L("All values","كل القيم"),"al",function(){WOB.all=!WOB.all;wobRender();}),
+      un=wobBtn(L("Undo","تراجع"),"un",function(){wobUndo();}),rs=wobBtn(L("Reset","رجّع"),"rs",function(){Object.keys(WOB.draft).slice().forEach(function(k){wobSet(k,wobBase(k));});}),
+      lk=wobBtn(L("Lock","اقفل القيم"),"lk",function(e){wobLock(e);});
+    un.disabled=!WOB.undo.length;rs.disabled=!ch;lk.disabled=!ch;f.append(al,un,rs,lk);p.append(f);p.classList.add("show");}
+  function wobLock(e){if(!e||!e.isTrusted||!Object.keys(WOB.draft).length)return;   // 39's own click only: not voice, not the hook, not a script
+    var vals=JSON.parse(JSON.stringify(WOB.draft));WOB.note=L("Saving to the settings file…","بيتسجّل في ملف الإعدادات…");wobRender();
+    fetch("/api/onboarding/lock",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({values:vals})}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});}).then(function(r){
+      if(r.ok&&r.j&&r.j.ok){Object.keys(vals).forEach(function(k){if(WOB.defs&&WOB.defs[k])WOB.defs[k].value=vals[k];if(String(WOB.draft[k])===String(vals[k]))delete WOB.draft[k];});WOB.undo=[];wobSave();
+        WOB.note=L("Locked: "+r.j.saved+" values written to onboarding.settings.json.","اتقفل: "+r.j.saved+" قيمة اتكتبت في ملف الإعدادات.");}
+      else WOB.note=L("Not locked: the brain refused it ("+((r.j&&r.j.error)||"error")+"). Your draft is kept.","ماتقفلش: المخ رفض ("+((r.j&&r.j.error)||"خطأ")+"). المسودة محفوظة.");
+      wobRender();}).catch(function(){WOB.note=L("Not locked: the brain is not reachable. Your draft is kept.","ماتقفلش: المخ مش متاح. المسودة محفوظة.");wobRender();});}
+  function wobClose(){if(WOB.el)WOB.el.classList.remove("show");if(WOB.ret)WOB.ret.classList.remove("show");WOB.tgt=null;cancelAnimationFrame(WOB.raf);
+    if(WOB.paused){WOB.paused=false;try{if(JYF.on&&JYF.paused&&JYF.pp)JYF.pp.click();}catch(_){}}wobSync();}
+  function wobTrack(){cancelAnimationFrame(WOB.raf);var t=WOB.tgt;if(!t||!t.el||!WOB.ret)return;
+    if(!document.body.contains(t.el)){WOB.ret.classList.remove("show");}else{var b=t.el.getBoundingClientRect(),pad=8,s=WOB.ret.style;WOB.ret.classList.add("show");
+      s.left=(b.left-pad)+"px";s.top=(b.top-pad)+"px";s.width=Math.max(28,b.width+pad*2)+"px";s.height=Math.max(28,b.height+pad*2)+"px";}
+    WOB.raf=requestAnimationFrame(wobTrack);}
+  function wobOpen(tgt){wobMount();WOB.tgt=tgt;WOB.all=false;WOB.undo=[];WOB.note="";WOB.lastKey=null;
+    if(typeof JYF!=="undefined"&&JYF.on&&!JYF.paused&&JYF.pp){WOB.paused=true;JYF.pp.click();wobSync();}
+    wobDefs().then(function(){wobRender();wobTrack();});}
+  function wobOpenAt(x,y){var el=document.elementFromPoint(x,y),t=wobFind(el);if(!t)return "no editable object under the pointer";
+    return wobIsOwner().then(function(ok){if(!ok)return "owner session only";wobOpen(t);return "ok";});}
+
+  /* ---------- a double-tap on an editable object opens the panel; on empty space the old double-tap (skip) still runs ---------- */
+  document.addEventListener("pointerup",function(e){
+    var ov=e.target&&e.target.closest&&e.target.closest("#jy");if(!ov||e.button>0)return;var t=wobFind(e.target);if(!t){WOB.tap.t=0;return;}
+    var now=performance.now(),tp=WOB.tap;
+    if(now-tp.t<380&&Math.hypot(e.clientX-tp.x,e.clientY-tp.y)<40){tp.t=0;
+      if(WOB.owner===false)return;   // known guest: keep the old behaviour
+      e.stopPropagation();wobIsOwner().then(function(ok){if(ok)wobOpen(t);else if(typeof JYF!=="undefined"&&JYF.on)jySkipFilm();});}
+    else{tp.t=now;tp.x=e.clientX;tp.y=e.clientY;}},true);
+  window.addEventListener("hz-tweak",function(e){var d=e.detail||{};if(!document.body.classList.contains("jyfilm")&&!($("jyload")&&$("jyload").classList.contains("on")))return;try{wobOpenAt(d.x,d.y);}catch(_){}});
+
+  /* ---------- the controls: Back, Pause, Next, Skip, Edit ---------- */
+  function wobLive(){return typeof JYF!=="undefined"&&JYF.on&&document.body.classList.contains("jyfilm");}
+  function wobBack(){if(!wobLive())return;if(JYF.t>2.5)jyChapter(JYF.ch);else jyChapter(Math.max(0,JYF.ch-1));}
+  function wobNext(){if(!wobLive())return;if(JYF.ch<JY_FILM.length-1)jyChapter(JYF.ch+1);else jySkipFilm();}
+  function wobPause(on){if(!wobLive()||!JYF.pp)return;if(JYF.paused!==on)JYF.pp.click();wobSync();}
+  function wobSync(){if(!WOB.bar)return;var b=WOB.bar.querySelector(".pp");if(!b)return;var pz=!!(typeof JYF!=="undefined"&&JYF.paused);b.textContent=pz?L("Play","شغّل"):L("Pause","وقّف");b.setAttribute("aria-pressed",pz?"true":"false");}
+  function wobBar(){if(WOB.bar||!document.body)return;var bar=wobE("div");bar.id="wobc";bar.setAttribute("role","toolbar");bar.setAttribute("aria-label",L("Story controls","تحكم القصة"));
+    var gr=wobE("span","gr","⋮⋮");gr.setAttribute("aria-hidden","true");gr.title=L("Drag","اسحب");
+    var pp=wobBtn(L("Pause","وقّف"),"pp",function(){wobPause(!JYF.paused);},null);pp.setAttribute("aria-pressed","false");
+    var ed=wobBtn(L("Edit","عدّل"),"ed",function(){document.body.classList.toggle("wobedit");ed.setAttribute("aria-pressed",document.body.classList.contains("wobedit")?"true":"false");},L("Show what can be edited","وريني اللي ينفع يتعدّل"));ed.setAttribute("aria-pressed","false");
+    bar.append(gr,wobBtn(L("Back","رجوع"),"bk",wobBack),pp,wobBtn(L("Next","التالي"),"nx",wobNext),wobBtn(L("Skip","تخطّي"),"sk",function(){if(wobLive())jySkipFilm();}),ed);
+    var d=null;gr.addEventListener("pointerdown",function(e){var rc=bar.getBoundingClientRect();d={dx:e.clientX-rc.left,dy:e.clientY-rc.top};bar.classList.add("moved");bar.style.left=rc.left+"px";bar.style.top=rc.top+"px";bar.style.bottom="auto";try{gr.setPointerCapture(e.pointerId);}catch(_){}});
+    gr.addEventListener("pointermove",function(e){if(!d)return;bar.style.left=Math.max(4,Math.min(innerWidth-bar.offsetWidth-4,e.clientX-d.dx))+"px";bar.style.top=Math.max(4,Math.min(innerHeight-bar.offsetHeight-4,e.clientY-d.dy))+"px";});
+    gr.addEventListener("pointerup",function(){d=null;});gr.addEventListener("pointercancel",function(){d=null;});
+    document.body.append(bar);WOB.bar=bar;setInterval(function(){if(wobLive())wobSync();else if(document.body.classList.contains("wobedit"))document.body.classList.remove("wobedit");},400);
+    window.addEventListener("keydown",function(e){if(!wobLive()||(WOB.el&&WOB.el.classList.contains("show")))return;var tg=e.target&&e.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA")return;
+      if(e.key==="ArrowRight"){e.preventDefault();wobNext();}else if(e.key==="ArrowLeft"){e.preventDefault();wobBack();}});}
+  if(document.body)wobBar();else window.addEventListener("DOMContentLoaded",wobBar);
+
+  /* ---------- voice ---------- */
+  try{window.__hamza=window.__hamza||{};window.__hamza.onboarding=function(p){p=p||{};var op=String(p.op||p.action2||p.do||"").toLowerCase();
+    if(op==="next"){if(!wobLive())return "the story is not playing";wobNext();return "next part";}
+    if(op==="back"||op==="previous"||op==="prev"){if(!wobLive())return "the story is not playing";wobBack();return "back";}
+    if(op==="pause"){wobPause(true);return "paused";}if(op==="play"||op==="resume"){wobPause(false);return "playing";}
+    if(op==="skip"){if(!wobLive())return "the story is not playing";jySkipFilm();return "skipped";}
+    if(op==="edit"){var t=wobFind(document.querySelector("#jy .jycapline"));if(!t)return "no caption on screen";return wobIsOwner().then(function(ok){if(!ok)return "owner session only";wobOpen(t);return "tweaks open on the caption";});}
+    if(op==="undo")return wobUndo()?"undone":"nothing to undo";if(op==="close"){wobClose();return "closed";}
+    if(op==="set"&&WOB.tgt&&p.id&&(WOB.defs||{})[p.id])return wobSet(String(p.id),p.value)?"shown now, a draft":"draft only";   // a draft, never a lock
+    return "ops: next, back, pause, play, skip, edit, undo, close, set";};}catch(_){}
 
 })();

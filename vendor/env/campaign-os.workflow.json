@@ -1,0 +1,9 @@
+{"steps":[
+{"title":"U19 Foundation review","detail":"What UNMADE understood: all 17 inputs complete or deferred. Saves a foundation version and a named decision. Owner: QA.","agent":"Grandy"},
+{"title":"U20 Concept","detail":"Concept draft from objective to visual direction. Opens only on an approved foundation. Owner: Creative Director.","agent":"Fakir"},
+{"title":"U21 Storyboard","detail":"Beats, continuity and shot intent. Opens on an approved concept. Owner: Director.","agent":"Rasma"},
+{"title":"U22 Cast and world","detail":"Cast, locations, props, wardrobe and permissions. Owner: Producer.","agent":"Mizan"},
+{"title":"U23 Edit plan","detail":"Trim ranges and intent, CSV export. Owner: Producer.","agent":"Katib"},
+{"title":"U24 Client PPM","detail":"Ten-part PPM. Needs storyboard, cast and shots approved. Owner: Producer.","agent":"Karsa"},
+{"title":"U25 Final media review","detail":"Actual media inspected, separate final-QA decision. Owner: QA.","agent":"Grandy"},
+{"title":"U26 Handoff and archive","detail":"Prepared handoff and ZIP. Sending and acknowledgement are separate human actions. Tarek approves.","agent":"Banna"}]}

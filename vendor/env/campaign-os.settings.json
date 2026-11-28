@@ -1,0 +1,258 @@
+{
+ "id": "campaign-os",
+ "note": "Edit value; default is the shipped value. Cobalt #2F7BFF, ice-cyan #7FE9FF; amber only for waiting on 39, red only for stopped. Status is set only by a named human action. Controls map not yet written by Rasma.",
+ "objects": [
+  {
+   "id": "headline.kicker",
+   "type": "text",
+   "label": "Headline kicker",
+   "default": "CAMPAIGN OS",
+   "value": "CAMPAIGN OS"
+  },
+  {
+   "id": "headline.title",
+   "type": "text",
+   "label": "Headline title",
+   "default": "The light moves only when a human approves.",
+   "value": "The light moves only when a human approves."
+  },
+  {
+   "id": "gate1.title",
+   "type": "text",
+   "label": "Gate 1 title",
+   "default": "U19 Foundation review",
+   "value": "U19 Foundation review"
+  },
+  {
+   "id": "gate1.owner",
+   "type": "text",
+   "label": "Gate 1 owner label",
+   "default": "QA",
+   "value": "QA"
+  },
+  {
+   "id": "gate1.bar",
+   "type": "colour",
+   "label": "Gate 1 bar colour",
+   "default": "#7FE9FF",
+   "value": "#7FE9FF"
+  },
+  {
+   "id": "gate2.title",
+   "type": "text",
+   "label": "Gate 2 title",
+   "default": "U20 Concept",
+   "value": "U20 Concept"
+  },
+  {
+   "id": "gate2.owner",
+   "type": "text",
+   "label": "Gate 2 owner label",
+   "default": "Creative Director",
+   "value": "Creative Director"
+  },
+  {
+   "id": "gate2.bar",
+   "type": "colour",
+   "label": "Gate 2 bar colour",
+   "default": "#7FE9FF",
+   "value": "#7FE9FF"
+  },
+  {
+   "id": "gate3.title",
+   "type": "text",
+   "label": "Gate 3 title",
+   "default": "U21 Storyboard",
+   "value": "U21 Storyboard"
+  },
+  {
+   "id": "gate3.owner",
+   "type": "text",
+   "label": "Gate 3 owner label",
+   "default": "Director",
+   "value": "Director"
+  },
+  {
+   "id": "gate3.bar",
+   "type": "colour",
+   "label": "Gate 3 bar colour",
+   "default": "#7FE9FF",
+   "value": "#7FE9FF"
+  },
+  {
+   "id": "gate4.title",
+   "type": "text",
+   "label": "Gate 4 title",
+   "default": "U22 Cast and world",
+   "value": "U22 Cast and world"
+  },
+  {
+   "id": "gate4.owner",
+   "type": "text",
+   "label": "Gate 4 owner label",
+   "default": "Producer",
+   "value": "Producer"
+  },
+  {
+   "id": "gate4.bar",
+   "type": "colour",
+   "label": "Gate 4 bar colour",
+   "default": "#7FE9FF",
+   "value": "#7FE9FF"
+  },
+  {
+   "id": "gate5.title",
+   "type": "text",
+   "label": "Gate 5 title",
+   "default": "U23 Edit plan",
+   "value": "U23 Edit plan"
+  },
+  {
+   "id": "gate5.owner",
+   "type": "text",
+   "label": "Gate 5 owner label",
+   "default": "Producer",
+   "value": "Producer"
+  },
+  {
+   "id": "gate5.bar",
+   "type": "colour",
+   "label": "Gate 5 bar colour",
+   "default": "#7FE9FF",
+   "value": "#7FE9FF"
+  },
+  {
+   "id": "gate6.title",
+   "type": "text",
+   "label": "Gate 6 title",
+   "default": "U24 Client PPM",
+   "value": "U24 Client PPM"
+  },
+  {
+   "id": "gate6.owner",
+   "type": "text",
+   "label": "Gate 6 owner label",
+   "default": "Producer",
+   "value": "Producer"
+  },
+  {
+   "id": "gate6.bar",
+   "type": "colour",
+   "label": "Gate 6 bar colour",
+   "default": "#7FE9FF",
+   "value": "#7FE9FF"
+  },
+  {
+   "id": "gate7.title",
+   "type": "text",
+   "label": "Gate 7 title",
+   "default": "U25 Final media review",
+   "value": "U25 Final media review"
+  },
+  {
+   "id": "gate7.owner",
+   "type": "text",
+   "label": "Gate 7 owner label",
+   "default": "QA",
+   "value": "QA"
+  },
+  {
+   "id": "gate7.bar",
+   "type": "colour",
+   "label": "Gate 7 bar colour",
+   "default": "#7FE9FF",
+   "value": "#7FE9FF"
+  },
+  {
+   "id": "gate8.title",
+   "type": "text",
+   "label": "Gate 8 title",
+   "default": "U26 Handoff and archive",
+   "value": "U26 Handoff and archive"
+  },
+  {
+   "id": "gate8.owner",
+   "type": "text",
+   "label": "Gate 8 owner label",
+   "default": "Producer",
+   "value": "Producer"
+  },
+  {
+   "id": "gate8.bar",
+   "type": "colour",
+   "label": "Gate 8 bar colour",
+   "default": "#7FE9FF",
+   "value": "#7FE9FF"
+  },
+  {
+   "id": "shader.rail",
+   "type": "number",
+   "label": "Rail glow",
+   "default": 1,
+   "value": 1,
+   "min": 0,
+   "max": 2
+  },
+  {
+   "id": "shader.cueSpeed",
+   "type": "number",
+   "label": "Cue travel seconds",
+   "default": 1.6,
+   "value": 1.6,
+   "min": 0.4,
+   "max": 6
+  },
+  {
+   "id": "shader.rimStrength",
+   "type": "number",
+   "label": "Gate rim strength",
+   "default": 1,
+   "value": 1,
+   "min": 0,
+   "max": 2
+  },
+  {
+   "id": "shader.floorRough",
+   "type": "number",
+   "label": "Floor roughness",
+   "default": 0.3,
+   "value": 0.3,
+   "min": 0,
+   "max": 1
+  },
+  {
+   "id": "shader.bloom",
+   "type": "number",
+   "label": "Bloom",
+   "default": 0.6,
+   "value": 0.6,
+   "min": 0,
+   "max": 1.2
+  },
+  {
+   "id": "shader.grain",
+   "type": "number",
+   "label": "Film grain",
+   "default": 0.02,
+   "value": 0.02,
+   "min": 0,
+   "max": 0.08
+  },
+  {
+   "id": "camera.filmEnabled",
+   "type": "toggle",
+   "label": "Camera film on arrival",
+   "default": true,
+   "value": true
+  },
+  {
+   "id": "camera.filmSeconds",
+   "type": "number",
+   "label": "Camera film seconds",
+   "default": 14,
+   "value": 14,
+   "min": 6,
+   "max": 30
+  }
+ ]
+}
