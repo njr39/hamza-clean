@@ -19,6 +19,7 @@
 !/knowledge/
 !/mizan/
 !/tests-mizan/
+!/dist/
 knowledge/library/
 /vendor/env/unmade-images/
 node_modules/
