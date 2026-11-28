@@ -120,6 +120,9 @@ textarea{min-height:84px;resize:vertical}
 /* ===== Spatial Pitch Studio V1 additions ===== */
 #spx{position:fixed;left:max(16px,env(safe-area-inset-left));top:calc(max(14px,var(--hz-safe-top)) + 34px);z-index:46;display:flex;gap:6px;flex-wrap:wrap;align-items:center;max-width:min(92vw,820px)}
 #spx[hidden]{display:none}
+#spx{pointer-events:none}#spx>*{pointer-events:auto}
+body.rev:not(.corevis) #field{display:none}   /* V3-27: on the clean spatial stage the Core is hidden, so its coaching card and Open/Reset buttons are not shown either */
+@media(max-width:730px){body.cin #bRec{order:-2}body.cin #bEl{order:-1}}   /* V3-27: the control row scrolls sideways on a phone; Record and Elements come first so they are never off-screen */   /* V3-27: the control row no longer swallows clicks over the camera while its buttons are faded out (they carry their own pointer-events) */
 #spx button{min-height:36px;padding:0 14px;font-size:12px;background:var(--hz-surface);-webkit-backdrop-filter:var(--hz-blur);backdrop-filter:var(--hz-blur)}
 #spx button.on{background:var(--hz-cobalt)}
 #spx .st{font:400 11px/1.2 var(--hz-mono);color:var(--hz-dim);padding:0 6px}
@@ -7857,13 +7860,15 @@ function stgHide(d,byUser){if(!stgShown(d))return;if(byUser&&performance.now()-(
  stgLog("hide",{id:d.id});stgSync();}
 function stgNext(opt){for(var k=0;k<EL.length;k++){var d=EL[(STG.next+k)%EL.length];if(!STG.chk[d.id]||stgShown(d))continue;if(stgShow(d,opt)){STG.next=(STG.next+k+1)%EL.length;return d.id;}}
  tip(EL.some(function(d){return STG.chk[d.id];})?"Everything you ticked is already shown (or not available).":"Tick at least one object in Elements first.");return null;}
+function stgNarrow(){return innerWidth<700||innerWidth/innerHeight<.8;}
 function stgAll(){var todo=EL.filter(function(d){return STG.chk[d.id]&&!stgShown(d);}),i=0,skipped=[];
+ if(stgNarrow()){var keep=0,nt=[];todo.forEach(function(d){if(d.kind&&keep<3){keep++;nt.push(d);}else skipped.push(d.l+": does not fit this screen at once (use Summon next)");});todo=nt;}   /* V3-25/26: on a phone "Reveal all" shows what fits (three holograms), never a pile-up; data panels and towers stay one at a time */
  todo.forEach(function(d){var why=stgAvail(d);if(why){skipped.push(d.l+": "+why);STG.stats.unavailable++;return;}
   STG.timers.push(setTimeout(function(){if(stgActive()){stgShow(d,{slot:true});if(window.__hzHolo.relax)window.__hzHolo.relax();}},i*300));i++;});
  STG.timers.push(setTimeout(function(){if(window.__hzHolo.relax)window.__hzHolo.relax();},i*300+50));
  if(skipped.length)tip("Not shown: "+skipped.join("; "),5200);stgLog("full",{n:i,skipped:skipped.length});return i;}
 function stgDismissAll(){STG.timers.forEach(clearTimeout);STG.timers=[];STG.pend=null;EL.forEach(function(d){stgHide(d,true);});}   /* V3-26: queued reveals are cancelled first, so nothing reappears after Dismiss All */
-function stgSync(){core.STGC.clean=stgActive();document.body.classList.toggle("rev",stgActive());$("bEl").style.display=cin()?"":"none";
+function stgSync(){core.STGC.clean=stgActive();document.body.classList.toggle("rev",stgActive());document.body.classList.toggle("corevis",!!core.STGC.core);$("bEl").style.display=cin()?"":"none";
  if(!cin())$("elPanel").classList.remove("open");}
 /* two-hand coordination: the first snap waits up to 350 ms for a snap from the OTHER hand */
 window.__hzSnap.onsnap=function(e){if(!stgActive())return;STG.stats.snaps++;var p=STG.pend;

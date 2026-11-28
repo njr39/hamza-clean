@@ -96,7 +96,7 @@
   "19": {
    "title": "Unified selection",
    "state": "not_started",
-   "note": ""
+   "note": "OPEN: desktop full reveal still overlaps glass panels with HUD data panels and towers (hologram-vs-hologram spacing passes; HUD/towers are outside the collision system). Phone: glass panel clipped at the right edge. See vendor/pitch-v3/shots/gate-*-4-full.png"
   },
   "20": {
    "title": "Agent sphere from roster",
@@ -126,17 +126,17 @@
   "25": {
    "title": "Elements dropdown",
    "state": "tested_synthetic",
-   "note": "5cb78ae (main); mobile/menu extension for agents/envs/effects pending"
+   "note": "Elements dropdown (grouped, persisted, collapsed by default). Gate test shots.mjs: collapsed on default and after reload, opens, <=75% of screen height, reachable on phone (Record + Elements first in the row). Groups for Agents/Effects/Environments NOT added yet. Synthetic picture."
   },
   "26": {
    "title": "Reveal/Dismiss All",
    "state": "tested_synthetic",
-   "note": "Dismiss All now cancels queued reveal timers and the pending snap (bug: objects reappeared). tests/dismiss-queue.js PASS (synthetic). test:reveal is timing-flaky (wall-clock paced probe), needs a deterministic clock."
+   "note": "Reveal/Dismiss: queued reveals + pending snap cancelled by Dismiss All (dismiss-queue test, shots.mjs mid-reveal dismiss: nothing reappears, 0 timers); checkboxes untouched. On a phone Reveal all shows what fits (3 holograms). Synthetic."
   },
   "27": {
    "title": "Remove Operate card/overlays",
    "state": "committed",
-   "note": "grey Operate card is part of the card arc: gone with 14; built"
+   "note": "Card arc retired; hidden-chrome control row no longer swallows clicks (pointer-events); Core coaching card + Open/Reset hidden while the Core is hidden; Record/Elements first on phones. Remaining clutter not audited on a real camera. Synthetic picture."
   },
   "28": {
    "title": "Accent sync",
@@ -173,5 +173,23 @@
    "state": "not_started",
    "note": "reveal test deterministic; 8 legacy probes PASS (synthetic)"
   }
+ },
+ "gate_clean_stage": {
+  "test": "node vendor/pitch-v3/tests/shots.mjs",
+  "result": "PASS (assertions)",
+  "viewports": [
+   "desktop 1280x720",
+   "mobile 390x844"
+  ],
+  "states": [
+   "default",
+   "elements-open",
+   "single",
+   "full",
+   "dismissed-mid-reveal",
+   "reload"
+  ],
+  "screenshots": "vendor/pitch-v3/shots/gate-<viewport>-<n>-<state>.png",
+  "caveat": "synthetic fake-camera picture and SwiftShader; layout and logic are real. Visual review of the full-reveal screenshots: NOT accepted yet (see fix 19)."
  }
 }
