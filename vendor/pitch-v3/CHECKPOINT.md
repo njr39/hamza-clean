@@ -10,6 +10,10 @@ Untracked helper links in the worktree (not committed): node_modules, vendor/mod
 25/26/27 clean-stage gate desktop + mobile                                                              | npm run test:gate-shots (screenshots in vendor/pitch-v3/shots/gate-*)
 32 in-app Camera benchmark (More > Hardware report, or ?bench)                                          | npm run test:bench-ui
 
+## Fix 02 (done this session, synthetic)
+vendor/pitch-v3/hand-id.js (+ tests/hand-id.test.mjs, hand-id-page.js, hand-id-shots.mjs). npm run test:hand-id | test:hand-id-page | test:hand-id-shots. Overlay: Shift+D or ?diag. Shots: vendor/pitch-v3/shots/hands-*.png.
+Owner priority order now: 02 (done) -> 03 gesture state machine -> 23 Pitch Engine -> 05 gloves/tattoo -> 17 glass -> 18 ten Insights. Next: Fix 03.
+
 ## Known open problems (do these first)
 1. Fix 19: desktop full reveal still overlaps glass panels with HUD data panels / towers; phone glass panel clipped at the right edge. Needs the layout (stgSlot, HUD rects, tower rects) to share one collision/safe-area pass, and a face-safe zone.
 2. Default of Worker/infer size is undecided: needs the owner's real-camera benchmark (More > Camera benchmark > Download report, once per mode).

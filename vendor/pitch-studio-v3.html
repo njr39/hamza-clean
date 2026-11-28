@@ -23,6 +23,7 @@
  window.__hzPerf=P;
 })();
 </script>
+<script src="vendor/pitch-v3/hand-id.js"></script>   <!-- Fix 02: hand identity tracker and the shared hand anchor / surface interface; the page falls back to the old nearest-wrist rule if it is missing -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HAMZA · Spatial Pitch Studio V3</title>
 <!-- Ironoj, rebuilt for HAMZA (25 Nov 2026). Isolated lab page: the stage, the brain and dist/ are not touched.
@@ -5424,7 +5425,8 @@ body.chromeoff #spx>*:not(.rec):not(#bRec),body.chromeoff #field,body.chromeoff 
     try { (document.body || document.documentElement).appendChild(video); } catch (e) {}
     var state = { running: true, video: video, hands: [], error: null, status: "starting" };
     function say(s) { state.status = s; if (opts.onStatus) opts.onStatus(s); }
-    var lm = null, WK = null;   /* hoisted: state.stop() must see them (it used to reference an lm that only existed inside the async function, so the model was never closed) */
+    var lm = null, WK = null, hidInst = (window.__hzHandId && window.__hzHandId.create) ? window.__hzHandId.create() : null;
+    if (hidInst) window.__hzHandId.live = hidInst;   /* hoisted: state.stop() must see them (it used to reference an lm that only existed inside the async function, so the model was never closed) */
     (async function () {
       try {
         say("Asking for the camera");
@@ -5506,8 +5508,21 @@ body.chromeoff #spx>*:not(.rec):not(#bRec),body.chromeoff #field,body.chromeoff 
               var overlap = Math.hypot(w0.x - w1.x, w0.y - w1.y) < 0.6 * Math.max(span(dets[0].landmarks), span(dets[1].landmarks));
               if (overlap) dets.splice(dets[0].score >= dets[1].score ? 1 : 0, 1);
             }
-            // stable slot assignment by wrist distance, then One Euro smoothing
+            // Fix 02: identity by tracking (predicted position, pose, scale, label evidence), then One Euro smoothing per identity. Falls back to the old rule if hand-id.js did not load.
             var used = [false, false], out = [null, null];
+            if (hidInst) {
+              var res = hidInst.update(dets, tNow);
+              for (var hi = 0; hi < 2; hi++) {
+                var ho = res[hi];
+                if (!ho) { if (!hidInst.tracks[hi]) slots[hi] = null; continue; }   /* a track that is only briefly unseen keeps its filter state; it is never output while unseen */
+                var hd = ho.d; if (!slots[hi] || ho.track.age <= 1) slots[hi] = freshSlot();
+                var hs = slots[hi]; hs.wx = hd.landmarks[0].x; hs.wy = hd.landmarks[0].y; used[hi] = true; out[hi] = hd;
+                hd.landmarks = hd.landmarks.map(function (q, qi) {
+                  return { x: euro(hs.f[qi * 3], q.x, tNow), y: euro(hs.f[qi * 3 + 1], q.y, tNow), z: euro(hs.f[qi * 3 + 2], q.z || 0, tNow) };
+                });
+                hd.anchors = hidInst.anchors(hd.landmarks, hi, ho.track.S);   /* anchors on the SMOOTHED landmarks: what the glove and tattoo systems attach to */
+              }
+            } else {
             dets.forEach(function (d) {
               var w = d.landmarks[0], best = -1, bd = 9;
               for (var si = 0; si < 2; si++) { if (used[si] || !slots[si]) continue; var dd = Math.hypot(w.x - slots[si].wx, w.y - slots[si].wy); if (dd < bd) { bd = dd; best = si; } }
@@ -5519,6 +5534,7 @@ body.chromeoff #spx>*:not(.rec):not(#bRec),body.chromeoff #field,body.chromeoff 
               });
             });
             for (var si2 = 0; si2 < 2; si2++) if (!used[si2]) slots[si2] = null;
+            }
             state.hands = out.filter(Boolean).map(function (d) { d.g = classify(d.landmarks); return d; });
             if (opts.onHands) opts.onHands(state.hands, video);
             PFI && PFI.add("result_to_publish_ms", performance.now() - tEnd);
@@ -5544,6 +5560,7 @@ body.chromeoff #spx>*:not(.rec):not(#bRec),body.chromeoff #field,body.chromeoff 
         }
         function step(vNow, meta) {   /* one call per new video frame (requestVideoFrameCallback) or per animation frame (fallback); never re-entered, never the same frame twice */
           if (!state.running) return;
+          if (window.__hzHandsPaused) return sched();   /* test hook: scripted hands are the only source while this is set */
           if (busy) { PFI && PFI.counters.reentry++; return sched(); }
           if (meta) { if (meta.presentedFrames != null) { if (vfcAt && meta.presentedFrames > vfcAt + 1) PFI && (PFI.counters.framesSkipped += meta.presentedFrames - vfcAt - 1); vfcAt = meta.presentedFrames; } }
           if (video.currentTime !== last && video.readyState >= 2 && performance.now() - lastInf >= MIN_GAP) {
@@ -5569,6 +5586,8 @@ body.chromeoff #spx>*:not(.rec):not(#bRec),body.chromeoff #field,body.chromeoff 
         }
         function sched() { if (!state.running) return; handle = usedRVFC ? video.requestVideoFrameCallback(step) : requestAnimationFrame(step); state.cancelSched = function () { try { if (usedRVFC) video.cancelVideoFrameCallback(handle); else cancelAnimationFrame(handle); } catch (e) {} }; }
         if (WK) WK.w.onmessage = onWorkerMsg;
+        state.feed = function (r, t) { publish(r, t, performance.now()); };   /* test hook: push a synthetic detection result through the real association, smoothing and publish path */
+        window.__hzTrackerState = state;
         sched();
       } catch (e) { state.error = String(e && e.message || e); say("Hands off: " + state.error); }
     })();
@@ -7382,7 +7401,7 @@ addEventListener("pagehide",function(){stopHands();});
 window.__ironoj={S:S,nodes:nodes,get ws(){return ws;},get mode(){return mode;},boot:boot,stop:stop,setSpread:setSpread,call:call,RIG:RIG,lens:lens,bloom:bloom,OPT:OPT,get camVideo(){return camVideo;},get pair(){return pair;},get handT(){return handT;},get camera(){return camera;},get hands(){return hands;},
  towers:{light:towerLight,setVisible:function(v){towersOn=!!v;},get on(){return towersOn;},at:towerAt,list:TWS,setMedia:twSetMedia,clearMedia:twClearKey,resetOne:function(i){var q=TWS[i];q.off.x=q.off.y=0;q.mul=1;q.yawAdd=0;}},
  canvas:cv,hook:HOOK,PHYS:PHYS,toggles:function(){toggles();},tel:function(){return {fps:TEL.fps,conf:TEL.conf,lock:TEL.lock,hands:handT.filter(function(t){return t.visible;}).map(function(t){return {state:t.state,grip:t.grip,rgrip:t.rgrip,dpinch:t.dpinch,target:t.down&&t.grab?(t.grab.node!=null?nodes[t.grab.node].name:t.grab.tower!=null?(t.grab.tower?"Right tower":"Left tower"):t.grab.asm?"HAMZA Core":""):(t.aim?t.aim.name:"")};})};},
-stage:STAGEX,STGC:STGC,pickAny:pickAny,pick:pick,boundsOf:boundsOf,setPick:setPick,resetCore:function(){resetCore();},isCore:isCore,feed:function(h){fakeHands=h;},vstep:function(h,t){VCLK=true;hands=h;handsAt=t;updateHandTracks(t);if(window.__hzStage)window.__hzStage.tick(t);},get vclk(){return VCLK;},handFX:handFX,GLV:GLV,TAT:TATAPI,get scene(){return scene;},get camera3(){return camera;},CAR:CAR,BUN:BUN,HUD:HUD,hudSet:hudSet,hudParse:hudParse,HUDS:HUDS,carSetMedia:carSetMedia,carSetCat:carSetCat,setWidgetMedia:setWidgetMedia,gifLoad:gifLoad,loadMediaEl:loadMediaEl,gifs:GIFS};   // lab only: lets a test read the state
+stage:STAGEX,STGC:STGC,pickAny:pickAny,pick:pick,boundsOf:boundsOf,setPick:setPick,resetCore:function(){resetCore();},isCore:isCore,feed:function(h){fakeHands=h;},camPx:function(q){return {x:(.5+(.5-q.x)*AX)*W(),y:(.5+(q.y-.5)*AY)*H()};},vstep:function(h,t){VCLK=true;hands=h;handsAt=t;updateHandTracks(t);if(window.__hzStage)window.__hzStage.tick(t);},get vclk(){return VCLK;},handFX:handFX,GLV:GLV,TAT:TATAPI,get scene(){return scene;},get camera3(){return camera;},CAR:CAR,BUN:BUN,HUD:HUD,hudSet:hudSet,hudParse:hudParse,HUDS:HUDS,carSetMedia:carSetMedia,carSetCat:carSetCat,setWidgetMedia:setWidgetMedia,gifLoad:gifLoad,loadMediaEl:loadMediaEl,gifs:GIFS};   // lab only: lets a test read the state
 resetCore();toggles();setHomes(.5);snapHome();errEl.textContent="";last=performance.now();frameId=requestAnimationFrame(frame);
 })();
 </script>
@@ -7976,8 +7995,32 @@ var bb=document.getElementById("bBench");if(bb)bb.onclick=function(){pn.classLis
 if(/[?&]bench\b/.test(location.search))BM.open();
 })();
 
+/* ---------- Fix 02: hand diagnostics overlay (Shift+D or ?diag) ----------
+   Per hand: the 21 landmarks and bones in the identity colour (Left cyan, Right amber), identity confidence, landmark quality, depth against the calibrated palm size, which side of the hand faces the camera,
+   and the anchors the glove and tattoo systems attach to (palm centre, wrist band, knuckles, finger directions). Top-left: running identity statistics.
+   Facing is shown as "palm?" / "back?" with a question mark until the sign has been calibrated on a real camera. */
+(function(){var on=/[?&]diag\b/.test(location.search),cv=null,g=null,BN=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]],COL=["#5ee1ff","#ffb454"];
+ function ensure(){if(cv)return;cv=document.createElement("canvas");cv.id="hzDiag";cv.setAttribute("aria-hidden","true");cv.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:57";document.body.appendChild(cv);g=cv.getContext("2d");}
+ function draw(){if(!on)return;ensure();var dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);var st=window.__hzTrackerState,hs=(st&&st.hands)||[],HI=window.__hzHandId&&window.__hzHandId.live,P=function(q){return core.camPx(q);};
+  g.font="11px JetBrains Mono, ui-monospace, monospace";g.textBaseline="top";
+  hs.forEach(function(d){var c=COL[d.slot||0],L=d.landmarks;if(!L||!L.length)return;g.strokeStyle=c;g.fillStyle=c;g.globalAlpha=.85;g.lineWidth=2;g.beginPath();BN.forEach(function(b){var a=P(L[b[0]]),e=P(L[b[1]]);g.moveTo(a.x,a.y);g.lineTo(e.x,e.y);});g.stroke();
+   for(var i=0;i<21;i++){var q=P(L[i]);g.beginPath();g.arc(q.x,q.y,i===0?5:3,0,7);g.fill();}
+   var A=d.anchors;if(A){g.strokeStyle="#eef4f7";g.fillStyle="#eef4f7";g.lineWidth=1.5;var pc=P(A.points.palmCenter),wb=P(A.points.wristBand);g.beginPath();g.moveTo(pc.x-8,pc.y);g.lineTo(pc.x+8,pc.y);g.moveTo(pc.x,pc.y-8);g.lineTo(pc.x,pc.y+8);g.stroke();g.beginPath();g.arc(wb.x,wb.y,7,0,7);g.stroke();
+    A.points.knuckles.forEach(function(k){var kp=P(k);g.beginPath();g.rect(kp.x-3,kp.y-3,6,6);g.stroke();});
+    A.fingers.forEach(function(f){var b=P(f.base),t=P(f.tip);g.globalAlpha=.4;g.beginPath();g.moveTo(b.x,b.y);g.lineTo(t.x,t.y);g.stroke();g.globalAlpha=.85;});}
+   var wr=P(L[0]),conf=d.idConf==null?0:d.idConf,bad=conf<.5||(d.quality||0)<.5;g.globalAlpha=1;g.fillStyle="rgba(20,38,50,.82)";g.fillRect(wr.x+10,wr.y+8,196,50);g.fillStyle=bad?"#ff8a7a":"#eef4f7";
+   g.fillText((d.handed||"?")+"  id "+conf.toFixed(2)+"  q "+(d.quality==null?"-":d.quality.toFixed(2)),wr.x+16,wr.y+13);g.fillStyle="#eef4f7";
+   g.fillText("depth "+(d.depthRel==null?"calibrating":d.depthRel.toFixed(2))+"  scale "+(A?A.scale.toFixed(3):"-"),wr.x+16,wr.y+27);
+   g.fillText("faces "+(A?(A.facing>0?"palm":A.facing<0?"back":"unknown")+(A.facingTrusted?"":"?"):"-")+"  raw "+(d.rawHanded||"-"),wr.x+16,wr.y+41);});
+  g.globalAlpha=1;g.fillStyle="rgba(20,38,50,.82)";g.fillRect(12,64,232,64);g.fillStyle="#eef4f7";var S=HI&&HI.stats;
+  g.fillText("HANDS  "+hs.length+"/2   tracks "+(HI?HI.tracks.filter(Boolean).length:"-"),18,70);
+  if(S){g.fillText("created "+S.created+"  lost "+S.lost+"  recovered "+S.recovered,18,84);g.fillText("label flips "+S.labelFlips+"  overruled "+S.labelOverruled,18,98);g.fillText("low-confidence frames "+S.lowConf,18,112);}}
+ window.__hzDiag={draw:draw,toggle:function(){on=!on;if(cv)cv.style.display=on?"":"none";return on;},get on(){return on;}};
+ addEventListener("keydown",function(e){if(e.shiftKey&&(e.key==="D"||e.key==="d")&&!/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||"")){window.__hzDiag.toggle();e.preventDefault();}});
+})();
 /* ---------- one hook after every rendered frame ---------- */
-core.hook.after=function(now){if(window.__hzStage&&!core.vclk)__hzStage.tick(now);if(RF.last){RF.dts.push(now-RF.last);if(RF.dts.length>300)RF.dts.shift();}RF.last=now;RF.n++;if(now-RF.t0>=1000){RF.fps=RF.t0?Math.round(RF.n*1000/(now-RF.t0)):0;RF.n=0;RF.t0=now;if(RF.dts.length>20){var sd=RF.dts.slice().sort(function(a,b){return a-b;});RF.p95=Math.round(sd[Math.floor(sd.length*.95)]);}}if(core.isCore())handTaps(now);placeSel();CAPS.frame(now);CAPV.frame(now);if(REC.on)recFrame(now);};
+core.hook.after=function(now){if(window.__hzDiag&&window.__hzDiag.on)__hzDiag.draw();if(window.__hzStage&&!core.vclk)__hzStage.tick(now);if(RF.last){RF.dts.push(now-RF.last);if(RF.dts.length>300)RF.dts.shift();}RF.last=now;RF.n++;if(now-RF.t0>=1000){RF.fps=RF.t0?Math.round(RF.n*1000/(now-RF.t0)):0;RF.n=0;RF.t0=now;if(RF.dts.length>20){var sd=RF.dts.slice().sort(function(a,b){return a-b;});RF.p95=Math.round(sd[Math.floor(sd.length*.95)]);}}if(core.isCore())handTaps(now);placeSel();CAPS.frame(now);CAPV.frame(now);if(REC.on)recFrame(now);};
 /* V3 gestures that the Core reports */
 core.hook.tap=function(x,y){var s=core.pickAny(x,y,1.2);if(!s)return;select(s);if(s.type==="screen")light(s.key);else if(s.type==="node")light(s.name.toLowerCase());tick(340,.07,x,y);};   // air-tap: a poke toward the camera
 core.hook.swipe=function(dir){if(card.style.display==="flex"&&sel){cycle(dir);}else cycle(dir);tick(220,.12);};                                                              // open-hand swipe: next or previous asset

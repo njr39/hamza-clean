@@ -10,8 +10,8 @@
   },
   "02": {
    "title": "Two-hand tracking stability",
-   "state": "not_started",
-   "note": ""
+   "state": "tested_synthetic",
+   "note": "hand-id.js: track-based identity (predicted position, 21-landmark pose, palm scale, vote-weighted label evidence; identity never taken from the label), 600 ms hold, no phantom output, exhaustive 2x2 assignment, anchors (palm centre, wrist band, knuckles, fingers, facing, depth ratio) and quality/idConf per hand, wired into tracker.publish with the old rule as fallback. Synthetic ground-truth sim (9 scenarios): identity swaps old 124 -> new 0, 0 lost frames, 0 phantoms; real page path (worker mode) 0 swaps with label flips overruled. Diagnostics overlay: Shift+D or ?diag. REAL CAMERA PENDING: swaps, jitter, lost frames and recovery on hardware are NOT measured. Palm/back facing sign is uncalibrated (shown with ?)."
   },
   "03": {
    "title": "Gesture state machine",
@@ -26,7 +26,7 @@
   "05": {
    "title": "Glove/tattoo visuals",
    "state": "not_started",
-   "note": ""
+   "note": "Shared interface prepared by Fix 02: HID.anchors() (attachment anchors per hand) and HID.surface (landmark-fitted silhouette, raster, validate(IoU, leak)). The fitted outline is NOT a pixel mask (meta.pixelAccurate=false, validated=false). Gloves/tattoo rendering rework not started; tattoos stay disabled."
   },
   "06": {
    "title": "True 3D picking",
