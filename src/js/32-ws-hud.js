@@ -316,7 +316,7 @@
       box.querySelector(".wscf").addEventListener("submit",wsChatSend);
       try{var wsf=box.querySelector(".wscf");wsvMic(wsf.querySelector(".wsmic"),wsf.querySelector("textarea"));var wsat=wsvAttach(wsf.querySelector(".wsatb"),"agent:"+code,wsf.querySelector(".wsachip"));wsvTextarea(wsf.querySelector("textarea"),wsf,function(file){wsat.add(file);});wsf.querySelector(".wsachip button").setAttribute("aria-label",L("Remove the file","شيل الملف"));}catch(e){}
       box.querySelector(".wscf textarea").addEventListener("keydown",function(e){e.stopPropagation();if(e.key==="Escape")this.blur();});}
-    var av=box.querySelector(".wsch .wsav");av.className="wsav sm s-"+st;av.querySelector("b").textContent=code;
+    var av=box.querySelector(".wsch .wsav");av.className="wsav sm s-"+st;av.querySelector("b").textContent=code;av.setAttribute("data-c",code);
     try{avChatRendered(box,code);}catch(_){}   // 24 Nov talking avatar (53-agent-avatar.js)
     box.querySelector(".tt b").textContent=wsName(code);
     box.querySelector(".tt small").textContent=[wsRole(code),L(WSST[st][0],WSST[st][1]),st==="idle"?"":wsTime(a)].filter(Boolean).join("  ·  ");
@@ -351,7 +351,8 @@
         wsEl("small",null,(when?when+"  ·  ":"")+(m.how==="answer"?L("Sent to the brain as your answer","اتبعتت للـ brain كإجابة"):m.how==="karsa"?L("Sent to Karsa as a brief","اتبعتت لكارسا كـ brief"):m.how==="chain"?L("Sent to the brain as a chain","اتبعتت للـ brain كسلسلة"):L("Sent to the brain as a new task","اتبعتت للـ brain كمهمة جديدة"))));cb.append(ln);}
       else{var bad=m.how==="blocked",ob=wsEl("div","wsd"+(bad?" bad":""));
         ob.append(wsEl("em",null,(bad?L("BLOCKED","واقف"):m.how==="ask"?L("ASKED YOU","سألك"):wsName(code).toUpperCase())+(when?"  ·  "+when:"")));
-        var full=wsTrim(m.t),od=wsEl("div","md");od.innerHTML=hqMd(full.slice(0,1400));ob.append(od);
+        var full=wsTrim(m.t),od=wsEl("div","md");   // 28 Nov 2026 (BN): the same reply line + designed card the backstage room shows, from the one shared renderer (vendor/viz/viz.js)
+        if(window.HAMZA_VIZ){od.innerHTML=HAMZA_VIZ.replyHTML(full,code,{at:m.ts,meta:{name:wsName(code),role:wsRole(code)}});}else od.innerHTML=hqMd(full.slice(0,1400));ob.append(od);
         (function(txt){var cp=wsEl("button","wscopy",L("Copy","نسخ"));cp.type="button";cp.title=L("Copy this reply","انسخ الرد");cp.onclick=function(ev){ev.stopPropagation();var done=function(){cp.textContent=L("Copied","اتنسخ");setTimeout(function(){cp.textContent=L("Copy","نسخ");},1400);};
           try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){wsCopyFb(txt);done();});return;}}catch(_){}wsCopyFb(txt);done();};ob.append(cp);})(full);
         if(full.length>1400&&ix===hvis.length-1){var fb2=wsEl("button","wslk",L("Open the full output","افتح الناتج كله"));fb2.type="button";fb2.onclick=function(){var fl=(WSH.ag[code]&&WSH.ag[code].files)||[],pick=null,i;
@@ -374,6 +375,7 @@
         rw.append(r1);dr.append(rw);}cb.append(dr);}
     if(!cb.firstChild)cb.append(wsEl("p","wsempty",L("Nothing from ","مفيش حاجة من ")+wsName(code)+L(" on this screen yet. Write below to start."," على الشاشة دي لسه. اكتب تحت عشان تبدأ.")));
     cb.scrollTop=cb.scrollHeight;}
+  try{if(window.HAMZA_VIZ&&HAMZA_VIZ.ready)HAMZA_VIZ.ready.then(function(){WSH.chatSig="";if(WSH.open)wsChatRender(true);});}catch(_){}
   function wsChatSend(ev){ev.preventDefault();var code=WSH.open,box=$("wsChat");if(!code||!box)return;var inp=box.querySelector(".wscf textarea"),t=inp.value.trim();if(!t&&!WSV.pend["agent:"+code])return;
     if(!wsOnline()){wsOff();return;}
     var att=wsvTake("agent:"+code);if(att===false)return;wsvMicStop();   // a file still being read waits; the mic stops on send
@@ -402,6 +404,7 @@
     em.textContent=short;var n=items.length,p=B.querySelector(".wsbp");
     if(p){var tip=n+(n===1?L(" job needs your decision"," شغلانة محتاجة قرارك"):L(" jobs need your decision"," شغلانات محتاجة قرارك"))+(long?L(" · the oldest has waited "," · أقدمهم مستني بقاله ")+long:"");p.title=tip;p.setAttribute("aria-label",tip);}}
   // v1.51 (Banna): the one door to the unified review card. Every "Review" in the stage (28-review.js rvOpen) lands here. It opens the card on the asked chain; it never decides anything.
+  window.WsReview={focus:function(chain){WSH.bfocus=String(chain||"");WSH.bmin=false;try{rwRefresh();}catch(e){}try{wsBRender(true);}catch(e){}return true;},count:function(){return wsBItems().length;},current:function(){var c=wsBItems()[WSH.bi];return c&&c.it?c.it.chainId:null;}};
   function wsBOpen(chain){var B=$("wsB");if(!B)return false;try{rwRefresh();}catch(e){}
     if(innerWidth<=768){
       try{if(typeof wsmClearSurface==="undefined"&&window.WsMobile){} }catch(e){}
@@ -416,8 +419,10 @@
     if(document.body.classList.contains("hqsheet"))try{Object.keys(HQ.st).forEach(function(q){hqClose(q);});}catch(e){}
     WSH.bmin=false;wsBRender(true);return true;}
   function wsBRender(force){var B=$("wsB");if(!B)return;var items=wsBItems(),n=items.length,keys=items.map(function(x){return x.key;});
+    if(!WSH.bq){WSH.bq=1;try{var rq=new URLSearchParams(location.search).get("review");if(rq)WSH.bfocus=rq;}catch(e){}}   // v1.61 ?review=<chainId> opens that card
     var oi=B.querySelector(".rp input"),typing=!!(oi&&document.activeElement===oi&&oi.value),fresh=-1;
-    keys.forEach(function(k,i){if(fresh<0&&WSH.bkeys.indexOf(k)<0)fresh=i;});
+    keys.forEach(function(k,i){if(WSH.bkeys.indexOf(k)<0)fresh=i;});   // v1.61 the newest of a batch of new items comes forward (was the oldest)
+    if(WSH.bfocus){var fk=keys.findIndex(function(k){return k.indexOf("r:"+WSH.bfocus+":")===0;});if(fk>=0){fresh=fk;WSH.bfocus="";}}
     if(fresh>=0){if(!typing)WSH.bi=fresh;if(WSH.bmin)B.classList.add("new");}   // v1.51: new work only lights the top-right "need you" pill. The review card opens when Tarek taps that pill (or Review), never by itself.
     WSH.bkeys=keys;if(WSH.bi>=n)WSH.bi=Math.max(0,n-1);
     B.classList.toggle("has",n>0);

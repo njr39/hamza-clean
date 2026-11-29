@@ -301,14 +301,21 @@
 
   /* ---------- FILE VIEWER ---------- */
   function rViewer(b,o){var f=o.file;if(!f){b.innerHTML='<div class="empty">'+L("Open a file from a project to see it here.","افتح ملف من مشروع عشان يظهر هنا.")+'</div>';return;}
-    var u=hqFileUrl(f),k=f.kind==="deck"&&/\.pdf$/i.test(f.name)?"pdf":hqKind(f.name);HQ.el.viewer.querySelector(".tt b").textContent=String(f.name).toUpperCase();hqSub("viewer",[o.project||"",f.agent?hqAgent(f.agent):"",k.toUpperCase()].filter(Boolean).join("  ·  "));
+    var u=wslbBustUrl(hqFileUrl(f),o),k=f.kind==="deck"&&/\.pdf$/i.test(f.name)?"pdf":hqKind(f.name);HQ.el.viewer.querySelector(".tt b").textContent=String(f.name).toUpperCase();hqSub("viewer",[o.project||"",f.agent?hqAgent(f.agent):"",k.toUpperCase()].filter(Boolean).join("  ·  "));
     o.zoom=o.zoom||1;var bar='<div class="hqvbar"><button type="button" class="mwb" data-z="-1" aria-label="'+L("Zoom out","صغّر")+'">−</button><span>'+Math.round(o.zoom*100)+'%</span><button type="button" class="mwb" data-z="1" aria-label="'+L("Zoom in","كبّر")+'">+</button><button type="button" class="hqbtn" data-z="0">'+L("Fit","على المقاس")+'</button><a class="hqbtn" href="'+hqE(u)+'" target="_blank" rel="noopener">'+L("Open in a new tab","افتح في تاب جديد")+'</a></div>';
     if(k==="html"){   // v1.31 a page the agents cannot see: Tarek looks at it at desktop width and at phone width, in one tap
-      o.vw=o.vw||"d";var W=o.vw==="p"?390:1440,H=o.vw==="p"?844:900,avail=Math.max(260,b.clientWidth-4),sc=Math.min(1,avail/W)*o.zoom;
+      o.vw=o.vw||"d";if(!b.clientWidth&&!o._rt){o._rt=1;requestAnimationFrame(function(){o._rt=0;if(HQ.st.viewer&&HQ.st.viewer.open)rViewer(b,o);});}   // 29 Nov WS: if the panel is not laid out yet, draw again next frame instead of leaving a blank mount
+      var W=o.vw==="p"?390:1440,H=o.vw==="p"?844:900,avail=Math.max(260,b.clientWidth-4),sc=Math.min(1,avail/W)*o.zoom;
       b.innerHTML=bar.replace('<div class="hqvbar">','<div class="hqvbar"><button type="button" class="hqbtn'+(o.vw==="d"?" on":"")+'" data-vw="d" aria-pressed="'+(o.vw==="d")+'">'+L("Desktop","كمبيوتر")+'</button><button type="button" class="hqbtn'+(o.vw==="p"?" on":"")+'" data-vw="p" aria-pressed="'+(o.vw==="p")+'">'+L("Phone","موبايل")+'</button>')+
         '<div class="hqview page"><div style="width:'+Math.round(W*sc)+'px;height:'+Math.round(H*sc)+'px"><iframe title="'+hqE(f.name)+'" src="'+hqE(u)+'" sandbox="allow-same-origin" style="width:'+W+'px;height:'+H+'px;transform:scale('+sc+')"></iframe></div></div>';
       b.querySelectorAll("[data-vw]").forEach(function(x){x.onclick=function(){o.vw=x.getAttribute("data-vw");o.zoom=1;rViewer(b,o);};});}
-    else if(k==="pdf")b.innerHTML=bar+'<div class="hqview frame"><iframe title="'+hqE(f.name)+'" src="'+hqE(u)+'" style="zoom:'+o.zoom+'"></iframe></div>';
+    else if(k==="pdf"){   // v1.60 (Banna, 28 Nov 2026): frameless single view, no thumbnail/split pane, floating glass pill bar
+      var pu=u+(u.indexOf("#")<0?"#":"&")+"toolbar=0&navpanes=0&scrollbar=0&statusbar=0&view=FitH";
+      var pbar='<div class="hqpill" role="toolbar"><button type="button" data-z="-1" aria-label="'+L("Zoom out","صغّر")+'">−</button><span>'+Math.round(o.zoom*100)+'%</span><button type="button" data-z="1" aria-label="'+L("Zoom in","كبّر")+'">+</button><button type="button" data-z="0">'+L("Fit","على المقاس")+'</button><a href="'+hqE(u)+'" target="_blank" rel="noopener">'+L("New tab","تاب جديد")+'</a><a href="'+hqE(u)+'" download="'+hqE(f.name)+'">'+L("Download","تحميل")+'</a><button type="button" data-pp="print">'+L("Print","اطبع")+'</button><button type="button" data-pp="sum">'+L("Summarize","لخّص")+'</button></div>';
+      b.innerHTML='<div class="hqview frame pdf">'+pbar+'<iframe title="'+hqE(f.name)+'" src="'+hqE(pu)+'" style="zoom:'+o.zoom+'"></iframe></div>';
+      var pf=b.querySelector("iframe");
+      b.querySelector('[data-pp="print"]').onclick=function(){try{pf.contentWindow.focus();pf.contentWindow.print();}catch(e){window.open(u,"_blank","noopener");}};
+      b.querySelector('[data-pp="sum"]').onclick=function(){try{hzSubmit(L("Summarize this file for me: ","لخّصلي الملف ده: ")+f.name+" ("+u+")");}catch(e){}};}
     else if(k==="image")b.innerHTML=bar+'<div class="hqview img"><img alt="'+hqE(f.name)+'" src="'+hqE(u)+'" style="width:'+(o.zoom*100)+'%"></div>';
     else if(k==="video")b.innerHTML=bar+'<div class="hqview vid"><video controls playsinline src="'+hqE(u)+'"></video></div>';
     else if(k==="audio")b.innerHTML='<div class="hqview"><audio controls src="'+hqE(u)+'"></audio></div>';

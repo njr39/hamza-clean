@@ -215,56 +215,7 @@
   #log{font:11px/1.6 var(--mono);color:var(--dim)}
   form.f{display:flex;gap:8px;flex-wrap:wrap}form.f input{flex:1 1 180px}
 </style>
-<style id="vizcss">
-  /* visual pages: charts, numbers and insights share each page; clean, readable, never empty (28 Nov 2026) */
-  .vp{width:min(540px,100%);aspect-ratio:9/16;border-radius:18px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 30px 60px rgba(0,0,0,.45);container-type:inline-size}
-  .vp.cover{background:var(--c);color:var(--ink);padding:9cqw 8cqw 6cqw}
-  .vp .lg{font-family:Jaap,var(--ui);letter-spacing:.3em;font-size:2.2cqw;display:flex;justify-content:space-between;opacity:.85}
-  .vp .mid{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:3.2cqw;padding-bottom:4cqw}
-  .vp .face{width:28%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.16);box-shadow:0 0 0 1.1cqw rgba(255,255,255,.2);margin-bottom:auto;margin-top:8cqw}
-  .vp .k{font-size:2.1cqw;letter-spacing:.26em;text-transform:uppercase;opacity:.8}
-  .vp h1{margin:0;font:700 9cqw/.92 Vonca,var(--ui);text-transform:uppercase;letter-spacing:-.02em}
-  .vp .rule{width:18%;height:1.1cqw;background:currentColor}
-  .vp .task{font-size:3.2cqw;line-height:1.35;opacity:.88;max-width:92%}
-  .vp .cstats{display:grid;grid-template-columns:repeat(3,1fr);gap:3cqw;margin-top:2cqw;padding-top:3.5cqw;border-top:1px solid currentColor}
-  .vp .cstats b{display:block;font:700 7.4cqw/.95 Vonca,var(--ui)}.vp .cstats span{display:block;font-size:2.3cqw;line-height:1.3;opacity:.8;margin-top:1cqw}
-  .vp .foot{display:flex;justify-content:space-between;font:1.95cqw var(--mono);letter-spacing:.12em;text-transform:uppercase;opacity:.7}
-  .vp.sec{background:#f2f2f1;color:#1d1d1b;padding:8cqw 7.5cqw 6cqw calc(7.5cqw + 2.2cqw)}
-  .vp .band{position:absolute;left:0;top:0;bottom:0;width:2.2cqw;background:var(--c)}
-  .vp.cover .band{display:none}
-  .vp .mf{display:flex;align-items:center;gap:1.8cqw;font-size:2.05cqw;letter-spacing:.2em;text-transform:uppercase;color:var(--mark);margin-bottom:4cqw}.vp .mf img{width:5.6cqw;border-radius:50%}
-  .vp .vbody{flex:1;display:flex;flex-direction:column;justify-content:flex-start;gap:5.5cqw;min-height:0;overflow:hidden}
-  .vp .blk+.blk{padding-top:5cqw;border-top:1px solid rgba(29,29,27,.12)}
-  .vp h2{margin:0 0 3cqw;font:700 5cqw/.98 Vonca,var(--ui);text-transform:uppercase;letter-spacing:-.01em}
-  .vtxt p{margin:0 0 2.2cqw;font-size:3.3cqw;line-height:1.42}
-  .vins{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2.4cqw}
-  .vins li{display:flex;gap:2.6cqw;align-items:baseline;font-size:3.3cqw;line-height:1.4}.vins i{font:600 2.3cqw var(--mono);font-style:normal;color:var(--mark);flex:none;min-width:4.6cqw}
-  .vstats{display:grid;gap:3cqw;grid-template-columns:repeat(3,1fr)}.vstats.n1{grid-template-columns:1fr}.vstats.n2{grid-template-columns:1fr 1fr}
-  .vs{padding:3cqw;border-radius:2.6cqw;background:rgba(29,29,27,.045)}
-  .vs b{display:block;font:700 8.6cqw/.92 Vonca,var(--ui);color:var(--mark);letter-spacing:-.03em}.vstats.n1 .vs b{font-size:15cqw}
-  .vs span{display:block;margin-top:1.4cqw;font-size:2.4cqw;line-height:1.3;color:#4d4d4a}
-  .vbars{display:flex;flex-direction:column;gap:2.6cqw}
-  .vb{display:grid;grid-template-columns:1fr auto;gap:1cqw 2cqw;align-items:baseline}.vb .l{font-size:2.6cqw;color:#33322f}
-  .vb .t{grid-column:1/-1;display:block;height:2.4cqw;border-radius:1.2cqw;background:rgba(29,29,27,.07);overflow:hidden}
-  .vb .t i{display:block;height:100%;border-radius:1.2cqw;background:var(--mark);transform-origin:left;animation:vgrow .9s cubic-bezier(.2,.8,.2,1) both}
-  .vb b{font:600 2.4cqw var(--mono);color:var(--mark)}
-  @keyframes vgrow{from{transform:scaleX(0)}to{transform:none}}
-  .vflow{display:flex;flex-direction:column;position:relative}
-  .vf{display:flex;align-items:center;gap:3cqw;padding:1.6cqw 0;position:relative}
-  .vf i{flex:none;width:7cqw;height:7cqw;border-radius:50%;display:grid;place-items:center;font:600 2.3cqw var(--mono);font-style:normal;color:var(--mark);border:.4cqw solid var(--mark);background:#f2f2f1;z-index:1}
-  .vf:not(:last-child)::after{content:"";position:absolute;inset-inline-start:3.3cqw;top:8.6cqw;bottom:-1.6cqw;width:.4cqw;background:var(--mark);opacity:.3}
-  .vf span{font-size:3.1cqw;line-height:1.25}
-  .vcmp{display:grid;grid-template-columns:1fr 1fr;gap:2.6cqw}
-  .vcmp div{padding:3.4cqw;border-radius:3cqw;background:rgba(29,29,27,.045)}.vcmp div:first-child{background:var(--c);color:var(--ink)}
-  .vcmp b{display:block;font:700 4cqw/1 Vonca,var(--ui);text-transform:uppercase;margin-bottom:2cqw}.vcmp span{font-size:2.7cqw;line-height:1.38}
-  .vdonut{display:grid;grid-template-columns:42% 1fr;gap:4cqw;align-items:center}.vdonut .dw{position:relative}.vdonut svg{width:100%;display:block}
-  .vdonut .dw b{position:absolute;inset:0;display:grid;place-items:center;font:700 7.5cqw Vonca,var(--ui);color:var(--mark)}
-  .vdonut span{font-size:3.1cqw;line-height:1.38;color:#33322f}
-  .vquote{font:700 6.2cqw/1.04 Vonca,var(--ui);text-transform:uppercase;letter-spacing:-.02em;color:var(--mark);padding-left:3cqw;border-left:1.1cqw solid var(--c)}
-  .vp .gal{display:grid;grid-template-columns:repeat(2,1fr);gap:1.6cqw}.vp .gal img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:2cqw}
-  .vp.sec .foot{color:#676767;margin-top:3cqw}
-  @media (prefers-reduced-motion:reduce){.vb .t i{animation:none}}
-</style>
+<link rel="stylesheet" href="vendor/viz/viz.css"><script src="vendor/viz/viz.js"></script>
 </head>
 <body>
 <svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hamza, Karsa and the house, with what each agent is doing now">
@@ -278,6 +229,7 @@
   <span id="clock"></span>
   <button class="btn primary" id="briefb" type="button">Brief</button>
   <button class="btn" id="chatb" type="button" aria-controls="chat" aria-pressed="false">Chat</button>
+  <button class="btn" id="jyb" type="button" aria-controls="jy" aria-pressed="false" aria-label="Journey"><span class="jl">Journey</span><span class="jsx" style="display:none">J</span></button>
   <button class="btn" id="wab" type="button" aria-controls="wa" aria-pressed="false" aria-label="WhatsApp"><span class="wl">WhatsApp</span><span class="ws">WA</span><span class="n" id="wan" hidden>0</span></button>
   <button class="btn" id="regb" type="button" aria-controls="reg" aria-label="Register"><span class="rl">Register</span><span class="rs">Reg</span><span class="n" id="regn">0</span></button>
   <button class="btn" id="pitchb" type="button" title="Open Pitch Studio in its own window">Pitch Studio</button>
@@ -556,124 +508,10 @@ var PERS_INLINE=[{"code":"HM","name":"Hamza","role":"Executive Producer","tier":
     return{reply:reply,head:head,secs:secs,imgs:imgs,srcs:srcs,RT:RT}}
   /* ---------- 27 Nov 2026 (39): outputs are visuals first. Charts, big numbers, flows, one idea per page, negative space. ---------- */
   /* ---------- 27 Nov 2026 (39): outputs are visuals first. Charts, big numbers, flows, one idea per page, negative space. ---------- */
-  var VIZ=(function(){
-    var RT=/[\u0600-\u06FF]/;
-    function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
-    function words(s,n){var w=String(s||"").trim().split(/\s+/);return w.slice(0,n).join(" ")+(w.length>n?"...":"")}
-    function dir(s){return RT.test(s)?' dir="rtl"':""}
-    function num(s){var m=String(s).replace(/,/g,"").match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN}
-    function clean(s){return String(s||"").replace(/\*\*/g,"").replace(/\(?https?:\/\/\S+\)?/g,"").replace(/(^|\s)\*+|\*+(\s|$)/g,"$1$2").replace(/[,:;]\s*$/,"").trim()}
-    /* parse: the reply line, the sections, and the VISUALS block (STAT | BAR | FLOW | COMPARE | DONUT | QUOTE) */
-    function parse(raw){var t=String(raw||"").replace(/\r/g,""),imgs=[],srcs=[],viz=[];
-      var cut=function(re){var i=t.search(re);return i};
-      var iv=cut(/\n\s*VISUALS\s*:?\s*\n/i),mi=cut(/\n\s*IMAGES\s*:?\s*\n/i),ms=cut(/\n\s*SOURCES\s*:?\s*\n/i);
-      var blocks=[iv,mi,ms].filter(function(x){return x>=0}).sort(function(a,b){return a-b});
-      function block(i){if(i<0)return"";var nxt=blocks.filter(function(x){return x>i})[0];return t.slice(i,nxt==null?t.length:nxt)}
-      block(iv).split("\n").slice(2).forEach(function(l){var p=l.split("|").map(function(x){return x.trim()});var k=(p[0]||"").toUpperCase();
-        if(["STAT","BAR","FLOW","COMPARE","DONUT","QUOTE"].indexOf(k)>=0)viz.push({k:k,p:p.slice(1)})});
-      imgs=(block(mi).match(/https?:\/\/[^\s)<>"\]]+/g)||[]).filter(function(u){return/\.(png|jpe?g|webp|gif)(\?|$)/i.test(u)}).slice(0,6);
-      srcs=(block(ms).match(/https?:\/\/[^\s)<>"\]]+/g)||[]).slice(0,30);
-      if(blocks.length)t=t.slice(0,blocks[0]);
-      t=t.split("\n").filter(function(l){return!/^\s*(SIGNATURE|Receipt|Status|Confidence|Owner|Next owner|Open issues|Revision|Locked elements)\s*[:\-]/i.test(l)&&!/^\s*-{3,}\s*$/.test(l)}).join("\n");
-      var parts=t.split(/\n\s*\n/),reply=clean((parts.shift()||"").replace(/^[#>*\-\s]+/,""));
-      var head="",secs=[],cur=null;
-      parts.join("\n\n").split("\n").forEach(function(l){var s=l.trim();if(!s)return;
-        var h=s.match(/^#{1,4}\s+(.*)/)||(s.length<60&&/^[A-Z0-9 &'\-,]{4,}$/.test(s)?[0,s]:null)||s.match(/^\*\*([^*]{2,60})\*\*:?$/);
-        if(h){var ti=clean(h[1].replace(/[#]+/g,""));cur={title:ti,items:[],rows:[]};secs.push(cur);return}
-        if(!cur){cur={title:"",items:[],rows:[]};secs.push(cur)}
-        if(/^\|/.test(s)){var c=s.split("|").map(function(x){return x.trim()}).filter(Boolean);if(c.length&&!/^:?-+:?$/.test(c[0]))cur.rows.push(c);return}
-        var it=clean(s.replace(/^([-*•]|\d+[.)])\s*/,""));if(it)cur.items.push({b:/^([-*•]|\d+[.)])\s/.test(s),n:/^\d+[.)]\s/.test(s),t:it})});
-      secs=secs.filter(function(x){return x.items.length||x.rows.length}).slice(0,10);
-      head=reply.split(/[.!?]/)[0]||(secs[0]&&secs[0].title)||"";
-      var hw=head.split(/,|;| - | but /)[0].split(/\s+/);head=hw.slice(0,6).join(" ")+(hw.length>6?"...":"");
-      if(!viz.length)viz=derive(secs);
-      return{reply:words(reply.split(/(?<=[.!?])\s/)[0],18),head:head,secs:secs,viz:viz,imgs:imgs,srcs:srcs}}
-    /* when an agent sent no VISUALS block: chart what the text already holds */
-    function derive(secs){var out=[],stats=[];
-      secs.forEach(function(s){var bars=[];
-        s.rows.slice(1).forEach(function(r){if(r.length>=2&&!isNaN(num(r[r.length-1])))bars.push([r[0],num(r[r.length-1])])});
-        s.items.forEach(function(it){var m=it.t.match(/^(.{2,40}?)\s*[:\-–]\s*(-?[\d.,]+\s*(%|k|m|million|bn|billion|x)?)\b/i);
-          if(m){bars.push([m[1],num(m[2]),m[2]]);return}
-          var n=it.t.match(/(-?[\d][\d.,]*\s*(%|k|K|m|M|million|bn|billion|x|EGP|SAR|USD|days|weeks)?)/);
-          if(n&&/\d{2,}|%/.test(n[0])&&stats.length<6)stats.push([n[0].trim(),words(it.t.replace(n[0],"").replace(/^[\s,:\-–]+/,""),8)])});
-        var steps=s.items.filter(function(x){return x.b}).map(function(x){return words(x.t.split(/[:.]/)[0],4)});
-        if(bars.length>=2){out.push({k:"BARS",p:bars.slice(0,8),title:s.title});s.used=true}
-        if(/step|process|flow|journey|timeline|phase|plan|how/i.test(s.title)&&steps.length>=3){out.push({k:"FLOW",p:steps.slice(0,6),title:s.title});s.used=true}});
-      if(stats.length)for(var i=0;i<stats.length;i+=3)out.unshift({k:"STATS",p:stats.slice(i,i+3)});
-      return out}
-    function group(viz){var out=[],stats=[],bars=[];viz.forEach(function(v){if(v.k==="STAT")stats.push(v.p);else if(v.k==="BAR")bars.push([v.p[0],num(v.p[1]),v.p[1]]);else out.push(v)});
-      for(var i=0;i<stats.length;i+=3)out.unshift({k:"STATS",p:stats.slice(i,i+3)});if(bars.length)out.unshift({k:"BARS",p:bars});return out}
-    /* 28 Nov 2026 (39): pages are full, not empty. Charts, numbers and insights share a page (a weight budget per page),
-       the cover carries the key numbers and the top insights, text never shrinks below reading size. */
-    function frame(cls,st,M,body,i,n,label){return'<article class="vp '+cls+'" style="'+st+'"><div class="band"></div><div class="mf">'+(M.face?'<img alt="" src="'+e(M.face)+'">':"")+e(M.name)+'</div>'+body+'<div class="foot"><span>'+e(label||M.name+" · "+M.code)+'</span><span>'+String(i).padStart(2,"0")+"/"+String(n).padStart(2,"0")+'</span></div></article>'}
-    function vizPage(v){var p=v.p,h="";
-      if(v.k==="STATS")h='<div class="vstats n'+Math.min(3,p.length)+'">'+p.map(function(s){return'<div class="vs"><b'+dir(s[0])+'>'+e(s[0])+'</b><span'+dir(s[1]||"")+'>'+e(words(s[1]||"",9))+'</span></div>'}).join("")+'</div>';
-      else if(v.k==="BARS"){var mx=Math.max.apply(null,p.map(function(b){return Math.abs(b[1])||0}).concat([1]));
-        h='<div class="vbars">'+p.slice(0,8).map(function(b){var w=Math.max(4,Math.round(Math.abs(b[1])/mx*100));return'<div class="vb"><span class="l"'+dir(b[0])+'>'+e(words(b[0],5))+'</span><b>'+e(b[2]||b[1])+'</b><span class="t"><i style="width:'+w+'%"></i></span></div>'}).join("")+'</div>'}
-      else if(v.k==="FLOW")h='<div class="vflow"'+dir(p.join(" "))+'>'+p.slice(0,6).map(function(s,i){return'<div class="vf"><i>'+String(i+1).padStart(2,"0")+'</i><span'+dir(s)+'>'+e(words(s,10))+'</span></div>'}).join("")+'</div>';
-      else if(v.k==="COMPARE")h='<div class="vcmp"><div><b'+dir(p[0]||"")+'>'+e(words(p[0],3))+'</b><span'+dir(p[1]||"")+'>'+e(words(p[1],16))+'</span></div><div><b'+dir(p[2]||"")+'>'+e(words(p[2],3))+'</b><span'+dir(p[3]||"")+'>'+e(words(p[3],16))+'</span></div></div>';
-      else if(v.k==="DONUT"){var pc=Math.max(0,Math.min(100,num(p[0])||0)),C=2*Math.PI*42;
-        h='<div class="vdonut"><div class="dw"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(29,29,27,.08)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--mark)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(C*pc/100).toFixed(1)+" "+C.toFixed(1)+'" transform="rotate(-90 50 50)"/></svg><b>'+e(Math.round(pc))+'%</b></div><span'+dir(p[1]||"")+'>'+e(words(p[1]||"",14))+'</span></div>'}
-      else if(v.k==="QUOTE")h='<div class="vquote"'+dir(p[0]||"")+'>'+e(words(p[0],18))+'</div>';
-      return h}
-    /* weights are the block's height in px on a 540x960 page (content area ~830px), measured in Chrome */
-    function lines(t,per){return Math.max(1,Math.ceil(String(t||"").length/per))}
-    function weight(b){var h=b.title?46:0;
-      if(b.k==="TEXT")return h+b.items.reduce(function(a,x){return a+lines(x,48)*25+12},0);
-      if(b.k==="INS")return h+b.items.reduce(function(a,x){return a+lines(x,44)*25+13},0);
-      if(b.k==="STATS")return h+(b.p.length===1?150:130);
-      if(b.k==="BARS")return h+46*Math.min(8,b.p.length);
-      if(b.k==="FLOW")return h+54*Math.min(6,b.p.length);
-      if(b.k==="COMPARE")return h+60+Math.max(lines(b.p[1],22),lines(b.p[3],22))*21;
-      if(b.k==="DONUT")return h+230;if(b.k==="QUOTE")return h+lines(b.p[0],20)*36;if(b.k==="GAL")return 520;return h+150}
-    function blockHTML(b){var t=b.title?'<h2'+dir(b.title)+'>'+e(words(b.title,7))+'</h2>':"";
-      if(b.k==="TEXT")return t+'<div class="vtxt">'+b.items.map(function(x){return'<p'+dir(x)+'>'+e(x)+'</p>'}).join("")+'</div>';
-      if(b.k==="INS")return t+'<ol class="vins">'+b.items.map(function(x,i){return'<li'+dir(x)+'><i>'+String(i+1).padStart(2,"0")+'</i><span>'+e(x)+'</span></li>'}).join("")+'</ol>';
-      if(b.k==="GAL")return'<div class="gal">'+b.p.map(function(u){return'<img alt="" onerror="this.remove()" src="'+e(u)+'">'}).join("")+'</div>';
-      return t+vizPage(b)}
-    function html(raw,M){var k=parse(raw),viz=group(k.viz),st="--c:"+M.col+";--ink:"+M.ink+";--mark:"+M.mark,blocks=[];
-      /* insights: the lead line of every bullet the agent wrote, five at most */
-      var ins=[];k.secs.forEach(function(s){s.items.forEach(function(x){if(x.b&&!x.n&&ins.length<5)ins.push(words(x.t.split(/(?<=[.!?])\s/)[0],22))})});
-      var stats=viz.filter(function(v){return v.k==="STATS"}),coverStats=stats.length?stats.shift().p.slice(0,3):[];
-      if(ins.length>=2)blocks.push({k:"INS",title:RT.test(ins.join(""))?"أهم النقاط":"Key insights",items:ins});
-      viz.forEach(function(v){if(v.k!=="STATS"||stats.indexOf(v)>=0)blocks.push(v)});
-      k.secs.forEach(function(s){if(s.used)return;var its=s.items.filter(function(x){return!x.b||ins.indexOf(words(x.t.split(/(?<=[.!?])\s/)[0],22))<0}).slice(0,6).map(function(x){return words(x.t,34)});
-        var stp=s.items.filter(function(x){return x.b}).map(function(x){return words(x.t.replace(/[:\-–]\s+/," · "),10)});
-        if(/step|process|flow|journey|timeline|phase|plan|how|runs|roadmap|خطوات|مراحل|خطة|تنفيذ|رحلة/i.test(s.title||"")&&stp.length>=3&&!blocks.some(function(b){return b.k==="FLOW"})){blocks.push({k:"FLOW",title:s.title,p:stp.slice(0,6)});return}
-        if(its.length)blocks.push({k:"TEXT",title:s.title||"",items:its})});
-      if(k.imgs.length)blocks.push({k:"GAL",p:k.imgs.slice(0,4)});
-      /* pack: a page takes blocks until it is full (budget 9.5), so no page is left with one number on it */
-      var pages=[],cur=[],used=0,B=880,G=56;blocks.forEach(function(b){var w=Math.min(B,weight(b));if(cur.length&&used+G+w>B){pages.push(cur);cur=[];used=0}used+=(cur.length?G:0)+w;cur.push(b)});if(cur.length)pages.push(cur);
-      var n=pages.length+1,strip=coverStats.length?'<div class="cstats">'+coverStats.map(function(s){return'<div><b'+dir(s[0])+'>'+e(s[0])+'</b><span'+dir(s[1]||"")+'>'+e(words(s[1]||"",6))+'</span></div>'}).join("")+'</div>':"";
-      var h='<article class="vp cover" style="'+st+'"><div class="lg"><span>NOJARA</span><span>HAMZA</span></div><div class="mid">'+(M.face?'<img class="face" alt="" src="'+e(M.face)+'">':"")+'<div class="k">'+e(M.name)+' · '+e(M.role||"")+'</div><h1'+dir(k.head)+'>'+e(k.head)+'</h1><div class="rule"></div>'+(k.reply&&k.reply.toLowerCase().indexOf(k.head.replace(/\.\.\.$/,"").toLowerCase())!==0?'<div class="task"'+dir(k.reply)+'>'+e(k.reply)+'</div>':"")+strip+'</div><div class="foot"><span>'+e(M.name)+" · "+e(M.code)+'</span><span>01/'+String(n).padStart(2,"0")+'</span></div></article>';
-      pages.forEach(function(pg,i){h+=frame("sec",st,M,'<div class="vbody">'+pg.map(function(b){return'<section class="blk k-'+b.k.toLowerCase()+'">'+blockHTML(b)+'</section>'}).join("")+'</div>',i+2,n,i===pages.length-1&&k.srcs.length?k.srcs.length+" sources on file":null)});
-      return{html:h,pages:n,head:k.head,reply:k.reply,model:k}}
-    /* fit: after the pages are on screen (or in the print document), measure them. Blocks that fit are pulled up to the
-       page before, a page that overflows pushes its last block down, empty pages go, and the page numbers are redone. */
-    function fit(root){if(!root||!root.querySelectorAll)return;var secs=function(){return[].slice.call(root.querySelectorAll(".vp.sec"))};
-      var over=function(b){return b.scrollHeight>b.clientHeight+1},body=function(p){return p.querySelector(".vbody")};
-      for(var guard=0;guard<200;guard++){var ps=secs(),moved=false;
-        for(var i=0;i<ps.length&&!moved;i++){var b=body(ps[i]);
-          if(over(b)&&b.children.length>1){var last=b.lastElementChild,nx=ps[i+1];if(!nx){nx=ps[i].cloneNode(true);body(nx).innerHTML="";ps[i].parentNode.insertBefore(nx,ps[i].nextSibling)}
-            body(nx).insertBefore(last,body(nx).firstChild);moved=true;break}
-          var n=ps[i+1];if(!n)continue;var f=body(n).firstElementChild;if(!f)continue;
-          b.appendChild(f);if(over(b)){body(n).insertBefore(f,body(n).firstChild)}else{if(!body(n).children.length)n.remove();moved=true}}
-        if(!moved)break}
-      var all=[].slice.call(root.querySelectorAll(".vp")),N=all.length;all.forEach(function(p,j){var sp=p.querySelectorAll(".foot span");if(sp.length>1)sp[sp.length-1].textContent=String(j+1).padStart(2,"0")+"/"+String(N).padStart(2,"0")});
-      return N}
-    return{parse:parse,html:html,words:words,fit:fit}})();
+  /* 28 Nov 2026: one shared renderer (vendor/viz/viz.js), the same file the room and the main stage use. */
+  var VIZ=HAMZA_VIZ.VIZ;
   /* ---------- 27 Nov 2026 (39): clean PDF: the designed pages alone, one 9:16 page each, printed from their own document ---------- */
-  function vizPrint(pagesHTML,title){var css=(document.getElementById("vizcss")||{}).textContent||"",base=location.href.replace(/[^\/]*$/,"");
-    var doc='<!doctype html><html><head><meta charset="utf-8"><title>'+String(title||"HAMZA").replace(/</g,"")+'</title><base href="'+base+'"><style>'+
-      '@font-face{font-family:Vonca;src:url("assets/fonts/Vonca-Bold.otf");font-weight:700}@font-face{font-family:Inter;src:url("assets/fonts/Inter-Variable-latin.woff2");font-weight:100 900}'+
-      '@font-face{font-family:Cairo;src:url("assets/fonts/Cairo-Arabic-400.woff2")}@font-face{font-family:Jaap;src:url("assets/fonts/JaapokkiSubtract-Regular.otf")}@font-face{font-family:JBM;src:url("assets/fonts/JetBrainsMono-Regular.ttf")}'+
-      ':root{--ui:Inter,Cairo,system-ui,sans-serif;--mono:JBM,ui-monospace,Menlo,monospace}@page{size:540px 960px;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;font-family:var(--ui)}'+
-      css+'.vp{width:540px!important;height:960px!important;aspect-ratio:auto!important;border-radius:0!important;box-shadow:none!important;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}.vp:last-child{break-after:auto}.vb .t i{animation:none!important}'+
-      '</style></head><body>'+pagesHTML+'</body></html>';
-    var f=document.createElement("iframe");f.style.cssText="position:fixed;right:0;bottom:0;width:540px;height:960px;border:0;opacity:0;pointer-events:none";document.body.appendChild(f);
-    var d=f.contentDocument;d.open();d.write(doc);d.close();
-    var go=function(){try{(f.contentDocument.fonts&&f.contentDocument.fonts.ready||Promise.resolve()).then(function(){try{VIZ.fit(f.contentDocument.body)}catch(x){}setTimeout(function(){f.contentWindow.focus();f.contentWindow.print();setTimeout(function(){f.remove()},2000)},250)})}catch(e){f.contentWindow.print()}};
-    if(d.readyState==="complete")go();else f.onload=go}
+  function vizPrint(pagesHTML,title){HAMZA_VIZ.print(pagesHTML,title)}
   function vdoc(r){if(!r)return;var c=r.code,col=colorOf(c),light=VLUM(col)>.32,M={code:c,name:r.name,role:persona(c).role||"",face:faceOf(c),col:col,ink:light?"#1D1D1B":"#FFFFFF",mark:VLUM(col)>.25?VMIX(col,.45):col},pdf=runPdf(r),h=VIZ.html(r.output,M).html;
     var V=$("vdoc");V.innerHTML='<div class="vbar"><button class="btn primary" type="button" id="vpdf">Save as PDF</button>'+(pdf?'<a class="btn" target="_blank" rel="noopener" href="'+esc(pdf)+'">Studio PDF</a>':"")+'<button class="btn" type="button" id="vmd">.md</button><button class="btn" type="button" id="vx">Close</button></div><div class="vpages">'+h+'</div>';
     V.classList.add("open");V.scrollTop=0;var VP=V.querySelector(".vpages");VIZ.fit(VP);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){VIZ.fit(VP)});
@@ -711,7 +549,7 @@ var PERS_INLINE=[{"code":"HM","name":"Hamza","role":"Executive Producer","tier":
   function phaseOf(e){var p=String(e.peek||"");if(e.step==="search"||e.step==="open"||/^(Searching|Opening)/.test(p))return 1;if(/^Wr(ote|iting)/.test(p))return 3;return 2}
   function runFor(e){for(var i=runs.length-1;i>=0;i--){var r=runs[i];if(r.code===e.code&&(r.chainId||null)===(e.chainId||null)&&(e.step==null||r.step==e.step))return r}return null}
   var rid=0;
-  function onEvent(e){
+  function onEvent(e){try{if(!window.PERS_INLINE&&typeof PERS_INLINE!=="undefined")window.PERS_INLINE=PERS_INLINE;window.__hzJourney&&window.__hzJourney(e)}catch(_){}
     if(e.type!=="stats"&&e.type!=="overview")say((e.at?e.at.slice(11,19)+" ":"")+e.type+(e.agent?" "+e.agent:"")+(e.peek?" "+e.peek:e.message?" "+e.message:""));
     switch(e.type){
     case"hello":build(e.agents||[],e.master);$("connt").textContent="Connected";loadHistory();loadProjects();loadWa();break;
@@ -825,8 +663,8 @@ var PERS_INLINE=[{"code":"HM","name":"Hamza","role":"Executive Producer","tier":
 
   /* Pitch Studio: its own window, not part of the stage */
   /* 28 Nov 2026 (39): Pitch Studio opens at its own link on the online address (the one he uses), never localhost; the page itself is untouched */
-  var PITCH_URL="https://apples-macbook-pro.tail930d9f.ts.net/vendor/pitch-studio-v3.html";
-  function openPitch(){var w=window.open(PITCH_URL,"hamza-pitch","popup,width=1440,height=900");if(!w)location.href=PITCH_URL}
+  var PITCH_URL=(location.protocol==="file:"?"https://apples-macbook-pro.tail930d9f.ts.net":location.origin)+"/vendor/pitch-studio-v3.html"   /* 28 Nov 2026: same address the 2D stage was opened on (iPad said "can't find page" with the fixed host) */;
+  function openPitch(){var touch=matchMedia("(pointer:coarse)").matches;if(touch){var a=document.createElement("a");a.href=PITCH_URL;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();return}var w=window.open(PITCH_URL,"hamza-pitch","popup,width=1440,height=900");if(!w)location.href=PITCH_URL}
   $("pitchb").onclick=openPitch;$("pitchm").onclick=function(){try{close("more")}catch(x){}openPitch()};
   /* private link from outside: https://<online address>/stage-2d.html#key=YOUR-HAMZA-KEY signs this device in once (30 days), then the key leaves the address bar */
   (function(){var m=String(location.hash||"").match(/[#&]key=([^&]+)/);if(!m)return;var k=decodeURIComponent(m[1]);try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}
@@ -856,5 +694,104 @@ var PERS_INLINE=[{"code":"HM","name":"Hamza","role":"Executive Producer","tier":
   /* 28 Nov 2026 (39): no story on the 2D stage. It opens straight on the house. */
 })();
 </script>
+<!-- 28 Nov 2026: Journey. Every job, from any door (main stage, 2D stage, WhatsApp), drawn as one vertical tree that grows a step at a time with each step's output. Built for showing investors the work plainly. -->
+<style>
+#jy{position:fixed;z-index:42;top:calc(var(--safeT) + 76px);left:10px;bottom:10px;width:min(480px,calc(100vw - 20px));display:flex;flex-direction:column;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.5);transform:translateX(calc(-100% - 30px));transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#jy.open{transform:none}
+#jy .jh{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+#jy .jh b{font-size:16px}#jy .jh select{margin-left:auto;max-width:52%;background:rgba(255,255,255,.04);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 10px;font:13px var(--ui)}
+#jy .jsum{padding:10px 16px 12px;border-bottom:1px solid var(--line)}
+#jy .jt{font-size:15px;font-weight:600;line-height:1.35}
+#jy .jmeta{font:12px var(--mono);color:var(--dim);margin-top:4px}
+#jy .jbar{height:4px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden}#jy .jbar i{display:block;height:100%;width:0;background:var(--cyan);transition:width .6s}
+#jyl{flex:1;overflow:auto;padding:16px 16px 24px;position:relative}
+#jyl .jempty{color:var(--dim);font-size:14px;padding:20px 4px}
+.jn{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding-bottom:14px;animation:jdrop .55s cubic-bezier(.2,.8,.2,1) both}
+.jn::before{content:"";position:absolute;left:16px;top:34px;bottom:0;width:2px;background:var(--line)}
+.jn:last-child::before{display:none}
+.jn .jd{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 12px var(--mono);color:#071019;background:var(--c,var(--ice));box-shadow:0 0 0 4px rgba(255,255,255,.04)}
+.jn.wk .jd{animation:jpulse 1.4s ease-in-out infinite}
+.jn .jc{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.03);min-width:0}
+.jn .jk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.jn .js{padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.06);color:var(--text)}
+.jn.wk .js{color:var(--cyan)}.jn.ok .js{color:#7fe3b0}.jn.bk .js{color:var(--red)}.jn.wt .js{color:var(--amber)}
+.jn .jw{font-size:14.5px;font-weight:600;margin:4px 0 2px}
+.jn .jx{font-size:13px;color:var(--dim);overflow-wrap:anywhere}
+.jn .jo{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(94,225,255,.06);border:1px solid rgba(94,225,255,.18);font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;max-height:7.5em;overflow:hidden;cursor:pointer}
+.jn .jo.full{max-height:none}
+.jn .ja{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.jn .ja a,.jn .ja button{font:12px var(--ui);color:var(--text);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:rgba(255,255,255,.04);cursor:pointer}
+.jnext{margin-left:46px;font:12px var(--mono);color:var(--dim);border:1px dashed var(--line);border-radius:12px;padding:8px 10px}
+@keyframes jdrop{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:none}}
+@keyframes jpulse{0%,100%{box-shadow:0 0 0 4px rgba(94,225,255,.10)}50%{box-shadow:0 0 0 9px rgba(94,225,255,.22)}}
+@media (prefers-reduced-motion:reduce){.jn,.jn.wk .jd{animation:none}}
+@media (max-width:520px){#jyb .jl{display:none}#jyb .jsx{display:inline!important}}
+</style>
+<aside id="jy" class="glass" aria-label="Journey of the job"><div class="jh"><b>Journey</b><select id="jysel" aria-label="Choose a job"></select><button class="btn" id="jyx" type="button" aria-label="Close Journey">Close</button></div>
+<div class="jsum"><div class="jt" id="jyt">No job yet</div><div class="jmeta" id="jym">Give Hamza a task on any stage or on WhatsApp. Every step lands here, one by one.</div><div class="jbar"><i id="jyp"></i></div></div>
+<div id="jyl"></div></aside>
+<script>
+(function(){
+  var J=[],cur=null,folders={},pdfs={},open=false,$=function(i){return document.getElementById(i)};
+  function pers(c){var L=window.PERS_INLINE||[];for(var i=0;i<L.length;i++)if(L[i].code===c)return L[i];return {}}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function tm(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+  function find(id){for(var i=J.length-1;i>=0;i--)if(J[i].id===id)return J[i];return null}
+  function mk(id,title){var j={id:id,title:title||"New job",nodes:[],plan:[],done:0,total:0,t0:tm()};J.push(j);if(J.length>30)J.shift();cur=j;return j}
+  function node(j,n){n.t=n.t||tm();j.nodes.push(n);return n}
+  function last(j,code){for(var i=j.nodes.length-1;i>=0;i--)if(j.nodes[i].code===code&&j.nodes[i].kind==="step")return j.nodes[i];return null}
+  var pendingBrief=null;
+  window.__hzJourney=function(e){var j;
+    switch(e.type){
+    case"brief_start":pendingBrief=mk("b:"+(e.briefId||Date.now()),e.task);node(pendingBrief,{kind:"brief",code:"HM",s:"ok",who:"Hamza",what:"Brief received",x:e.task||"",o:""});node(pendingBrief,{kind:"plan",code:"KR",s:"wk",who:"Karsa",what:"Planning the crew",x:"Choosing who does what, in which order",o:""});break;
+    case"brief_plan":j=pendingBrief||cur;if(!j)break;var pn=j.nodes.filter(function(n){return n.kind==="plan"}).pop();if(pn){pn.s="ok";pn.what="Plan ready";pn.x="";pn.o=(e.assign&&e.assign.length?e.assign:(e.agents||[])).map(function(a,i){return (i+1)+". "+a}).join("\n")}break;
+    case"brief_stopped":j=pendingBrief||cur;if(j){var p2=j.nodes.filter(function(n){return n.kind==="plan"}).pop();if(p2){p2.s="bk";p2.what="Stopped";p2.o=e.reason||""}}break;
+    case"chain_start":j=pendingBrief&&!pendingBrief.chain?pendingBrief:(find(e.chainId)||mk(e.chainId,e.task));pendingBrief=null;j.id=e.chainId;j.chain=true;if(e.task&&j.title==="New job")j.title=e.task;
+      if(!j.nodes.length)node(j,{kind:"brief",code:"HM",s:"ok",who:"Hamza",what:"Job received",x:e.task||"",o:""});
+      var pl=j.nodes.filter(function(n){return n.kind==="plan"}).pop();if(pl&&pl.s==="wk"){pl.s="ok";pl.what="Plan ready"}
+      j.plan=(e.agents||[]).map(function(c,i){return {code:c,name:(e.names||[])[i]||pers(c).name||c,task:(e.assign||[])[i]||""}});j.total=j.plan.length;j.project=e.project||e.env||"";if(e.revision)node(j,{kind:"note",code:"KR",s:"wt",who:"Karsa",what:"Revision "+e.revision,x:"Running again with your notes",o:""});cur=j;break;
+    case"start":j=(e.chainId&&find(e.chainId))||cur;if(!j)j=mk(e.chainId||"solo:"+Date.now(),e.task);
+      node(j,{kind:"step",code:e.code,s:"wk",who:e.agent||pers(e.code).name||e.code,role:pers(e.code).role||"",what:"Working",x:e.task||"",o:""});break;
+    case"working":j=(e.chainId&&find(e.chainId))||cur;if(j){var w=last(j,e.code);if(w&&w.s==="wk"&&e.peek)w.what=String(e.peek).slice(0,90)}break;
+    case"done":j=(e.chainId&&find(e.chainId))||cur;if(j){var d=last(j,e.code);if(d){d.s="ok";d.what="Done";d.o=e.output||"";d.receipt=e.receipt||""}j.done=j.nodes.filter(function(n){return n.kind==="step"&&n.s==="ok"}).length}break;
+    case"blocked":j=(e.chainId&&find(e.chainId))||cur;if(j){var b=last(j,e.code);if(b){b.s="bk";b.what="Blocked";b.o=e.message||""}}break;
+    case"step_pdf":if(e.chainId&&e.pdf){pdfs[e.chainId+"|"+e.agent]=e.pdf}break;
+    case"hold":j=find(e.chainId)||cur;if(j)node(j,{kind:"gate",code:"GD",s:"wt",who:"Grandy",what:e.gateTitle?"Gate: "+e.gateTitle:"Audited. Waiting for your approval",x:"Receipt "+(e.lastReceipt||""),o:""});break;
+    case"approved":j=find(e.chainId)||cur;if(j){j.nodes.forEach(function(n){if(n.kind==="gate"&&n.s==="wt"){n.s="ok";n.what=n.what.replace("Waiting for your approval","Approved")}});node(j,{kind:"ok",code:"HM",s:"ok",who:"39",what:"Approved",x:"Receipt "+(e.receipt||"")+" cleared"+(e.mailTo&&e.mailTo.length?" · mailed to "+[].concat(e.mailTo).join(", "):""),o:""})}break;
+    case"sent_back":j=find(e.chainId)||cur;if(j){j.nodes.forEach(function(n){if(n.kind==="gate"&&n.s==="wt")n.s="bk"});node(j,{kind:"back",code:"HM",s:"bk",who:"39",what:"Sent back",x:e.note||"",o:""})}break;
+    case"deliverable":if(e.chainId&&e.folder)folders[e.chainId]=String(e.folder).split("/").filter(Boolean).pop();j=find(e.chainId);if(j)node(j,{kind:"deliv",code:"GD",s:"ok",who:"Delivered",what:e.file?String(e.file).split("/").pop():"Deliverable filed",x:"Folder: "+(folders[e.chainId]||""),o:""});break;
+    case"chain_stopped":j=find(e.chainId)||cur;if(j&&e.reason!=="hold")node(j,{kind:"stop",code:"KR",s:"bk",who:"Karsa",what:"Stopped at step "+(e.atStep||""),x:e.reason||"",o:""});break;
+    default:return;}
+    render();};
+  function pdfUrl(j,n){var f=folders[j.id],p=pdfs[j.id+"|"+n.who];return f&&p?"/deck/"+encodeURIComponent(f)+"/"+encodeURIComponent(p):null}
+  var drawn={};
+  function render(){var sel=$("jysel");if(!sel)return;
+    sel.innerHTML=J.slice().reverse().map(function(j){return '<option value="'+esc(j.id)+'"'+(cur&&j.id===cur.id?" selected":"")+'>'+esc((j.title||"Job").slice(0,48))+'</option>'}).join("");
+    var j=cur;if(!j)return;
+    $("jyt").textContent=j.title||"Job";
+    var steps=j.nodes.filter(function(n){return n.kind==="step"}),ok=steps.filter(function(n){return n.s==="ok"}).length,tot=Math.max(j.total,steps.length);
+    $("jym").textContent=(j.project?j.project+" · ":"")+"Started "+j.t0+" · "+ok+" of "+(tot||"?")+" steps done";
+    $("jyp").style.width=(tot?Math.round(ok/tot*100):0)+"%";
+    var h="",k=0;j.nodes.forEach(function(n,i){var p=pers(n.code),c=n.who==="39"?"#ffffff":(p.color||"#b4ddff"),key=j.id+"#"+i,fresh=!drawn[key];drawn[key]=1;
+      if(n.kind==="step")k++;var lab=n.kind==="step"?"Step "+k:{brief:"Brief",plan:"Plan",gate:"Audit",ok:"Decision",back:"Decision",deliv:"Output",stop:"Stopped",note:"Note"}[n.kind]||"";
+      var st={wk:"Working",ok:"Done",bk:n.kind==="back"?"Sent back":"Stopped",wt:"Your turn"}[n.s];
+      var url=n.kind==="step"?pdfUrl(j,n):null;
+      h+='<div class="jn '+n.s+'" style="--c:'+c+(fresh?"":";animation:none")+'"><span class="jd">'+esc((n.who||"?").slice(0,2).toUpperCase())+'</span><div class="jc"><div class="jk"><span>'+lab+'</span><span class="js">'+st+'</span><span>'+n.t+'</span></div>'+
+        '<div class="jw">'+esc(n.who)+(n.role?' <span style="font-weight:400;color:var(--dim)">· '+esc(n.role)+'</span>':'')+'</div><div class="jx">'+esc(n.what)+(n.x?' · '+esc(n.x).slice(0,240):'')+'</div>'+
+        (n.o?'<div class="jo" title="Tap to read all">'+esc(n.o.length>4000?n.o.slice(0,4000)+" ...":n.o)+'</div>':'')+
+        (url||n.receipt?'<div class="ja">'+(url?'<a href="'+url+'" target="_blank" rel="noopener">Open PDF</a>':'')+(n.receipt?'<span class="js" style="font:11px var(--mono)">Receipt '+esc(n.receipt)+'</span>':'')+'</div>':'')+
+        '</div></div>'});
+    var started=steps.length,next=j.plan.slice(started).map(function(p){return p.name});
+    if(next.length)h+='<div class="jnext">Next: '+esc(next.join("  ›  "))+'</div>';
+    var L=$("jyl"),atEnd=L.scrollHeight-L.scrollTop-L.clientHeight<60;L.innerHTML=h||'<p class="jempty">Waiting for the first step.</p>';if(atEnd)L.scrollTop=L.scrollHeight;
+    L.querySelectorAll(".jo").forEach(function(o){o.onclick=function(){o.classList.toggle("full")}});}
+  function toggle(o){open=o==null?!open:o;$("jy").classList.toggle("open",open);var b=$("jyb");if(b)b.setAttribute("aria-pressed",String(open));if(open)render()}
+  document.addEventListener("DOMContentLoaded",init);if(document.readyState!=="loading")init();
+  function init(){if(init.done)return;init.done=1;var b=$("jyb");if(b)b.onclick=function(){toggle()};$("jyx").onclick=function(){toggle(false)};
+    $("jysel").onchange=function(){cur=find(this.value)||cur;drawn={};render()};
+    if(!J.length)$("jyl").innerHTML='<p class="jempty">No job yet. Give Hamza a task on the main stage, here, or on WhatsApp, and each step falls into place here with what it produced.</p>';}
+  window.__hzJourneyOpen=toggle;
+})();
+</script>
+
 </body>
 </html>

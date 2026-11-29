@@ -76,7 +76,7 @@
   function jyKeyLink(k){
     jyApi("/auth?code="+encodeURIComponent(k)).then(function(r){
       if(r.status!==200)return jyClosed();
-      return r.json().then(function(j){if(j&&j.token){TOKEN=j.token;try{sessionStorage.setItem("cerebro.t",TOKEN);}catch(e){}}jyOwner();});
+      return r.json().then(function(j){if(j&&j.token){TOKEN=j.token;try{sessionStorage.setItem("cerebro.t",TOKEN);try{localStorage.setItem("cerebro.t",TOKEN);}catch(_){}}catch(e){}}jyOwner();});
     }).catch(function(){jyClosed();});
   }
   function jyClosed(){
@@ -99,7 +99,29 @@
     Object.keys(nodes).forEach(function(k){var n=nodes[k];if(!n.group)return;if(!n.jyHome)n.jyHome=n.group.position.clone();n.jyGoal=n.jyHome.clone();if(n.wire)n.wire.visible=true;});
   }
 
+  /* 28 Nov 2026 (39): cerebro-26 is his owner stage (a visitor version comes later). Inside the Wix frame his signed link cannot reach the page,
+     so the open door carries a small "Owner sign in": the Hamza key once per device, then the full live stage. */
+  function jyOwnerSignIn(){if(document.getElementById("ownsi"))return;
+    var b=document.createElement("button");b.id="ownsi";b.type="button";b.textContent=L("Owner sign in","دخول المالك");
+    b.style.cssText="position:fixed;z-index:9999;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid rgba(180,221,255,.22);background:rgba(20,38,50,.88);color:#eef4f7;font:500 13px Inter,Cairo,system-ui,sans-serif;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);cursor:pointer";
+    var f=document.createElement("form");f.id="ownsif";f.setAttribute("aria-label","Owner sign in");
+    f.style.cssText="position:fixed;z-index:10000;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100vw - 32px));padding:18px;border-radius:18px;border:1px solid rgba(180,221,255,.22);background:rgba(20,38,50,.94);color:#eef4f7;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);display:none;gap:10px;font:14px Inter,Cairo,system-ui,sans-serif";
+    f.innerHTML='<b style="font-size:16px">'+L("Owner sign in","دخول المالك")+'</b><span style="color:#9fb3c2;font-size:13px">'+L("Your Hamza key. Asked once on this device.","مفتاح همزة. مرة واحدة على الجهاز ده.")+'</span>'+
+      '<input id="ownsik" type="password" autocomplete="current-password" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" style="min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid rgba(180,221,255,.22);background:rgba(255,255,255,.05);color:#eef4f7;font:14px JBM,ui-monospace,monospace">'+
+      '<span id="ownsie" style="color:#ff7d86;font-size:13px;min-height:1em"></span><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" id="ownsic" style="min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid rgba(180,221,255,.22);background:transparent;color:#eef4f7;cursor:pointer">'+L("Cancel","إلغاء")+'</button><button type="submit" style="min-height:40px;padding:8px 14px;border-radius:999px;border:0;background:#3a6fb0;color:#fff;cursor:pointer">'+L("Sign in","دخول")+'</button></div>';
+    document.body.append(b,f);
+    b.onclick=function(){f.style.display="grid";setTimeout(function(){document.getElementById("ownsik").focus();},30);};
+    document.getElementById("ownsic").onclick=function(){f.style.display="none";};
+    f.addEventListener("keydown",function(e){e.stopPropagation();},true);
+    f.onsubmit=function(e){e.preventDefault();var k=document.getElementById("ownsik").value.trim(),er=document.getElementById("ownsie");if(!k)return;er.textContent="";
+      fetch("/auth?code="+encodeURIComponent(k),{cache:"no-store",credentials:"include"}).then(function(r){
+        if(r.status===200)return r.json().then(function(j){if(j&&j.token){TOKEN=j.token;try{sessionStorage.setItem("cerebro.t",TOKEN);}catch(_){}try{localStorage.setItem("cerebro.t",TOKEN);}catch(_){}}location.reload();});
+        return r.text().then(function(t){er.textContent=r.status===429?(t||L("Too many tries. Wait a minute.","محاولات كتير. استنى دقيقة.")):L("That key did not work.","المفتاح ده ما اشتغلش.");});
+      }).catch(function(){er.textContent=L("The Mac did not answer.","الماك ما ردّش.");});};
+  }
   function jyPartner(){
+    try{jyOwnerSignIn();}catch(_){}
+    try{if(!(window.__envList&&window.__envList.length))jyApi("/api/public/world").then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.world&&!(window.__envList&&window.__envList.length))try{applyWorld(j.world);}catch(e){console.warn("world",e);}}).catch(function(){});}catch(_){}   // 28 Nov 2026 (39): visitors see every environment
     JY.scope="partner";document.body.classList.add("partner");jyShow("jypartner");$("jylabel").textContent=JY_LABEL;
     $("jyskip").onclick=jySkipFilm;$("jyvoice").onclick=jyVoiceToggle;
     Promise.all([jyApi("/api/public/route").then(function(r){if(!r.ok)throw new Error("closed");return r.json();}),

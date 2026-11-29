@@ -1,0 +1,14 @@
+/* 29 Nov 2026 WS: glass tokens for the hexagon avatar tweak card (locked glass, cobalt/ice-cyan, targets 44px) */
+#wshx{position:fixed;z-index:9300;width:260px;display:none;flex-direction:column;gap:10px;padding:14px;border-radius:20px;color:#EEF4F7;font:13px/1.4 Inter,Cairo,system-ui,sans-serif;background:rgba(20,38,50,.88);backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);border:1px solid rgba(180,221,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 24px 60px rgba(0,0,0,.58)}
+#wshx.show{display:flex}
+#wshx header{display:flex;align-items:center;gap:8px}#wshx header b{font:600 13px "JetBrains Mono",monospace;flex:1}
+#wshx .st{color:#9FB3C2;font-size:11px}
+#wshx .x{min-width:44px;min-height:44px;margin:-8px -8px -8px 0;background:none;border:0;color:#B4DDFF;font-size:20px;cursor:pointer}
+#wshx label{display:flex;flex-direction:column;gap:6px;color:#9FB3C2}#wshx output{color:#5EE1FF;font-family:"JetBrains Mono",monospace}
+#wshx input[type=range]{min-height:44px;accent-color:#3A6FB0}
+#wshx p{margin:0;color:#9FB3C2;font-size:11px}
+#wshx .r{display:flex;gap:6px;flex-wrap:wrap}
+#wshx .r button{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(180,221,255,.22);background:rgba(180,221,255,.06);color:#EEF4F7;cursor:pointer;font:inherit}
+#wshx .r button:hover,#wshx .r button:focus-visible{border-color:#5EE1FF;outline:0}
+#wshx .lk{opacity:.7}
+@media (prefers-reduced-motion:no-preference){#wshx.show{animation:wshxin .16s ease-out}@keyframes wshxin{from{opacity:0;transform:translateY(6px)}}}

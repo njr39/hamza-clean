@@ -1,0 +1,3 @@
+Banna (BN), Technical Director
+FIX PACK ADDITIONS (28 Nov 2026, HAMZA agents fix pack Part 4). This guide did not exist; the eight fields below are its first text.
+Owns: infrastructure, data, `world.json` / environment build, hosting, test evidence.

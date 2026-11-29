@@ -36,18 +36,43 @@
       video = document.createElement("video"); video.muted = true; video.defaultMuted = true; video.autoplay = true; video.setAttribute("muted", ""); video.setAttribute("autoplay", ""); video.setAttribute("playsinline", ""); video.setAttribute("webkit-playsinline", ""); video.src = o.video; video.loop = true; video.playsInline = true; video.setAttribute("playsinline", ""); video.crossOrigin = "anonymous"; video.preload = "auto";
       vidTex = new T.VideoTexture(video); vidTex.minFilter = T.LinearFilter; vidTex.magFilter = T.LinearFilter; vidTex.generateMipmaps = false;
       vidMat = own(new T.ShaderMaterial({
-        uniforms: { uMap: { value: vidTex }, uTime: { value: 0 }, uTint: { value: new T.Color(0x9fd8ff) }, uAlpha: { value: 0.95 } },
-        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-        fragmentShader: 'uniform sampler2D uMap; uniform float uTime; uniform vec3 uTint; uniform float uAlpha; varying vec2 vUv;' +
-          'void main(){ vec2 c = vec2(vUv.x * 0.5, vUv.y); vec2 m = vec2(0.5 + vUv.x * 0.5, vUv.y); vec3 col = texture2D(uMap, c).rgb; float a = texture2D(uMap, m).r;' +
+        uniforms: { uMap: { value: vidTex }, uTime: { value: 0 }, uTint: { value: new T.Color(0x9fd8ff) }, uAlpha: { value: 0.95 }, uDepth: { value: 0.13 }, uSide: { value: 1 }, uSlice: { value: 1 }, uHead: { value: 0.11 }, uAsp: { value: 0.5167 } },
+        // v1.6 (28 Nov 2026): a body with depth, not a flat card. Each vertex reads the cut-out mask around it and pushes out by how deep inside the silhouette it is, so the torso and head round out and the edges meet in a thin rim. uSide +1 front shell, -1 back shell, 0..1 inner slices.
+        vertexShader: 'uniform sampler2D uMap; uniform float uDepth; uniform float uSide; varying vec2 vUv; varying float vIn;' +
+          'uniform float uHead; uniform float uAsp;' +
+          'float mkr(vec2 q){ q = clamp(q, vec2(0.001), vec2(0.999)); return texture2D(uMap, vec2(0.5 + q.x * 0.5, q.y)).r; }' +
+          'vec4 crown(float x, float vy){ float lo = 2.0, hi = -1.0; for (int i = 0; i < 40; i++){ float xs = (float(i) + 0.5) / 40.0; if (mkr(vec2(xs, 0.992)) > 0.5){ lo = min(lo, xs); hi = max(hi, xs); } }' +
+          ' if (hi < lo) return vec4(0.0); float c = 0.5 * (lo + hi), w = 0.5 * (hi - lo) + 0.004, ch = w * uAsp * 0.78; float dx = (x - c) / w, dy = (vy - 1.0) / ch;' +
+          ' float r = dx * dx + dy * dy; return vec4(1.0 - smoothstep(0.8, 1.0, r), c, clamp(1.0 - r, 0.0, 1.0), w); }' +
+          'float mk(vec2 q){ float vy = q.y * (1.0 + uHead); if (vy <= 1.0) return mkr(vec2(q.x, vy)); return crown(q.x, vy).x; }' +
+          'void main(){ vUv = uv; float s = 0.0; float r1 = 0.035, r2 = 0.075; for (int i = 0; i < 8; i++){ float a = float(i) * 0.7854; vec2 d = vec2(cos(a), sin(a) * 0.52); s += mk(uv + d * r1) + mk(uv + d * r2); }' +
+          ' s = clamp((s / 16.0 + mk(uv)) * 0.5, 0.0, 1.0); vIn = s; float z = uDepth * sqrt(s) * uSide; vec3 p = position; p.z += z;' +
+          ' gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
+        fragmentShader: 'uniform sampler2D uMap; uniform float uTime; uniform vec3 uTint; uniform float uAlpha; uniform float uSlice; varying vec2 vUv; varying float vIn;' +
+          'uniform float uHead; uniform float uAsp;' +
+          'float mkr(vec2 q){ q = clamp(q, vec2(0.001), vec2(0.999)); return texture2D(uMap, vec2(0.5 + q.x * 0.5, q.y)).r; }' +
+          'vec4 crown(float x, float vy){ float lo = 2.0, hi = -1.0; for (int i = 0; i < 40; i++){ float xs = (float(i) + 0.5) / 40.0; if (mkr(vec2(xs, 0.992)) > 0.5){ lo = min(lo, xs); hi = max(hi, xs); } }' +
+          ' if (hi < lo) return vec4(0.0); float c = 0.5 * (lo + hi), w = 0.5 * (hi - lo) + 0.004, ch = w * uAsp * 0.78; float dx = (x - c) / w, dy = (vy - 1.0) / ch;' +
+          ' float r = dx * dx + dy * dy; return vec4(1.0 - smoothstep(0.8, 1.0, r), c, clamp(1.0 - r, 0.0, 1.0), w); }' +
+          'float mk(vec2 q){ float vy = q.y * (1.0 + uHead); if (vy <= 1.0) return mkr(vec2(q.x, vy)); return crown(q.x, vy).x; }' +
+          'void main(){ float vy = vUv.y * (1.0 + uHead); vec3 col; float a;' +
+          ' if (vy <= 1.0){ col = texture2D(uMap, vec2(vUv.x * 0.5, vy)).rgb; a = texture2D(uMap, vec2(0.5 + vUv.x * 0.5, vy)).r; }' +
+          ' else { vec4 k = crown(vUv.x, vy); a = k.x; vec3 av = vec3(0.0); for (int j = 0; j < 12; j++){ float xs = k.y - k.w * 0.7 + k.w * 1.4 * (float(j) + 0.5) / 12.0; av += texture2D(uMap, vec2(clamp(xs, 0.0, 1.0) * 0.5, 0.975)).rgb; } av /= 12.0;' +
+          ' vec3 edge = texture2D(uMap, vec2(clamp(vUv.x, 0.0, 1.0) * 0.5, 0.985)).rgb; float t = smoothstep(0.0, 0.7, k.z < 1.0 ? (vy - 1.0) / max(k.w * uAsp * 0.78, 0.001) : 0.0); col = mix(edge, av, t) * (1.0 - 0.18 * t * (1.0 - k.z)); }' +
           ' float l = dot(col, vec3(0.299, 0.587, 0.114)); l = pow(l, 0.75) * 1.35;' +
           ' float scan = 0.82 + 0.18 * step(0.5, fract(vUv.y * 260.0 - uTime * 2.0)); float band = 0.92 + 0.08 * sin(vUv.y * 9.0 - uTime * 3.0); float flick = 0.95 + 0.05 * sin(uTime * 31.0);' +
           ' float edge = smoothstep(0.15, 0.6, a) - smoothstep(0.6, 1.0, a);' +
           ' vec3 h = uTint * (0.35 + 1.15 * l) + uTint * edge * 0.8;' +
-          ' gl_FragColor = vec4(h * scan * band, a * uAlpha * flick * (0.86 + 0.14 * scan)); }',
+          ' float top = 1.0; h *= 0.82 + 0.3 * vIn;'+
+          ' gl_FragColor = vec4(h * scan * band, a * top * uAlpha * uSlice * flick * (0.86 + 0.14 * scan)); }',
         transparent: true, depthWrite: false, side: T.DoubleSide }));
-      var hgt = o.height || 1.75, asp = o.aspect || 0.42;
-      vidPlane = new T.Mesh(own(new T.PlaneGeometry(hgt * asp, hgt)), vidMat); vidPlane.position.y = hgt / 2 + 0.02;
+      var hgt = o.height || 1.75, asp = o.aspect || 0.42, HR = 0.11, vGeo = own(new T.PlaneGeometry(hgt * asp, hgt * (1 + HR), 48, 110));   // v1.61 headroom: the source video cuts his head, the crown above the cut is rebuilt in the shader
+      vidPlane = new T.Group(); vidPlane.position.y = hgt * (1 + HR) / 2 + 0.02;
+      [[1, 1, 3], [-1, 1, 1], [0.5, 0.35, 2], [0, 0.3, 2], [-0.5, 0.35, 2]].forEach(function (L) {   // front shell, back shell, three inner slices
+        var mt = own(vidMat.clone()); mt.uniforms.uMap = vidMat.uniforms.uMap; mt.uniforms.uTime = vidMat.uniforms.uTime; mt.uniforms.uAlpha = vidMat.uniforms.uAlpha; mt.uniforms.uTint = vidMat.uniforms.uTint; mt.uniforms.uDepth = vidMat.uniforms.uDepth; mt.uniforms.uHead = vidMat.uniforms.uHead; mt.uniforms.uAsp = vidMat.uniforms.uAsp;
+        mt.uniforms.uSide = { value: L[0] }; mt.uniforms.uSlice = { value: L[1] }; mt.side = L[0] < 0 ? T.BackSide : L[0] > 0.9 ? T.FrontSide : T.DoubleSide;
+        var mm = new T.Mesh(vGeo, mt); mm.renderOrder = L[2]; mm.frustumCulled = false; vidPlane.add(mm); });
+      video.addEventListener("loadedmetadata", function () { if (video.videoWidth && video.videoHeight) { var real = (video.videoWidth / 2) / video.videoHeight; vidPlane.scale.x = real / asp; vidMat.uniforms.uAsp.value = real; } });   // the video's own shape, never stretched
       var start = function () { var p = video.play(); if (p && p.catch) p.catch(function () {}); };
       var swapIn = function () { if (figure === vidPlane) return; body.remove(figure); figure = vidPlane; body.add(vidPlane); start(); };
       ["loadeddata", "canplay", "playing"].forEach(function (ev) { video.addEventListener(ev, swapIn); });

@@ -1,0 +1,10 @@
+Driver (DR), Information & Asset Operations
+FIX PACK ADDITIONS (28 Nov 2026, HAMZA agents fix pack Part 4). This guide did not exist; the eight fields below are its first text.
+Owns: retrieval and filing.
+Never: changes content.
+In: file requests.
+Out: `filed.md` (file name, ID, folder, last modified, content as read).
+Write scope: moving and copying into `runs/*` and `assets/*`.
+Done when: every requested file is found or marked "not found" · every output is filed where the card says.
+Hands to: requester.
+Escalate: a file in two conflicting versions.

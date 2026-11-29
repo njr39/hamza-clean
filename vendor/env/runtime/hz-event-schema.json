@@ -1,0 +1,144 @@
+{
+ "$comment": "HAMZA-CORE-RUNTIME-001 event schema v1. Generated from vendor/env/runtime/hz-runtime-core.js (the validator is the source of truth). BN 28 Nov 2026.",
+ "schemaVersion": 1,
+ "envelope": {
+  "v": "integer, must equal 1",
+  "id": "string 6-96 chars [A-Za-z0-9_.:-], unique; duplicates are acknowledged and ignored",
+  "session": "string; hub events use \"hub\"",
+  "env": "optional environment id; other environments consume the sequence number but ignore the event",
+  "target": "object or panel id",
+  "type": "one of the 18 families",
+  "asset": "{id:string, rev:integer}; a revision not newer than the registry is a no-op",
+  "payload": "object, per type",
+  "ts": "number or ISO string",
+  "seq": "optional non-negative integer; per-session order, gaps are held up to gapWaitMs then a resume is requested",
+  "job": "optional correlation id",
+  "perm": "list of permission names the runtime session must hold (scene.write)"
+ },
+ "families": {
+  "asset.ready": {
+   "requires": [
+    "asset",
+    "payload.url"
+   ],
+   "payload": "{url, fit?, transform?{position,rotation,scale}, parent?, objectId?, bytes?, sha256?, name?}"
+  },
+  "asset.insert": {
+   "requires": [
+    "asset"
+   ],
+   "payload": "same as asset.ready; no-op when that revision is mounted"
+  },
+  "asset.update": {
+   "requires": [
+    "asset"
+   ],
+   "payload": "{transform?, visible?, name?} coalesced to one apply per frame"
+  },
+  "asset.replace": {
+   "requires": [
+    "asset"
+   ],
+   "payload": "same as asset.ready; old object stays until the new one is built"
+  },
+  "asset.remove": {
+   "requires": [
+    "asset"
+   ]
+  },
+  "texture.update": {
+   "requires": [
+    "target"
+   ],
+   "payload": "{map: map|normalMap|roughnessMap|metalnessMap|emissiveMap|aoMap|alphaMap|bumpMap|lightMap, url}"
+  },
+  "image.update": {
+   "requires": [
+    "target"
+   ],
+   "payload": "same as texture.update"
+  },
+  "video.update": {
+   "requires": [
+    "target"
+   ],
+   "payload": "{url, muted?, loop?, autoplay?}"
+  },
+  "stream.attach": {
+   "requires": [
+    "target"
+   ],
+   "payload": "{streamId} must be a descriptor the host registered with offerStream"
+  },
+  "stream.detach": {
+   "requires": [
+    "target"
+   ]
+  },
+  "panel.mount": {
+   "requires": [
+    "target"
+   ],
+   "payload": "allowlisted spec, component in text|stat|barlist|donut|flow|compare|quote|media|model|agentchip|progress|status"
+  },
+  "panel.update": {
+   "requires": [
+    "target"
+   ]
+  },
+  "panel.unmount": {
+   "requires": [
+    "target"
+   ]
+  },
+  "ui.config.update": {
+   "payload": "{tokens?:{name:tokenName}, panels?:[{id,spec}]}, validated whole before any change"
+  },
+  "stage.update": {
+   "payload": "{camPresets?, grade?:{bloom,grain}} never moves the camera"
+  },
+  "environment.patch": {
+   "requires": [
+    "payload.ops"
+   ],
+   "payload": "{ops:[{target,set:{position,rotation,scale,visible,material,light,color}}]} max 64, validated whole, atomic, rolled back on failure"
+  },
+  "agent.state.update": {
+   "payload": "{agent, state: idle|working|waiting|blocked|done}"
+  },
+  "scene.sync": {
+   "requires": [
+    "payload.assets"
+   ],
+   "payload": "{assets:[{id,rev,payload}], panels?:[{id,rev,spec}]} authoritative snapshot"
+  }
+ },
+ "outbound": {
+  "ack": "{ok:true,seq,result|duplicate|ignored}",
+  "nack": "{ok:false,reason,rolledBack?,prevalidation?,denied?,invalid?}",
+  "asset.mounted": "{asset,object,registered,bytes} after the object is in the graph and registered for picking",
+  "asset.removed": "",
+  "panel.mounted": "",
+  "panel.unmounted": "",
+  "environment.patched": "{ops,targets}",
+  "scene.synced": "{added,updated,removed,kept,failed[]}"
+ },
+ "colourTokens": [
+  "text",
+  "dim",
+  "cyan",
+  "ice",
+  "cobalt",
+  "surface",
+  "waiting",
+  "blocked"
+ ],
+ "hexColoursAccepted": false,
+ "limitsAreDefaultsNotMeasurements": {
+  "maxGlbBytes": 67108864,
+  "maxImageBytes": 25165824,
+  "dedupeWindow": 4000,
+  "gapWaitMs": 1500,
+  "gpuBudgetBytes": null
+ }
+}

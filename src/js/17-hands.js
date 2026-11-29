@@ -59,7 +59,7 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     if(fire&&pinchIsTap(held,hst.path||0,Math.hypot((hst.lx||hst.x0)-hst.x0,(hst.ly||hst.y0)-hst.y0))&&!hst.moved&&NOW>=(hst.cool||0)){var x=hst.x0,y=hst.y0,el=document.elementFromPoint(x,y);
       // v1.39 (Wasla): a pinch reaches every HUD zone, but never a decision control. Approve, Send back, Send answer and Dismiss stay on Tarek's own click.
       if(el&&el.closest&&typeof wsxDecideEl==="function"&&wsxDecideEl(el)){gest("decide with your own click");try{wsxSnd("deny");}catch(_){}}
-      else if(el&&el.closest&&el.closest(".panel,#lightbox,.mw,.mp,#mpl,#hqlaunch,#envhud,#envph,#dock,.sheet,#wsA,#wsB,#wsC,#wsD,#wsChat,#wsKt,#wsKm,#wsatt,#wsmen")){try{wshShimmer(el);}catch(_){}if(/INPUT|TEXTAREA/.test(el.tagName))el.focus();else el.click();gest("tap");}
+      else if(el&&el.closest&&el.closest(".panel,#lightbox,.mw,.mp,#mpl,#hqlaunch,#wspp,#envhud,#envph,#dock,.sheet,#wsA,#wsB,#wsC,#wsD,#wsChat,#wsKt,#wsKm,#wsatt,#wsmen")){try{wshShimmer(el);}catch(_){}if(/INPUT|TEXTAREA/.test(el.tagName))el.focus();else el.click();gest("tap");}
       else{pick({clientX:x,clientY:y});gest("select");}cool("tap");}
     hst.drag=null;hst.scr=null;
   }

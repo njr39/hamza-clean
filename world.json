@@ -86,6 +86,36 @@
         "tether": "cue line pulse",
         "source": "BN build 27 Nov 2026; direction B from FK, screens from WS"
       }
+    },
+    {
+      "id": "hamza-runtime",
+      "name": "Live Runtime",
+      "palette": "ice",
+      "labelY": 4.4,
+      "purpose": "HAMZA-CORE-RUNTIME-001 landing bay. Live 3D assets, images, video, panels and patches arrive as events from the brain hub and mount into this running scene with no reload. Own slot and spring tether to Core.",
+      "created": "2026-11-28T20:00:00.000Z",
+      "chroma": {
+        "core": "#2F7BFF",
+        "rim": "#7FE9FF",
+        "fog": "#050B18",
+        "tether": "event pulse",
+        "source": "BN build 28 Nov 2026"
+      }
+    },
+    {
+      "id": "pitch-studio",
+      "name": "Pitch Studio",
+      "palette": "ice",
+      "labelY": 4.4,
+      "purpose": "Spatial pitch studio. PP keeps it updated, enhanced, fixed and upgraded: small fixes daily on the settings file, one batched release a week, Tarek approves. Own slot and spring tether to Core.",
+      "created": "2026-11-29T05:30:00.000Z",
+      "chroma": {
+        "core": "#2F7BFF",
+        "rim": "#7FE9FF",
+        "fog": "#050B18",
+        "tether": "elastic spring",
+        "source": "BN wiring 29 Nov 2026"
+      }
     }
   ],
   "subagents": [],

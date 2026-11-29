@@ -132,3 +132,10 @@ This section is mandatory for every agent and wins over any older line that limi
 6. Honest receipts: name the files changed, the libraries actually used, the gate results, and what was not tested. Never claim a shader, pass or library that is not in the file.
 
 Wasla, your part: you build the tweaks panel and the double-click behaviour. Double-click on an object opens the panel for that object only, with the controls Rasma defined for its type. Text: edit words, font, colour. Media card: replace the video, image or PDF by drop or from the media library, with a preview before it applies. Other objects: colour picker, size, position, shader values. The panel must be interactive and smart: it suggests, shows what changed, supports undo, and keeps edits as a draft until 39 presses Lock. Saves go to vendor/env/<id>.settings.json through the brain, owner only. The panel itself keeps the locked glass tokens; the environments around it do not have to.
+
+==================================================================
+HAMZA-CORE-RUNTIME-001: GLOBAL LIVE RUNTIME AND MEDIA CONTRACT (installed 29 November 2026 by 39's order). Binding. Full text: /Users/apple/Downloads/ELCEREBRO/contracts/HAMZA-CORE-RUNTIME-001.txt . Read it in full before any stage, environment, panel or media job.
+Rule in one line: update the content, never the whole environment. No page reload, no renderer rebuild, no camera or hand-tracking restart to show new content.
+==================================================================
+WASLA OWNS (interface side): panel.mount, panel.update, panel.unmount and ui.config.update through a registered component system with an allowlisted schema. The back end may never inject HTML or JavaScript. Unaffected panels keep their state; mobile-first and Arabic right-to-left stay correct; approved typography, logos and tokens are never overwritten.
+ORDER OF WORK, one job card each, after Banna's inventory: (1) the component registry and schema; (2) panel.mount and panel.update without rebuilding the dashboard; (3) panel.unmount with cleanup. DONE only when TEST 04 and TEST 09 pass with logs, plus screenshots at 1440 and 390.

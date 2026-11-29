@@ -1,0 +1,85 @@
+{
+ "id": "dialogue-table",
+ "note": "Camera film controls (Banna, 29 Nov 2026). Edit value; default is the shipped value.",
+ "objects": [
+  {
+   "id": "camera.filmEnabled",
+   "type": "toggle",
+   "label": "Camera film on arrival",
+   "default": true,
+   "value": true
+  },
+  {
+   "id": "camera.filmSpeed",
+   "type": "number",
+   "label": "Camera film speed (1 = authored)",
+   "default": 1,
+   "value": 1,
+   "min": 0.5,
+   "max": 2
+  },
+  {
+   "id": "mat.enabled",
+   "type": "toggle",
+   "label": "Calibrated materials on",
+   "default": true,
+   "value": true
+  },
+  {
+   "id": "mat.roughnessScale",
+   "type": "number",
+   "label": "Material roughness (x preset)",
+   "default": 1,
+   "value": 1
+  },
+  {
+   "id": "mat.clearcoatBoost",
+   "type": "number",
+   "label": "Clearcoat added",
+   "default": 0,
+   "value": 0
+  },
+  {
+   "id": "mat.envIntensity",
+   "type": "number",
+   "label": "Reflection strength (x preset)",
+   "default": 1,
+   "value": 1
+  },
+  {
+   "id": "mat.sheenBoost",
+   "type": "number",
+   "label": "Soft-surface sheen added",
+   "default": 0,
+   "value": 0
+  },
+  {
+   "id": "mat.emissiveScale",
+   "type": "number",
+   "label": "Emissive glow (x preset)",
+   "default": 1,
+   "value": 1
+  },
+  {
+   "id": "mat.rim",
+   "type": "number",
+   "label": "Fresnel rim on glowing parts",
+   "default": 1,
+   "value": 1
+  },
+  {
+   "id": "mat.bloom",
+   "type": "number",
+   "label": "Bloom on glowing parts",
+   "default": 0.35,
+   "value": 0.35
+  },
+  {
+   "id": "mat.emissiveColor",
+   "type": "colour",
+   "label": "Glow colour (cyan or cobalt)",
+   "default": "#7FE9FF",
+   "value": "#7FE9FF"
+  }
+ ]
+}
