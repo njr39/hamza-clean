@@ -22,6 +22,7 @@ import { makeMediaCache } from "./mediacache.mjs";
 import { DELIVERABLES_ROOT } from "./deliverables.mjs";
 import { makeAgentVoice } from "./agent-voice.mjs";   // 24 Nov 2026 talking avatars: each agent speaks its replies in its own voice
 import { buildDeck, buildStepPdf, COMPOSER_PROMPT } from "./deck.mjs";
+import { ppmSheetIn, buildPpmDeck } from "./ppm-deck.mjs";   // 29 Nov 2026, 39: the master PPM is locked (46 slides, 9 acts); desktop + mobile-first from one fill sheet
 import { demoFile } from "./demo-pdf.mjs";
 import { resolveOutputs, publishFiles, makeLiveDocs, KNOWLEDGE_DIR } from "./outputs.mjs";
 import { recipientsFromBrief, cleanRecipients, sendDeckMail, sendOwnerMail } from "./mail.mjs";
@@ -774,7 +775,7 @@ let STAGE_STATE = { at: null, panels: [], selected: {} };   // what Tarek has op
 // v1.21 each agent also follows its NOJARA_HQ_26 operating guide (role-specific sections, contracts/guides/<CODE>.txt)
 const guideFor = (agent) => { try { const f = pathResolve(CONTRACT_DIR, "guides", `${agent.code}.txt`); return existsSync(f) ? readFileSync(f, "utf8") : ""; } catch { return ""; } };
 // research, design and motion agents get the web; design and motion agents also write real files
-const WEB_AGENTS = new Set(["BL", "DW", "AM", "SM", "HS", "BI", "FK", "KT", "MN", "EG", "MU", "RS", "HR", "WS", "BN", "KR", "GD", "ZB", "DR"]);   // v1.4 Tarek, 21 Nov 2026: Driver's role widened past Drive-only to general reference/web fetching
+const WEB_AGENTS = new Set(["DI", "DP", "PR", "AD", "PH", "PD", "CA", "WD", "CH", "PO", "EX", "SO", "LG", "BL", "DW", "AM", "SM", "HS", "BI", "FK", "KT", "MN", "EG", "MU", "RS", "HR", "WS", "BN", "KR", "GD", "ZB", "DR"]);   // v1.4 Tarek, 21 Nov 2026: Driver's role widened past Drive-only to general reference/web fetching
 const MAKER_AGENTS = new Set(["RS", "HR", "MU", "EG"]);
 // research agents and the checks that stop an empty research chain from reaching Tarek as a polished PDF
 const RESEARCH_CODES = new Set(["BL", "DW", "AM", "BI", "MN", "SM", "HS"]);
@@ -801,6 +802,27 @@ YOUR OUTPUT BECOMES A PDF (v1.26). The brain lays your answer out as a 9:16 PDF 
 TAREK ONLY DECIDES WHAT HE CAN SEE (v1.26, applies to every agent). Every stop is a visual checkpoint on the stage: the team in order, each step's first page as a picture, where the work is. So:
 - Your first line is what Tarek sees on your page in the checkpoint: make it the result itself (what you found, made or decided), never "I received" or "here is".
 - If you must stop for Tarek (HOLD), the first line names the one thing you need in under 25 words, and the line after says which file or page he should look at to decide. Never ask him to approve or answer something that is only described: make the draft, the frame, the board or the table first, then ask.`
+// 29 Nov 2026, 39's order: "this should be locked as the master outputs, same exact format, mobile first and desktop, two clean versions".
+// Every UNMADE step gets the PPM lock; a step whose task asks for a PPM / treatment / master deck also gets the full fill sheet.
+const isUnmadeRun = (env, task, project) => String(env || "").toUpperCase() === "UNMADE" || /\bunmade\b/i.test(String(project || "") + " " + String(task || ""));
+function ppmLayer(env, task, project) {
+  const wants = /\bPPM\b|treatment|master deck|director'?s? deck/i.test(String(task || ""));
+  if (!wants && !isUnmadeRun(env, task, project)) return "";
+  const rd = (f) => { try { return readFileSync(f, "utf8"); } catch { return ""; } };
+  const rules = rd("contracts/unmade/ppm/_ppm-rules.md"); if (!rules) return "";
+  return `\n\n${rules}` + (wants ? `\n\nTHE FILL SHEET (contracts/unmade/ppm/PPM-FILL-SHEET.txt, every slot in order; copy it, fill the values, keep every line):\n${rd("contracts/unmade/ppm/PPM-FILL-SHEET.txt")}` : "");
+}
+function unmadeLayer(env, code) {
+  if (String(env || "").toUpperCase() !== "UNMADE") return "";
+  const rd = (f) => { try { return readFileSync(f, "utf8"); } catch { return ""; } };
+  const pre = rd("contracts/_preamble.txt"), mine = rd(`contracts/unmade/${code}.md`) || rd(`contracts/unmade/roles/${code}.md`), pipe = rd("contracts/unmade/_pipeline.md"), tpl = rd("contracts/unmade/_templates.md"), map = rd("contracts/unmade/_engine-map.md"), crew = rd("contracts/unmade/UNMADE-Crew-Plan.md");
+  console.log(`UNMADE step ${code}: loaded ${[pre && "_preamble.txt", mine && `unmade/${code}.md`, pipe && "unmade/_pipeline.md", tpl && "unmade/_templates.md"].filter(Boolean).join(", ")}`);
+  return `\n\nUNMADE OPERATING PACK v1.0 (39 chose it as the standard on 29 Nov 2026). This run is UNMADE. Follow everything below in full; it wins over any older UNMADE instruction.` +
+    (pre ? `\n\nHOUSE RULES:\n${pre}` : "") +
+    `\n\nYOUR UNMADE CONTRACT:\n${mine || "(no UNMADE contract for your code: work under your normal contract and the pipeline below)"}` +
+    (pipe ? `\n\nTHE PIPELINE AND THE GATES (pack section 3, as given):\n${pipe}` : "") + (map ? `\n\nTHE STEPS ON THE STAGE:\n${map}` : "") + (crew ? `\n\n39'S UNMADE CREW PLAN (his document, as given; it binds alongside the pack: house rules, reference order, PDF handoff, roles):\n${crew}` : "") + (tpl ? `\n\nTEMPLATES:\n${tpl}` : "") +
+    `\n\nEnd your output with the RECEIPT block from the templates.`;
+}
 const instructionsFor = (agent) => {
   const full = loadContract(agent), guide = guideFor(agent);
   return `You are ${agent.name} (${agent.code}), ${agent.role}, in NOJARA HQ.\n` +
@@ -1240,7 +1262,7 @@ async function runChain(opts) {
 }
 async function runChainInner({ agents, task, note = null, revisionOf = null, revision = 0, assign = null, project = null, gates = null, env = null, chainId: keepId = null, startAt = 0, prior = null, dir = null, freshId = null }) {
   // v1.27 an environment workflow (UNMADE) runs its own fixed steps, up to 12, and stops at its approval gates on the way
-  const maxLen = env ? 12 : MAX_CHAIN;
+  const maxLen = env ? 30 : MAX_CHAIN;   // 29 Nov 2026: the UNMADE workflow is 25 steps (was 12, which refused it)
   if (!Array.isArray(agents) || agents.length < 2 || agents.length > maxLen)
     return send({ type: "error", message: `A chain needs 2 to ${maxLen} agents` });
   const unknown = agents.filter((c) => !roster.agents.some((a) => a.code === c));
@@ -1276,7 +1298,7 @@ async function runChainInner({ agents, task, note = null, revisionOf = null, rev
       ? first + mine
       : `Original request from Tarek:\n${task}${mine}\n\n` + (earlier ? `Earlier steps (for context):\n${earlier}\n\n` : "") +
         `Input from ${names[i - 1]} (${agents[i - 1]}), whose receipt is ${last.receipt_id}:\n${String(input).slice(0, 9000)}\n\nDo only your own role's part, using all of the work above. Do not redo another agent's work.` + redo) +
-      (agents[i] === "GD" ? "" : STAGE_RULES(task) + CLIENT_FACTS);
+      (agents[i] === "GD" ? "" : STAGE_RULES(task) + CLIENT_FACTS) + unmadeLayer(isUnmadeRun(env, task, project) ? "UNMADE" : env, agents[i]) + ppmLayer(env, task, project);
     CURRENT_CHAIN.id = chainId;
     last = await runTask({ agentCode: agents[i], task: prompt, receiver: nextName, chainId, step: i + 1 });
     // v1.22 a research step that comes back without sources gets one more try, told exactly what was missing
@@ -1335,7 +1357,8 @@ async function runChainInner({ agents, task, note = null, revisionOf = null, rev
   { const t = trail.get(chainId);
     if (t) {
       const steps = t.steps.map((s) => ({ sender: s.sender, output: (stepOutputs.get(s.receipt_id) || "") }));
-      h0.deckPromise = buildDeck({ dir: t.dir, chainId, task, steps, compose: STUB ? null : (o) => composeDeck(task, steps, o) })
+      const ppmSheet = ppmSheetIn(steps);   // a PPM FILL SHEET in any step: the deck is 39's master PPM, not the generic composer deck
+      h0.deckPromise = (ppmSheet ? buildPpmDeck({ dir: t.dir, sheet: ppmSheet }) : buildDeck({ dir: t.dir, chainId, task, steps, compose: STUB ? null : (o) => composeDeck(task, steps, o) }))
         .then((d) => { h0.deck = d; if (held.has(chainId)) saveHolds(); send({ type: "deck_ready", chainId, deck: deckInfo(d) }); fileToDrive(chainId, t, [d.pdfFile || d.htmlFile], task, project, "the client deck"); t.deck = d; checkpoint(chainId); return d; })
         .catch((e) => { send({ type: "deck_failed", chainId, message: "Deck could not be built: " + String(e).slice(0, 160) }); return null; });
     } }
@@ -1349,7 +1372,8 @@ async function runChainInner({ agents, task, note = null, revisionOf = null, rev
 
 const stepOutputs = new Map();
 const deckUrl = (abs) => abs ? "/deck/" + encodeURIComponent(abs.split("/").slice(-2, -1)[0]) + "/" + encodeURIComponent(abs.split("/").pop()) : null;
-const deckInfo = (d) => d ? { title: d.deck.title, client: d.deck.client, pages: d.pages, pdf: deckUrl(d.pdfFile), html: deckUrl(d.htmlFile), note: d.pdfNote, source: d.source } : null;
+const deckInfo = (d) => d ? { title: d.deck.title, client: d.deck.client, pages: d.pages, pdf: deckUrl(d.pdfFile), html: deckUrl(d.htmlFile), note: d.note || d.pdfNote, source: d.source,
+  mobile: d.mobileFile ? deckUrl(d.mobileFile) : null, mobilePdf: d.mobilePdfFile ? deckUrl(d.mobilePdfFile) : null } : null;   // 29 Nov 2026: the master PPM also has its mobile-first version
 async function composeDeck(task, steps, { images = [] } = {}) {
   const material = steps.map((s, i) => `STEP ${i + 1}, ${s.sender}:\n${String(s.output).slice(0, 9000)}`).join("\n\n").slice(0, 32000);
   let text = "";
@@ -1452,7 +1476,7 @@ async function runBriefInner({ task, project = null, client = null, onChain = nu
   // build brief, not a campaign: Karsa plans it and dispatches it directly, instead of being pushed into the project's fixed campaign workflow.
   const named = roster.agents.filter((a) => !NO_PLAN.has(a.code) && new RegExp(`\\b${a.name}\\b`, "i").test(String(task))).length, direct = named >= 2;
   { const env = direct ? null : envFor(project, task), wf = env && env.workflow;
-    if (wf && wf.length >= 2 && wf.length <= 12 && wf.every((s) => s.code && roster.agents.some((a) => a.code === s.code))) {
+    if (wf && wf.length >= 2 && wf.length <= 30 && wf.every((s) => s.code && roster.agents.some((a) => a.code === s.code))) {
       const codes = wf.map((s) => s.code), assign = wf.map((s) => `${s.title}: ${s.detail || ""}`.trim()),
         gates = wf.map((s, i) => s.gate === "approval" ? i : -1).filter((i) => i >= 0);
       send({ type: "brief_plan", briefId, agents: codes, assign, env: env.name, fixed: true });
