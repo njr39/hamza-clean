@@ -179,6 +179,318 @@
       "role": "Deterministic decision intelligence, creative feasibility and spatial environment optimization",
       "contract": "Turns validated constraints into verified feasibility results through private solver tools (OR-Tools CP-SAT), never invents numbers, and hands environment plans to Banna and Wasla; advisory only, Tarek approves every commitment.",
       "file": "20-Mizan.txt"
+    },
+    {
+      "code": "DI",
+      "name": "Director",
+      "role": "Owns the treatment and the vision; signs off every department spec.",
+      "contract": "Owns the treatment and the vision; signs off every department spec. Full contract: contracts/unmade/roles/DI.md",
+      "file": "unmade/roles/DI.md",
+      "title": "Director",
+      "guide": "contracts/guides/DI.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "DP",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "DI"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "DP",
+      "name": "Director's Producer",
+      "role": "Turns the idea into a treatment that can be produced.",
+      "contract": "Turns the idea into a treatment that can be produced. Full contract: contracts/unmade/roles/DP.md",
+      "file": "unmade/roles/DP.md",
+      "title": "Director's Producer",
+      "guide": "contracts/guides/DP.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "PR",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "DP"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "PR",
+      "name": "Producer",
+      "role": "Budget, timeline, quotes and the Spend Gate pack.",
+      "contract": "Budget, timeline, quotes and the Spend Gate pack. Full contract: contracts/unmade/roles/PR.md",
+      "file": "unmade/roles/PR.md",
+      "title": "Producer",
+      "guide": "contracts/guides/PR.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "HS",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "PR"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "AD",
+      "name": "Assistant Director",
+      "role": "Shot list, generation order and continuity.",
+      "contract": "Shot list, generation order and continuity. Full contract: contracts/unmade/roles/AD.md",
+      "file": "unmade/roles/AD.md",
+      "title": "Assistant Director",
+      "guide": "contracts/guides/AD.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "EG",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "AD"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "PH",
+      "name": "DOP",
+      "role": "Camera and light for every shot, as numbers.",
+      "contract": "Camera and light for every shot, as numbers. Full contract: contracts/unmade/roles/PH.md",
+      "file": "unmade/roles/PH.md",
+      "title": "DOP",
+      "guide": "contracts/guides/PH.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "EG",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "PH"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "PD",
+      "name": "Production Designer",
+      "role": "Locations bare and dressed, props per frame, country lock, no AI slop.",
+      "contract": "Locations bare and dressed, props per frame, country lock, no AI slop. Full contract: contracts/unmade/roles/PD.md",
+      "file": "unmade/roles/PD.md",
+      "title": "Production Designer",
+      "guide": "contracts/guides/PD.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "PH",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "PD"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "CA",
+      "name": "Casting Director",
+      "role": "Generated-only casting: faces, profile sheets, bookings.",
+      "contract": "Generated-only casting: faces, profile sheets, bookings. Full contract: contracts/unmade/roles/CA.md",
+      "file": "unmade/roles/CA.md",
+      "title": "Casting Director",
+      "guide": "contracts/guides/CA.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "WD",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "CA"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "WD",
+      "name": "Wardrobe Stylist",
+      "role": "Look sheets per character and the competitor no-go colours.",
+      "contract": "Look sheets per character and the competitor no-go colours. Full contract: contracts/unmade/roles/WD.md",
+      "file": "unmade/roles/WD.md",
+      "title": "Wardrobe Stylist",
+      "guide": "contracts/guides/WD.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "EG",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "WD"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "CH",
+      "name": "Character Designer",
+      "role": "Original 2D and 3D characters, avatars and mascots.",
+      "contract": "Original 2D and 3D characters, avatars and mascots. Full contract: contracts/unmade/roles/CH.md",
+      "file": "unmade/roles/CH.md",
+      "title": "Character Designer",
+      "guide": "contracts/guides/CH.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "BN",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "CH"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "PO",
+      "name": "Post Producer",
+      "role": "Edit, sound and grade plan before generation; assembly and delivery after.",
+      "contract": "Edit, sound and grade plan before generation; assembly and delivery after. Full contract: contracts/unmade/roles/PO.md",
+      "file": "unmade/roles/PO.md",
+      "title": "Post Producer",
+      "guide": "contracts/guides/PO.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "GD",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "PO"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "EX",
+      "name": "Experiences Executive",
+      "role": "Brand activations and live experiences.",
+      "contract": "Brand activations and live experiences. Full contract: contracts/unmade/roles/EX.md",
+      "file": "unmade/roles/EX.md",
+      "title": "Experiences Executive",
+      "guide": "contracts/guides/EX.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "PR",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "EX"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "SO",
+      "name": "Social",
+      "role": "Posting, captions and the content calendar.",
+      "contract": "Posting, captions and the content calendar. Full contract: contracts/unmade/roles/SO.md",
+      "file": "unmade/roles/SO.md",
+      "title": "Social",
+      "guide": "contracts/guides/SO.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "AM",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "SO"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "LG",
+      "name": "Legal",
+      "role": "Music licences, face bookings, claims and disclaimer wording.",
+      "contract": "Music licences, face bookings, claims and disclaimer wording. Full contract: contracts/unmade/roles/LG.md",
+      "file": "unmade/roles/LG.md",
+      "title": "Legal",
+      "guide": "contracts/guides/LG.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "GD",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "LG"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
     }
   ]
 }
