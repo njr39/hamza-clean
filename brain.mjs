@@ -1482,6 +1482,28 @@ function decideGate(chainId, h, decision, note) {
 }
 
 // v1.26 when the brief belongs to an environment with its own workflow, Karsa plans along it
+// 29 Nov 2026: the steps before a "continue from" stage, carried in. The last one holds the brief and the project's latest approved work
+// (newest first, from the deliverables folders whose project matches the environment), so the next agent builds on it.
+function workflowCarry({ env, project, task, codes, startAt }) {
+  const want = String(project || env.name || "").toLowerCase(), found = [];
+  try {
+    const dirs = readdirSync(DELIVERABLES_ROOT).filter((d) => /^\d{4}-\d{2}-\d{2}-/.test(d))
+      .map((d) => ({ d, t: (() => { try { return statSync(pathResolve(DELIVERABLES_ROOT, d, "checkpoint.json")).mtimeMs; } catch { return 0; } })() }))
+      .filter((x) => x.t).sort((a, b) => b.t - a.t).slice(0, 80);
+    for (const { d } of dirs) {
+      let cp = null; try { cp = JSON.parse(readFileSync(pathResolve(DELIVERABLES_ROOT, d, "checkpoint.json"), "utf8")); } catch { continue; }
+      if (String(cp.project || "").toLowerCase() !== want || !cp.gate || !/approv/.test(String(cp.gate.kind || ""))) continue;
+      for (const f of readdirSync(pathResolve(DELIVERABLES_ROOT, d)).filter((f) => /^\d\d-.+\.txt$/.test(f) && !/Grandy/i.test(f)))
+        found.push(`### ${d} / ${f}\n` + readFileSync(pathResolve(DELIVERABLES_ROOT, d, f), "utf8").slice(0, 6000));
+      if (found.length >= 8) break;
+    }
+  } catch {}
+  const names = codes.map((c) => (roster.agents.find((a) => a.code === c) || {}).name || c);
+  const carry = `CARRIED OVER: steps 1 to ${startAt} of the ${env.name} workflow were done before this run and approved by Tarek. This run starts at step ${startAt + 1}.\n\nTHE BRIEF:\n${task}\n\n` +
+    (found.length ? `THE APPROVED WORK SO FAR (newest first; build on it, do not redo it):\n\n${found.join("\n\n").slice(0, 36000)}` : `No approved ${env.name} work was found in the deliverables folders. Say so in your first line and work from the brief.`);
+  return codes.slice(0, startAt).map((c, i) => ({ name: names[i], code: c, receipt: `CARRY-${i + 1}`, file: null,
+    output: i === startAt - 1 ? carry : "Done before this run (carried over). The approved work is in the last carried-over step." }));
+}
 function envFor(project, task) {
   const hay = `${project || ""} ${String(task || "").slice(0, 400)}`.toLowerCase();
   return loadWorld().environments.find((e) => e.workflow && e.workflow.length && (hay.includes(String(e.name).toLowerCase()) || hay.includes(String(e.id).toLowerCase()))) || null;
@@ -1513,7 +1535,15 @@ async function runBriefInner({ task, project = null, client = null, onChain = nu
       const codes = wf.map((s) => s.code), assign = wf.map((s) => `${s.title}: ${s.detail || ""}`.trim()),
         gates = wf.map((s, i) => s.gate === "approval" ? i : -1).filter((i) => i >= 0);
       send({ type: "brief_plan", briefId, agents: codes, assign, env: env.name, fixed: true });
-      onChain?.(); return runChain({ agents: codes, task, assign, project: project || env.name, gates, env: env.name });
+      // 29 Nov 2026 (39: "the unmade agents are not wired"): a brief that says "continue from U7" (or "from step 9") runs the same
+      // workflow from that stage, with the project's approved work carried in, so the crew (Director, DOP, Casting...) does the next stages
+      // instead of starting over at intake. Step numbers stay absolute, so the gates and the Spend Gate keep their places.
+      const fm = String(task).match(/\b(?:continue|resume|start|pick up|carry on|go on)\b[^\n]{0,60}?\bfrom\s+(?:stage\s+|step\s+)?(U\d{1,2}|\d{1,2})\b/i);
+      let startAt = 0;
+      if (fm) { const tok = fm[1].toUpperCase(); startAt = tok.startsWith("U") ? wf.findIndex((s) => new RegExp(`^${tok}\\b`).test(String(s.title || ""))) : Number(tok) - 1; if (!(startAt > 0 && startAt < wf.length)) startAt = 0; }
+      const prior = startAt > 0 ? workflowCarry({ env, project: project || env.name, task, codes, startAt }) : null;
+      if (startAt > 0) send({ type: "brief_plan", briefId, agents: codes, assign, env: env.name, fixed: true, fromStep: startAt + 1 });
+      onChain?.(); return runChain({ agents: codes, task, assign, project: project || env.name, gates, env: env.name, ...(startAt > 0 ? { startAt, prior } : {}) });
     } }
   const menu = roster.agents.filter((a) => !NO_PLAN.has(a.code)).map((a) => `${a.code} (${a.name}): ${a.role}`).join("\n");
   const planPrompt = `Tarek's brief:\n${task}\n\nPlan the work under your contract. Choose 1 to 5 agents from this list, in the order they should work, each with the exact assignment for that agent:\n${menu}\n\nGrandy audits automatically at the end, and Driver is not used.` +

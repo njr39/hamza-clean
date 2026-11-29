@@ -422,6 +422,16 @@ export function makeHamza(ctx) {
       // v1.6 Tarek, 21 Nov 2026: "give it to Karsa" is a brief, never a Karsa -> Grandy worker job. As a worker Karsa only wrote a plan
       // nobody started (the three-environment build at 09:10 and 09:20). As a brief he plans, his dispatch tool starts the agents,
       // and if he only writes the plan the brain starts it from his lines.
+      // 29 Nov 2026 (39: "the unmade agents are not wired"): UNMADE production runs through the UNMADE workflow and its crew
+      // (Director, Director's Producer, Casting, Wardrobe, Production Designer, DOP, AD, Post Producer, Producer, Legal), never one agent and Grandy.
+      // "continue from U7" starts at that stage with the approved work carried in; generation (Higgsfield) only exists inside that run, after the Spend Gate.
+      if (a && !sub && a.code !== "KR" && /\bunmade\b/i.test(`${project || ""} ${task}`) &&
+          (/\b(continue|resume|carry on|pick up|go on)\b[^\n]{0,60}\bfrom\b/i.test(task) || (a.code === "EG" && /\b(generat|video|render|higgsfield|shoot)/i.test(task)))) {
+        const t2 = /\bfrom\s+(stage\s+|step\s+)?U?\d/i.test(task) ? task : `${task}\nContinue from U8.`;
+        ctx.logHamza?.(`Hamza sent this UNMADE job into the UNMADE workflow (asked for ${a.name}): ${t2}`);
+        ctx.runBrief({ task: t2, project: project || "UNMADE", client: client || null });
+        return { started: "workflow", say: "That runs through the UNMADE crew on the stage, from the stage you named, with the approved work carried in. It stops at the Spend Gate for your go before anything is generated." };
+      }
       if (a && a.code === "KR" && !sub) { ctx.logHamza?.(`Hamza gave Karsa this brief: ${task}`); ctx.runBrief({ task, project: project || null, client: client || null });
         return { started: "brief", say: "Karsa has it as a brief: he plans it and the agents he picks start right away, with Grandy auditing at the end." }; }
       const prd = ctx.intake && ctx.intake.current();
