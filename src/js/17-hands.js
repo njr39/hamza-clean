@@ -5,14 +5,19 @@
   function camCollapse(){try{var hl=$("hqlaunch");if(hl)hl.classList.remove("open");$("more").classList.remove("open");$("top").classList.remove("menu","expanded");document.body.classList.remove("showlog");$("tog").textContent=L("Menu","القايمة");
       if(mwIsSheet()){Object.keys(HQ.st).forEach(function(k){if(HQ.st[k].open)hqClose(k);});Object.keys(MW).forEach(function(k){MW[k].sheetOpen=false;});mwLayout();hzShow(false);}}catch(e){}
     document.body.classList.add("camon");}
+  /* 29 Nov 2026, iPad camera fix (39: "Fix the camera on ipad", main stage camera mode, black or nothing). On iPhone and iPad, while the camera is on,
+     the main 3D view draws at pixel ratio 1 (its effects included) so the hand model and the glove view fit in memory; it goes back when the camera goes off.
+     NOT TESTED on a real iPad. */
+  var CAM_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&(navigator.maxTouchPoints||0)>1);
+  function camLite(on){if(!CAM_IOS||!renderer)return;try{var pr=on?1:Math.min(devicePixelRatio,1.75);renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight);if(composer){if(composer.setPixelRatio)composer.setPixelRatio(pr);composer.setSize(innerWidth,innerHeight);}}catch(e){}}
   function handsToggle(){
     var st=$("hstat");st.style.display="block";
-    if(HANDS){HANDS.stop();HANDS=null;handList=[];document.body.classList.remove("camon");$("handsb").textContent=L("Camera mode: off","الكاميرا: مقفولة");$("glegend").classList.remove("show");$("hcursor").style.display="none";$("hcam").style.display="none";st.style.display="none";gest("");if(gloves)gloves.draw([],null,0);if(CRB){CRB.clear();CRB.draw(null,null,0);}return;}
+    if(HANDS){HANDS.stop();HANDS=null;camLite(false);handList=[];document.body.classList.remove("camon");$("handsb").textContent=L("Camera mode: off","الكاميرا: مقفولة");$("glegend").classList.remove("show");$("hcursor").style.display="none";$("hcam").style.display="none";st.style.display="none";gest("");if(gloves)gloves.draw([],null,0);if(CRB){CRB.clear();CRB.draw(null,null,0);}return;}
     if(!GL_OK||!window.CerebroHands){st.textContent="Camera mode needs WebGL in this browser.";return;}
     if(location.protocol==="file:"){st.textContent="Open the stage at http://localhost:8787 to use the camera.";return;}
     if(!window.isSecureContext||!navigator.mediaDevices){st.textContent="Camera mode needs a secure address: use http://localhost:8787 on the Mac, or the https online address.";return;}
     if(!gloves)gloves=CerebroHands.makeGloves($("hands"),THREE);
-    camCollapse();
+    camCollapse();camLite(true);
     stab=[new CerebroHands.Stabilizer(170),new CerebroHands.Stabilizer(170)];$("handsb").textContent=L("Camera mode: on","الكاميرا: شغالة");$("glegend").classList.add("show");
     bnmFirst=false;try{bnmHandWatch();var hv=$("hcam");hv.muted=true;hv.setAttribute("muted","");hv.setAttribute("playsinline","");hv.setAttribute("webkit-playsinline","");hv.setAttribute("autoplay","");}catch(e){}   // v1.49: video attributes set inside the tap, before any play()
     try{wsmCamPrep();}catch(e){}   // v1.50: front camera 640x480 at 30 fps and the video attributes, inside this tap
@@ -22,8 +27,11 @@
   /* 25 Nov 2026: on an iPad the stage once showed only the starfield after the camera was started. If the device drops the 3D view (memory), say so on the status line instead of leaving an unexplained empty stage.
      three.js restores the view by itself after preventDefault; this only reports it. */
   (function glLostNote(){var c=$("gl");if(!c)return;
-    c.addEventListener("webglcontextlost",function(e){try{e.preventDefault();}catch(_){}var st=$("hstat");if(st){st.style.display="block";st.textContent=L("The 3D view was paused by the device (memory). It comes back by itself; if it stays empty, reload the page.","العرض ثلاثي الأبعاد وقف مؤقتا بسبب الذاكرة. هيرجع لوحده، ولو فضل فاضي أعد تحميل الصفحة.");}},false);
-    c.addEventListener("webglcontextrestored",function(){var st=$("hstat");if(st&&/3D view|ثلاثي/.test(st.textContent)){st.textContent="";st.style.display="none";}},false);})();
+    c.addEventListener("webglcontextlost",function(e){try{e.preventDefault();}catch(_){}
+      // 29 Nov 2026: on iPhone and iPad the camera is turned off when the device drops the 3D view, so the memory comes back and the view can return
+      var camOff=false;if(CAM_IOS&&HANDS){try{handsToggle();camOff=true;}catch(_){}}
+      var st=$("hstat");if(st){st.style.display="block";st.textContent=camOff?L("The iPad ran short of memory, so the camera was turned off to bring the 3D view back. Tap Camera to try again.","الآيباد الذاكرة خلصت منه، فالكاميرا اتقفلت عشان العرض ثلاثي الأبعاد يرجع. دوس على الكاميرا تاني."):L("The 3D view was paused by the device (memory). It comes back by itself; if it stays empty, reload the page.","العرض ثلاثي الأبعاد وقف مؤقتا بسبب الذاكرة. هيرجع لوحده، ولو فضل فاضي أعد تحميل الصفحة.");}},false);
+    c.addEventListener("webglcontextrestored",function(){var st=$("hstat");if(st&&/3D view|ثلاثي/.test(st.textContent)&&!/Tap Camera|دوس/.test(st.textContent)){st.textContent="";st.style.display="none";}},false);})();
   $("handsb").onclick=handsToggle;
   document.addEventListener("pointerdown",function(e){var m=$("more");if(m.classList.contains("open")&&!$("top").contains(e.target)){m.classList.remove("open");document.body.classList.remove("showlog");$("top").classList.remove("menu");$("top").classList.remove("expanded");$("tog").textContent=L("Menu","القايمة");}},true);
   (function calmLayout(){var mr=document.createElement("div");mr.className="mrow";["snd","full","roll"].forEach(function(id){var b=$(id);if(b)mr.append(b);});
