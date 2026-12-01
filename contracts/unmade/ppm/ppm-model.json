@@ -1,0 +1,5272 @@
+{
+ "name": "NOJARA master PPM",
+ "source": "HAMZA_MASTER_PPM.html (39, 29 Nov 2026)",
+ "slides": [
+  {
+   "id": "s01",
+   "n": 1,
+   "field": "black",
+   "act": "ACT 01 — THE PRODUCTION OPPORTUNITY",
+   "comment_title": "GHĀLIYA AL-BAQMIYAH — COVER",
+   "layout": "COVER_HERO full-bleed + scrim + type",
+   "items": [
+    {
+     "slot": "s01.i1",
+     "type": "image",
+     "purpose": "Ghaliya Al-Baqmiyah hero cover frame",
+     "example": "https://a.lovart.ai/artifacts/agent/20U18nMLjP2sG4FG.png",
+     "bleed": true
+    },
+    {
+     "slot": "s01.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "GHĀLIYA",
+     "placeholder": "HEADLINE",
+     "frame": "s01.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s01.t2",
+     "type": "text",
+     "kind": "display",
+     "example": "AL-BAQMIYAH",
+     "placeholder": "LINE TWO",
+     "frame": "s01.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s01.t3",
+     "type": "text",
+     "kind": "arabic",
+     "example": "غالية البقمية",
+     "placeholder": "سطر عربي",
+     "frame": "s01.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s01.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "A FILM TREATMENT · NOJARA × NASAH · DARAH",
+     "placeholder": "LABEL · LABEL · LABEL",
+     "frame": "s01.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s01.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 01 — THE PRODUCTION OPPORTUNITY",
+     "frame": "s01.i1",
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "01 / 46",
+     "frame": "s01.i1",
+     "chrome": true
+    }
+   ],
+   "logos": true
+  },
+  {
+   "id": "s02",
+   "n": 2,
+   "field": "paper",
+   "act": "ACT 01 — THE PRODUCTION OPPORTUNITY",
+   "comment_title": "SOME STORIES ARE DIFFICULT TO PRODUCE FOR A REASON.",
+   "layout": "TYPOGRAPHIC_MANIFESTO, no image",
+   "items": [
+    {
+     "slot": "s02.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "SOME STORIES",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s02.t2",
+     "type": "text",
+     "kind": "display",
+     "example": "ARE DIFFICULT",
+     "placeholder": "LINE TWO",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s02.t3",
+     "type": "text",
+     "kind": "display",
+     "example": "TO PRODUCE.",
+     "placeholder": "LINE THREE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s02.t4",
+     "type": "text",
+     "kind": "body",
+     "example": "The further a story sits from the present, the harder it is to put on screen.",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 01 — THE PRODUCTION OPPORTUNITY",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "02 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s03",
+   "n": 3,
+   "field": "petrol",
+   "act": "ACT 01 — THE PRODUCTION OPPORTUNITY",
+   "comment_title": "MORE IS POSSIBLE. CONTROL IS HARDER.",
+   "layout": "TYPOGRAPHIC_MANIFESTO + bottom strip",
+   "items": [
+    {
+     "slot": "s03.i1",
+     "type": "image",
+     "purpose": "Cinematic dawn frame",
+     "example": "https://a.lovart.ai/artifacts/agent/BfI7FEwtp4Jn2eUe.png",
+     "bleed": false
+    },
+    {
+     "slot": "s03.i2",
+     "type": "image",
+     "purpose": "Telephoto threat lens frame",
+     "example": "https://a.lovart.ai/artifacts/agent/r6C1u1yKfCkduvY0.png",
+     "bleed": false
+    },
+    {
+     "slot": "s03.i3",
+     "type": "image",
+     "purpose": "Handheld battle frame",
+     "example": "https://a.lovart.ai/artifacts/agent/vi2tm4ijrJ4624LG.png",
+     "bleed": false
+    },
+    {
+     "slot": "s03.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "MORE IS",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s03.t2",
+     "type": "text",
+     "kind": "display",
+     "example": "POSSIBLE.",
+     "placeholder": "LINE TWO",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s03.t3",
+     "type": "text",
+     "kind": "display",
+     "example": "CONTROL IS",
+     "placeholder": "LINE THREE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s03.t4",
+     "type": "text",
+     "kind": "display",
+     "example": "HARDER.",
+     "placeholder": "LINE FOUR",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s03.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s03.i2",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s03.i3",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 01 — THE PRODUCTION OPPORTUNITY",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "03 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s04",
+   "n": 4,
+   "field": "paper",
+   "act": "ACT 01 — THE PRODUCTION OPPORTUNITY",
+   "comment_title": "BUILT FOR COMPLEX PRODUCTION.",
+   "layout": "TYPOGRAPHIC_MANIFESTO + right contact strip",
+   "items": [
+    {
+     "slot": "s04.i1",
+     "type": "image",
+     "purpose": "Dressed command room",
+     "example": "https://a.lovart.ai/artifacts/agent/FiQj4toEZG9Db86C.png",
+     "bleed": false
+    },
+    {
+     "slot": "s04.i2",
+     "type": "image",
+     "purpose": "Command table and map",
+     "example": "https://a.lovart.ai/artifacts/agent/74abe23tMo8s7clP.png",
+     "bleed": false
+    },
+    {
+     "slot": "s04.i3",
+     "type": "image",
+     "purpose": "Hand-drawn command map",
+     "example": "https://a.lovart.ai/artifacts/agent/qUsnXc2WUdLBCtXn.png",
+     "bleed": false
+    },
+    {
+     "slot": "s04.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "BUILT FOR",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s04.t2",
+     "type": "text",
+     "kind": "display",
+     "example": "COMPLEX",
+     "placeholder": "LINE TWO",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s04.t3",
+     "type": "text",
+     "kind": "display",
+     "example": "PRODUCTION.",
+     "placeholder": "LINE THREE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s04.t4",
+     "type": "text",
+     "kind": "body",
+     "example": "Generative filmmaking is one capability inside a larger filmmaking system.",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s04.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s04.i2",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s04.i3",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 01 — THE PRODUCTION OPPORTUNITY",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "04 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s05",
+   "n": 5,
+   "field": "black",
+   "act": "ACT 01 — THE PRODUCTION OPPORTUNITY",
+   "comment_title": "THE IDEA DECIDES THE TOOL.",
+   "layout": "TYPOGRAPHIC_MANIFESTO + lower-third 4-image row",
+   "items": [
+    {
+     "slot": "s05.i1",
+     "type": "image",
+     "purpose": "Source to scene — map table overlooking valley",
+     "example": "https://a.lovart.ai/artifacts/agent/WiSESOTlwsL1kLIX.png",
+     "bleed": false
+    },
+    {
+     "slot": "s05.i2",
+     "type": "image",
+     "purpose": "Cinematic frame A",
+     "example": "https://a.lovart.ai/artifacts/agent/y1auENRX9BA8O0pL.png",
+     "bleed": false
+    },
+    {
+     "slot": "s05.i3",
+     "type": "image",
+     "purpose": "Material world study board",
+     "example": "https://a.lovart.ai/artifacts/agent/2fHoOm8rrR7EPx7E.png",
+     "bleed": false
+    },
+    {
+     "slot": "s05.i4",
+     "type": "image",
+     "purpose": "Ghaliya period sword prop study",
+     "example": "https://a.lovart.ai/artifacts/agent/DgvsALezyBCnNT0K.png",
+     "bleed": false
+    },
+    {
+     "slot": "s05.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "THE IDEA",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s05.t2",
+     "type": "text",
+     "kind": "display",
+     "example": "DECIDES",
+     "placeholder": "LINE TWO",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s05.t3",
+     "type": "text",
+     "kind": "display",
+     "example": "THE TOOL.",
+     "placeholder": "LINE THREE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s05.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "SOURCE TO SCENE",
+     "placeholder": "LABEL",
+     "frame": "s05.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s05.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC FRAME",
+     "frame": "s05.i2",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s05.i2",
+     "chrome": false
+    },
+    {
+     "slot": "s05.t5",
+     "type": "text",
+     "kind": "label",
+     "example": "MATERIAL WORLD",
+     "placeholder": "LABEL",
+     "frame": "s05.i3",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s05.i3",
+     "chrome": false
+    },
+    {
+     "slot": "s05.t6",
+     "type": "text",
+     "kind": "label",
+     "example": "PROP STUDY",
+     "placeholder": "LABEL",
+     "frame": "s05.i4",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s05.i4",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 01 — THE PRODUCTION OPPORTUNITY",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "05 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s06",
+   "n": 6,
+   "field": "petrol",
+   "act": "ACT 02 — THE PROJECT",
+   "comment_title": "TURABA. 1813.",
+   "layout": "EDITORIAL_IMAGE_AND_COPY",
+   "items": [
+    {
+     "slot": "s06.i1",
+     "type": "image",
+     "purpose": "Turaba dawn town with smoke",
+     "example": "https://a.lovart.ai/artifacts/agent/v00FEpi0a54wKCuL.png",
+     "bleed": true
+    },
+    {
+     "slot": "s06.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "TURABA.",
+     "placeholder": "HEADLINE",
+     "frame": "s06.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s06.t2",
+     "type": "text",
+     "kind": "display",
+     "example": "1813.",
+     "placeholder": "LINE TWO",
+     "frame": "s06.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s06.t3",
+     "type": "text",
+     "kind": "arabic",
+     "example": "ترابة ١٨١٣",
+     "placeholder": "سطر عربي",
+     "frame": "s06.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s06.t4",
+     "type": "text",
+     "kind": "body",
+     "example": "A desert town in the western Arabian highlands. The year an Ottoman army marched on it — and one woman held the line.",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s06.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s06.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 02 — THE PROJECT",
+     "frame": "s06.i1",
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "06 / 46",
+     "frame": "s06.i1",
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s07",
+   "n": 7,
+   "field": "paper",
+   "act": "ACT 02 — THE PROJECT",
+   "comment_title": "MAKE HISTORY VISIBLE.",
+   "layout": "EDITORIAL split pair SOURCE vs RECONSTRUCTION",
+   "items": [
+    {
+     "slot": "s07.i1",
+     "type": "image",
+     "purpose": "Turaba landscape — historical reference",
+     "example": "https://a.lovart.ai/artifacts/agent/1ctEDnOpXDErTeC1.png",
+     "bleed": false
+    },
+    {
+     "slot": "s07.i2",
+     "type": "image",
+     "purpose": "Turaba 1813 establishing — cinematic reconstruction",
+     "example": "https://a.lovart.ai/artifacts/agent/diuPDCV2KiBtm9C1.png",
+     "bleed": false
+    },
+    {
+     "slot": "s07.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "MAKE HISTORY",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s07.t2",
+     "type": "text",
+     "kind": "display",
+     "example": "VISIBLE.",
+     "placeholder": "LINE TWO",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "SOURCE / REFERENCE",
+     "frame": "s07.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s07.t3",
+     "type": "text",
+     "kind": "body",
+     "example": "Archive record",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s07.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "HISTORICAL REFERENCE PLATE",
+     "frame": "s07.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s07.i2",
+     "chrome": false
+    },
+    {
+     "slot": "s07.t4",
+     "type": "text",
+     "kind": "body",
+     "example": "Cinematic reconstruction",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s07.i2",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s07.i2",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 02 — THE PROJECT",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "07 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s08",
+   "n": 8,
+   "field": "black",
+   "act": "ACT 02 — THE PROJECT",
+   "comment_title": "THE TOWN MOVES. SHE DOESN'T.",
+   "layout": "EDITORIAL full-bleed + colliding type",
+   "items": [
+    {
+     "slot": "s08.i1",
+     "type": "image",
+     "purpose": "Ghaliya central, defenders moving — Defense/Rally frame",
+     "example": "https://a.lovart.ai/artifacts/agent/G1VijL2JdF1NVjgP.png",
+     "bleed": true
+    },
+    {
+     "slot": "s08.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "THE TOWN MOVES.",
+     "placeholder": "HEADLINE",
+     "frame": "s08.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s08.t2",
+     "type": "text",
+     "kind": "display",
+     "example": "SHE DOESN'T.",
+     "placeholder": "LINE TWO",
+     "frame": "s08.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s08.t3",
+     "type": "text",
+     "kind": "arabic",
+     "example": "المدينة تتحرك. وهي لا.",
+     "placeholder": "سطر عربي",
+     "frame": "s08.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s08.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 02 — THE PROJECT",
+     "frame": "s08.i1",
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "08 / 46",
+     "frame": "s08.i1",
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s09",
+   "n": 9,
+   "field": "paper",
+   "act": "ACT 02 — THE PROJECT",
+   "comment_title": "PRESENCE BEFORE IMPACT.",
+   "layout": "TYPOGRAPHIC_MANIFESTO + tall portrait right",
+   "items": [
+    {
+     "slot": "s09.i1",
+     "type": "image",
+     "purpose": "Ghaliya front identity portrait — cinematic reconstruction",
+     "example": "https://a.lovart.ai/artifacts/agent/d2nyqhwIy0E9kV7n.png",
+     "bleed": false
+    },
+    {
+     "slot": "s09.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "PRESENCE\nBEFORE\nIMPACT.",
+     "placeholder": "HEADLINE\nLINE TWO\nLINE THREE",
+     "frame": "s09.i1",
+     "lines": 3
+    },
+    {
+     "slot": "s09.t2",
+     "type": "text",
+     "kind": "body",
+     "example": "She is felt before she is seen.",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s09.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s09.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 02 — THE PROJECT",
+     "frame": "s09.i1",
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "09 / 46",
+     "frame": "s09.i1",
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s10",
+   "n": 10,
+   "field": "petrol",
+   "act": "ACT 02 — THE PROJECT",
+   "comment_title": "THE STORY IN ONE MINUTE.",
+   "layout": "6-frame horizontal film strip",
+   "items": [
+    {
+     "slot": "s10.i1",
+     "type": "image",
+     "purpose": "Calm",
+     "example": "https://a.lovart.ai/artifacts/agent/nHq1fK49WVd7C2kE.png",
+     "bleed": false
+    },
+    {
+     "slot": "s10.i2",
+     "type": "image",
+     "purpose": "Threat",
+     "example": "https://a.lovart.ai/artifacts/agent/Xb4mQSKh4T5TP1MG.png",
+     "bleed": false
+    },
+    {
+     "slot": "s10.i3",
+     "type": "image",
+     "purpose": "Command",
+     "example": "https://a.lovart.ai/artifacts/agent/IX7e2un8HR9zrQIY.png",
+     "bleed": false
+    },
+    {
+     "slot": "s10.i4",
+     "type": "image",
+     "purpose": "Resolve",
+     "example": "https://a.lovart.ai/artifacts/agent/F3AZtCKsmVDde29r.png",
+     "bleed": false
+    },
+    {
+     "slot": "s10.i5",
+     "type": "image",
+     "purpose": "Confrontation",
+     "example": "https://a.lovart.ai/artifacts/agent/axxm51Zpef2OJx4g.png",
+     "bleed": false
+    },
+    {
+     "slot": "s10.i6",
+     "type": "image",
+     "purpose": "Silence",
+     "example": "https://a.lovart.ai/artifacts/agent/kUI95cTLBM5U5XkP.png",
+     "bleed": false
+    },
+    {
+     "slot": "s10.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "THE STORY IN ONE MINUTE.",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s10.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "CALM",
+     "placeholder": "LABEL",
+     "frame": "s10.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s10.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "THREAT",
+     "placeholder": "LABEL",
+     "frame": "s10.i2",
+     "lines": 1
+    },
+    {
+     "slot": "s10.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "COMMAND",
+     "placeholder": "LABEL",
+     "frame": "s10.i3",
+     "lines": 1
+    },
+    {
+     "slot": "s10.t5",
+     "type": "text",
+     "kind": "label",
+     "example": "RESOLVE",
+     "placeholder": "LABEL",
+     "frame": "s10.i4",
+     "lines": 1
+    },
+    {
+     "slot": "s10.t6",
+     "type": "text",
+     "kind": "label",
+     "example": "CONFRONTATION",
+     "placeholder": "LABEL",
+     "frame": "s10.i5",
+     "lines": 1
+    },
+    {
+     "slot": "s10.t7",
+     "type": "text",
+     "kind": "label",
+     "example": "SILENCE",
+     "placeholder": "LABEL",
+     "frame": "s10.i6",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": null,
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 02 — THE PROJECT",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "10 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s11",
+   "n": 11,
+   "field": "paper",
+   "act": "ACT 02 — THE PROJECT",
+   "comment_title": "THE FILM HAS THREE MOVEMENTS.",
+   "layout": "Three large panels I / II / III",
+   "items": [
+    {
+     "slot": "s11.i1",
+     "type": "image",
+     "purpose": "Before Decision — town life",
+     "example": "https://a.lovart.ai/artifacts/agent/V2oa0gpC6gGPVAMW.png",
+     "bleed": false
+    },
+    {
+     "slot": "s11.i2",
+     "type": "image",
+     "purpose": "After Decision — command",
+     "example": "https://a.lovart.ai/artifacts/agent/IX7e2un8HR9zrQIY.png",
+     "bleed": false
+    },
+    {
+     "slot": "s11.i3",
+     "type": "image",
+     "purpose": "What Remains — silence",
+     "example": "https://a.lovart.ai/artifacts/agent/kUI95cTLBM5U5XkP.png",
+     "bleed": false
+    },
+    {
+     "slot": "s11.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "THE FILM HAS THREE MOVEMENTS.",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "display",
+     "text": "I",
+     "frame": "s11.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s11.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "BEFORE THE DECISION",
+     "placeholder": "LABEL",
+     "frame": "s11.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s11.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "display",
+     "text": "II",
+     "frame": "s11.i2",
+     "chrome": false
+    },
+    {
+     "slot": "s11.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "AFTER THE DECISION",
+     "placeholder": "LABEL",
+     "frame": "s11.i2",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s11.i2",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "display",
+     "text": "III",
+     "frame": "s11.i3",
+     "chrome": false
+    },
+    {
+     "slot": "s11.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "WHAT REMAINS",
+     "placeholder": "LABEL",
+     "frame": "s11.i3",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s11.i3",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 02 — THE PROJECT",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "11 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s12",
+   "n": 12,
+   "field": "black",
+   "act": "ACT 02 — THE PROJECT",
+   "comment_title": "SIX EMOTIONAL BEATS.",
+   "layout": "2×3 contact sheet beat index",
+   "items": [
+    {
+     "slot": "s12.i1",
+     "type": "image",
+     "purpose": "Calm",
+     "example": "https://a.lovart.ai/artifacts/agent/nHq1fK49WVd7C2kE.png",
+     "bleed": false
+    },
+    {
+     "slot": "s12.i2",
+     "type": "image",
+     "purpose": "Threat",
+     "example": "https://a.lovart.ai/artifacts/agent/Xb4mQSKh4T5TP1MG.png",
+     "bleed": false
+    },
+    {
+     "slot": "s12.i3",
+     "type": "image",
+     "purpose": "Command",
+     "example": "https://a.lovart.ai/artifacts/agent/IX7e2un8HR9zrQIY.png",
+     "bleed": false
+    },
+    {
+     "slot": "s12.i4",
+     "type": "image",
+     "purpose": "Resolve",
+     "example": "https://a.lovart.ai/artifacts/agent/F3AZtCKsmVDde29r.png",
+     "bleed": false
+    },
+    {
+     "slot": "s12.i5",
+     "type": "image",
+     "purpose": "Confrontation",
+     "example": "https://a.lovart.ai/artifacts/agent/axxm51Zpef2OJx4g.png",
+     "bleed": false
+    },
+    {
+     "slot": "s12.i6",
+     "type": "image",
+     "purpose": "Silence",
+     "example": "https://a.lovart.ai/artifacts/agent/kUI95cTLBM5U5XkP.png",
+     "bleed": false
+    },
+    {
+     "slot": "s12.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "SIX EMOTIONAL\nBEATS.",
+     "placeholder": "HEADLINE\nLINE TWO",
+     "frame": null,
+     "lines": 2
+    },
+    {
+     "slot": "s12.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "01 · CALM",
+     "placeholder": "01 · LABEL",
+     "frame": "s12.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s12.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "02 · THREAT",
+     "placeholder": "02 · LABEL",
+     "frame": "s12.i2",
+     "lines": 1
+    },
+    {
+     "slot": "s12.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "03 · COMMAND",
+     "placeholder": "03 · LABEL",
+     "frame": "s12.i3",
+     "lines": 1
+    },
+    {
+     "slot": "s12.t5",
+     "type": "text",
+     "kind": "label",
+     "example": "04 · RESOLVE",
+     "placeholder": "04 · LABEL",
+     "frame": "s12.i4",
+     "lines": 1
+    },
+    {
+     "slot": "s12.t6",
+     "type": "text",
+     "kind": "label",
+     "example": "05 · CONFRONTATION",
+     "placeholder": "05 · LABEL",
+     "frame": "s12.i5",
+     "lines": 1
+    },
+    {
+     "slot": "s12.t7",
+     "type": "text",
+     "kind": "label",
+     "example": "06 · SILENCE",
+     "placeholder": "06 · LABEL",
+     "frame": "s12.i6",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 02 — THE PROJECT",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "12 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s13",
+   "n": 13,
+   "field": "paper",
+   "act": "ACT 03 — FROM HISTORY TO A FILM WORLD",
+   "comment_title": "FROM SOURCE TO SCENE.",
+   "layout": "Split pair SOURCE vs RECONSTRUCTION",
+   "items": [
+    {
+     "slot": "s13.i1",
+     "type": "image",
+     "purpose": "Historical female costume — archive",
+     "example": "https://a.lovart.ai/artifacts/agent/83FZOztUWnLcDERu.png",
+     "bleed": false
+    },
+    {
+     "slot": "s13.i2",
+     "type": "image",
+     "purpose": "Ghaliya Look 01 — full front",
+     "example": "https://a.lovart.ai/artifacts/agent/5jGGi6LyuV6jzgCd.png",
+     "bleed": false
+    },
+    {
+     "slot": "s13.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "FROM SOURCE TO SCENE.",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "SOURCE / REFERENCE",
+     "frame": "s13.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s13.t2",
+     "type": "text",
+     "kind": "body",
+     "example": "Archive record — period dress & adornment",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s13.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "HISTORICAL REFERENCE PLATE",
+     "frame": "s13.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s13.i2",
+     "chrome": false
+    },
+    {
+     "slot": "s13.t3",
+     "type": "text",
+     "kind": "body",
+     "example": "Ghaliya, Look 01",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s13.i2",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s13.i2",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 03 — FROM HISTORY TO A FILM WORLD",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "13 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s14",
+   "n": 14,
+   "field": "paper",
+   "act": "ACT 03 — FROM HISTORY TO A FILM WORLD",
+   "comment_title": "RECONSTRUCTION. NOT FABRICATION.",
+   "layout": "Manifesto + proof pair bottom",
+   "items": [
+    {
+     "slot": "s14.i1",
+     "type": "image",
+     "purpose": "Najdi interior — archive",
+     "example": "https://a.lovart.ai/artifacts/agent/JyezRqcgXb5Vmq6F.png",
+     "bleed": false
+    },
+    {
+     "slot": "s14.i2",
+     "type": "image",
+     "purpose": "Command room dressed — reconstruction",
+     "example": "https://a.lovart.ai/artifacts/agent/FiQj4toEZG9Db86C.png",
+     "bleed": false
+    },
+    {
+     "slot": "s14.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "RECONSTRUCTION.\nNOT FABRICATION.",
+     "placeholder": "HEADLINE\nLINE TWO",
+     "frame": null,
+     "lines": 2
+    },
+    {
+     "slot": "s14.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "Every plate is built from a documented source — mudbrick, timber, wool, brass — then reconstructed for the frame.",
+     "placeholder": "LABEL",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s14.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "SOURCE / REFERENCE — NAJDI DOMESTIC INTERIOR",
+     "placeholder": "LABEL",
+     "frame": "s14.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s14.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "CINEMATIC RECONSTRUCTION — COMMAND ROOM",
+     "placeholder": "LABEL",
+     "frame": "s14.i2",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 03 — FROM HISTORY TO A FILM WORLD",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "14 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s15",
+   "n": 15,
+   "field": "petrol",
+   "act": "ACT 03 — FROM HISTORY TO A FILM WORLD",
+   "comment_title": "SOLEMN. HUMAN. TACTILE. MONUMENTAL.",
+   "layout": "Four panels, one word each",
+   "items": [
+    {
+     "slot": "s15.i1",
+     "type": "image",
+     "purpose": "Solemn — aftermath",
+     "example": "https://a.lovart.ai/artifacts/agent/yS0POoxi33J7mGK6.png",
+     "bleed": false
+    },
+    {
+     "slot": "s15.i2",
+     "type": "image",
+     "purpose": "Human — town life",
+     "example": "https://a.lovart.ai/artifacts/agent/V2oa0gpC6gGPVAMW.png",
+     "bleed": false
+    },
+    {
+     "slot": "s15.i3",
+     "type": "image",
+     "purpose": "Tactile — material study",
+     "example": "https://a.lovart.ai/artifacts/agent/2fHoOm8rrR7EPx7E.png",
+     "bleed": false
+    },
+    {
+     "slot": "s15.i4",
+     "type": "image",
+     "purpose": "Monumental — establishing",
+     "example": "https://a.lovart.ai/artifacts/agent/diuPDCV2KiBtm9C1.png",
+     "bleed": false
+    },
+    {
+     "slot": "s15.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "SOLEMN.",
+     "placeholder": "HEADLINE",
+     "frame": "s15.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s15.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s15.t2",
+     "type": "text",
+     "kind": "display",
+     "example": "HUMAN.",
+     "placeholder": "HEADLINE",
+     "frame": "s15.i2",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s15.i2",
+     "chrome": false
+    },
+    {
+     "slot": "s15.t3",
+     "type": "text",
+     "kind": "display",
+     "example": "TACTILE.",
+     "placeholder": "HEADLINE",
+     "frame": "s15.i3",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s15.i3",
+     "chrome": false
+    },
+    {
+     "slot": "s15.t4",
+     "type": "text",
+     "kind": "display",
+     "example": "MONUMENTAL.",
+     "placeholder": "HEADLINE",
+     "frame": "s15.i4",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s15.i4",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 03 — FROM HISTORY TO A FILM WORLD",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "15 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s16",
+   "n": 16,
+   "field": "paper",
+   "act": "ACT 03 — FROM HISTORY TO A FILM WORLD",
+   "comment_title": "TURABA IS A CHARACTER.",
+   "layout": "Large hero + 3-plate strip",
+   "items": [
+    {
+     "slot": "s16.i1",
+     "type": "image",
+     "purpose": "Turaba master aerial — no cast",
+     "example": "https://a.lovart.ai/artifacts/agent/RZt84D1soQDrsaJH.png",
+     "bleed": false
+    },
+    {
+     "slot": "s16.i2",
+     "type": "image",
+     "purpose": "Town gate",
+     "example": "https://a.lovart.ai/artifacts/agent/v4rrePJsKyAIiiYf.png",
+     "bleed": false
+    },
+    {
+     "slot": "s16.i3",
+     "type": "image",
+     "purpose": "Turaba square",
+     "example": "https://a.lovart.ai/artifacts/agent/d2baMrctzy7JaAA9.png",
+     "bleed": false
+    },
+    {
+     "slot": "s16.i4",
+     "type": "image",
+     "purpose": "Battlefield terrain",
+     "example": "https://a.lovart.ai/artifacts/agent/vbp639JcuGE5Jpa1.png",
+     "bleed": false
+    },
+    {
+     "slot": "s16.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "TURABA IS A CHARACTER.",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s16.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "TOWN — AERIAL MASTER · CINEMATIC RECONSTRUCTION",
+     "placeholder": "LABEL · CINEMATIC RECONSTRUCTION",
+     "frame": "s16.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s16.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "GATE",
+     "placeholder": "LABEL",
+     "frame": "s16.i2",
+     "lines": 1
+    },
+    {
+     "slot": "s16.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "SQUARE",
+     "placeholder": "LABEL",
+     "frame": "s16.i3",
+     "lines": 1
+    },
+    {
+     "slot": "s16.t5",
+     "type": "text",
+     "kind": "label",
+     "example": "GEOGRAPHY",
+     "placeholder": "LABEL",
+     "frame": "s16.i4",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 03 — FROM HISTORY TO A FILM WORLD",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "16 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s17",
+   "n": 17,
+   "field": "black",
+   "act": "ACT 03 — FROM HISTORY TO A FILM WORLD",
+   "comment_title": "NOTHING FEELS PLACED FOR CAMERA.",
+   "layout": "Material contact sheet",
+   "items": [
+    {
+     "slot": "s17.i1",
+     "type": "image",
+     "purpose": "Material study board",
+     "example": "https://a.lovart.ai/artifacts/agent/2fHoOm8rrR7EPx7E.png",
+     "bleed": false
+    },
+    {
+     "slot": "s17.i2",
+     "type": "image",
+     "purpose": "Brass oil lamp",
+     "example": "https://a.lovart.ai/artifacts/agent/QqdAmYXkFA4YlqZs.png",
+     "bleed": false
+    },
+    {
+     "slot": "s17.i3",
+     "type": "image",
+     "purpose": "Command map",
+     "example": "https://a.lovart.ai/artifacts/agent/qUsnXc2WUdLBCtXn.png",
+     "bleed": false
+    },
+    {
+     "slot": "s17.i4",
+     "type": "image",
+     "purpose": "Textile detail",
+     "example": "https://a.lovart.ai/artifacts/agent/Mp9APNLr6J48HYl7.png",
+     "bleed": false
+    },
+    {
+     "slot": "s17.i5",
+     "type": "image",
+     "purpose": "Dressed street",
+     "example": "https://a.lovart.ai/artifacts/agent/S7dhL4cjyZGiVKd9.png",
+     "bleed": false
+    },
+    {
+     "slot": "s17.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "NOTHING FEELS PLACED FOR CAMERA.",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s17.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "MUDBRICK · TIMBER · WOOL · LEATHER · IRON · POTTERY · FLAME",
+     "placeholder": "LABEL · LABEL · LABEL · LABEL · LABEL · LABEL · LABEL",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s17.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s17.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "OIL LAMP",
+     "placeholder": "LABEL",
+     "frame": "s17.i2",
+     "lines": 1
+    },
+    {
+     "slot": "s17.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "MAP",
+     "placeholder": "LABEL",
+     "frame": "s17.i3",
+     "lines": 1
+    },
+    {
+     "slot": "s17.t5",
+     "type": "text",
+     "kind": "label",
+     "example": "TEXTILE",
+     "placeholder": "LABEL",
+     "frame": "s17.i4",
+     "lines": 1
+    },
+    {
+     "slot": "s17.t6",
+     "type": "text",
+     "kind": "label",
+     "example": "STREET",
+     "placeholder": "LABEL",
+     "frame": "s17.i5",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 03 — FROM HISTORY TO A FILM WORLD",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "17 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s18",
+   "n": 18,
+   "field": "petrol",
+   "act": "ACT 03 — FROM HISTORY TO A FILM WORLD",
+   "comment_title": "THE COMMAND ROOM IS WHERE THE FILM TURNS.",
+   "layout": "Environmental master + working-table detail",
+   "items": [
+    {
+     "slot": "s18.i1",
+     "type": "image",
+     "purpose": "Command room dressed",
+     "example": "https://a.lovart.ai/artifacts/agent/FiQj4toEZG9Db86C.png",
+     "bleed": false
+    },
+    {
+     "slot": "s18.i2",
+     "type": "image",
+     "purpose": "Map table detail",
+     "example": "https://a.lovart.ai/artifacts/agent/74abe23tMo8s7clP.png",
+     "bleed": false
+    },
+    {
+     "slot": "s18.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "THE COMMAND ROOM IS WHERE THE FILM TURNS.",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s18.t2",
+     "type": "text",
+     "kind": "body",
+     "example": "Every decision passes across this table.",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s18.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "COMMAND ROOM — ENVIRONMENTAL MASTER · CINEMATIC RECONSTRUCTION",
+     "placeholder": "LABEL · CINEMATIC RECONSTRUCTION",
+     "frame": "s18.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s18.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "WORKING TABLE DETAIL · CINEMATIC RECONSTRUCTION",
+     "placeholder": "LABEL · CINEMATIC RECONSTRUCTION",
+     "frame": "s18.i2",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 03 — FROM HISTORY TO A FILM WORLD",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "18 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s19",
+   "n": 19,
+   "field": "paper",
+   "act": "ACT 03 — FROM HISTORY TO A FILM WORLD",
+   "comment_title": "CARRIED. NEVER PERFORMED.",
+   "layout": "Prop sword large + detail crop",
+   "items": [
+    {
+     "slot": "s19.i1",
+     "type": "image",
+     "purpose": "Ghaliya sword full object",
+     "example": "https://a.lovart.ai/artifacts/agent/DgvsALezyBCnNT0K.png",
+     "bleed": false
+    },
+    {
+     "slot": "s19.i2",
+     "type": "image",
+     "purpose": "Sword hilt and scabbard detail",
+     "example": "https://a.lovart.ai/artifacts/agent/DgvsALezyBCnNT0K.png",
+     "bleed": false
+    },
+    {
+     "slot": "s19.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "CARRIED.\nNEVER PERFORMED.",
+     "placeholder": "HEADLINE\nLINE TWO",
+     "frame": null,
+     "lines": 2
+    },
+    {
+     "slot": "s19.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "Ghaliya's sword — hand-forged curved blade, hooked hilt, worn leather scabbard.",
+     "placeholder": "LABEL",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s19.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "FULL OBJECT · CINEMATIC RECONSTRUCTION",
+     "placeholder": "LABEL · CINEMATIC RECONSTRUCTION",
+     "frame": "s19.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s19.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "HILT & SCABBARD DETAIL · CINEMATIC RECONSTRUCTION",
+     "placeholder": "LABEL · CINEMATIC RECONSTRUCTION",
+     "frame": "s19.i2",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 03 — FROM HISTORY TO A FILM WORLD",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "19 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s20",
+   "n": 20,
+   "field": "paper",
+   "act": "ACT 04 — CHARACTER",
+   "comment_title": "ONE HERO. ONE IDENTITY.",
+   "layout": "5-view identity contact sheet",
+   "items": [
+    {
+     "slot": "s20.i1",
+     "type": "image",
+     "purpose": "Ghaliya front",
+     "example": "https://a.lovart.ai/artifacts/agent/d2nyqhwIy0E9kV7n.png",
+     "bleed": false
+    },
+    {
+     "slot": "s20.i2",
+     "type": "image",
+     "purpose": "Ghaliya three-quarter",
+     "example": "https://a.lovart.ai/artifacts/agent/qGOnVto3gB53cm8f.png",
+     "bleed": false
+    },
+    {
+     "slot": "s20.i3",
+     "type": "image",
+     "purpose": "Ghaliya full body",
+     "example": "https://a.lovart.ai/artifacts/agent/5jGGi6LyuV6jzgCd.png",
+     "bleed": false
+    },
+    {
+     "slot": "s20.i4",
+     "type": "image",
+     "purpose": "Ghaliya side profile",
+     "example": "https://a.lovart.ai/artifacts/agent/iiyGog94ZR7krL0Q.png",
+     "bleed": false
+    },
+    {
+     "slot": "s20.i5",
+     "type": "image",
+     "purpose": "Ghaliya back",
+     "example": "https://a.lovart.ai/artifacts/agent/J7ifS5WAVR2ISQqH.png",
+     "bleed": false
+    },
+    {
+     "slot": "s20.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "ONE HERO. ONE IDENTITY.",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "IDENTITY LOCKED — DO NOT SUBSTITUTE",
+     "frame": null,
+     "chrome": false
+    },
+    {
+     "slot": "s20.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "FRONT",
+     "placeholder": "LABEL",
+     "frame": "s20.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s20.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "3/4",
+     "placeholder": "LABEL",
+     "frame": "s20.i2",
+     "lines": 1
+    },
+    {
+     "slot": "s20.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "FULL",
+     "placeholder": "LABEL",
+     "frame": "s20.i3",
+     "lines": 1
+    },
+    {
+     "slot": "s20.t5",
+     "type": "text",
+     "kind": "label",
+     "example": "PROFILE",
+     "placeholder": "LABEL",
+     "frame": "s20.i4",
+     "lines": 1
+    },
+    {
+     "slot": "s20.t6",
+     "type": "text",
+     "kind": "label",
+     "example": "BACK",
+     "placeholder": "LABEL",
+     "frame": "s20.i5",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": null,
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 04 — CHARACTER",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "20 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s21",
+   "n": 21,
+   "field": "black",
+   "act": "ACT 04 — CHARACTER",
+   "comment_title": "GHĀLIYA LOOK 01.",
+   "layout": "Hero large + detail contact strip",
+   "items": [
+    {
+     "slot": "s21.i1",
+     "type": "image",
+     "purpose": "Ghaliya full front wardrobe",
+     "example": "https://a.lovart.ai/artifacts/agent/5jGGi6LyuV6jzgCd.png",
+     "bleed": false
+    },
+    {
+     "slot": "s21.i2",
+     "type": "image",
+     "purpose": "Medium",
+     "example": "https://a.lovart.ai/artifacts/agent/kO7NDlJwFq48yv91.png",
+     "bleed": false
+    },
+    {
+     "slot": "s21.i3",
+     "type": "image",
+     "purpose": "Textile",
+     "example": "https://a.lovart.ai/artifacts/agent/Mp9APNLr6J48HYl7.png",
+     "bleed": false
+    },
+    {
+     "slot": "s21.i4",
+     "type": "image",
+     "purpose": "Jewelry",
+     "example": "https://a.lovart.ai/artifacts/agent/NOnitfr84yHVL6mP.png",
+     "bleed": false
+    },
+    {
+     "slot": "s21.i5",
+     "type": "image",
+     "purpose": "Belt",
+     "example": "https://a.lovart.ai/artifacts/agent/JaKiyqJk5HIbrcvR.png",
+     "bleed": false
+    },
+    {
+     "slot": "s21.i6",
+     "type": "image",
+     "purpose": "Head covering",
+     "example": "https://a.lovart.ai/artifacts/agent/5tolMSHIoKDoLqUt.png",
+     "bleed": false
+    },
+    {
+     "slot": "s21.i7",
+     "type": "image",
+     "purpose": "Footwear",
+     "example": "https://a.lovart.ai/artifacts/agent/wEzxDe7abE7yrRSu.png",
+     "bleed": false
+    },
+    {
+     "slot": "s21.i8",
+     "type": "image",
+     "purpose": "Three quarter",
+     "example": "https://a.lovart.ai/artifacts/agent/sVWdfWygZhDmFm8Y.png",
+     "bleed": false
+    },
+    {
+     "slot": "s21.i9",
+     "type": "image",
+     "purpose": "Side",
+     "example": "https://a.lovart.ai/artifacts/agent/iiyGog94ZR7krL0Q.png",
+     "bleed": false
+    },
+    {
+     "slot": "s21.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "GHĀLIYA LOOK 01.",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s21.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "SILHOUETTE",
+     "placeholder": "LABEL",
+     "frame": "s21.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s21.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "MEDIUM",
+     "placeholder": "LABEL",
+     "frame": "s21.i2",
+     "lines": 1
+    },
+    {
+     "slot": "s21.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "TEXTILE",
+     "placeholder": "LABEL",
+     "frame": "s21.i3",
+     "lines": 1
+    },
+    {
+     "slot": "s21.t5",
+     "type": "text",
+     "kind": "label",
+     "example": "JEWELRY",
+     "placeholder": "LABEL",
+     "frame": "s21.i4",
+     "lines": 1
+    },
+    {
+     "slot": "s21.t6",
+     "type": "text",
+     "kind": "label",
+     "example": "BELT",
+     "placeholder": "LABEL",
+     "frame": "s21.i5",
+     "lines": 1
+    },
+    {
+     "slot": "s21.t7",
+     "type": "text",
+     "kind": "label",
+     "example": "HEAD COVERING",
+     "placeholder": "LABEL",
+     "frame": "s21.i6",
+     "lines": 1
+    },
+    {
+     "slot": "s21.t8",
+     "type": "text",
+     "kind": "label",
+     "example": "FOOTWEAR",
+     "placeholder": "LABEL",
+     "frame": "s21.i7",
+     "lines": 1
+    },
+    {
+     "slot": "s21.t9",
+     "type": "text",
+     "kind": "label",
+     "example": "3/4 VIEW",
+     "placeholder": "LABEL",
+     "frame": "s21.i8",
+     "lines": 1
+    },
+    {
+     "slot": "s21.t10",
+     "type": "text",
+     "kind": "label",
+     "example": "SIDE",
+     "placeholder": "LABEL",
+     "frame": "s21.i9",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": null,
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 04 — CHARACTER",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "21 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s22",
+   "n": 22,
+   "field": "paper",
+   "act": "ACT 04 — CHARACTER",
+   "comment_title": "FACES CARRY THE WORLD.",
+   "layout": "Four equal portrait panels",
+   "items": [
+    {
+     "slot": "s22.i1",
+     "type": "image",
+     "purpose": "Tribal elder",
+     "example": "https://a.lovart.ai/artifacts/agent/WOxpO0jjyiwleFcB.png",
+     "bleed": false
+    },
+    {
+     "slot": "s22.i2",
+     "type": "image",
+     "purpose": "Lookout",
+     "example": "https://a.lovart.ai/artifacts/agent/S53w0D85uXIAfWmH.png",
+     "bleed": false
+    },
+    {
+     "slot": "s22.i3",
+     "type": "image",
+     "purpose": "Lead defender",
+     "example": "https://a.lovart.ai/artifacts/agent/yVjHlbcf9P2oek7k.png",
+     "bleed": false
+    },
+    {
+     "slot": "s22.i4",
+     "type": "image",
+     "purpose": "Civilian defender from cast groups",
+     "example": "https://a.lovart.ai/artifacts/agent/nZKer63dNALHGFb5.png",
+     "bleed": false
+    },
+    {
+     "slot": "s22.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "FACES CARRY THE WORLD.",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s22.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "TRIBAL ELDER",
+     "placeholder": "LABEL",
+     "frame": "s22.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s22.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s22.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "LOOKOUT",
+     "placeholder": "LABEL",
+     "frame": "s22.i2",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s22.i2",
+     "chrome": false
+    },
+    {
+     "slot": "s22.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "LEAD DEFENDER",
+     "placeholder": "LABEL",
+     "frame": "s22.i3",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s22.i3",
+     "chrome": false
+    },
+    {
+     "slot": "s22.t5",
+     "type": "text",
+     "kind": "label",
+     "example": "CIVILIAN DEFENDER",
+     "placeholder": "LABEL",
+     "frame": "s22.i4",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s22.i4",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 04 — CHARACTER",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "22 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s23",
+   "n": 23,
+   "field": "petrol",
+   "act": "ACT 04 — CHARACTER",
+   "comment_title": "TWO SIDES. TWO RHYTHMS.",
+   "layout": "Vertical split TURABA vs OTTOMAN",
+   "items": [
+    {
+     "slot": "s23.i1",
+     "type": "image",
+     "purpose": "Turaba defenders gathered",
+     "example": "https://a.lovart.ai/artifacts/agent/qfE3rGuZv9Er299f.png",
+     "bleed": false
+    },
+    {
+     "slot": "s23.i2",
+     "type": "image",
+     "purpose": "Ottoman column advancing",
+     "example": "https://a.lovart.ai/artifacts/agent/14wf1J2a3Z3Buij4.png",
+     "bleed": false
+    },
+    {
+     "slot": "s23.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "TWO SIDES. TWO RHYTHMS.",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s23.t2",
+     "type": "text",
+     "kind": "display",
+     "example": "TURABA",
+     "placeholder": "HEADLINE",
+     "frame": "s23.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s23.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "Gathered. Grounded. Still.",
+     "placeholder": "LABEL",
+     "frame": "s23.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s23.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s23.t4",
+     "type": "text",
+     "kind": "display",
+     "example": "OTTOMAN",
+     "placeholder": "HEADLINE",
+     "frame": "s23.i2",
+     "lines": 1
+    },
+    {
+     "slot": "s23.t5",
+     "type": "text",
+     "kind": "label",
+     "example": "Advancing. Mechanical. Relentless.",
+     "placeholder": "LABEL",
+     "frame": "s23.i2",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s23.i2",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 04 — CHARACTER",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "23 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s24",
+   "n": 24,
+   "field": "paper",
+   "act": "ACT 05 — CINEMATIC LANGUAGE",
+   "comment_title": "CAMERA BEFORE EFFECT.",
+   "layout": "3 camera-choice frames + title + body",
+   "items": [
+    {
+     "slot": "s24.i1",
+     "type": "image",
+     "purpose": "Handheld in crowd",
+     "example": "https://a.lovart.ai/artifacts/agent/vi2tm4ijrJ4624LG.png",
+     "bleed": false
+    },
+    {
+     "slot": "s24.i2",
+     "type": "image",
+     "purpose": "Long lens compressed distance",
+     "example": "https://a.lovart.ai/artifacts/agent/r6C1u1yKfCkduvY0.png",
+     "bleed": false
+    },
+    {
+     "slot": "s24.i3",
+     "type": "image",
+     "purpose": "Locked composed frame",
+     "example": "https://a.lovart.ai/artifacts/agent/JKel6lHSiDCAYz2z.png",
+     "bleed": false
+    },
+    {
+     "slot": "s24.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "CAMERA BEFORE EFFECT.",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s24.t2",
+     "type": "text",
+     "kind": "body",
+     "example": "The shot is designed on set, not rescued in post.",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s24.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "LOW · HANDHELD · IN THE CROWD",
+     "placeholder": "LABEL · LABEL · LABEL",
+     "frame": "s24.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s24.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s24.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "LONG LENS · COMPRESSED DISTANCE",
+     "placeholder": "LABEL · LABEL",
+     "frame": "s24.i2",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s24.i2",
+     "chrome": false
+    },
+    {
+     "slot": "s24.t5",
+     "type": "text",
+     "kind": "label",
+     "example": "LOCKED · COMPOSED",
+     "placeholder": "LABEL · LABEL",
+     "frame": "s24.i3",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s24.i3",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 05 — CINEMATIC LANGUAGE",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "24 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s25",
+   "n": 25,
+   "field": "black",
+   "act": "ACT 05 — CINEMATIC LANGUAGE",
+   "comment_title": "THE CAMERA HAS AN ARC TOO.",
+   "layout": "6-frame camera-arc contact sheet",
+   "items": [
+    {
+     "slot": "s25.i1",
+     "type": "image",
+     "purpose": "Wide stable dawn",
+     "example": "https://a.lovart.ai/artifacts/agent/BfI7FEwtp4Jn2eUe.png",
+     "bleed": false
+    },
+    {
+     "slot": "s25.i2",
+     "type": "image",
+     "purpose": "Telephoto threat",
+     "example": "https://a.lovart.ai/artifacts/agent/r6C1u1yKfCkduvY0.png",
+     "bleed": false
+    },
+    {
+     "slot": "s25.i3",
+     "type": "image",
+     "purpose": "Controlled command",
+     "example": "https://a.lovart.ai/artifacts/agent/IX7e2un8HR9zrQIY.png",
+     "bleed": false
+    },
+    {
+     "slot": "s25.i4",
+     "type": "image",
+     "purpose": "Closer resolve",
+     "example": "https://a.lovart.ai/artifacts/agent/PTQf8Zu9tA4r12FJ.png",
+     "bleed": false
+    },
+    {
+     "slot": "s25.i5",
+     "type": "image",
+     "purpose": "Kinetic confrontation",
+     "example": "https://a.lovart.ai/artifacts/agent/vi2tm4ijrJ4624LG.png",
+     "bleed": false
+    },
+    {
+     "slot": "s25.i6",
+     "type": "image",
+     "purpose": "Static silence",
+     "example": "https://a.lovart.ai/artifacts/agent/yS0POoxi33J7mGK6.png",
+     "bleed": false
+    },
+    {
+     "slot": "s25.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "THE CAMERA HAS AN ARC TOO.",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s25.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "01 · WIDE_STABLE",
+     "placeholder": "01 · LABEL",
+     "frame": "s25.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s25.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s25.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "02 · TELEPHOTO_THREAT",
+     "placeholder": "02 · LABEL",
+     "frame": "s25.i2",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s25.i2",
+     "chrome": false
+    },
+    {
+     "slot": "s25.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "03 · CONTROLLED_COMMAND",
+     "placeholder": "03 · LABEL",
+     "frame": "s25.i3",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s25.i3",
+     "chrome": false
+    },
+    {
+     "slot": "s25.t5",
+     "type": "text",
+     "kind": "label",
+     "example": "04 · CLOSER_RESOLVE",
+     "placeholder": "04 · LABEL",
+     "frame": "s25.i4",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s25.i4",
+     "chrome": false
+    },
+    {
+     "slot": "s25.t6",
+     "type": "text",
+     "kind": "label",
+     "example": "05 · KINETIC_CONFRONTATION",
+     "placeholder": "05 · LABEL",
+     "frame": "s25.i5",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s25.i5",
+     "chrome": false
+    },
+    {
+     "slot": "s25.t7",
+     "type": "text",
+     "kind": "label",
+     "example": "06 · STATIC_SILENCE",
+     "placeholder": "06 · LABEL",
+     "frame": "s25.i6",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s25.i6",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 05 — CINEMATIC LANGUAGE",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "25 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s26",
+   "n": 26,
+   "field": "petrol",
+   "act": "ACT 05 — CINEMATIC LANGUAGE",
+   "comment_title": "LIGHT COMES FROM THE WORLD.",
+   "layout": "6-frame light-source grid",
+   "items": [
+    {
+     "slot": "s26.i1",
+     "type": "image",
+     "purpose": "Dawn",
+     "example": "https://a.lovart.ai/artifacts/agent/BfI7FEwtp4Jn2eUe.png",
+     "bleed": false
+    },
+    {
+     "slot": "s26.i2",
+     "type": "image",
+     "purpose": "Hard exterior",
+     "example": "https://a.lovart.ai/artifacts/agent/BhnhRhtVwyLVAhlR.png",
+     "bleed": false
+    },
+    {
+     "slot": "s26.i3",
+     "type": "image",
+     "purpose": "Oil lamp interior",
+     "example": "https://a.lovart.ai/artifacts/agent/7OZ81vzPg5LEnuIU.png",
+     "bleed": false
+    },
+    {
+     "slot": "s26.i4",
+     "type": "image",
+     "purpose": "Practical flame smoke",
+     "example": "https://a.lovart.ai/artifacts/agent/c1RiGyPVoZ1k0zkf.png",
+     "bleed": false
+    },
+    {
+     "slot": "s26.i5",
+     "type": "image",
+     "purpose": "Dust beam golden hour",
+     "example": "https://a.lovart.ai/artifacts/agent/nKJ4gVX6rO2X8oc9.png",
+     "bleed": false
+    },
+    {
+     "slot": "s26.i6",
+     "type": "image",
+     "purpose": "Deep shadow interior",
+     "example": "https://a.lovart.ai/artifacts/agent/0WeGo50YuK1w9r5J.png",
+     "bleed": false
+    },
+    {
+     "slot": "s26.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "LIGHT COMES FROM THE WORLD.",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s26.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "DAWN",
+     "placeholder": "LABEL",
+     "frame": "s26.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s26.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s26.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "HARD_EXTERIOR",
+     "placeholder": "LABEL",
+     "frame": "s26.i2",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s26.i2",
+     "chrome": false
+    },
+    {
+     "slot": "s26.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "OIL_LAMP",
+     "placeholder": "LABEL",
+     "frame": "s26.i3",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s26.i3",
+     "chrome": false
+    },
+    {
+     "slot": "s26.t5",
+     "type": "text",
+     "kind": "label",
+     "example": "PRACTICAL_FLAME",
+     "placeholder": "LABEL",
+     "frame": "s26.i4",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s26.i4",
+     "chrome": false
+    },
+    {
+     "slot": "s26.t6",
+     "type": "text",
+     "kind": "label",
+     "example": "DUST_BEAM",
+     "placeholder": "LABEL",
+     "frame": "s26.i5",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s26.i5",
+     "chrome": false
+    },
+    {
+     "slot": "s26.t7",
+     "type": "text",
+     "kind": "label",
+     "example": "DEEP_SHADOW",
+     "placeholder": "LABEL",
+     "frame": "s26.i6",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s26.i6",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 05 — CINEMATIC LANGUAGE",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "26 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s27",
+   "n": 27,
+   "field": "paper",
+   "act": "ACT 05 — CINEMATIC LANGUAGE",
+   "comment_title": "SOUND STARTS THE STORY BEFORE THE CAMERA DOES.",
+   "layout": "Dominant manifesto + quiet edge plate",
+   "items": [
+    {
+     "slot": "s27.i1",
+     "type": "image",
+     "purpose": "Artillery smoke",
+     "example": "https://a.lovart.ai/artifacts/agent/c1RiGyPVoZ1k0zkf.png",
+     "bleed": false
+    },
+    {
+     "slot": "s27.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "SOUND STARTS\nTHE STORY\nBEFORE THE\nCAMERA DOES.",
+     "placeholder": "HEADLINE\nLINE TWO\nLINE THREE\nLINE FOUR",
+     "frame": "s27.i1",
+     "lines": 4
+    },
+    {
+     "slot": "s27.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "WIND · THE CALL TO PRAYER · DISTANT DRUMS · HOOFBEATS · THEN SILENCE.",
+     "placeholder": "LABEL · LABEL · LABEL · LABEL · LABEL",
+     "frame": "s27.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s27.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 05 — CINEMATIC LANGUAGE",
+     "frame": "s27.i1",
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "27 / 46",
+     "frame": "s27.i1",
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s28",
+   "n": 28,
+   "field": "petrol",
+   "act": "ACT 05 — CINEMATIC LANGUAGE",
+   "comment_title": "THE EDIT CHANGES WITH THE THREAT.",
+   "layout": "6 chronological frames + pace markers",
+   "items": [
+    {
+     "slot": "s28.i1",
+     "type": "image",
+     "purpose": "Calm",
+     "example": "https://a.lovart.ai/artifacts/agent/nHq1fK49WVd7C2kE.png",
+     "bleed": false
+    },
+    {
+     "slot": "s28.i2",
+     "type": "image",
+     "purpose": "Threat",
+     "example": "https://a.lovart.ai/artifacts/agent/Xb4mQSKh4T5TP1MG.png",
+     "bleed": false
+    },
+    {
+     "slot": "s28.i3",
+     "type": "image",
+     "purpose": "Command",
+     "example": "https://a.lovart.ai/artifacts/agent/IX7e2un8HR9zrQIY.png",
+     "bleed": false
+    },
+    {
+     "slot": "s28.i4",
+     "type": "image",
+     "purpose": "Resolve",
+     "example": "https://a.lovart.ai/artifacts/agent/F3AZtCKsmVDde29r.png",
+     "bleed": false
+    },
+    {
+     "slot": "s28.i5",
+     "type": "image",
+     "purpose": "Confrontation",
+     "example": "https://a.lovart.ai/artifacts/agent/axxm51Zpef2OJx4g.png",
+     "bleed": false
+    },
+    {
+     "slot": "s28.i6",
+     "type": "image",
+     "purpose": "Silence",
+     "example": "https://a.lovart.ai/artifacts/agent/kUI95cTLBM5U5XkP.png",
+     "bleed": false
+    },
+    {
+     "slot": "s28.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "THE EDIT CHANGES WITH THE THREAT.",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s28.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "CALM",
+     "placeholder": "LABEL",
+     "frame": "s28.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s28.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "LONG HOLD",
+     "placeholder": "LABEL",
+     "frame": "s28.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s28.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "THREAT",
+     "placeholder": "LABEL",
+     "frame": "s28.i2",
+     "lines": 1
+    },
+    {
+     "slot": "s28.t5",
+     "type": "text",
+     "kind": "label",
+     "example": "BUILD",
+     "placeholder": "LABEL",
+     "frame": "s28.i2",
+     "lines": 1
+    },
+    {
+     "slot": "s28.t6",
+     "type": "text",
+     "kind": "label",
+     "example": "COMMAND",
+     "placeholder": "LABEL",
+     "frame": "s28.i3",
+     "lines": 1
+    },
+    {
+     "slot": "s28.t7",
+     "type": "text",
+     "kind": "label",
+     "example": "TIGHT",
+     "placeholder": "LABEL",
+     "frame": "s28.i3",
+     "lines": 1
+    },
+    {
+     "slot": "s28.t8",
+     "type": "text",
+     "kind": "label",
+     "example": "RESOLVE",
+     "placeholder": "LABEL",
+     "frame": "s28.i4",
+     "lines": 1
+    },
+    {
+     "slot": "s28.t9",
+     "type": "text",
+     "kind": "label",
+     "example": "CUT",
+     "placeholder": "LABEL",
+     "frame": "s28.i4",
+     "lines": 1
+    },
+    {
+     "slot": "s28.t10",
+     "type": "text",
+     "kind": "label",
+     "example": "CONFRONTATION",
+     "placeholder": "LABEL",
+     "frame": "s28.i5",
+     "lines": 1
+    },
+    {
+     "slot": "s28.t11",
+     "type": "text",
+     "kind": "label",
+     "example": "FAST",
+     "placeholder": "LABEL",
+     "frame": "s28.i5",
+     "lines": 1
+    },
+    {
+     "slot": "s28.t12",
+     "type": "text",
+     "kind": "label",
+     "example": "SILENCE",
+     "placeholder": "LABEL",
+     "frame": "s28.i6",
+     "lines": 1
+    },
+    {
+     "slot": "s28.t13",
+     "type": "text",
+     "kind": "label",
+     "example": "STILL",
+     "placeholder": "LABEL",
+     "frame": "s28.i6",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 05 — CINEMATIC LANGUAGE",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "28 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s29",
+   "n": 29,
+   "field": "black",
+   "act": "ACT 06 — THE SHOOTING BOARD",
+   "comment_title": "SC01 TURABA WAKES / SC02 THE APPROACH",
+   "layout": "Shooting board — 2 scenes side by side",
+   "items": [
+    {
+     "slot": "s29.i1",
+     "type": "image",
+     "purpose": "SC01 Turaba wakes",
+     "example": "https://a.lovart.ai/artifacts/agent/BfI7FEwtp4Jn2eUe.png",
+     "bleed": false
+    },
+    {
+     "slot": "s29.i2",
+     "type": "image",
+     "purpose": "SC02 The approach",
+     "example": "https://a.lovart.ai/artifacts/agent/r6C1u1yKfCkduvY0.png",
+     "bleed": false
+    },
+    {
+     "slot": "s29.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "SHOOTING BOARD",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s29.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "ACT 06 · SCENES 01–02",
+     "placeholder": "LABEL · LABEL",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s29.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s29.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "SC01 · TURABA WAKES",
+     "placeholder": "SC01 · LABEL",
+     "frame": "s29.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s29.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "EWS / AERIAL · SLOW CRANE",
+     "placeholder": "LABEL · LABEL",
+     "frame": "s29.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s29.t5",
+     "type": "text",
+     "kind": "body",
+     "example": "Dawn breaks over the mud-brick town; first smoke rises.",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s29.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s29.i2",
+     "chrome": false
+    },
+    {
+     "slot": "s29.t6",
+     "type": "text",
+     "kind": "label",
+     "example": "SC02 · THE APPROACH",
+     "placeholder": "SC02 · LABEL",
+     "frame": "s29.i2",
+     "lines": 1
+    },
+    {
+     "slot": "s29.t7",
+     "type": "text",
+     "kind": "label",
+     "example": "WS · LOW TELEPHOTO",
+     "placeholder": "LABEL · LABEL",
+     "frame": "s29.i2",
+     "lines": 1
+    },
+    {
+     "slot": "s29.t8",
+     "type": "text",
+     "kind": "body",
+     "example": "A column of dust and banners moves across the valley floor.",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s29.i2",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 06 — THE SHOOTING BOARD",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "29 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s30",
+   "n": 30,
+   "field": "black",
+   "act": "ACT 06 — THE SHOOTING BOARD",
+   "comment_title": "SC03 THE ALARM / SC04 THE COMMAND ROOM",
+   "layout": "Shooting board — 2 scenes",
+   "items": [
+    {
+     "slot": "s30.i1",
+     "type": "image",
+     "purpose": "SC03 The alarm",
+     "example": "https://a.lovart.ai/artifacts/agent/V2oa0gpC6gGPVAMW.png",
+     "bleed": false
+    },
+    {
+     "slot": "s30.i2",
+     "type": "image",
+     "purpose": "SC04 The command room",
+     "example": "https://a.lovart.ai/artifacts/agent/FiQj4toEZG9Db86C.png",
+     "bleed": false
+    },
+    {
+     "slot": "s30.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "SHOOTING BOARD",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s30.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "ACT 06 · SCENES 03–04",
+     "placeholder": "LABEL · LABEL",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s30.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s30.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "SC03 · THE ALARM",
+     "placeholder": "SC03 · LABEL",
+     "frame": "s30.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s30.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "MCU · HANDHELD",
+     "placeholder": "LABEL · LABEL",
+     "frame": "s30.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s30.t5",
+     "type": "text",
+     "kind": "body",
+     "example": "The lookout's cry turns the street; faces lift toward the ridge.",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s30.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s30.i2",
+     "chrome": false
+    },
+    {
+     "slot": "s30.t6",
+     "type": "text",
+     "kind": "label",
+     "example": "SC04 · THE COMMAND ROOM",
+     "placeholder": "SC04 · LABEL",
+     "frame": "s30.i2",
+     "lines": 1
+    },
+    {
+     "slot": "s30.t7",
+     "type": "text",
+     "kind": "label",
+     "example": "MS · SLOW DOLLY",
+     "placeholder": "LABEL · LABEL",
+     "frame": "s30.i2",
+     "lines": 1
+    },
+    {
+     "slot": "s30.t8",
+     "type": "text",
+     "kind": "body",
+     "example": "Ghaliya stands at the map; the room waits on her word.",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s30.i2",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 06 — THE SHOOTING BOARD",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "30 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s31",
+   "n": 31,
+   "field": "petrol",
+   "act": "ACT 06 — THE SHOOTING BOARD",
+   "comment_title": "SC05 THE DECISION / SC06 THE ORDER",
+   "layout": "Shooting board — 2 scenes",
+   "items": [
+    {
+     "slot": "s31.i1",
+     "type": "image",
+     "purpose": "SC05 The decision",
+     "example": "https://a.lovart.ai/artifacts/agent/qGOnVto3gB53cm8f.png",
+     "bleed": false
+    },
+    {
+     "slot": "s31.i2",
+     "type": "image",
+     "purpose": "SC06 The order",
+     "example": "https://a.lovart.ai/artifacts/agent/IX7e2un8HR9zrQIY.png",
+     "bleed": false
+    },
+    {
+     "slot": "s31.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "SHOOTING BOARD",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s31.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "ACT 06 · SCENES 05–06",
+     "placeholder": "LABEL · LABEL",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s31.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s31.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "SC05 · THE DECISION",
+     "placeholder": "SC05 · LABEL",
+     "frame": "s31.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s31.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "CU",
+     "placeholder": "LABEL",
+     "frame": "s31.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s31.t5",
+     "type": "text",
+     "kind": "body",
+     "example": "She reads the map, then the room; her mind is already made.",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s31.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s31.i2",
+     "chrome": false
+    },
+    {
+     "slot": "s31.t6",
+     "type": "text",
+     "kind": "label",
+     "example": "SC06 · THE ORDER",
+     "placeholder": "SC06 · LABEL",
+     "frame": "s31.i2",
+     "lines": 1
+    },
+    {
+     "slot": "s31.t7",
+     "type": "text",
+     "kind": "label",
+     "example": "MS",
+     "placeholder": "LABEL",
+     "frame": "s31.i2",
+     "lines": 1
+    },
+    {
+     "slot": "s31.t8",
+     "type": "text",
+     "kind": "body",
+     "example": "Around the table, she gives the order — quiet, final.",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s31.i2",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 06 — THE SHOOTING BOARD",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "31 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s32",
+   "n": 32,
+   "field": "black",
+   "act": "ACT 06 — THE SHOOTING BOARD",
+   "comment_title": "SC07 PREPARATION / SC08 THE MUSTER",
+   "layout": "Shooting board — SC07 with insets + SC08",
+   "items": [
+    {
+     "slot": "s32.i1",
+     "type": "image",
+     "purpose": "SC07 Preparation",
+     "example": "https://a.lovart.ai/artifacts/agent/F3AZtCKsmVDde29r.png",
+     "bleed": false
+    },
+    {
+     "slot": "s32.i2",
+     "type": "image",
+     "purpose": "Rifle",
+     "example": "https://a.lovart.ai/artifacts/agent/9XIEks2W4eE0cXfh.png",
+     "bleed": false
+    },
+    {
+     "slot": "s32.i3",
+     "type": "image",
+     "purpose": "Powder",
+     "example": "https://a.lovart.ai/artifacts/agent/g3cbmF6kWi9ke1bE.png",
+     "bleed": false
+    },
+    {
+     "slot": "s32.i4",
+     "type": "image",
+     "purpose": "Sword",
+     "example": "https://a.lovart.ai/artifacts/agent/DgvsALezyBCnNT0K.png",
+     "bleed": false
+    },
+    {
+     "slot": "s32.i5",
+     "type": "image",
+     "purpose": "SC08 The muster",
+     "example": "https://a.lovart.ai/artifacts/agent/qfE3rGuZv9Er299f.png",
+     "bleed": false
+    },
+    {
+     "slot": "s32.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "SHOOTING BOARD",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s32.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "ACT 06 · SCENES 07–08",
+     "placeholder": "LABEL · LABEL",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s32.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s32.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "SC07 · PREPARATION",
+     "placeholder": "SC07 · LABEL",
+     "frame": "s32.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s32.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "INSERTS",
+     "placeholder": "LABEL",
+     "frame": "s32.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s32.t5",
+     "type": "text",
+     "kind": "body",
+     "example": "Hands check rifle, powder, blade; no word is wasted.",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s32.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s32.i5",
+     "chrome": false
+    },
+    {
+     "slot": "s32.t6",
+     "type": "text",
+     "kind": "label",
+     "example": "SC08 · THE MUSTER",
+     "placeholder": "SC08 · LABEL",
+     "frame": "s32.i5",
+     "lines": 1
+    },
+    {
+     "slot": "s32.t7",
+     "type": "text",
+     "kind": "label",
+     "example": "MS TO WS",
+     "placeholder": "LABEL",
+     "frame": "s32.i5",
+     "lines": 1
+    },
+    {
+     "slot": "s32.t8",
+     "type": "text",
+     "kind": "body",
+     "example": "The town's men gather at the gate; she walks among them.",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s32.i5",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 06 — THE SHOOTING BOARD",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "32 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s33",
+   "n": 33,
+   "field": "black",
+   "act": "ACT 06 — THE SHOOTING BOARD",
+   "comment_title": "SC09 THE BATTLE / SC10 THE AFTERMATH",
+   "layout": "Shooting board — SC09 two stacked + SC10",
+   "items": [
+    {
+     "slot": "s33.i1",
+     "type": "image",
+     "purpose": "SC09 Battle handheld",
+     "example": "https://a.lovart.ai/artifacts/agent/vi2tm4ijrJ4624LG.png",
+     "bleed": false
+    },
+    {
+     "slot": "s33.i2",
+     "type": "image",
+     "purpose": "SC09 Smoke",
+     "example": "https://a.lovart.ai/artifacts/agent/c1RiGyPVoZ1k0zkf.png",
+     "bleed": false
+    },
+    {
+     "slot": "s33.i3",
+     "type": "image",
+     "purpose": "SC10 Aftermath",
+     "example": "https://a.lovart.ai/artifacts/agent/yS0POoxi33J7mGK6.png",
+     "bleed": false
+    },
+    {
+     "slot": "s33.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "SHOOTING BOARD",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s33.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "ACT 06 · SCENES 09–10",
+     "placeholder": "LABEL · LABEL",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s33.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s33.i2",
+     "chrome": false
+    },
+    {
+     "slot": "s33.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "SC09 · THE BATTLE",
+     "placeholder": "SC09 · LABEL",
+     "frame": "s33.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s33.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "HANDHELD · KINETIC",
+     "placeholder": "LABEL · LABEL",
+     "frame": "s33.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s33.t5",
+     "type": "text",
+     "kind": "body",
+     "example": "Smoke, dust, muzzle flash; the line holds.",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s33.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s33.i3",
+     "chrome": false
+    },
+    {
+     "slot": "s33.t6",
+     "type": "text",
+     "kind": "label",
+     "example": "SC10 · THE AFTERMATH",
+     "placeholder": "SC10 · LABEL",
+     "frame": "s33.i3",
+     "lines": 1
+    },
+    {
+     "slot": "s33.t7",
+     "type": "text",
+     "kind": "label",
+     "example": "STATIC WS",
+     "placeholder": "LABEL",
+     "frame": "s33.i3",
+     "lines": 1
+    },
+    {
+     "slot": "s33.t8",
+     "type": "text",
+     "kind": "body",
+     "example": "Dusk settles over the field; what remains, remains still.",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s33.i3",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 06 — THE SHOOTING BOARD",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "33 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s34",
+   "n": 34,
+   "field": "paper",
+   "act": "ACT 07 — WHAT MAKES THE PRODUCTION CONTROLLED",
+   "comment_title": "ONE LOCKED WORLD.",
+   "layout": "Location-continuity grid",
+   "items": [
+    {
+     "slot": "s34.i1",
+     "type": "image",
+     "purpose": "Turaba master aerial",
+     "example": "https://a.lovart.ai/artifacts/agent/RZt84D1soQDrsaJH.png",
+     "bleed": false
+    },
+    {
+     "slot": "s34.i2",
+     "type": "image",
+     "purpose": "Town gate",
+     "example": "https://a.lovart.ai/artifacts/agent/v4rrePJsKyAIiiYf.png",
+     "bleed": false
+    },
+    {
+     "slot": "s34.i3",
+     "type": "image",
+     "purpose": "Ghaliya house exterior",
+     "example": "https://a.lovart.ai/artifacts/agent/fc8c3Xj498HEmM74.png",
+     "bleed": false
+    },
+    {
+     "slot": "s34.i4",
+     "type": "image",
+     "purpose": "Command room dressed",
+     "example": "https://a.lovart.ai/artifacts/agent/FiQj4toEZG9Db86C.png",
+     "bleed": false
+    },
+    {
+     "slot": "s34.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "ONE LOCKED WORLD.",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s34.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "Every scene derives from a locked master plate — the town never reinvents itself.",
+     "placeholder": "LABEL",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s34.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "LOC_MASTER · TURABA AERIAL · CINEMATIC RECONSTRUCTION",
+     "placeholder": "LABEL · LABEL · CINEMATIC RECONSTRUCTION",
+     "frame": "s34.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s34.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "LOC_GATE · CINEMATIC RECONSTRUCTION",
+     "placeholder": "LABEL · CINEMATIC RECONSTRUCTION",
+     "frame": "s34.i2",
+     "lines": 1
+    },
+    {
+     "slot": "s34.t5",
+     "type": "text",
+     "kind": "label",
+     "example": "LOC_HOUSE · CINEMATIC RECONSTRUCTION",
+     "placeholder": "LABEL · CINEMATIC RECONSTRUCTION",
+     "frame": "s34.i3",
+     "lines": 1
+    },
+    {
+     "slot": "s34.t6",
+     "type": "text",
+     "kind": "label",
+     "example": "LOC_CMD · CINEMATIC RECONSTRUCTION",
+     "placeholder": "LABEL · CINEMATIC RECONSTRUCTION",
+     "frame": "s34.i4",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 07 — WHAT MAKES THE PRODUCTION CONTROLLED",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "34 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s35",
+   "n": 35,
+   "field": "paper",
+   "act": "ACT 07 — WHAT MAKES THE PRODUCTION CONTROLLED",
+   "comment_title": "ONE LOCKED FACE.",
+   "layout": "Identity control — source vs reconstruction",
+   "items": [
+    {
+     "slot": "s35.i1",
+     "type": "image",
+     "purpose": "Historical portrait — source",
+     "example": "https://a.lovart.ai/artifacts/user/jH521B80INEjPIGS.jpeg",
+     "bleed": false
+    },
+    {
+     "slot": "s35.i2",
+     "type": "image",
+     "purpose": "Ghaliya front",
+     "example": "https://a.lovart.ai/artifacts/agent/d2nyqhwIy0E9kV7n.png",
+     "bleed": false
+    },
+    {
+     "slot": "s35.i3",
+     "type": "image",
+     "purpose": "Ghaliya 3/4",
+     "example": "https://a.lovart.ai/artifacts/agent/qGOnVto3gB53cm8f.png",
+     "bleed": false
+    },
+    {
+     "slot": "s35.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "ONE LOCKED FACE.",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s35.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "One face, held across every angle, every scene.",
+     "placeholder": "LABEL",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "SOURCE / REFERENCE",
+     "frame": "s35.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s35.t3",
+     "type": "text",
+     "kind": "body",
+     "example": "Historical record",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s35.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s35.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "CINEMATIC RECONSTRUCTION · FRONT",
+     "placeholder": "CINEMATIC RECONSTRUCTION · LABEL",
+     "frame": "s35.i2",
+     "lines": 1
+    },
+    {
+     "slot": "s35.t5",
+     "type": "text",
+     "kind": "label",
+     "example": "CINEMATIC RECONSTRUCTION · 3/4",
+     "placeholder": "CINEMATIC RECONSTRUCTION · LABEL",
+     "frame": "s35.i3",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 07 — WHAT MAKES THE PRODUCTION CONTROLLED",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "35 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s36",
+   "n": 36,
+   "field": "black",
+   "act": "ACT 07 — WHAT MAKES THE PRODUCTION CONTROLLED",
+   "comment_title": "A LIBRARY OF THINGS.",
+   "layout": "Prop contact sheet 7 hard crops",
+   "items": [
+    {
+     "slot": "s36.i1",
+     "type": "image",
+     "purpose": "Sword",
+     "example": "https://a.lovart.ai/artifacts/agent/DgvsALezyBCnNT0K.png",
+     "bleed": false
+    },
+    {
+     "slot": "s36.i2",
+     "type": "image",
+     "purpose": "Rifle",
+     "example": "https://a.lovart.ai/artifacts/agent/9XIEks2W4eE0cXfh.png",
+     "bleed": false
+    },
+    {
+     "slot": "s36.i3",
+     "type": "image",
+     "purpose": "Cannon",
+     "example": "https://a.lovart.ai/artifacts/agent/zOjr4RnOhcDsabMT.png",
+     "bleed": false
+    },
+    {
+     "slot": "s36.i4",
+     "type": "image",
+     "purpose": "Field map",
+     "example": "https://a.lovart.ai/artifacts/agent/qUsnXc2WUdLBCtXn.png",
+     "bleed": false
+    },
+    {
+     "slot": "s36.i5",
+     "type": "image",
+     "purpose": "Oil lamp",
+     "example": "https://a.lovart.ai/artifacts/agent/QqdAmYXkFA4YlqZs.png",
+     "bleed": false
+    },
+    {
+     "slot": "s36.i6",
+     "type": "image",
+     "purpose": "Powder kit",
+     "example": "https://a.lovart.ai/artifacts/agent/g3cbmF6kWi9ke1bE.png",
+     "bleed": false
+    },
+    {
+     "slot": "s36.i7",
+     "type": "image",
+     "purpose": "Ottoman banner",
+     "example": "https://a.lovart.ai/artifacts/agent/f3LoIQPVtZEPQtA7.png",
+     "bleed": false
+    },
+    {
+     "slot": "s36.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "A LIBRARY OF THINGS.",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s36.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "SWORD",
+     "placeholder": "LABEL",
+     "frame": "s36.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s36.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "RIFLE",
+     "placeholder": "LABEL",
+     "frame": "s36.i2",
+     "lines": 1
+    },
+    {
+     "slot": "s36.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "CANNON",
+     "placeholder": "LABEL",
+     "frame": "s36.i3",
+     "lines": 1
+    },
+    {
+     "slot": "s36.t5",
+     "type": "text",
+     "kind": "label",
+     "example": "FIELD MAP",
+     "placeholder": "LABEL",
+     "frame": "s36.i4",
+     "lines": 1
+    },
+    {
+     "slot": "s36.t6",
+     "type": "text",
+     "kind": "label",
+     "example": "OIL LAMP",
+     "placeholder": "LABEL",
+     "frame": "s36.i5",
+     "lines": 1
+    },
+    {
+     "slot": "s36.t7",
+     "type": "text",
+     "kind": "label",
+     "example": "POWDER KIT",
+     "placeholder": "LABEL",
+     "frame": "s36.i6",
+     "lines": 1
+    },
+    {
+     "slot": "s36.t8",
+     "type": "text",
+     "kind": "label",
+     "example": "BANNER",
+     "placeholder": "LABEL",
+     "frame": "s36.i7",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": null,
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 07 — WHAT MAKES THE PRODUCTION CONTROLLED",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "36 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s37",
+   "n": 37,
+   "field": "paper",
+   "act": "ACT 07 — WHAT MAKES THE PRODUCTION CONTROLLED",
+   "comment_title": "WARDROBE AS CONTINUITY.",
+   "layout": "Wardrobe strip — hero + details",
+   "items": [
+    {
+     "slot": "s37.i1",
+     "type": "image",
+     "purpose": "Ghaliya full front",
+     "example": "https://a.lovart.ai/artifacts/agent/5jGGi6LyuV6jzgCd.png",
+     "bleed": false
+    },
+    {
+     "slot": "s37.i2",
+     "type": "image",
+     "purpose": "Textile",
+     "example": "https://a.lovart.ai/artifacts/agent/Mp9APNLr6J48HYl7.png",
+     "bleed": false
+    },
+    {
+     "slot": "s37.i3",
+     "type": "image",
+     "purpose": "Jewelry",
+     "example": "https://a.lovart.ai/artifacts/agent/NOnitfr84yHVL6mP.png",
+     "bleed": false
+    },
+    {
+     "slot": "s37.i4",
+     "type": "image",
+     "purpose": "Belt",
+     "example": "https://a.lovart.ai/artifacts/agent/JaKiyqJk5HIbrcvR.png",
+     "bleed": false
+    },
+    {
+     "slot": "s37.i5",
+     "type": "image",
+     "purpose": "Head covering",
+     "example": "https://a.lovart.ai/artifacts/agent/5tolMSHIoKDoLqUt.png",
+     "bleed": false
+    },
+    {
+     "slot": "s37.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "WARDROBE AS CONTINUITY.",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s37.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "The same garment, the same coins, the same drape — frame after frame.",
+     "placeholder": "LABEL",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s37.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "FULL SILHOUETTE · CINEMATIC RECONSTRUCTION",
+     "placeholder": "LABEL · CINEMATIC RECONSTRUCTION",
+     "frame": "s37.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s37.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "TEXTILE",
+     "placeholder": "LABEL",
+     "frame": "s37.i2",
+     "lines": 1
+    },
+    {
+     "slot": "s37.t5",
+     "type": "text",
+     "kind": "label",
+     "example": "JEWELRY",
+     "placeholder": "LABEL",
+     "frame": "s37.i3",
+     "lines": 1
+    },
+    {
+     "slot": "s37.t6",
+     "type": "text",
+     "kind": "label",
+     "example": "BELT",
+     "placeholder": "LABEL",
+     "frame": "s37.i4",
+     "lines": 1
+    },
+    {
+     "slot": "s37.t7",
+     "type": "text",
+     "kind": "label",
+     "example": "HEAD COVERING",
+     "placeholder": "LABEL",
+     "frame": "s37.i5",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 07 — WHAT MAKES THE PRODUCTION CONTROLLED",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "37 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s38",
+   "n": 38,
+   "field": "paper",
+   "act": "ACT 07 — WHAT MAKES THE PRODUCTION CONTROLLED",
+   "comment_title": "THE REFERENCE → RECONSTRUCTION PIPELINE.",
+   "layout": "3-stage editorial flow with hairline arrows",
+   "items": [
+    {
+     "slot": "s38.i1",
+     "type": "image",
+     "purpose": "Ottoman military — archive",
+     "example": "https://a.lovart.ai/artifacts/agent/ymqBrw7OXd6wgLBl.png",
+     "bleed": false
+    },
+    {
+     "slot": "s38.i2",
+     "type": "image",
+     "purpose": "Turaba landscape — archive",
+     "example": "https://a.lovart.ai/artifacts/agent/1ctEDnOpXDErTeC1.png",
+     "bleed": false
+    },
+    {
+     "slot": "s38.i3",
+     "type": "image",
+     "purpose": "Artillery position",
+     "example": "https://a.lovart.ai/artifacts/agent/sIjl2PHSvpEsd02E.png",
+     "bleed": false
+    },
+    {
+     "slot": "s38.i4",
+     "type": "image",
+     "purpose": "Battle dressed",
+     "example": "https://a.lovart.ai/artifacts/agent/A4v3EdJ6WD4PxiKZ.png",
+     "bleed": false
+    },
+    {
+     "slot": "s38.i5",
+     "type": "image",
+     "purpose": "Smoke",
+     "example": "https://a.lovart.ai/artifacts/agent/c1RiGyPVoZ1k0zkf.png",
+     "bleed": false
+    },
+    {
+     "slot": "s38.i6",
+     "type": "image",
+     "purpose": "Handheld",
+     "example": "https://a.lovart.ai/artifacts/agent/vi2tm4ijrJ4624LG.png",
+     "bleed": false
+    },
+    {
+     "slot": "s38.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "THE REFERENCE → RECONSTRUCTION PIPELINE.",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s38.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "01 · SOURCE",
+     "placeholder": "01 · LABEL",
+     "frame": "s38.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "SOURCE / REFERENCE",
+     "frame": "s38.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "SOURCE / REFERENCE",
+     "frame": "s38.i2",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "→",
+     "frame": "s38.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s38.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "02 · PLATE",
+     "placeholder": "02 · LABEL",
+     "frame": "s38.i3",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s38.i3",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s38.i4",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "→",
+     "frame": "s38.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s38.t4",
+     "type": "text",
+     "kind": "label",
+     "example": "03 · FRAME",
+     "placeholder": "03 · LABEL",
+     "frame": "s38.i5",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s38.i5",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s38.i6",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 07 — WHAT MAKES THE PRODUCTION CONTROLLED",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "38 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s39",
+   "n": 39,
+   "field": "petrol",
+   "act": "ACT 07 — WHAT MAKES THE PRODUCTION CONTROLLED",
+   "comment_title": "CONTROL, NOT CHAOS.",
+   "layout": "Manifesto + 4-frame strip + numbered list",
+   "items": [
+    {
+     "slot": "s39.i1",
+     "type": "image",
+     "purpose": "Source to cinema",
+     "example": "https://a.lovart.ai/artifacts/agent/WiSESOTlwsL1kLIX.png",
+     "bleed": false
+    },
+    {
+     "slot": "s39.i2",
+     "type": "image",
+     "purpose": "Command room",
+     "example": "https://a.lovart.ai/artifacts/agent/FiQj4toEZG9Db86C.png",
+     "bleed": false
+    },
+    {
+     "slot": "s39.i3",
+     "type": "image",
+     "purpose": "Command",
+     "example": "https://a.lovart.ai/artifacts/agent/IX7e2un8HR9zrQIY.png",
+     "bleed": false
+    },
+    {
+     "slot": "s39.i4",
+     "type": "image",
+     "purpose": "Handheld",
+     "example": "https://a.lovart.ai/artifacts/agent/vi2tm4ijrJ4624LG.png",
+     "bleed": false
+    },
+    {
+     "slot": "s39.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "CONTROL,\nNOT CHAOS.",
+     "placeholder": "HEADLINE\nLINE TWO",
+     "frame": null,
+     "lines": 2
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s39.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s39.i2",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s39.i3",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s39.i4",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "display",
+     "text": "01",
+     "frame": null,
+     "chrome": false
+    },
+    {
+     "slot": "s39.t2",
+     "type": "text",
+     "kind": "body",
+     "example": "LOCKED IDENTITY",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "display",
+     "text": "02",
+     "frame": null,
+     "chrome": false
+    },
+    {
+     "slot": "s39.t3",
+     "type": "text",
+     "kind": "body",
+     "example": "LOCKED WORLD",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "display",
+     "text": "03",
+     "frame": null,
+     "chrome": false
+    },
+    {
+     "slot": "s39.t4",
+     "type": "text",
+     "kind": "body",
+     "example": "LOCKED PROPS",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "display",
+     "text": "04",
+     "frame": null,
+     "chrome": false
+    },
+    {
+     "slot": "s39.t5",
+     "type": "text",
+     "kind": "body",
+     "example": "SHOT-LEVEL BINDING",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 07 — WHAT MAKES THE PRODUCTION CONTROLLED",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "39 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s40",
+   "n": 40,
+   "field": "paper",
+   "act": "ACT 08 — DELIVERY",
+   "comment_title": "DELIVERABLES.",
+   "layout": "Editorial index — hard rows with thumbnails",
+   "items": [
+    {
+     "slot": "s40.i1",
+     "type": "image",
+     "purpose": "Film treatment",
+     "example": "https://a.lovart.ai/artifacts/agent/20U18nMLjP2sG4FG.png",
+     "bleed": false
+    },
+    {
+     "slot": "s40.i2",
+     "type": "image",
+     "purpose": "Shooting board",
+     "example": "https://a.lovart.ai/artifacts/agent/vi2tm4ijrJ4624LG.png",
+     "bleed": false
+    },
+    {
+     "slot": "s40.i3",
+     "type": "image",
+     "purpose": "Character bible",
+     "example": "https://a.lovart.ai/artifacts/agent/5jGGi6LyuV6jzgCd.png",
+     "bleed": false
+    },
+    {
+     "slot": "s40.i4",
+     "type": "image",
+     "purpose": "Location bible",
+     "example": "https://a.lovart.ai/artifacts/agent/RZt84D1soQDrsaJH.png",
+     "bleed": false
+    },
+    {
+     "slot": "s40.i5",
+     "type": "image",
+     "purpose": "Prop bible",
+     "example": "https://a.lovart.ai/artifacts/agent/DgvsALezyBCnNT0K.png",
+     "bleed": false
+    },
+    {
+     "slot": "s40.i6",
+     "type": "image",
+     "purpose": "Cinematography references",
+     "example": "https://a.lovart.ai/artifacts/agent/nKJ4gVX6rO2X8oc9.png",
+     "bleed": false
+    },
+    {
+     "slot": "s40.i7",
+     "type": "image",
+     "purpose": "Sound approach",
+     "example": "https://a.lovart.ai/artifacts/agent/yS0POoxi33J7mGK6.png",
+     "bleed": false
+    },
+    {
+     "slot": "s40.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "DELIVERABLES.",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "01",
+     "frame": "s40.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s40.t2",
+     "type": "text",
+     "kind": "body",
+     "example": "FILM TREATMENT",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s40.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "02",
+     "frame": "s40.i2",
+     "chrome": false
+    },
+    {
+     "slot": "s40.t3",
+     "type": "text",
+     "kind": "body",
+     "example": "SHOOTING BOARD",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s40.i2",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "03",
+     "frame": "s40.i3",
+     "chrome": false
+    },
+    {
+     "slot": "s40.t4",
+     "type": "text",
+     "kind": "body",
+     "example": "CHARACTER & WARDROBE BIBLE",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s40.i3",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "04",
+     "frame": "s40.i4",
+     "chrome": false
+    },
+    {
+     "slot": "s40.t5",
+     "type": "text",
+     "kind": "body",
+     "example": "LOCATION BIBLE",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s40.i4",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "05",
+     "frame": "s40.i5",
+     "chrome": false
+    },
+    {
+     "slot": "s40.t6",
+     "type": "text",
+     "kind": "body",
+     "example": "PROP BIBLE",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s40.i5",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "06",
+     "frame": "s40.i6",
+     "chrome": false
+    },
+    {
+     "slot": "s40.t7",
+     "type": "text",
+     "kind": "body",
+     "example": "CINEMATOGRAPHY & LIGHTING REFERENCES",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s40.i6",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "07",
+     "frame": "s40.i7",
+     "chrome": false
+    },
+    {
+     "slot": "s40.t8",
+     "type": "text",
+     "kind": "body",
+     "example": "SOUND APPROACH",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s40.i7",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 08 — DELIVERY",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "40 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s41",
+   "n": 41,
+   "field": "paper",
+   "act": "ACT 08 — DELIVERY",
+   "comment_title": "SCHEDULE &amp; METHOD.",
+   "layout": "Vertical timeline + small plate",
+   "items": [
+    {
+     "slot": "s41.i1",
+     "type": "image",
+     "purpose": "Source to cinema",
+     "example": "https://a.lovart.ai/artifacts/agent/WiSESOTlwsL1kLIX.png",
+     "bleed": false
+    },
+    {
+     "slot": "s41.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "SCHEDULE & METHOD.",
+     "placeholder": "HEADLINE",
+     "frame": "s41.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "display",
+     "text": "01",
+     "frame": "s41.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "PHASE",
+     "frame": "s41.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s41.t2",
+     "type": "text",
+     "kind": "body",
+     "example": "SOURCE",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s41.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "display",
+     "text": "02",
+     "frame": "s41.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "PHASE",
+     "frame": "s41.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s41.t3",
+     "type": "text",
+     "kind": "body",
+     "example": "PLATES",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s41.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "display",
+     "text": "03",
+     "frame": "s41.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "PHASE",
+     "frame": "s41.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s41.t4",
+     "type": "text",
+     "kind": "body",
+     "example": "SHOOTING BOARD",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s41.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "display",
+     "text": "04",
+     "frame": "s41.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "PHASE",
+     "frame": "s41.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s41.t5",
+     "type": "text",
+     "kind": "body",
+     "example": "FRAMES",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s41.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "display",
+     "text": "05",
+     "frame": "s41.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "PHASE",
+     "frame": "s41.i1",
+     "chrome": false
+    },
+    {
+     "slot": "s41.t6",
+     "type": "text",
+     "kind": "body",
+     "example": "FINISHING",
+     "placeholder": "One line: what this slide must make the client feel or know.",
+     "frame": "s41.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s41.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 08 — DELIVERY",
+     "frame": "s41.i1",
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "41 / 46",
+     "frame": "s41.i1",
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s42",
+   "n": 42,
+   "field": "black",
+   "act": "ACT 09 — WHY THIS MATTERS BEYOND ONE FILM",
+   "comment_title": "A SYSTEM FOR HISTORY ITSELF.",
+   "layout": "Full-bleed + scrim + manifesto",
+   "items": [
+    {
+     "slot": "s42.i1",
+     "type": "image",
+     "purpose": "Turaba establishing",
+     "example": "https://a.lovart.ai/artifacts/agent/diuPDCV2KiBtm9C1.png",
+     "bleed": true
+    },
+    {
+     "slot": "s42.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "A SYSTEM FOR\nHISTORY ITSELF.",
+     "placeholder": "HEADLINE\nLINE TWO",
+     "frame": "s42.i1",
+     "lines": 2
+    },
+    {
+     "slot": "s42.t2",
+     "type": "text",
+     "kind": "arabic",
+     "example": "التاريخ نظامٌ يُروى.",
+     "placeholder": "سطر عربي",
+     "frame": "s42.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s42.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 09 — WHY THIS MATTERS BEYOND ONE FILM",
+     "frame": "s42.i1",
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "42 / 46",
+     "frame": "s42.i1",
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s43",
+   "n": 43,
+   "field": "paper",
+   "act": "ACT 09 — WHY THIS MATTERS BEYOND ONE FILM",
+   "comment_title": "MORE STORIES. SAME CONTROL.",
+   "layout": "Contact strip + title + mono line",
+   "items": [
+    {
+     "slot": "s43.i1",
+     "type": "image",
+     "purpose": "Location master",
+     "example": "https://a.lovart.ai/artifacts/agent/RZt84D1soQDrsaJH.png",
+     "bleed": false
+    },
+    {
+     "slot": "s43.i2",
+     "type": "image",
+     "purpose": "Town life",
+     "example": "https://a.lovart.ai/artifacts/agent/V2oa0gpC6gGPVAMW.png",
+     "bleed": false
+    },
+    {
+     "slot": "s43.i3",
+     "type": "image",
+     "purpose": "Cast groups",
+     "example": "https://a.lovart.ai/artifacts/agent/nZKer63dNALHGFb5.png",
+     "bleed": false
+    },
+    {
+     "slot": "s43.i4",
+     "type": "image",
+     "purpose": "Golden hour",
+     "example": "https://a.lovart.ai/artifacts/agent/nKJ4gVX6rO2X8oc9.png",
+     "bleed": false
+    },
+    {
+     "slot": "s43.i5",
+     "type": "image",
+     "purpose": "Aftermath",
+     "example": "https://a.lovart.ai/artifacts/agent/yS0POoxi33J7mGK6.png",
+     "bleed": false
+    },
+    {
+     "slot": "s43.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "MORE STORIES.\nSAME CONTROL.",
+     "placeholder": "HEADLINE\nLINE TWO",
+     "frame": null,
+     "lines": 2
+    },
+    {
+     "slot": "s43.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "The pipeline that built Turaba can build any world worth recovering.",
+     "placeholder": "LABEL",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s43.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s43.i2",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s43.i3",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s43.i4",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s43.i5",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 09 — WHY THIS MATTERS BEYOND ONE FILM",
+     "frame": null,
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "43 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s44",
+   "n": 44,
+   "field": "petrol",
+   "act": "ACT 09 — WHY THIS MATTERS BEYOND ONE FILM",
+   "comment_title": "THE TOWN MOVES. SHE DOESN’T. (bookend)",
+   "layout": "Full-bleed + scrim + restated core idea",
+   "items": [
+    {
+     "slot": "s44.i1",
+     "type": "image",
+     "purpose": "Ghaliya rally",
+     "example": "https://a.lovart.ai/artifacts/agent/G1VijL2JdF1NVjgP.png",
+     "bleed": true
+    },
+    {
+     "slot": "s44.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "THE TOWN MOVES.\nSHE DOESN’T.",
+     "placeholder": "HEADLINE\nLINE TWO",
+     "frame": "s44.i1",
+     "lines": 2
+    },
+    {
+     "slot": "s44.t2",
+     "type": "text",
+     "kind": "arabic",
+     "example": "المدينة تتحرك. وهي لا.",
+     "placeholder": "سطر عربي",
+     "frame": "s44.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s44.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 09 — WHY THIS MATTERS BEYOND ONE FILM",
+     "frame": "s44.i1",
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "44 / 46",
+     "frame": "s44.i1",
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s45",
+   "n": 45,
+   "field": "black",
+   "act": "ACT 09 — WHY THIS MATTERS BEYOND ONE FILM",
+   "comment_title": "HISTORY MADE VISIBLE.",
+   "layout": "Full-bleed + scrim + closing proposition",
+   "items": [
+    {
+     "slot": "s45.i1",
+     "type": "image",
+     "purpose": "Archive world",
+     "example": "https://a.lovart.ai/artifacts/agent/09OGrgVroX68zCw2.png",
+     "bleed": true
+    },
+    {
+     "slot": "s45.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "HISTORY MADE\nVISIBLE.",
+     "placeholder": "HEADLINE\nLINE TWO",
+     "frame": "s45.i1",
+     "lines": 2
+    },
+    {
+     "slot": "s45.t2",
+     "type": "text",
+     "kind": "arabic",
+     "example": "التاريخ مرئيًا",
+     "placeholder": "سطر عربي",
+     "frame": "s45.i1",
+     "lines": 1
+    },
+    {
+     "slot": "s45.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "MAKE HISTORY VISIBLE.",
+     "placeholder": "LABEL",
+     "frame": "s45.i1",
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "CINEMATIC RECONSTRUCTION",
+     "frame": "s45.i1",
+     "chrome": false
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "ACT 09 — WHY THIS MATTERS BEYOND ONE FILM",
+     "frame": "s45.i1",
+     "chrome": true
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "45 / 46",
+     "frame": "s45.i1",
+     "chrome": true
+    }
+   ],
+   "logos": false
+  },
+  {
+   "id": "s46",
+   "n": 46,
+   "field": "paper",
+   "act": "",
+   "comment_title": "PARTNERSHIP / COLOPHON.",
+   "layout": "Centered editorial logo bar + colophon",
+   "items": [
+    {
+     "slot": "s46.t1",
+     "type": "text",
+     "kind": "display",
+     "example": "GHĀLIYA AL-BAQMIYAH · A FILM TREATMENT",
+     "placeholder": "HEADLINE",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "slot": "s46.t2",
+     "type": "text",
+     "kind": "label",
+     "example": "NOJARA STUDIOS × NASAH FILM PRODUCTION · IN PARTNERSHIP WITH DARAH\nKING ABDULAZIZ FOUNDATION FOR RESEARCH AND ARCHIVES",
+     "placeholder": "LABEL · LABEL\nLABEL",
+     "frame": null,
+     "lines": 2
+    },
+    {
+     "slot": "s46.t3",
+     "type": "text",
+     "kind": "label",
+     "example": "CINEMATIC RECONSTRUCTIONS SHOWN ARE PRE-PRODUCTION VISUALIZATIONS.",
+     "placeholder": "LABEL",
+     "frame": null,
+     "lines": 1
+    },
+    {
+     "type": "locked",
+     "kind": "label",
+     "text": "46 / 46",
+     "frame": null,
+     "chrome": true
+    }
+   ],
+   "logos": true
+  }
+ ],
+ "acts": [
+  {
+   "act": "ACT 01 — THE PRODUCTION OPPORTUNITY",
+   "from": 1,
+   "to": 5
+  },
+  {
+   "act": "ACT 02 — THE PROJECT",
+   "from": 6,
+   "to": 12
+  },
+  {
+   "act": "ACT 03 — FROM HISTORY TO A FILM WORLD",
+   "from": 13,
+   "to": 19
+  },
+  {
+   "act": "ACT 04 — CHARACTER",
+   "from": 20,
+   "to": 23
+  },
+  {
+   "act": "ACT 05 — CINEMATIC LANGUAGE",
+   "from": 24,
+   "to": 28
+  },
+  {
+   "act": "ACT 06 — THE SHOOTING BOARD",
+   "from": 29,
+   "to": 33
+  },
+  {
+   "act": "ACT 07 — WHAT MAKES THE PRODUCTION CONTROLLED",
+   "from": 34,
+   "to": 39
+  },
+  {
+   "act": "ACT 08 — DELIVERY",
+   "from": 40,
+   "to": 41
+  },
+  {
+   "act": "ACT 09 — WHY THIS MATTERS BEYOND ONE FILM",
+   "from": 42,
+   "to": 45
+  }
+ ],
+ "partners_in_source": [
+  "NASAH Film Production",
+  "Darah — King Abdulaziz Foundation"
+ ]
+}

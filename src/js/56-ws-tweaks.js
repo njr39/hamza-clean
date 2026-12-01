@@ -15,11 +15,11 @@
   function wsTwSettings(id){return fetch(withT(BASE+"/vendor/env/"+id+".settings.json?v="+Date.now()),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){
       var m={},defs={};((j&&j.objects)||[]).forEach(function(o){defs[o.id]=o;m[o.id]=o.value!=null?o.value:o.default;});
       var sv=wsTwLoad(id);var d=sv.draft||{};Object.keys(d).forEach(function(k){if(k in m)m[k]=d[k];});WSTW.defs[id]=defs;WSTW.base[id]=JSON.parse(JSON.stringify(m));return m;});}
-  function wsTwLive(id,v){var a=null;try{a=ENVLIVE[WSTW.env];}catch(_){}if(a&&a.applySetting){try{return !!a.applySetting(id,v);}catch(_){}}return false;}
+  function wsTwLive(id,v){if(id.indexOf("matobj.")===0){try{return !!wsMatApply(id,v);}catch(_){return false;}}var a=null;try{a=ENVLIVE[WSTW.env];}catch(_){}if(a&&a.applySetting){try{return !!a.applySetting(id,v);}catch(_){}}return false;}
   function wsTwCur(id){return id in WSTW.draft?WSTW.draft[id]:(WSTW.base[WSTW.env]||{})[id];}
-  function wsTwSet(id,v,noUndo){var prev=wsTwCur(id);if(String(prev)===String(v))return false;if(!noUndo)WSTW.undo.push({id:id,v:prev});if(WSTW.undo.length>60)WSTW.undo.shift();
+  function wsTwSet(id,v,noUndo){if(id.indexOf("matobj.")===0)wsMatEnsureBase(id);var prev=wsTwCur(id);if(String(prev)===String(v))return false;if(!noUndo)WSTW.undo.push({id:id,v:prev,g:WSTW.grp||0});if(WSTW.undo.length>60)WSTW.undo.shift();
     var b=(WSTW.base[WSTW.env]||{})[id];if(String(b)===String(v))delete WSTW.draft[id];else WSTW.draft[id]=v;WSTW.locked[WSTW.env]=false;wsTwSave();var live=wsTwLive(id,v);WSTW.lastLive=live;wsTwRender();return live;}
-  function wsTwUndo(){var u=WSTW.undo.pop();if(!u)return false;wsTwSet(u.id,u.v,true);return true;}
+  function wsTwUndo(){var u=WSTW.undo.pop();if(!u)return false;wsTwSet(u.id,u.v,true);while(u.g&&WSTW.undo.length&&WSTW.undo[WSTW.undo.length-1].g===u.g){var w=WSTW.undo.pop();wsTwSet(w.id,w.v,true);}return true;}
   function wsTwSug(id,v){var n=parseFloat(v);
     if(id==="shader.bloom"&&n>.9)return L("Bloom this high washes out text. Around 0.6 reads cleanest.","البلوم العالي بيطمّس الكلام. حوالي 0.6 أوضح.");
     if(id==="shader.grain"&&n>.03)return L("Grain above 0.03 starts to read as noise. 0.02 is the shipped look.","الحبيبات فوق 0.03 بتبان تشويش. 0.02 هو الأصلي.");
@@ -36,8 +36,9 @@
     if(n)return ids.filter(function(k){return k.indexOf("station"+n+".")===0;});
     return ids.filter(function(k){return /^shader\.|^cue\./.test(k);});}
   function wsTwRender(){var p=WSTW.el;if(!p||!WSTW.env)return;var d=WSTW.defs[WSTW.env]||{},ids=wsTwIds(),ch=Object.keys(WSTW.draft).length;
-    var h='<header><b>'+(WSTW.target&&WSTW.target.label||L("Scene values","قيم المشهد"))+'</b><span class="st">'+(WSTW.locked[WSTW.env]?L("Locked","مقفول"):ch?L("Draft","مسودة")+" · "+ch:L("No changes","مفيش تغيير"))+'</span><button type="button" class="x" aria-label="'+L("Close","اقفل")+'">&times;</button></header><div class="bd">';
-    if(!ids.length)h+='<p class="mt">'+L("No editable values for this object yet.","مفيش قيم قابلة للتعديل للعنصر ده لسه.")+'</p>';
+    var h='<header><b>'+(WSTW.target&&WSTW.target.label||L("Scene values","قيم المشهد"))+'</b><span class="st">'+(WSTW.locked[WSTW.env]?L("Locked","مقفول"):ch?L("Draft","مسودة")+" · "+ch:L("No changes","مفيش تغيير"))+'</span><button type="button" class="x" aria-label="'+L("Close","اقفل")+'">&times;</button></header>'+wsMatTabs()+'<div class="bd">';
+    if(WSTW.tab==="mat"){h+=wsMatBody();ids=[];}
+    if(!ids.length&&WSTW.tab!=="mat")h+='<p class="mt">'+L("No editable values for this object yet.","مفيش قيم قابلة للتعديل للعنصر ده لسه.")+'</p>';
     ids.forEach(function(k){var o=d[k],v=wsTwCur(k),t=o.type,was=(WSTW.base[WSTW.env]||{})[k],chg=String(v)!==String(was);
       h+='<div class="rw'+(chg?" ch":"")+'" data-k="'+k+'"><label>'+(o.label||k)+'</label>';
       if(t==="colour"){h+='<div class="sw">'+WSTW_TOK.map(function(c){return '<button type="button" class="c'+(String(v).toUpperCase()===c[1]?" on":"")+'" data-v="'+c[1]+'" title="'+c[0]+'" aria-label="'+c[0]+'" style="background:'+c[1]+'"></button>';}).join("")+'</div>';}
@@ -52,7 +53,7 @@
     p.innerHTML=h;p.classList.add("show");
     p.querySelector(".x").onclick=wsTwClose;p.querySelector(".al").onclick=function(){WSTW.all=!WSTW.all;wsTwRender();};p.querySelector(".un").onclick=function(){wsTwUndo();};
     p.querySelector(".rs").onclick=function(){Object.keys(WSTW.draft).slice().forEach(function(k){var b=(WSTW.base[WSTW.env]||{})[k];wsTwSet(k,b);});};
-    p.querySelector(".lk").onclick=function(e){wsTwLock(e);};
+    p.querySelector(".lk").onclick=function(e){wsTwLock(e);};wsMatBind(p);
     Array.prototype.forEach.call(p.querySelectorAll(".rw"),function(row){var k=row.getAttribute("data-k");
       Array.prototype.forEach.call(row.querySelectorAll("button.c"),function(b){b.onclick=function(){WSTW.lastKey=k;wsTwSet(k,b.getAttribute("data-v"));};});
       var inp=row.querySelector("input");if(!inp)return;
@@ -75,12 +76,13 @@
     canvasPointer(cx,cy);raycaster.setFromCamera(mouse,camera);var h=null;try{h=envPickAt(raycaster);}catch(_){}if(!h||h.env!==id)return "no object under the pointer";
     var hits=raycaster.intersectObject(envGroup,true).filter(function(x){var o=x.object;while(o){if(o.visible===false||(o.userData&&o.userData.noPick))return false;o=o.parent;}return true;});
     var obj=hits.length?hits[0].object:null,ph=h.kind==="phase"?h.phase:null,n=ph&&ph.nums&&ph.nums[0]?ph.nums[0]:0;
-    var go=function(){WSTW.env=id;WSTW.target={obj:obj,n:n,label:n?(L("Station ","محطة ")+n+(ph.meta&&ph.meta.title?" · "+ph.meta.title:"")):(obj&&obj.name)||L("Scene","المشهد")};WSTW.all=false;WSTW.undo=[];
+    var go=function(){WSTW.env=id;WSTW.target={obj:obj,n:n,label:n?(L("Station ","محطة ")+n+(ph.meta&&ph.meta.title?" · "+ph.meta.title:"")):(obj&&obj.name)||L("Scene","المشهد")};WSTW.all=false;WSTW.undo=[];WSTW.tab=WSTW.tab||"val";wsMatTarget();
       var sv=wsTwLoad(id);WSTW.draft=sv.draft||{};WSTW.locked[id]=!!sv.locked;WSTW.lastKey=null;wsTwRender();wsTwTrack();};
     if(WSTW.defs[id]&&WSTW.base[id])go();else wsTwSettings(id).then(go);return "ok";}
   window.addEventListener("dblclick",function(e){var gl=$("gl");if(!gl||e.target!==gl)return;try{wsTwOpenAt(e.clientX,e.clientY);}catch(_){}});
+  window.addEventListener("hz-material",function(e){try{wsMatOp("material",e.detail||{});}catch(_){}});
   window.addEventListener("hz-tweak",function(e){var d=e.detail||{};try{wsTwOpenAt(d.x,d.y);}catch(_){}});
   try{window.__hamza=window.__hamza||{};Object.assign(window.__hamza,{tweakAt:wsTwOpenAt,tweaks:function(p){p=p||{};var op=p.op||p.action||"open";
-      if(op==="close")return wsTwClose(),"closed";if(op==="undo")return wsTwUndo()?"undone":"nothing to undo";
+      if(op==="material"||op==="tab"||op==="library")return wsMatOp(op,p);if(op==="close")return wsTwClose(),"closed";if(op==="undo")return wsTwUndo()?"undone":"nothing to undo";
       if(op==="set"&&WSTW.env&&p.id)return wsTwSet(String(p.id),p.value)?"shown live":"draft only";   // a draft, never a lock
       if(op==="open")return wsTwOpenAt(p.x!=null?p.x:innerWidth/2,p.y!=null?p.y:innerHeight/2);return "unknown op";}});}catch(_){}

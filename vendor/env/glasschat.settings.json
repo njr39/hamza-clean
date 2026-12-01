@@ -1,0 +1,24 @@
+{
+ "id": "glasschat",
+ "note": "28 Nov 2026 (BN). Editable objects of the floating glass chat. Overrides wait as a draft until 39 presses Lock. Palette: cobalt #3A6FB0 in DOM, cobalt #2F7BFF and ice-cyan #7FE9FF in the shader.",
+ "objects": [
+  {"id":"slab.refraction","type":"number","label":"Glass refraction","default":0.045,"min":0,"max":0.12,"step":0.005},
+  {"id":"slab.rim","type":"number","label":"Edge light","default":0.9,"min":0,"max":2,"step":0.05},
+  {"id":"slab.frost","type":"number","label":"Frost under text","default":0.58,"min":0.2,"max":0.9,"step":0.02},
+  {"id":"slab.grain","type":"number","label":"Film grain","default":0.035,"min":0,"max":0.12,"step":0.005},
+  {"id":"slab.bloom","type":"number","label":"Glow under the active bubble","default":0.55,"min":0,"max":1.5,"step":0.05},
+  {"id":"slab.tint","type":"colour","label":"Glass tint","default":"#0b1722"},
+  {"id":"slab.cobalt","type":"colour","label":"Cobalt","default":"#2F7BFF"},
+  {"id":"slab.ice","type":"colour","label":"Ice-cyan","default":"#7FE9FF"},
+  {"id":"slab.width","type":"number","label":"Width (px, desktop)","default":380,"min":300,"max":520,"step":10},
+  {"id":"slab.offx","type":"number","label":"Position left/right (px)","default":0,"min":-600,"max":300,"step":5},
+  {"id":"slab.offy","type":"number","label":"Position up/down (px)","default":0,"min":-300,"max":300,"step":5},
+  {"id":"slab.height","type":"number","label":"Height (px, desktop)","default":560,"min":380,"max":760,"step":10},
+  {"id":"motion.float","type":"number","label":"Float height (px)","default":6,"min":0,"max":14,"step":0.5},
+  {"id":"motion.period","type":"number","label":"Float period (s)","default":7,"min":3,"max":14,"step":0.5},
+  {"id":"motion.tilt","type":"number","label":"Tilt with camera (deg)","default":5,"min":0,"max":12,"step":0.5},
+  {"id":"motion.open","type":"number","label":"Open time (s)","default":0.7,"min":0.2,"max":1.6,"step":0.05},
+  {"id":"text.title","type":"text","label":"Placeholder (input)","default":"Message"},
+  {"id":"toggle.openOnLoad","type":"toggle","label":"Open on desktop at load","default":true}
+ ]
+}

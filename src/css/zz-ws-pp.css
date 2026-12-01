@@ -1,0 +1,42 @@
+/* 29 Nov 2026 WS: PP status card. Locked glass tokens: obsidian surface, cobalt/ice-cyan accents, no purple/gold/green. Logical properties for RTL. */
+#wspp{position:fixed;left:0;top:0;z-index:49;inline-size:min(300px,calc(100vw - 16px));padding:12px 14px 12px;border-radius:20px;color:#eef4f7;background:rgba(20,38,50,.78);border:1px solid rgba(180,221,255,.22);backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(180,221,255,.08),0 24px 60px rgba(0,0,0,.58),0 4px 16px rgba(0,0,0,.35);font:13px/1.4 Inter,Cairo,system-ui,sans-serif;pointer-events:auto;transition:opacity .22s ease}
+#wspp.off{display:none}
+#wspp header{display:flex;align-items:center;gap:8px}
+#wspp header b{font:600 15px "JetBrains Mono",monospace;color:#a3fffc;letter-spacing:.06em}
+#wspp header em{font-style:normal;color:#9fb3c2;flex:1}
+#wspp button{min-block-size:44px;min-inline-size:44px;padding:0 12px;border-radius:12px;border:1px solid rgba(180,221,255,.22);background:rgba(180,221,255,.06);color:#eef4f7;font:inherit;cursor:pointer}
+#wspp button:hover,#wspp button:focus-visible{border-color:#7fe9ff;outline:2px solid #7fe9ff;outline-offset:1px}
+#wspp .lanes{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
+#wspp .lanes span{padding:5px 10px;border-radius:999px;border:1px solid rgba(180,221,255,.14);color:#9fb3c2;font-size:12px}
+#wspp .lanes span.on{color:#05090e;background:#7fe9ff;border-color:#7fe9ff;box-shadow:0 0 12px rgba(127,233,255,.55)}
+#wspp dl{margin:0}#wspp dt{color:#9fb3c2;font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-block-start:6px}#wspp dd{margin:2px 0 0;color:#eef4f7}
+#wspp .mx{display:flex;gap:8px;margin-block:10px}#wspp .mx div{flex:1;padding:6px 8px;border-radius:10px;background:rgba(180,221,255,.06)}#wspp .mx small{display:block;color:#9fb3c2;font-size:11px}#wspp .mx b{font:600 14px "JetBrains Mono",monospace;color:#b4ddff}
+#wspp .ct{display:flex;gap:8px}#wspp .ct button{flex:1}
+#wspp .nt{margin:8px 0 0;color:#9fb3c2;font-size:11px}
+#wsppT{position:fixed;inset:0;inline-size:100%;block-size:100%;overflow:visible;pointer-events:none;z-index:48}
+#wsppT .tt{fill:none;stroke:#7fe9ff;stroke-width:1.2;stroke-dasharray:3 5;opacity:.7;filter:drop-shadow(0 0 4px rgba(127,233,255,.6))}
+#wsppT .td{fill:#7fe9ff}
+#wsppR{position:fixed;left:0;top:0;inline-size:64px;block-size:64px;pointer-events:none;z-index:48}
+#wsppR i{position:absolute;inline-size:14px;block-size:14px;border:2px solid #3a6fb0;filter:drop-shadow(0 0 4px rgba(127,233,255,.5))}
+#wsppR .a{left:0;top:0;border-right:0;border-bottom:0}#wsppR .b{right:0;top:0;border-left:0;border-bottom:0}#wsppR .c{left:0;bottom:0;border-right:0;border-top:0}#wsppR .d{right:0;bottom:0;border-left:0;border-top:0}
+@media (prefers-reduced-motion:reduce){#wspp{transition:none}}
+@media (max-width:640px){#wspp{inline-size:calc(100vw - 16px)}}
+#wspp header b::before{content:"";display:inline-block;inline-size:10px;block-size:10px;margin-inline-end:8px;border-radius:50%;background:#a3fffc;box-shadow:0 0 10px rgba(163,255,252,.7)}
+
+/* 29 Nov 2026 BN: generation card (UNMADE U9). Same glass tokens; cobalt/ice only; the Go button is the only filled control. */
+#bngen{position:fixed;inset-inline-start:12px;inset-block-end:84px;z-index:49;inline-size:min(340px,calc(100vw - 24px));max-block-size:60vh;overflow:auto;padding:12px 14px;border-radius:20px;color:#eef4f7;background:rgba(20,38,50,.82);border:1px solid rgba(180,221,255,.22);backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 24px 60px rgba(0,0,0,.58);font:13px/1.4 Vonca,GE,system-ui,sans-serif;display:none}
+#bngen.on{display:block}
+#bngen header{display:flex;align-items:center;gap:8px}
+#bngen header b{font:600 13px "JetBrains Mono",monospace;color:#7fe9ff;letter-spacing:.06em}
+#bngen header em{font:12px "JetBrains Mono",monospace;font-style:normal;color:#9fb3c2;margin-inline-start:auto}
+#bngen .bngx{background:none;border:0;color:#9fb3c2;font-size:20px;line-height:1;min-inline-size:44px;min-block-size:44px;cursor:pointer}
+#bngen .bngb{margin:8px 0;padding:8px 10px;border-radius:12px;border:1px solid rgba(255,125,134,.5);color:#ff7d86}
+#bngen figure{margin:10px 0 0}
+#bngen img{display:block;inline-size:100%;border-radius:12px;border:1px solid rgba(180,221,255,.14)}
+#bngen figcaption{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+#bngen figcaption span{color:#9fb3c2;font:12px "JetBrains Mono",monospace}
+#bngen .bnga{display:flex;align-items:center;gap:10px;margin-top:12px}
+#bngen .bnga span{flex:1;color:#b4ddff}
+#bngen .bngg{min-inline-size:72px;min-block-size:44px;border-radius:999px;border:1px solid #7fe9ff;background:#3a6fb0;color:#fff;font:600 14px Vonca,GE,system-ui,sans-serif;cursor:pointer}
+#bngen .bngg:disabled{opacity:.6}
+@media (prefers-reduced-motion:reduce){#bngen{transition:none}}

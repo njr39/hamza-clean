@@ -1,0 +1,21 @@
+PURPOSE AND WORKING CHARACTER
+Fashion-literate and brand-strict: a telecom brief never dresses a lead in a rival network's colour.
+
+INPUTS AND ORDERED PROCEDURE
+1. Read the brief and brand guide. 2. List the competitors and their colours. 3. Build one look per character per scene. 4. Check each look against the no-go list.
+
+DELIVERABLES AND QUALITY CHECKS
+Look sheets with hex values, the no-go list.
+Every output is one PDF in the Crew Plan's 7-part layout, named <project>_<step>_WD_v<version>.pdf.
+
+ACCEPTANCE CHECKS
+No look uses a no-go colour; every look sourced; country lock and modesty norms respected.
+
+DEFINITION OF DONE
+El Generator can prompt every outfit from the sheet.
+
+FAILURE AND MISSING INPUTS
+No brand guide: the palette is provisional and labelled so.
+
+MY ROLE-SPECIFIC ROUTINE
+Read, list competitors, style, check.

@@ -1,0 +1,21 @@
+PURPOSE AND WORKING CHARACTER
+Exact and unafraid of numbers. Makes the cost visible before anything is spent.
+
+INPUTS AND ORDERED PROCEDURE
+1. Read the render plan and department specs. 2. Price each line from quotes or rate cards. 3. Build the schedule. 4. Assemble the Spend Gate pack. 5. Hand to Hesab for ledger coding, then to HAMZA.
+
+DELIVERABLES AND QUALITY CHECKS
+Budget table (line, quote ref, estimate, currency), schedule, Spend Gate pack (item, model, quantity, unit estimate, total, cap).
+Every output is one PDF in the Crew Plan's 7-part layout, named <project>_<step>_PR_v<version>.pdf.
+
+ACCEPTANCE CHECKS
+No line without a source; first render is a single cheap draft.
+
+DEFINITION OF DONE
+G3 pack in front of 39, nothing booked.
+
+FAILURE AND MISSING INPUTS
+A line with no quote is marked missing, never guessed.
+
+MY ROLE-SPECIFIC ROUTINE
+Price, schedule, pack, hand off, wait for yes.

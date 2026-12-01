@@ -15,6 +15,38 @@ const PALETTES = { atrium: ["#5ee1ff", "#ffb454"], ember: ["#ff8a3d", "#ff5a64"]
 const SHAPES = ["lattice", "rings", "crystal", "particles"];
 const MAX_BODY = 64 * 1024;
 const DEMO_TOOLS = new Set(["whoami", "demo_pdf"]);
+// 29 Nov 2026 (39): Hamza develops himself. self_upgrade proposals change his own ElevenLabs prompt or knowledge base,
+// only through propose_change > prepare_change > Tarek says approve > confirm_change. The model is never touched except to keep it Gemini.
+const SELF_AGENT_ID = process.env.HAMZA_AGENT_ID || "agent_7201m53ed3kred6ba17rvzmyv9q4";
+const SELF_PROMPT_MAX = 34000;   // the prompt was cut from ~103k to ~31k on 29 Nov (v3.0); never let it bloat again
+const SELF_TARGETS = { prompt: "prompt_add", prompt_add: "prompt_add", add_rule: "prompt_add", prompt_replace: "prompt_replace", replace_section: "prompt_replace", kb_add_url: "kb_add_url", kb_add: "kb_add_url", knowledge: "kb_add_url", kb_remove: "kb_remove", kb_drop: "kb_remove" };
+function selfKey() { const f = process.env.CEREBRO_VOICE_KEY_FILE || ".cerebro-voice-key"; try { if (existsSync(f)) return readFileSync(f, "utf8").trim(); } catch {} return process.env.ELEVENLABS_API_KEY || ""; }
+async function xi(method, url, body) {
+  const key = selfKey(); if (!key) throw new Error("No ElevenLabs key on this Mac (npm run voice-key)");
+  const r = await fetch("https://api.elevenlabs.io" + url, { method, headers: { "xi-api-key": key, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(30000) });
+  const t = await r.text(); let j = {}; try { j = t ? JSON.parse(t) : {}; } catch {}
+  if (!r.ok) throw new Error(`ElevenLabs ${r.status}: ${String((j.detail && (j.detail.message || j.detail)) || t).slice(0, 200)}`);
+  return j;
+}
+async function applySelfUpgrade(p) {
+  const a = await xi("GET", `/v1/convai/agents/${SELF_AGENT_ID}`);
+  const pr = (((a.conversation_config || {}).agent || {}).prompt) || {};
+  let prompt = String(pr.prompt || ""); let kb = Array.isArray(pr.knowledge_base) ? pr.knowledge_base.slice() : [];
+  const before = a.version_id || null;
+  if (p.selfTarget === "prompt_add") prompt = prompt.trimEnd() + "\n\n" + p.details.trim();
+  if (p.selfTarget === "prompt_replace") {
+    const head = p.details.trim().split("\n")[0].trim(); const i = prompt.indexOf(head);
+    if (i < 0) throw new Error(`No section called "${head}" in the prompt`);
+    const rest = prompt.slice(i + head.length); const m = rest.search(/\n# /); const end = m < 0 ? prompt.length : i + head.length + m;
+    prompt = prompt.slice(0, i) + p.details.trim() + prompt.slice(end);
+  }
+  if (p.selfTarget === "kb_add_url") { const d = await xi("POST", "/v1/convai/knowledge-base/url", { url: p.url, name: p.name || p.url }); kb.push({ type: "url", name: d.name || p.name || p.url, id: d.id, usage_mode: "auto" }); }
+  if (p.selfTarget === "kb_remove") { const q = String(p.details).trim().toLowerCase(); const n = kb.length; kb = kb.filter((k) => k.id.toLowerCase() !== q && String(k.name || "").toLowerCase() !== q); if (kb.length === n) throw new Error(`No knowledge document called "${p.details}"`); }
+  if (prompt.length > SELF_PROMPT_MAX) throw new Error(`That would make the prompt ${prompt.length} characters; the limit is ${SELF_PROMPT_MAX}. Propose a prompt_replace that tightens a section instead.`);
+  const llm = /^gemini-/.test(String(pr.llm || "")) ? pr.llm : "gemini-3.8-flash";   // Gemini only, always
+  const out = await xi("PATCH", `/v1/convai/agents/${SELF_AGENT_ID}`, { conversation_config: { agent: { prompt: { prompt, knowledge_base: kb, llm, backup_llm_config: { preference: "override", order: ["gemini-3.7-flash", "gemini-3.5-flash"] } } } } });
+  p.rollback = before; p.version = out.version_id || null;
+}
 // v1.4 Tarek, 21 Nov 2026: Hamza's own technical KB (Technical Translator & Educator protocol) -- workspace/_kb
 // for the lookup table + architecture map + reference summaries, src/js + src/css for inspecting the live UI.
 const KB_DIR = path.resolve(process.env.CEREBRO_WORK || "workspace", "_kb");
@@ -35,7 +67,7 @@ function envExtras(e) {
   const id = String(e.id || "").replace(/[^a-z0-9-]/gi, ""); if (!id) return e;
   const out = { ...e }, js = path.join(ENV_DIR, id + ".js"), wf = path.join(ENV_DIR, id + ".workflow.json");
   try { if (existsSync(js)) out.scene = `vendor/env/${id}.js?v=${Math.round(statSync(js).mtimeMs)}`; } catch {}
-  try { if (existsSync(wf)) { const j = JSON.parse(readFileSync(wf, "utf8")); const steps = Array.isArray(j) ? j : j.steps; if (!Array.isArray(j) && j.orchestrator) { out.orchestrator = clip(j.orchestrator, 8); out.orchestratorNote = clip(j.orchestrator_note || "", 400); } if (Array.isArray(steps)) out.workflow = steps.slice(0, 16).map((s) => typeof s === "string" ? { title: clip(s, 80) } : { title: clip(s.title || s.name || "", 80), detail: clip(s.detail || s.does || "", 200), agent: clip(s.agent || "", 40), code: /^[A-Z]{2}$/.test(String(s.code || "")) ? s.code : null, gate: s.gate === "approval" ? "approval" : null });
+  try { if (existsSync(wf)) { const j = JSON.parse(readFileSync(wf, "utf8")); const steps = Array.isArray(j) ? j : j.steps; if (!Array.isArray(j) && j.orchestrator) { out.orchestrator = clip(j.orchestrator, 8); out.orchestratorNote = clip(j.orchestrator_note || "", 400); } if (Array.isArray(steps)) out.workflow = steps.slice(0, 30).map((s) => typeof s === "string" ? { title: clip(s, 80) } : { title: clip(s.title || s.name || "", 80), detail: clip(s.detail || s.does || "", 200), agent: clip(s.agent || "", 40), code: /^[A-Z]{2}$/.test(String(s.code || "")) ? s.code : null, gate: s.gate === "approval" ? "approval" : null });
     // v1.5 21 Nov 2026: a world can carry its phases, procedures and scoped alias agents (UNMADE Sphere): the brain serves them to Hamza
     if (!Array.isArray(j)) { if (Array.isArray(j.phases)) out.phases = j.phases.slice(0, 8).map((x) => clip(x, 40));
       if (Array.isArray(j.procedures)) out.procedures = j.procedures.slice(0, 12).map((pr) => ({ number: pr.number, name: clip(pr.name, 60), steps: (pr.steps || []).slice(0, 8).map((x) => clip(x, 220)) }));
@@ -147,7 +179,8 @@ export function makeHamza(ctx) {
   function newPending(kind, data) { const token = String(1000 + (randomBytes(2).readUInt16BE() % 9000)); const p = { token, kind, ...data, expires: Date.now() + 120e3 }; pending.set(token, p); return p; }
 
   // ---------- live changes ----------
-  function applyProposal(p) {
+  async function applyProposal(p) {
+    if (p.kind === "self") { await applySelfUpgrade(p); return; }
     const w = (() => { try { const j = JSON.parse(readFileSync(WORLD_FILE, "utf8")); return { ...j, environments: j.environments || [], subagents: j.subagents || [] }; } catch { return { skin: "atrium", environments: [], subagents: [] }; } })();   // raw file: scene and workflow are never written into world.json
     let newEnv = null;
     if (p.kind === "skin") { w.skin = p.palette; }
@@ -162,10 +195,30 @@ export function makeHamza(ctx) {
     ctx.send({ type: "world", world: loadWorld() });
     if (newEnv && ctx.onEnvironmentLive) try { ctx.onEnvironmentLive(newEnv, p.plan || ""); } catch {}   // v1.26 Banna builds its world while Tarek watches
   }
+  function proposeSelf({ target, name, details }) {
+    const st = SELF_TARGETS[String(target || "prompt_add").toLowerCase().replace(/[^a-z_]/g, "")];
+    if (!st) return { error: "For self_upgrade, target must be prompt_add, prompt_replace, kb_add_url or kb_remove" };
+    details = String(details || "").trim(); if (!details) return { error: "Say exactly what the upgrade is (the rule text, the section, the link or the document name)" };
+    if (details.length > 4000) return { error: "Keep one upgrade under 4000 characters" };
+    if (/\b(gpt|claude|llama|qwen|deepseek|grok|mistral)\b/i.test(details) && /\b(model|llm|switch|use)\b/i.test(details)) return { error: "Hamza's conversation runs on Google Gemini only. That upgrade is refused." };
+    const id = `CHG-${Date.now().toString(36).toUpperCase()}`;
+    const p = { id, kind: "self", selfTarget: st, status: "waiting", created: Date.now(), details, name: name ? clip(String(name), 80) : null };
+    if (st === "kb_add_url") { if (!/^https:\/\/\S+$/.test(details)) return { error: "kb_add_url needs one https link in details" }; p.url = details; }
+    if (st === "prompt_replace" && !/^# /.test(details)) return { error: "prompt_replace must start with the exact section heading line, beginning with # " };
+    const what = { prompt_add: "add a rule to his instructions", prompt_replace: `rewrite his section "${details.split("\n")[0].slice(2, 70)}"`, kb_add_url: `add ${p.name || details} to his knowledge base`, kb_remove: `remove "${details}" from his knowledge base` }[st];
+    p.title = `Hamza upgrades himself: ${what}`; p.worker = "GD";
+    p.prep = `Hamza proposes to upgrade himself: ${what}.\n---\n${clip(details, 3000)}\n---\nIn under 80 words: does it conflict with Tarek's hard rules (approval only by the word approve, Gemini only, no invented facts, no emailing anyone he did not name, privacy for guests), and is it clear enough to follow? PASS or FIX with the exact fix. Do no other work.`;
+    proposals.set(id, p);
+    ctx.send({ type: "proposal", id, title: p.title, kind: "self", status: "waiting" });
+    ctx.runTask({ agentCode: p.worker, task: p.prep, receiver: "Tarek", chainId: id, step: null })
+      .then((r) => { if (r) { p.plan = clip(r.output, 700); ctx.send({ type: "proposal_ready", id, plan: p.plan }); } }).catch(() => {});
+    return { proposal_id: id, title: p.title, say: `${p.title}. Grandy is checking it now. When you want it live, I'll read it back and you say approve.` };
+  }
   function propose({ kind, name, target, details, palette, shape, env }) {
     kind = String(kind || "").toLowerCase().replace(/[^a-z_]/g, "");
-    const map = { new_environment: "environment", environment: "environment", sub_agent: "subagent", subagent: "subagent", skin: "skin", change_skin: "skin", upgrade: "upgrade", upgrade_agent: "upgrade" };
-    kind = map[kind]; if (!kind) return { error: "kind must be new_environment, sub_agent, skin or upgrade" };
+    const map = { new_environment: "environment", environment: "environment", sub_agent: "subagent", subagent: "subagent", skin: "skin", change_skin: "skin", upgrade: "upgrade", upgrade_agent: "upgrade", self_upgrade: "self", self: "self", hamza_upgrade: "self", upgrade_self: "self" };
+    kind = map[kind]; if (!kind) return { error: "kind must be new_environment, sub_agent, skin, upgrade or self_upgrade" };
+    if (kind === "self") return proposeSelf({ target, name, details });
     details = clip(String(details || "").trim(), 1200);
     const id = `CHG-${Date.now().toString(36).toUpperCase()}`;
     const p = { id, kind, status: "waiting", created: Date.now(), details };
@@ -369,6 +422,16 @@ export function makeHamza(ctx) {
       // v1.6 Tarek, 21 Nov 2026: "give it to Karsa" is a brief, never a Karsa -> Grandy worker job. As a worker Karsa only wrote a plan
       // nobody started (the three-environment build at 09:10 and 09:20). As a brief he plans, his dispatch tool starts the agents,
       // and if he only writes the plan the brain starts it from his lines.
+      // 29 Nov 2026 (39: "the unmade agents are not wired"): UNMADE production runs through the UNMADE workflow and its crew
+      // (Director, Director's Producer, Casting, Wardrobe, Production Designer, DOP, AD, Post Producer, Producer, Legal), never one agent and Grandy.
+      // "continue from U7" starts at that stage with the approved work carried in; generation (Higgsfield) only exists inside that run, after the Spend Gate.
+      if (a && !sub && a.code !== "KR" && /\bunmade\b/i.test(`${project || ""} ${task}`) &&
+          (/\b(continue|resume|carry on|pick up|go on)\b[^\n]{0,60}\bfrom\b/i.test(task) || (a.code === "EG" && /\b(generat|video|render|higgsfield|shoot)/i.test(task)))) {
+        const t2 = /\bfrom\s+(stage\s+|step\s+)?U?\d/i.test(task) ? task : `${task}\nContinue from U8.`;
+        ctx.logHamza?.(`Hamza sent this UNMADE job into the UNMADE workflow (asked for ${a.name}): ${t2}`);
+        ctx.runBrief({ task: t2, project: project || "UNMADE", client: client || null });
+        return { started: "workflow", say: "That runs through the UNMADE crew on the stage, from the stage you named, with the approved work carried in. It stops at the Spend Gate for your go before anything is generated." };
+      }
       if (a && a.code === "KR" && !sub) { ctx.logHamza?.(`Hamza gave Karsa this brief: ${task}`); ctx.runBrief({ task, project: project || null, client: client || null });
         return { started: "brief", say: "Karsa has it as a brief: he plans it and the agents he picks start right away, with Grandy auditing at the end." }; }
       const prd = ctx.intake && ctx.intake.current();
@@ -485,14 +548,14 @@ export function makeHamza(ctx) {
       const pe = newPending("change", { proposalId: p.id });
       return { readback_id: pe.token, say: `Making live: ${p.title}.${p.plan ? ` Plan: ${clip(p.plan, 300)}` : ""} Say approve to make it live.` };
     },
-    confirm_change: ({ readback_id, owner_words }) => {
+    confirm_change: async ({ readback_id, owner_words }) => {
       if (!needWords(owner_words)) return { error: "Not approved. Tarek must say the word approve." };
       const { p, err } = takePending(readback_id, "change"); if (err) return { error: err };
       const pr = proposals.get(p.proposalId); if (!pr || pr.status !== "waiting") return { error: "That change is no longer waiting." };
-      try { applyProposal(pr); } catch (e) { return { error: "Could not apply: " + String(e.message || e) }; }
+      try { await applyProposal(pr); } catch (e) { return { error: "Could not apply: " + String(e.message || e) }; }
       pr.status = "live"; ctx.send({ type: "proposal", id: pr.id, title: pr.title, kind: pr.kind, status: "live" });
       log({ tool: "confirm_change", proposal: pr, owner_words });
-      return { say: `Live: ${pr.title}.` };
+      return { say: `Live: ${pr.title}.${pr.kind === "self" ? " It takes effect from the next call." : ""}`, ...(pr.rollback ? { rollback_version: pr.rollback } : {}) };
     },
     round_up: ({ summary, tasks }) => {
       const list = Array.isArray(tasks) ? tasks.slice(0, 8) : [];

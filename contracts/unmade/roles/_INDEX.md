@@ -1,0 +1,16 @@
+UNMADE Crew Plan roles: contracts (29 Nov 2026)
+Existing agents keep their Crew Plan roles: Bolbol (account director, strategist), Fikra (creative director), Mizan (originality), Maktob (copy), Musa (visual researcher), Haraka (motion), Samna (sound and composer), El Generator (generation), Rasma (branding art director), Banna (3D artist), Grandy (audit), Zebda (notes).
+New roles, contract written, name and avatar to be set by 39, on the roster under their titles since 29 Nov 2026:
+- DI: Director (U7 (treatment), sign-off in U8)
+- DP: Director's producer (U7)
+- PR: Producer (U8)
+- AD: Assistant director (U8)
+- PH: Director of photography (U8)
+- PD: Production designer and location finder (U8)
+- CA: Casting director (U8)
+- WD: Wardrobe stylist (U8)
+- CH: Character designer (U8)
+- PO: Post producer (includes colour) (U8 (plan), U9 (assembly))
+- EX: On-ground experiences executive (J8 jobs (U5 to U8))
+- SO: Social and community (J7 and U11)
+- LG: Legal and clearances (U9 and U11)

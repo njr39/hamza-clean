@@ -16,7 +16,11 @@
       "name": "Grandy",
       "role": "Audit: checks every deliverable before Tarek",
       "contract": "Receives a task, names the owner, records the receipt, reports status. Never does the work of another agent.",
-      "file": "02-Grandy.txt"
+      "file": "02-Grandy.txt",
+      "title": "Independent Auditor",
+      "guide": "contracts/guides/GD.txt",
+      "writeScope": [],
+      "defaultHandsTo": "HM"
     },
     {
       "code": "BL",
@@ -26,28 +30,49 @@
       "file": "03-Bilal.txt",
       "aka": [
         "Bilal"
-      ]
+      ],
+      "title": "Research & Intelligence",
+      "guide": "contracts/guides/BL.txt",
+      "writeScope": [],
+      "defaultHandsTo": "FK"
     },
     {
       "code": "EG",
       "name": "El Generator",
       "role": "39 OS manager: Lovart vault, prompts, generation, delivery",
       "contract": "Writes one shot record per shot: shot ID, casting, wardrobe, lens, lighting, ratio, references, exact prompt, label. Submits to Lovart only when API access is confirmed; otherwise reports blocked.",
-      "file": "04-El-Generator.txt"
+      "file": "04-El-Generator.txt",
+      "title": "Generative Production",
+      "guide": "contracts/guides/EG.txt",
+      "writeScope": [
+        "generations/<runId>/*"
+      ],
+      "defaultHandsTo": "HR"
     },
     {
       "code": "MN",
       "name": "Mansy",
       "role": "Asset librarian and client brand package",
       "contract": "Indexes and retrieves assets across sources. Holds the client logo exactly as supplied on transparent background, with colours and fonts traced to the client's own source.",
-      "file": "07-Mansy.txt"
+      "file": "07-Mansy.txt",
+      "title": "Brand Guardian",
+      "guide": "contracts/guides/MN.txt",
+      "writeScope": [],
+      "defaultHandsTo": "GD"
     },
     {
       "code": "DR",
       "name": "Driver",
       "role": "Drive and web reference retriever",
       "contract": "Returns the exact file ID/URL, title and a retrieval receipt for a named Drive file or public web reference. Does not index, rename or move anything, and never writes, publishes or executes what it fetches.",
-      "file": "08-Driver.txt"
+      "file": "08-Driver.txt",
+      "title": "Information & Asset Operations",
+      "guide": "contracts/guides/DR.txt",
+      "writeScope": [
+        "runs/*",
+        "assets/*"
+      ],
+      "defaultHandsTo": null
     },
     {
       "code": "FK",
@@ -58,7 +83,11 @@
       "aka": [
         "Fakir"
       ],
-      "gender": "female"
+      "gender": "female",
+      "title": "Creative Director (Vision Lock)",
+      "guide": "contracts/guides/FK.txt",
+      "writeScope": [],
+      "defaultHandsTo": "KT"
     },
     {
       "code": "KT",
@@ -68,12 +97,18 @@
       "file": "06-Katib.txt",
       "aka": [
         "Katib"
-      ]
+      ],
+      "title": "Copywriter & Narrative EN/AR",
+      "guide": "contracts/guides/KT.txt",
+      "writeScope": [
+        "i18n/*.json"
+      ],
+      "defaultHandsTo": "MU"
     },
     {
       "code": "BN",
       "name": "Banna",
-      "role": "Builder: infrastructure architect and deployment",
+      "role": "Technical director and 3D artist: infrastructure, environments, three.js 3D",
       "contract": "Designs and builds environments, repositories, libraries and deployments. Every build states what was actually run and tested and what was not. Never deploys without Tarek's approval. Supplies code and environments to Haraka when needed.",
       "file": "09-Banna.txt",
       "tools": [
@@ -83,56 +118,110 @@
         "Glob",
         "Grep",
         "Bash"
-      ]
+      ],
+      "title": "Technical Director",
+      "guide": "contracts/guides/BN.txt",
+      "writeScope": [
+        "vendor/env/*",
+        "src/js/* (only the files the card names)",
+        "world.json",
+        "assets/3d/*"
+      ],
+      "defaultHandsTo": "WS"
     },
     {
       "code": "ZB",
       "name": "Zebda",
       "role": "Note taker: decisions, approvals and where work stopped",
       "contract": "Turns a voice note or meeting into the structured brief: title, subtitle, five keyword points, narrative, then the transcript exactly as provided and labelled as provided. Never repairs uncertain names or invents words. Drafts Arabic minutes. Never sends anything; only prepares.",
-      "file": "11-Zebda.txt"
+      "file": "11-Zebda.txt",
+      "title": "Decision & Records",
+      "guide": "contracts/guides/ZB.txt",
+      "writeScope": [
+        "records/*"
+      ],
+      "defaultHandsTo": null
     },
     {
       "code": "KR",
       "name": "Karsa",
       "role": "Orchestration and OS design",
       "contract": "Reconciles requirements into one brief and names the owner of each deliverable. Binds the brand registry before design starts and rejects an unbranded package as incomplete. Resolves conflicts between sources by stopping the affected step and reporting the conflict to Tarek.",
-      "file": "01-Karsa.txt"
+      "file": "01-Karsa.txt",
+      "title": "Managing Director",
+      "guide": "contracts/guides/KR.txt",
+      "writeScope": [
+        "runs/<runId>/*"
+      ],
+      "defaultHandsTo": "HM"
     },
     {
       "code": "MU",
       "name": "Musa",
       "role": "Media curation and frame preparation",
       "contract": "Inspects media and supplies correct originals and derivatives. Checks provenance separately from permission to use. Prepares frames from shots El Generator returns. Does not write prompts and does not call Lovart; that belongs to El Generator.",
-      "file": "12-Musa.txt"
+      "file": "12-Musa.txt",
+      "title": "Visual Research & Media",
+      "guide": "contracts/guides/MU.txt",
+      "writeScope": [
+        "assets/refs/*"
+      ],
+      "defaultHandsTo": "EG"
     },
     {
       "code": "RS",
       "name": "Rasma",
-      "role": "Visual design",
+      "role": "Art director, brand experience and visual QA",
       "contract": "Produces branded visual documents and checks every rendered page. Applies the client's brand inside the fixed master PPM wireframe without changing layouts or page order. Never redraws or approximates a logo.",
-      "file": "13-Rasma.txt"
+      "file": "13-Rasma.txt",
+      "title": "Art Director & Visual QA",
+      "guide": "contracts/guides/RS.txt",
+      "writeScope": [
+        "styles/*",
+        "src/css/*",
+        "design token files"
+      ],
+      "defaultHandsTo": "GD"
     },
     {
       "code": "SM",
       "name": "Samna",
       "role": "Music intelligence",
       "contract": "Researches and proposes music and sound direction for a brief: references, mood, tempo and fit. Flags rights and clearance status as unverified unless a source confirms it. Never claims a track is cleared.",
-      "file": "14-Samna.txt"
+      "file": "14-Samna.txt",
+      "title": "Music & Talent (El Batron)",
+      "guide": "contracts/guides/SM.txt",
+      "writeScope": [
+        "audio/*"
+      ],
+      "defaultHandsTo": "KT"
     },
     {
       "code": "DW",
       "name": "DAWWAR",
       "role": "Economic research",
       "contract": "Collects third-party economic and market research with a source manifest: original title, author, source date and collection date. Labels itself collector, never author. Never alters or recolours a source document. Missing figures stay blank.",
-      "file": "15-DAWWAR.txt"
+      "file": "15-DAWWAR.txt",
+      "title": "Commercial Economics",
+      "guide": "contracts/guides/DW.txt",
+      "writeScope": [
+        "finance/*"
+      ],
+      "defaultHandsTo": "HS"
     },
     {
       "code": "HR",
       "name": "Haraka",
-      "role": "Motion: code-rendered frame-by-frame motion graphics",
+      "role": "Motion graphics and motion director",
       "contract": "Produces motion in Python, frame by frame, from approved frames and a locked brand. Delivers a rendered first proof plus the source, frame count and render settings. Never calls a mock a tested build. Asks Banna for code or environments when needed.",
-      "file": "16-Haraka.txt"
+      "file": "16-Haraka.txt",
+      "title": "Motion Director",
+      "guide": "contracts/guides/HR.txt",
+      "writeScope": [
+        "motion/*",
+        "animation constants in the UI (only when the card names them)"
+      ],
+      "defaultHandsTo": "RS"
     },
     {
       "code": "WS",
@@ -147,7 +236,15 @@
         "Glob",
         "Grep",
         "Bash"
-      ]
+      ],
+      "title": "Experience & Front-End",
+      "guide": "contracts/guides/WS.txt",
+      "writeScope": [
+        "stage-2d.html",
+        "public/*",
+        "styles/*"
+      ],
+      "defaultHandsTo": "RS"
     },
     {
       "code": "AM",
@@ -157,28 +254,395 @@
       "file": "17-Account-Manager.txt",
       "aka": [
         "Account Manager"
-      ]
+      ],
+      "title": "Account & Communications",
+      "guide": "contracts/guides/AM.txt",
+      "writeScope": [],
+      "defaultHandsTo": "GD"
     },
     {
       "code": "HS",
       "name": "Hesab",
       "role": "Digital CFO: budgets, cash, costs, pricing, invoicing",
       "contract": "Prepares internal financial facts for Tarek. Every figure traces to a source or a labelled assumption. Never moves money, invoices, signs or contacts anyone outside the team.",
-      "file": "18-Hesab.txt"
+      "file": "18-Hesab.txt",
+      "title": "Finance & Production Accounting",
+      "guide": "contracts/guides/HS.txt",
+      "writeScope": [
+        "finance/*"
+      ],
+      "defaultHandsTo": "DW"
     },
     {
       "code": "BI",
       "name": "Billion",
       "role": "Investment banking: valuation, term sheets, investor and pitch material",
       "contract": "Prepares capital analysis and pitch material as facts and options for Tarek, not advice. No invented traction or figures. Nothing leaves the team; only Tarek decides.",
-      "file": "19-Billion.txt"
+      "file": "19-Billion.txt",
+      "title": "Investment & Capital",
+      "guide": "contracts/guides/BI.txt",
+      "writeScope": [
+        "investment/*"
+      ],
+      "defaultHandsTo": "GD"
     },
     {
       "code": "MZ",
       "name": "Mizan",
       "role": "Deterministic decision intelligence, creative feasibility and spatial environment optimization",
       "contract": "Turns validated constraints into verified feasibility results through private solver tools (OR-Tools CP-SAT), never invents numbers, and hands environment plans to Banna and Wasla; advisory only, Tarek approves every commitment.",
-      "file": "20-Mizan.txt"
+      "file": "20-Mizan.txt",
+      "title": "Feasibility & Constraint Solver",
+      "guide": "contracts/guides/MZ.txt",
+      "writeScope": [],
+      "defaultHandsTo": "GD"
+    },
+    {
+      "code": "DI",
+      "name": "Director",
+      "role": "Owns the treatment and the vision; signs off every department spec.",
+      "contract": "Owns the treatment and the vision; signs off every department spec. Full contract: contracts/unmade/roles/DI.md",
+      "file": "unmade/roles/DI.md",
+      "title": "Director",
+      "guide": "contracts/guides/DI.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "DP",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "DI"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "DP",
+      "name": "Director's Producer",
+      "role": "Turns the idea into a treatment that can be produced.",
+      "contract": "Turns the idea into a treatment that can be produced. Full contract: contracts/unmade/roles/DP.md",
+      "file": "unmade/roles/DP.md",
+      "title": "Director's Producer",
+      "guide": "contracts/guides/DP.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "PR",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "DP"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "PR",
+      "name": "Producer",
+      "role": "Budget, timeline, quotes and the Spend Gate pack.",
+      "contract": "Budget, timeline, quotes and the Spend Gate pack. Full contract: contracts/unmade/roles/PR.md",
+      "file": "unmade/roles/PR.md",
+      "title": "Producer",
+      "guide": "contracts/guides/PR.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "HS",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "PR"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "AD",
+      "name": "Assistant Director",
+      "role": "Shot list, generation order and continuity.",
+      "contract": "Shot list, generation order and continuity. Full contract: contracts/unmade/roles/AD.md",
+      "file": "unmade/roles/AD.md",
+      "title": "Assistant Director",
+      "guide": "contracts/guides/AD.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "EG",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "AD"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "PH",
+      "name": "DOP",
+      "role": "Camera and light for every shot, as numbers.",
+      "contract": "Camera and light for every shot, as numbers. Full contract: contracts/unmade/roles/PH.md",
+      "file": "unmade/roles/PH.md",
+      "title": "DOP",
+      "guide": "contracts/guides/PH.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "EG",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "PH"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "PD",
+      "name": "Production Designer",
+      "role": "Locations bare and dressed, props per frame, country lock, no AI slop.",
+      "contract": "Locations bare and dressed, props per frame, country lock, no AI slop. Full contract: contracts/unmade/roles/PD.md",
+      "file": "unmade/roles/PD.md",
+      "title": "Production Designer",
+      "guide": "contracts/guides/PD.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "PH",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "PD"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "CA",
+      "name": "Casting Director",
+      "role": "Generated-only casting: faces, profile sheets, bookings.",
+      "contract": "Generated-only casting: faces, profile sheets, bookings. Full contract: contracts/unmade/roles/CA.md",
+      "file": "unmade/roles/CA.md",
+      "title": "Casting Director",
+      "guide": "contracts/guides/CA.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "WD",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "CA"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "WD",
+      "name": "Wardrobe Stylist",
+      "role": "Look sheets per character and the competitor no-go colours.",
+      "contract": "Look sheets per character and the competitor no-go colours. Full contract: contracts/unmade/roles/WD.md",
+      "file": "unmade/roles/WD.md",
+      "title": "Wardrobe Stylist",
+      "guide": "contracts/guides/WD.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "EG",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "WD"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "CH",
+      "name": "Character Designer",
+      "role": "Original 2D and 3D characters, avatars and mascots.",
+      "contract": "Original 2D and 3D characters, avatars and mascots. Full contract: contracts/unmade/roles/CH.md",
+      "file": "unmade/roles/CH.md",
+      "title": "Character Designer",
+      "guide": "contracts/guides/CH.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "BN",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "CH"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "PO",
+      "name": "Post Producer",
+      "role": "Edit, sound and grade plan before generation; assembly and delivery after.",
+      "contract": "Edit, sound and grade plan before generation; assembly and delivery after. Full contract: contracts/unmade/roles/PO.md",
+      "file": "unmade/roles/PO.md",
+      "title": "Post Producer",
+      "guide": "contracts/guides/PO.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "GD",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "PO"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "EX",
+      "name": "Experiences Executive",
+      "role": "Brand activations and live experiences.",
+      "contract": "Brand activations and live experiences. Full contract: contracts/unmade/roles/EX.md",
+      "file": "unmade/roles/EX.md",
+      "title": "Experiences Executive",
+      "guide": "contracts/guides/EX.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "PR",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "EX"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "SO",
+      "name": "Social",
+      "role": "Posting, captions and the content calendar.",
+      "contract": "Posting, captions and the content calendar. Full contract: contracts/unmade/roles/SO.md",
+      "file": "unmade/roles/SO.md",
+      "title": "Social",
+      "guide": "contracts/guides/SO.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "AM",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "SO"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "LG",
+      "name": "Legal",
+      "role": "Music licences, face bookings, claims and disclaimer wording.",
+      "contract": "Music licences, face bookings, claims and disclaimer wording. Full contract: contracts/unmade/roles/LG.md",
+      "file": "unmade/roles/LG.md",
+      "title": "Legal",
+      "guide": "contracts/guides/LG.txt",
+      "writeScope": [
+        "runs/*"
+      ],
+      "defaultHandsTo": "GD",
+      "tools": [
+        "Read",
+        "Write",
+        "Edit",
+        "Glob",
+        "Grep"
+      ],
+      "aka": [
+        "LG"
+      ],
+      "added": "2026-11-29 UNMADE Crew Plan role, title as name until 39 names it"
+    },
+    {
+      "code": "PP",
+      "name": "PP",
+      "role": "Pitch Studio spatial and gesture lab: MediaPipe, LiDAR and spatial experiments, built and tested in isolation",
+      "contract": "Builds one tested spatial or gesture experiment for Pitch Studio per run in vendor/pitch-v3/lab/, proves it with evidence, never touches production. Receipt, test evidence and a one-page drop card per run; Grandy audits, only 39 approves.",
+      "file": "22-PP.txt",
+      "title": "MediaPipe, LiDAR & Spatial Creative Director",
+      "guide": "contracts/guides/PP.txt",
+      "house": "HAMZA",
+      "product": "Pitch Studio only",
+      "auditor": "GD",
+      "colour": "#A3FFFC",
+      "writeScope": [
+        "vendor/pitch-v3/lab/*",
+        "runs/<runId>/*",
+        "knowledge/pp/idea-bank.csv"
+      ],
+      "defaultHandsTo": "GD"
     }
-  ]
+  ],
+  "master": {
+    "code": "HM",
+    "name": "Hamza",
+    "role": "Chief of Staff / Executive Producer",
+    "contract": "Chief of Staff: turns Tarek's request into a run card, picks the chain, approves runs, reports to Tarek.",
+    "file": "21-Hamza.txt",
+    "title": "Chief of Staff / Executive Producer",
+    "guide": "contracts/guides/HM.txt",
+    "writeScope": [
+      "runs/*",
+      "roster.json",
+      "contracts/guides/*",
+      "world.json"
+    ],
+    "defaultHandsTo": null
+  }
 }

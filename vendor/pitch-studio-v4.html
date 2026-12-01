@@ -214,9 +214,9 @@ body.chromeoff #spx>*:not(.rec),body.chromeoff #rail,body.chromeoff #field,body.
  <button id="bFilm" type="button" aria-pressed="true" class="on" title="Film look on your camera picture only: lifted blacks, warm highlights, teal shadows, grain.">Film look</button>
  <label id="dimW" title="Dimmer: lowers the brightness and contrast of your camera picture so what is on screen reads over you. Kept on this device."><span>Dimmer</span><input id="dimR" type="range" min="0" max="100" step="1" value="45" aria-label="Camera dimmer"><b id="dimV">45%</b></label>
  <button id="bFull" type="button" aria-pressed="false" title="Full screen on or off. Esc also leaves it."><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="fsIc" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fsT">Full screen</span></button>
- <button id="bGlove" type="button" aria-pressed="false" title="Skin-mapped tattoos on the back of each hand, the fingers and the forearm (the forearm is estimated). Nothing is ever drawn on your face.">Tattoos: On</button>
- <button id="bInk" type="button" title="Tattoo colour: Blue, Red, Green, Gold, Emerald, Violet. You can also say the colour with the word ink or tattoo."><i id="inkDot"></i><span id="inkT">Blue</span></button>
- <button id="bGly" type="button" title="Tattoo pattern: Wedjat eye, Lotus, Scarab, Hieroglyphs.">Wedjat</button>
+ <button id="bGlove" type="button" aria-pressed="false" title="3D energy tethers from your fingertips to what you hold or to the Core. Nothing is drawn on your skin or face.">Energy: On</button>
+ <button id="bInk" type="button" title="Retired: the tattoo colour. Tether colours live in vendor/env/pitch-studio-tethers.settings.json." style="display:none"><i id="inkDot"></i><span id="inkT">Blue</span></button>
+ <button id="bGly" type="button" title="Retired: the tattoo pattern." style="display:none">Wedjat</button>
  <button id="bFx" type="button" aria-pressed="false" title="Energy tethers: fine streams from your fingertips to what you are holding or aiming at. Only while a hand is interacting.">Tethers</button>
  <button id="bCar" type="button" aria-pressed="true" class="on" title="The curved category arc and the stack of media cards at the upper right. While it is on, the right-hand tower steps aside. Drag the cards or the arc to scroll; tap a card to play it.">Cards</button>
  <button id="bHud" type="button" aria-pressed="true" class="on" title="Three separate data panels at the lower right: waveform and trend, radial gauge, insight readout. Drag one to move it, double-tap to put it back.">HUD</button>
@@ -7203,12 +7203,12 @@ function prefSave(){try{localStorage.setItem("hz-pitch-v4a",JSON.stringify(PREF)
 function onoff(b,v){b.classList.toggle("on",!!v);b.setAttribute("aria-pressed",String(!!v));}
 function applyPrefs(){core.OPT.glove=0;core.OPT.fx=PREF.fx?1:0;core.PHYS.mode=PREF.phys==="gravity"?"gravity":"zero";try{core.toggles();}catch(_){}
  core.BUN.on=!!PREF.bun;onoff($("bBun"),PREF.bun);$("bQ").textContent="Quality: "+(PREF.low?"Low":"High");onoff($("bQ"),PREF.low);core.CAR.on=!!PREF.car;onoff($("bCar"),PREF.car);core.HUD.on=!!PREF.hud;onoff($("bHud"),PREF.hud);
- var T=core.TAT;T.S.on=!!PREF.tat;T.S.swap=!!PREF.swap;T.S.low=!!PREF.low;T.setInk(PREF.ink);if(T.S.gly!==PREF.gly)T.setGly(PREF.gly);
- $("bGlove").textContent="Tattoos: "+(PREF.tat?"On":"Off");onoff($("bGlove"),PREF.tat);onoff($("bFx"),PREF.fx);
+ var T=core.TAT;T.S.on=false;try{if(window.HZ_ENERGY)HZ_ENERGY.set(null);}catch(_){}T.S.swap=!!PREF.swap;T.S.low=!!PREF.low;T.setInk(PREF.ink);if(T.S.gly!==PREF.gly)T.setGly(PREF.gly);
+ var EX=window.__v4&&window.__v4.V4,EON=EX?!!EX.ink:!!PREF.tat;$("bGlove").textContent="Energy: "+(EON?"On":"Off");onoff($("bGlove"),EON);onoff($("bFx"),PREF.fx);
  var ic=T.INK[T.S.ink],hx="#"+("000000"+ic[1].toString(16)).slice(-6);$("inkT").textContent=ic[0];$("inkDot").style.background=hx;$("bGly").textContent=T.GLY[T.S.gly];onoff($("bAuto"),PREF.auto);
  if(!PREF.auto)document.body.classList.remove("chromeoff");
  $("bPhys").textContent="Physics: "+(PREF.phys==="gravity"?"Gravity":"Zero-G");onoff($("bPhys"),PREF.phys==="gravity");onoff($("bSnd"),PREF.snd);}
-$("bGlove").onclick=function(){PREF.tat=PREF.tat?0:1;prefSave();applyPrefs();};
+$("bGlove").onclick=function(){var X=window.__v4&&window.__v4.V4,on=!(X?X.ink:PREF.tat);PREF.tat=on?1:0;if(X)X.ink=on;prefSave();applyPrefs();};
 $("bInk").onclick=function(){PREF.ink=(PREF.ink+1)%core.TAT.INK.length;prefSave();applyPrefs();};
 $("bGly").onclick=function(){PREF.gly=(PREF.gly+1)%core.TAT.GLY.length;prefSave();applyPrefs();};
 $("bFx").onclick=function(){PREF.fx=PREF.fx?0:1;prefSave();applyPrefs();};
@@ -7944,7 +7944,7 @@ Tattoo.prototype.fit=function(h){var P=this.P,lm=h.lm,vw=I.VW*I.AX,vh=I.VH*I.AY,
  for(c=0;c<9;c++){var u=c/8,j=0;while(j<4&&u>KU[j+1])j++;var q=(u-KU[j])/(KU[j+1]-KU[j]),tx=K[j].x+(K[j+1].x-K[j].x)*q,tyy=K[j].y+(K[j+1].y-K[j].y)*q,bx=b0x+(b1x-b0x)*u,by=b0y+(b1y-b0y)*u,s2=u*2-1;
   for(r=0;r<9;r++){var tt=r/8*1.06;b=(325+r*9+c)*3;pos[b]=bx+(tx-bx)*tt;pos[b+1]=by+(tyy-by)*tt;pos[b+2]=.012;nor[b]=ux*s2*.6;nor[b+1]=uy*s2*.6;nor[b+2]=Math.sqrt(1-.36*s2*s2);}}
  this.mesh.geometry.attributes.position.needsUpdate=true;this.mesh.geometry.attributes.normal.needsUpdate=true;};
-Tattoo.prototype.frame=function(h,dt,t,now){var u=this.u,ok=V4.ink&&h.vis&&!!h.lm&&I.mode==="core"&&maskFresh(now)&&h.agree>=0,ink=INKS[V4.preset];
+Tattoo.prototype.frame=function(h,dt,t,now){var u=this.u,ok=false&&V4.ink&&h.vis&&!!h.lm&&I.mode==="core"&&maskFresh(now)&&h.agree>=0,ink=INKS[V4.preset];
  var want=ok&&h.edge>.22&&h.pal===this.pal?1:0;if(ok&&h.edge>.22&&h.pal!==this.pal&&this.op<.04){this.pal=h.pal;u.uInkAtlas.value=this.pal?ATL.palmar:ATL.dorsal;}   /* turning the hand: one drawing fades out, then the other fades in */
  this.op+=(want-this.op)*(1-Math.exp(-dt/(want?.06:.057)));if(this.op<.01&&!want){this.mesh.visible=false;return;}this.mesh.visible=true;if(h.lm&&h.vis)this.fit(h);
  var conf=ok?cl(h.score*(.5+.5*h.agree),0,1):0;u.uConfidence.value+=(conf-u.uConfidence.value)*Math.min(1,dt*14);u.uOpacity.value=this.op*.5;u.uTime.value=REDUCED?0:t;u.uFit.value.set(I.AX,I.AY);
@@ -8116,7 +8116,7 @@ onClose=function(){var s=null;V4.bodies.forEach(function(b){if(b.sel)s=b;});if(s
 document.body.classList.add("v4");
 var bar=document.createElement("div");bar.id="v4bar";bar.setAttribute("role","toolbar");bar.setAttribute("aria-label","Pitch Studio controls");
 bar.innerHTML='<button id="v4Scene" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Scene"><span class="wide">Scene</span> <b id="v4SceneT">Hero</b></button>'+
- '<button id="v4Ink" type="button" aria-pressed="true" title="Tattoos on your hands. They only show on skin the camera can see."><i></i>Ink</button>'+
+ '<button id="v4Ink" type="button" aria-pressed="true" title="3D energy tethers on your hands."><i></i>Energy</button>'+
  '<button id="v4Cap" type="button" aria-pressed="false" aria-label="Captions"><span class="wide">Captions</span><span class="narrow" aria-hidden="true">CC</span></button>'+
  '<button id="v4Rec" type="button" aria-pressed="false" aria-label="Record"><i></i><span id="v4RecT" class="wide">Record</span></button>'+
  '<button id="v4Clean" type="button" aria-pressed="false" title="Hide every control for a clean picture. Press C or Esc to come back.">Clean</button>'+
@@ -8127,7 +8127,7 @@ menu.innerHTML=["CINEMATIC_HERO","GLOBE_EXPLORATION","CARD_CAROUSEL","SYSTEM_TOP
 var drawer=document.createElement("div");drawer.id="v4drawer";drawer.hidden=true;drawer.setAttribute("role","dialog");drawer.setAttribute("aria-label","More controls");
 drawer.innerHTML='<header><h2>More</h2><div class="v4row"><button id="v4X" type="button">Close</button></div></header>'+
  '<h3>Layout</h3><div class="v4row"><button id="v4Undo" type="button">Undo move</button><button id="v4Reset" type="button">Reset layout</button></div>'+
- '<h3>Tattoo ink</h3><div class="v4row" id="v4Inks"></div><p id="v4MaskT"></p>'+
+ '<h3>Energy tethers</h3><div class="v4row" id="v4Inks"></div><p id="v4MaskT"></p>'+
  '<h3>Media cards</h3><div class="v4row"><button id="v4Add" type="button">Add media</button><button id="v4Clr" type="button">Clear media</button></div><p id="v4MediaT"></p>'+
  '<h3>Your numbers</h3><p>One per line. “Reach: 72%” makes a gauge, “Views: 4, 7, 9, 12” a trend, any other line an insight card. Nothing is shown unless you write it here.</p><textarea id="v4Ins" rows="4" aria-label="Your numbers"></textarea>'+
  '<h3>Picture, sound and the V3 scene</h3><p>Towers, Cards, HUD and Bunny belong to the old scene. Turning one on switches to Build.</p><div id="v4Legacy"></div>'+
@@ -8213,5 +8213,7 @@ window.__v4={V4:V4,HN:HN,MASK:MASK,PANELS:PANELS,GLOBE:GLOBE,TATS:TATS,BL:BL,set
 
 })();
 </script>
+<script src="vendor/pitch-v4/energy-tethers.js"></script>
+<script src="vendor/pitch-v4/mp/runtime.js"></script>
 </body>
 </html>

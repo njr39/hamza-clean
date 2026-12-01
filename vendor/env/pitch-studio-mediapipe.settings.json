@@ -1,0 +1,96 @@
+{
+ "id": "pitch-studio-mediapipe",
+ "note": "One toggle per MediaPipe module. Modules 1 and 2 default on; the other eight default off until the frame rate is measured on the real device. The runtime polls this file and loads or unloads a module live, no reload. A frame-rate governor switches heavy modules off by itself.",
+ "objects": [
+  {
+   "id": "mp-01-hand-tethers.on",
+   "type": "toggle",
+   "label": "Hand tethers",
+   "default": true,
+   "value": true
+  },
+  {
+   "id": "mp-02-gesture-picks.on",
+   "type": "toggle",
+   "label": "Gesture picks",
+   "default": true,
+   "value": true
+  },
+  {
+   "id": "mp-03-step-up-pose.on",
+   "type": "toggle",
+   "label": "Step-up pose",
+   "default": false,
+   "value": false
+  },
+  {
+   "id": "mp-04-presenter-mood.on",
+   "type": "toggle",
+   "label": "Presenter mood",
+   "default": false,
+   "value": false
+  },
+  {
+   "id": "mp-05-live-cutout.on",
+   "type": "toggle",
+   "label": "Live cut-out",
+   "default": false,
+   "value": false
+  },
+  {
+   "id": "mp-06-holistic.on",
+   "type": "toggle",
+   "label": "Holistic",
+   "default": false,
+   "value": false
+  },
+  {
+   "id": "mp-07-click-cutout.on",
+   "type": "toggle",
+   "label": "Click cut-out",
+   "default": false,
+   "value": false
+  },
+  {
+   "id": "mp-08-presence.on",
+   "type": "toggle",
+   "label": "Presence check",
+   "default": false,
+   "value": false
+  },
+  {
+   "id": "mp-09-prop-spotting.on",
+   "type": "toggle",
+   "label": "Prop spotting",
+   "default": false,
+   "value": false
+  },
+  {
+   "id": "mp-10-voice-commands.on",
+   "type": "toggle",
+   "label": "Voice commands",
+   "default": false,
+   "value": false
+  },
+  {
+   "id": "runtime.minFps",
+   "type": "number",
+   "label": "Governor: lowest allowed frame rate",
+   "default": 22,
+   "value": 22,
+   "min": 10,
+   "max": 60,
+   "step": 1
+  },
+  {
+   "id": "runtime.budgetMs",
+   "type": "number",
+   "label": "Governor: ms of model work per frame",
+   "default": 9,
+   "value": 9,
+   "min": 3,
+   "max": 30,
+   "step": 1
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "materials",
+  "version": 1,
+  "date": "2026-11-29",
+  "owner": "BN",
+  "sources": [
+    "workspace/_room/2026-11-29T05-00-51-IMG_2943.jpeg (Blender Top 20 Material Setups; values via Bolbol BL-1795928528917)",
+    "workspace/_room/2026-11-29T05-00-50-IMG_2944.jpeg (IOR card: roughness 0.75, IOR 2.25)",
+    "workspace/_room/2026-11-29T05-00-51-IMG_2945.jpeg (Sheen layer card: sheen 0, 0.5, 1)",
+    "workspace/_room/2026-11-29T05-00-49-IMG_2946.jpeg (metals study, looks only, no numbers)",
+    "Fikra FK-1795928560452 (cool palette rule), Rasma RS-1795928707119 (control classes)"
+  ],
+  "rule": "Keep the physics, change the colour. Colour comes from the palette (obsidian, cobalt, ice-cyan), never from a warm swatch.",
+  "engine": "three r128 MeshPhysicalMaterial. r128 has clearcoat, clearcoatRoughness, reflectivity, sheen (a colour), transmission. It has no ior, thickness, sheenRoughness or anisotropy, so those are stored for the upgrade and approximated: ior -> reflectivity, anisotropy -> procedural brushed roughness map.",
+  "palette": { "obsidian": "#05090E", "cobalt": "#2F7BFF", "cobaltDeep": "#1D4F9E", "ice": "#7FE9FF", "frost": "#E6F7FF", "steel": "#C9D6E4", "slate": "#142632" },
+  "classes": { "metal": ["color","roughness","clearcoat","envMapIntensity"], "glass": ["color","roughness","transmission","clearcoat"], "paint": ["color","roughness","clearcoat","clearcoatRoughness"], "soft": ["color","roughness","sheen"], "emissive": ["color","emissiveIntensity","rim"] },
+  "presets": {
+    "chrome":            { "class": "metal",    "status": "stage",   "src": "Blender Chrome",        "color": "#E6F7FF", "metalness": 1.0, "roughness": 0.04, "clearcoat": 1.0, "clearcoatRoughness": 0.02, "envMapIntensity": 1.6 },
+    "brushed-aluminum":  { "class": "metal",    "status": "stage",   "src": "Blender Aluminum",      "color": "#C9D6E4", "metalness": 1.0, "roughness": 0.30, "anisotropy": 0.5, "anisotropyRotation": 1.57, "brushed": true, "envMapIntensity": 1.4 },
+    "brushed-cobalt":    { "class": "metal",    "status": "stage",   "src": "Blender Gold, recoloured (Fikra gate)", "color": "#2F7BFF", "metalness": 1.0, "roughness": 0.22, "anisotropy": 0.4, "anisotropyRotation": 0.25, "brushed": true, "envMapIntensity": 1.5 },
+    "brushed-cyan":      { "class": "metal",    "status": "stage",   "src": "Blender Copper, recoloured (Fikra gate)", "color": "#7FE9FF", "metalness": 1.0, "roughness": 0.30, "anisotropy": 0.3, "clearcoat": 0.1, "brushed": true, "envMapIntensity": 1.4 },
+    "car-paint-obsidian":{ "class": "paint",    "status": "stage",   "src": "Blender Car paint",     "color": "#0A1220", "metalness": 1.0, "roughness": 0.15, "clearcoat": 1.0, "clearcoatRoughness": 0.02, "envMapIntensity": 1.5 },
+    "glass":             { "class": "glass",    "status": "stage",   "src": "Blender Glass",         "color": "#E6F7FF", "metalness": 0.0, "roughness": 0.05, "transmission": 1.0, "ior": 1.45, "clearcoat": 0.1, "transparent": true, "opacity": 0.35 },
+    "ice":               { "class": "glass",    "status": "stage",   "src": "Blender Ice",           "color": "#E6F7FF", "metalness": 0.0, "roughness": 0.12, "transmission": 1.0, "ior": 1.31, "transparent": true, "opacity": 0.45 },
+    "water":             { "class": "glass",    "status": "library", "src": "Blender Water",         "color": "#7FE9FF", "metalness": 0.0, "roughness": 0.02, "transmission": 1.0, "ior": 1.33, "transparent": true, "opacity": 0.4 },
+    "rubber":            { "class": "soft",     "status": "stage",   "src": "Blender Rubber + Sheen card 0.5", "color": "#101820", "metalness": 0.0, "roughness": 0.75, "sheen": 0.5, "sheenColor": "#7FE9FF" },
+    "fabric":            { "class": "soft",     "status": "stage",   "src": "Blender Fabric + Sheen card 1.0", "color": "#142632", "metalness": 0.0, "roughness": 0.75, "sheen": 1.0, "sheenColor": "#B4DDFF" },
+    "plastic":           { "class": "paint",    "status": "library", "src": "Blender Plastic",       "color": "#1D4F9E", "metalness": 0.0, "roughness": 0.30, "clearcoat": 0.0 },
+    "translucent-plastic":{ "class": "glass",   "status": "library", "src": "Blender Translucent plastic", "color": "#7FE9FF", "metalness": 0.0, "roughness": 0.30, "transmission": 0.6, "ior": 1.4, "transparent": true, "opacity": 0.6 },
+    "emissive-cyan":     { "class": "emissive", "status": "stage",   "src": "Blender Emissive 5-20, bloom", "color": "#05090E", "emissive": "#7FE9FF", "emissiveIntensity": 5.0, "roughness": 0.5, "rim": 1.2, "rimPower": 2.5, "shader": "rim" },
+    "emissive-cobalt":   { "class": "emissive", "status": "stage",   "src": "Blender Emissive",      "color": "#05090E", "emissive": "#2F7BFF", "emissiveIntensity": 5.0, "roughness": 0.5, "rim": 1.0, "rimPower": 2.2, "shader": "rim" },
+    "hot-iron-cool":     { "class": "emissive", "status": "stage",   "src": "Hot iron rebuilt as a cobalt-to-cyan heat ramp (orange is gated)", "color": "#0A1220", "emissive": "#2F7BFF", "emissiveHot": "#7FE9FF", "emissiveIntensity": 8.0, "metalness": 0.6, "roughness": 0.45, "rim": 1.6, "rimPower": 1.8, "shader": "heat" },
+    "hot-iron":          { "class": "emissive", "status": "hold",    "src": "HOLD per Fikra gate: warm glow banned. Loader refuses this id and uses hot-iron-cool.", "fallback": "hot-iron-cool" },
+    "wood":  { "class": "organic", "status": "hold", "src": "Low confidence (Bolbol). Not built." },
+    "skin":  { "class": "organic", "status": "hold", "src": "Low confidence (Bolbol). Not built." },
+    "brick": { "class": "mineral", "status": "hold", "src": "Low confidence (Bolbol). Not built." },
+    "stone": { "class": "mineral", "status": "hold", "src": "Low confidence (Bolbol). Not built." }
+  },
+  "bindings": {
+    "note": "Which preset an existing object gets, chosen from its current material (first rule that matches wins). Never by renaming anything. Per-environment 'enabled' lives in <id>.settings.json as mat.enabled.",
+    "environments": ["unmade", "eea-awards-sphere", "pitch-studio", "campaign-os", "elbatron-talent", "dialogue-table", "showclock", "hamza-runtime"],
+    "rules": [
+      { "when": { "emissiveMin": 0.35 },             "preset": "emissive-cyan" },
+      { "when": { "transmissionOrTransparent": true }, "preset": "glass" },
+      { "when": { "metalnessMin": 0.6, "roughnessMax": 0.12 }, "preset": "chrome" },
+      { "when": { "metalnessMin": 0.6 },              "preset": "brushed-aluminum" },
+      { "when": { "roughnessMin": 0.8 },              "preset": "rubber" }
+    ],
+    "keep": "map, normalMap, emissiveMap, side, opacity of the original are kept; Basic, Shader, Points, Line and Sprite materials are never touched."
+  }
+}

@@ -31,6 +31,7 @@
     "grok-key": "node set-grok-key.mjs",
     "claude-token": "node set-claude-token.mjs",
     "voice-key": "node set-voice-key.mjs",
+    "higgsfield-key": "node set-higgsfield-key.mjs",
     "build": "node build.mjs",
     "gcal-setup": "node gcal-setup.mjs",
     "whatsapp-owner": "node whatsapp-owner.mjs",

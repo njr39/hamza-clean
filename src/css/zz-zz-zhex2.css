@@ -1,0 +1,61 @@
+/* 29 Nov 2026 WS (Rev 1): hexagon avatars for ALL agents, one distinct gradient pair each, cobalt to ice-cyan family only (hue 190 to 226). Loads after zz-zz-zhex.css and replaces its red/green pairs.
+   Hover and selected show a corner-bracket reticle. Every label is checked at 4.5:1 or better by WS-hex-avatars/gen.mjs. Per-agent overrides: --hx-a (angle) from the avatar tweak popover. */
+html .wsz button.wsav[data-c],html #wsC .wsav[data-c],html .wsch .wsav[data-c]{--hxr:rgba(180,221,255,.55);--hxi:#fff;--hxa:135deg;border-radius:0!important;background:transparent!important;height:42px!important;flex:0 0 48px;width:48px;overflow:visible;animation:none!important;box-shadow:none!important;outline:0!important;color:var(--hxi);filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));min-height:44px;transition:transform .14s ease}
+html .wsz button.wsav[data-c]::before,html #wsC .wsav[data-c]::before,html .wsch .wsav[data-c]::before{content:"";position:absolute;inset:0;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:var(--hxr);border:0;border-radius:0;z-index:0}
+html .wsz button.wsav[data-c]::after,html #wsC .wsav[data-c]::after,html .wsch .wsav[data-c]::after{content:"";position:absolute;inset:2px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:linear-gradient(var(--hxa),var(--hx1),var(--hx2));border-radius:0;z-index:1;width:auto;height:auto;border:0}
+html .wsz button.wsav[data-c] b,html #wsC .wsav[data-c] b,html .wsch .wsav[data-c] b{position:relative;z-index:3;color:var(--hxi);font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+html .wsz button.wsav[data-c] small,html #wsC .wsav[data-c] small,html .wsch .wsav[data-c] small{position:relative;z-index:3}
+html .wsz button.wsav[data-c] .rg,html #wsC .wsav[data-c] .rg,html .wsch .wsav[data-c] .rg{display:block;position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);z-index:4;pointer-events:none;opacity:0;transform:scale(1.12);transition:opacity .14s ease,transform .14s ease;background:linear-gradient(#5EE1FF,#5EE1FF) 0 0/9px 2px,linear-gradient(#5EE1FF,#5EE1FF) 0 0/2px 9px,linear-gradient(#5EE1FF,#5EE1FF) 100% 0/9px 2px,linear-gradient(#5EE1FF,#5EE1FF) 100% 0/2px 9px,linear-gradient(#5EE1FF,#5EE1FF) 0 100%/9px 2px,linear-gradient(#5EE1FF,#5EE1FF) 0 100%/2px 9px,linear-gradient(#5EE1FF,#5EE1FF) 100% 100%/9px 2px,linear-gradient(#5EE1FF,#5EE1FF) 100% 100%/2px 9px;background-repeat:no-repeat}
+html .wsz button.wsav[data-c] .rg *,html #wsC .wsav[data-c] .rg *,html .wsch .wsav[data-c] .rg *{display:none}
+html .wsz button.wsav[data-c]:hover,html #wsC .wsav[data-c]:hover,html .wsch .wsav[data-c]:hover,html .wsz button.wsav[data-c].hz-gesture-hover,html #wsC .wsav[data-c].hz-gesture-hover,html .wsch .wsav[data-c].hz-gesture-hover{transform:scale(1.05)}
+html .wsz button.wsav[data-c]:hover .rg,html #wsC .wsav[data-c]:hover .rg,html .wsch .wsav[data-c]:hover .rg,html .wsz button.wsav[data-c].hz-gesture-hover .rg,html #wsC .wsav[data-c].hz-gesture-hover .rg,html .wsch .wsav[data-c].hz-gesture-hover .rg,html .wsz button.wsav[data-c]:focus-visible .rg,html #wsC .wsav[data-c]:focus-visible .rg,html .wsch .wsav[data-c]:focus-visible .rg,html .wsz button.wsav[data-c].on .rg,html #wsC .wsav[data-c].on .rg,html .wsch .wsav[data-c].on .rg{opacity:.75;transform:scale(1)}
+html .wsz button.wsav[data-c].on .rg,html #wsC .wsav[data-c].on .rg,html .wsch .wsav[data-c].on .rg{opacity:1}
+html .wsz button.wsav[data-c].on::before,html #wsC .wsav[data-c].on::before,html .wsch .wsav[data-c].on::before{background:#B4DDFF}
+html .wsz button.wsav[data-c]:focus-visible::before,html #wsC .wsav[data-c]:focus-visible::before,html .wsch .wsav[data-c]:focus-visible::before{background:#5EE1FF}
+html .wsz button.wsav[data-c].sm,html #wsC .wsav[data-c].sm,html .wsch .wsav[data-c].sm{height:35px!important;flex-basis:40px;width:40px;min-height:35px}
+html .wsz button.wsav[data-c].s-queued::before,html #wsC .wsav[data-c].s-queued::before,html .wsch .wsav[data-c].s-queued::before{background:rgba(159,179,194,.7)}
+html .wsz button.wsav[data-c].s-working::before,html #wsC .wsav[data-c].s-working::before,html .wsch .wsav[data-c].s-working::before{background:#5EE1FF}
+html .wsz button.wsav[data-c].s-asking::before,html #wsC .wsav[data-c].s-asking::before,html .wsch .wsav[data-c].s-asking::before{background:#FFB454}
+html .wsz button.wsav[data-c].s-hold::before,html #wsC .wsav[data-c].s-hold::before,html .wsch .wsav[data-c].s-hold::before{background:#FFB454}
+html .wsz button.wsav[data-c].s-blocked::before,html #wsC .wsav[data-c].s-blocked::before,html .wsch .wsav[data-c].s-blocked::before{background:#FF7D86}
+html .wsz button.wsav[data-c].s-done::before,html #wsC .wsav[data-c].s-done::before,html .wsch .wsav[data-c].s-done::before{background:#B4DDFF}
+html .wsz button.wsav[data-c].s-answered::before,html #wsC .wsav[data-c].s-answered::before,html .wsch .wsav[data-c].s-answered::before{background:#B4DDFF}
+html .wsz button.wsav[data-c].s-working::before,html #wsC .wsav[data-c].s-working::before,html .wsch .wsav[data-c].s-working::before{animation:wshexp 1.4s ease-in-out infinite}
+html .wsz button.wsav[data-c].s-asking::before,html #wsC .wsav[data-c].s-asking::before,html .wsch .wsav[data-c].s-asking::before,html .wsz button.wsav[data-c].s-hold::before,html #wsC .wsav[data-c].s-hold::before,html .wsch .wsav[data-c].s-hold::before{animation:wshexp 2s ease-in-out infinite}
+@keyframes wshexp{0%,100%{opacity:1}50%{opacity:.45}}
+html .wsz button.wsav[data-c="KR"],html #wsC .wsav[data-c="KR"],html .wsch .wsav[data-c="KR"]{--hx1:#091A25;--hx2:#157184;--hxa:20deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="GD"],html #wsC .wsav[data-c="GD"],html .wsch .wsav[data-c="GD"]{--hx1:#091B2F;--hx2:#186291;--hxa:67deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="BL"],html #wsC .wsav[data-c="BL"],html .wsch .wsav[data-c="BL"]{--hx1:#081A3A;--hx2:#1A4F9E;--hxa:114deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="EG"],html #wsC .wsav[data-c="EG"],html .wsch .wsav[data-c="EG"]{--hx1:#061646;--hx2:#14657B;--hxa:208deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="FK"],html #wsC .wsav[data-c="FK"],html .wsch .wsav[data-c="FK"]{--hx1:#649ED8;--hx2:#9FCCEF;--hxa:208deg;--hxi:#0A0F14}
+html .wsz button.wsav[data-c="KT"],html #wsC .wsav[data-c="KT"],html .wsch .wsav[data-c="KT"]{--hx1:#071327;--hx2:#184291;--hxa:255deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="MN"],html #wsC .wsav[data-c="MN"],html .wsch .wsav[data-c="MN"]{--hx1:#071231;--hx2:#1A7B9E;--hxa:302deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="DR"],html #wsC .wsav[data-c="DR"],html .wsch .wsav[data-c="DR"]{--hx1:#05223D;--hx2:#1C66AB;--hxa:349deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="BN"],html #wsC .wsav[data-c="BN"],html .wsch .wsav[data-c="BN"]{--hx1:#0F223D;--hx2:#153684;--hxa:36deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="WS"],html #wsC .wsav[data-c="WS"],html .wsch .wsav[data-c="WS"]{--hx1:#0E1F49;--hx2:#186A91;--hxa:83deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="ZB"],html #wsC .wsav[data-c="ZB"],html .wsch .wsav[data-c="ZB"]{--hx1:#061828;--hx2:#1A579E;--hxa:130deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="MU"],html #wsC .wsav[data-c="MU"],html .wsch .wsav[data-c="MU"]{--hx1:#041834;--hx2:#1C40AB;--hxa:177deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="RS"],html #wsC .wsav[data-c="RS"],html .wsch .wsav[data-c="RS"]{--hx1:#0D1935;--hx2:#155B84;--hxa:224deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="SM"],html #wsC .wsav[data-c="SM"],html .wsch .wsav[data-c="SM"]{--hx1:#5CA5E0;--hx2:#9FC0EF;--hxa:271deg;--hxi:#0A0F14}
+html .wsz button.wsav[data-c="DW"],html #wsC .wsav[data-c="DW"],html .wsch .wsav[data-c="DW"]{--hx1:#0A274C;--hx2:#187C95;--hxa:5deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="HR"],html #wsC .wsav[data-c="HR"],html .wsch .wsav[data-c="HR"]{--hx1:#04102A;--hx2:#1C6FAB;--hxa:5deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="AM"],html #wsC .wsav[data-c="AM"],html .wsch .wsav[data-c="AM"]{--hx1:#0B1E2D;--hx2:#153E84;--hxa:52deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="HS"],html #wsC .wsav[data-c="HS"],html .wsch .wsav[data-c="HS"]{--hx1:#0B1F38;--hx2:#187291;--hxa:99deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="BI"],html #wsC .wsav[data-c="BI"],html .wsch .wsav[data-c="BI"]{--hx1:#091D43;--hx2:#1A609E;--hxa:146deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="MZ"],html #wsC .wsav[data-c="MZ"],html .wsch .wsav[data-c="MZ"]{--hx1:#073150;--hx2:#1C49AB;--hxa:193deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="HZ"],html #wsC .wsav[data-c="HZ"],html .wsch .wsav[data-c="HZ"]{--hx1:#091625;--hx2:#156384;--hxa:240deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="PP"],html #wsC .wsav[data-c="PP"],html .wsch .wsav[data-c="PP"]{--hx1:#5C8AE0;--hx2:#9FC6EF;--hxa:287deg;--hxi:#0A0F14}
+html .wsz button.wsav[data-c="DI"],html #wsC .wsav[data-c="DI"],html .wsch .wsav[data-c="DI"]{--hx1:#54ADE8;--hx2:#9FB4EF;--hxa:334deg;--hxi:#0A0F14}
+html .wsz button.wsav[data-c="DP"],html #wsC .wsav[data-c="DP"],html .wsch .wsav[data-c="DP"]{--hx1:#062546;--hx2:#1C79AB;--hxa:21deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="PR"],html #wsC .wsav[data-c="PR"],html .wsch .wsav[data-c="PR"]{--hx1:#112445;--hx2:#154584;--hxa:68deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="AD"],html #wsC .wsav[data-c="AD"],html .wsch .wsav[data-c="AD"]{--hx1:#070F27;--hx2:#187B91;--hxa:115deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="PH"],html #wsC .wsav[data-c="PH"],html .wsch .wsav[data-c="PH"]{--hx1:#071C31;--hx2:#1A699E;--hxa:162deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="PD"],html #wsC .wsav[data-c="PD"],html .wsch .wsav[data-c="PD"]{--hx1:#051B3D;--hx2:#1C53AB;--hxa:209deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="CA"],html #wsC .wsav[data-c="CA"],html .wsch .wsav[data-c="CA"]{--hx1:#0F1C3D;--hx2:#156A84;--hxa:256deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="WD"],html #wsC .wsav[data-c="WD"],html .wsch .wsav[data-c="WD"]{--hx1:#0E2C49;--hx2:#185A91;--hxa:303deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="CH"],html #wsC .wsav[data-c="CH"],html .wsch .wsav[data-c="CH"]{--hx1:#061328;--hx2:#1A469E;--hxa:350deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="PO"],html #wsC .wsav[data-c="PO"],html .wsch .wsav[data-c="PO"]{--hx1:#4D7BEF;--hx2:#9FD8EF;--hxa:37deg;--hxi:#0A0F14}
+html .wsz button.wsav[data-c="EX"],html #wsC .wsav[data-c="EX"],html .wsch .wsav[data-c="EX"]{--hx1:#0D2235;--hx2:#154D84;--hxa:84deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="SO"],html #wsC .wsav[data-c="SO"],html .wsch .wsav[data-c="SO"]{--hx1:#0C2240;--hx2:#183A91;--hxa:131deg;--hxi:#FFFFFF}
+html .wsz button.wsav[data-c="LG"],html #wsC .wsav[data-c="LG"],html .wsch .wsav[data-c="LG"]{--hx1:#0A1E4C;--hx2:#1A729E;--hxa:178deg;--hxi:#FFFFFF}
+@media (prefers-reduced-motion:reduce){html .wsz button.wsav[data-c]::before,html #wsC .wsav[data-c]::before,html .wsch .wsav[data-c]::before,html .wsz button.wsav[data-c] .rg,html #wsC .wsav[data-c] .rg,html .wsch .wsav[data-c] .rg,html .wsz button.wsav[data-c],html #wsC .wsav[data-c],html .wsch .wsav[data-c]{animation:none!important;transition:none!important}}

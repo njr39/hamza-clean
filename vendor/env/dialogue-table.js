@@ -183,7 +183,7 @@ HAMZA_ENV(function (ctx) {
     s.state = ns; var c = COL[ns] || 0; s.lamp.emissive.setHex(c); s.lamp.color.setHex(c ? c : 0x3a5570);
   }
   steps.forEach(function (s) { applyState(s, s.state); });
-  return {
+  var API = {
     focusY: 0.9,
     update: function (dt, t) {
       if (disposed) return;
@@ -197,4 +197,24 @@ HAMZA_ENV(function (ctx) {
     },
     dispose: function () { disposed = true; ctx.group.remove(root); geos.forEach(function (g) { g.dispose(); }); mats.forEach(function (m) { m.dispose(); }); texs.forEach(function (x) { x.dispose(); }); }
   };
+  /* v1.cine (Banna, 29 Nov 2026): this world's own camera film and parallax depth, from vendor/lib/cine/cine-rig.js (HamzaCine). Settings: camera.filmEnabled, camera.filmSpeed. */
+  (function () {
+    var cd = null, gone = false, u = API.update, d = API.dispose;
+    var sv2 = function (id, def) { try { var m = ctx.env.settings, o = m && m.objects && m.objects.filter(function (x) { return x.id === id; })[0]; return o && o.value !== undefined ? o.value : def; } catch (e) { return def; } };
+    API.update = function (dt, t) { if (u) u.call(API, dt, t); if (cd) cd.update(dt, t); };
+    API.dispose = function () { gone = true; if (cd) { cd.dispose(); cd = null; } if (d) d.call(API); };
+    ctx.need(['cine/cine-rig.js']).then(function () {
+      if (gone || !window.HamzaCine) return;
+      cd = window.HamzaCine.depth(T, root, { color: 0x7fe9ff, radius: 4.4, still: false });
+      if (sv2('camera.filmEnabled', true) !== false) API.film = window.HamzaCine.film(root, [
+      { t: 0,  p: [0, 3.2, 8.4], l: [0, 0.5, 0], fov: 44 },
+      { t: 4,  p: [2.49, 1.00, 4.56], l: [0, 0.55, 0], fov: 32, hap: 'tap' },
+      { t: 8,  p: [4.35, 0.95, -1.49], l: [0, 0.55, 0], fov: 30, roll: 0.02, hap: 'tap' },
+      { t: 12, p: [-0.73, 0.90, -4.54], l: [0, 0.55, 0], fov: 28, roll: -0.02, hap: 'tap' },
+      { t: 16, p: [-4.80, 1.05, -0.06], l: [0, 0.55, 0], fov: 30, roll: 0, hap: 'tap' },
+      { t: 20, p: [-1.84, 1.90, 6.34], l: [0, 0.6, 0], fov: 38, ease: 'settle' },
+      { t: 23, p: [0, 2.6, 7.6], l: [0, 0.6, 0], fov: 44, ease: 'settle', hap: 'scene' }], { speed: Number(sv2('camera.filmSpeed', 1)) || 1 });
+    }).catch(function (e) { console.warn('dialogue-table cine rig not loaded: ' + e.message); });
+  })();
+  return API;
 });
