@@ -1,0 +1,29 @@
+{
+ "id": "approval-os",
+ "note": "1 Dec 2026 (BN). Editable card text and colours for the approval list and workflow dashboard. Overrides wait as a DRAFT (browser only) until 39 presses Lock; Lock writes values of ids already in this file, adds nothing. Palette locked: cobalt #3A6FB0, cyan #5EE1FF, ice #B4DDFF, surface #142632, amber #FFB454 only for waiting on 39, red #FF7D86 only for blocked.",
+ "draft_policy": {"storage":"localStorage key approval-os.draft","until":"Lock","undo":true,"lock_route":"owner session only","never":["approves anything","edits queue.json","adds ids"]},
+ "objects": [
+  {"id":"text.title","type":"text","label":"Dashboard title","default":"Waiting on you"},
+  {"id":"text.sub","type":"text","label":"Sub line","default":"One picture, one question, one verdict"},
+  {"id":"text.empty","type":"text","label":"Card with no picture","default":"Nothing to see yet"},
+  {"id":"text.like","type":"text","label":"Like button","default":"Like"},
+  {"id":"text.dislike","type":"text","label":"Dislike button","default":"Dislike"},
+  {"id":"text.voice","type":"text","label":"Spoken approve button","default":"Approve by voice"},
+  {"id":"text.filter.spoken","type":"text","label":"Filter: spoken","default":"Say it out loud"},
+  {"id":"text.filter.input","type":"text","label":"Filter: answers","default":"Answers only you have"},
+  {"id":"text.filter.like","type":"text","label":"Filter: looks","default":"Judge by eye"},
+  {"id":"text.state.progress","type":"text","label":"State: in progress","default":"in progress"},
+  {"id":"text.state.pending","type":"text","label":"State: pending approval","default":"pending approval"},
+  {"id":"text.state.blocked","type":"text","label":"State: blocked","default":"blocked"},
+  {"id":"text.state.done","type":"text","label":"State: completed","default":"completed"},
+  {"id":"colour.progress","type":"colour","label":"In progress","default":"#3A6FB0"},
+  {"id":"colour.pending","type":"colour","label":"Pending approval","default":"#5EE1FF"},
+  {"id":"colour.blocked","type":"colour","label":"Blocked","default":"#FF7D86"},
+  {"id":"colour.done","type":"colour","label":"Completed","default":"#B4DDFF"},
+  {"id":"colour.waiting39","type":"colour","label":"Waiting on 39 (nodes only)","default":"#FFB454"},
+  {"id":"colour.surface","type":"colour","label":"Card surface","default":"#142632"},
+  {"id":"colour.text","type":"colour","label":"Card text","default":"#EEF4F7"},
+  {"id":"number.feedSeconds","type":"number","label":"Re-read feed every (s)","default":5,"min":2,"max":30,"step":1},
+  {"id":"toggle.showBroken","type":"toggle","label":"Show broken cards","default":true}
+ ]
+}

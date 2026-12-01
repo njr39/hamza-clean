@@ -1,0 +1,242 @@
+{
+  "title": "Waiting on Tarek: live approval queue",
+  "built_by": "Zebda (ZB)",
+  "built_on": "2026-12-01",
+  "time": null,
+  "status": "draft, not audited by Grandy",
+  "sources": [
+    "workspace/ZB_approval_list/approval-list.json (Rev 4, 30 Nov 2026)",
+    "workspace/records/decision-log.md (entries 1, 2)",
+    "workspace/records/decision-log-2026-12-01.md (entries 3, 4)",
+    "workspace/records/ZB_open-blockers_2026-12-01.md",
+    "workspace/records/ZB_empty-card_2026-12-01.md",
+    "deliverables/_memory/_hamza-log.md (last line 2026-12-01 01:58)",
+    "deliverables/_memory/ZB.md, PP.md, KR.md",
+    "workspace/WS_decision_card/build-receipt.md"
+  ],
+  "rules": [
+    "kind 'like' = creative output; a like on the stage chat accepts it and nothing more.",
+    "kind 'spoken_approve' = money, route, spend, going live, anything to a client. Needs Tarek's spoken approve or وافق with read-back.",
+    "kind 'input' = Tarek must supply a fact (deadline, cap, name, file). Not an approval.",
+    "content_visible false = broken card: Tarek would be asked to judge something he cannot see.",
+    "Nothing here is approved by Zebda. State changes only on Tarek's words."
+  ],
+  "counts": {
+    "open_items": 21,
+    "spoken_approve": 9,
+    "input": 4,
+    "like": 8,
+    "broken_cards": 7,
+    "with_agent_not_tarek": 4
+  },
+  "items": [
+    {
+      "id": "Q-01", "ref": "ZB-AL-018 / R1",
+      "title": "Shark Tank paddle name and logo file",
+      "owner": "Karsa / AM", "state": "blocked", "kind": "input",
+      "file": "workspace/AM_unmade_shark_tank/U1-AM_brief.md",
+      "content_visible": true, "broken": false,
+      "judge": "Pick the name: HAMZA or Nojara. Supply the logo file. Blocks U2, U3, U6.",
+      "waiting_on": "Tarek said 'approved' but named no name and no file."
+    },
+    {
+      "id": "Q-02", "ref": "ZB-AL-014 / R2",
+      "title": "UNMADE concept route, Taj City, alternatives v1",
+      "owner": "Fikra (FK)", "state": "pending approval", "kind": "spoken_approve",
+      "file": "workspace/ZB_pending_1119/ZB_pending_tarek_decisions_v1.md",
+      "content_visible": true, "broken": false,
+      "judge": "Which one route? 'approving all' names none. Concept gate stays closed.",
+      "waiting_on": "Tarek names one route. Note: Taj City is the written name; speech-to-text may have said Tag City, not re-checked."
+    },
+    {
+      "id": "Q-03", "ref": "run R-20261130-AM01, G2",
+      "title": "UNMADE route sheet: pick one of three routes",
+      "owner": "Karsa / Fikra", "state": "pending approval", "kind": "spoken_approve",
+      "file": "workspace/ZB_unmade/audit.md",
+      "content_visible": true, "broken": false,
+      "judge": "Three routes, same claim counts (3 verified, 4 single-source, 1 unsupported, 0 contradicted). Choose one.",
+      "waiting_on": "Tarek's route pick. No verdict given by any agent."
+    },
+    {
+      "id": "Q-04", "ref": "run R-20261130-AM01",
+      "title": "Deadline and USD cap for one draft shot",
+      "owner": "Mizan / Hesab / Karsa", "state": "blocked", "kind": "input",
+      "file": "workspace/ZB_unmade/receipts/VALIDATION-R-20261130-AM01.json",
+      "content_visible": true, "broken": false,
+      "judge": "Give a deadline and a budget cap with currency. Mizan cannot compute without them.",
+      "waiting_on": "Tarek."
+    },
+    {
+      "id": "Q-05", "ref": "R7 / ZB-AL-026",
+      "title": "UNMADE rooms: keep the room or rework it",
+      "owner": "Bolbol / Mizan / Grandy", "state": "blocked", "kind": "spoken_approve",
+      "file": "workspace/BL_unmade_shark_tank/",
+      "content_visible": false, "broken": true,
+      "judge": "Keep or rework the spatial geometry.",
+      "waiting_on": "Tarek decides. Also missing: proposal text, area 11 values. Card is a folder with no proposal text."
+    },
+    {
+      "id": "Q-06", "ref": "ZB-AL-025 / R3",
+      "title": "Shark Tank Route 1 pack: Spend Gate G3 yes",
+      "owner": "Producer (PR) / Karsa crew", "state": "blocked", "kind": "spoken_approve",
+      "file": "workspace/PR_unmade_shark_tank/SharkTank_U8-19_PR_v1.md",
+      "content_visible": true, "broken": false,
+      "judge": "The production plan and spend gate. Cap and quotes are missing, so there is no price to say yes to yet.",
+      "waiting_on": "Tarek's G3 yes, after a cap and quotes exist."
+    },
+    {
+      "id": "Q-07", "ref": "ZB-AL-021 / R4",
+      "title": "Aswan bird's-eye frame, run in Maadi",
+      "owner": "El Generator (EG)", "state": "pending approval", "kind": "spoken_approve",
+      "file": "workspace/EG_aswan-frame/shot_record.md",
+      "content_visible": false, "broken": true,
+      "judge": "A paid generation: the price must be shown, then Tarek says yes.",
+      "waiting_on": "Prompt only, nothing generated, no picture, no price shown."
+    },
+    {
+      "id": "Q-08", "ref": "ZB-AL-019, 020 / R5",
+      "title": "Go live: HAMZA identity board and brand package",
+      "owner": "Rasma (RS), then Banna (BN)", "state": "pending approval", "kind": "spoken_approve",
+      "file": "workspace/RS_hamza-identity-board/RS_hamza_identity_board_rev1.html",
+      "content_visible": true, "broken": false,
+      "judge": "Files are approved. Going live needs Tarek's spoken approve with read-back. Needs Tarek's eyes: the board, at desktop and phone width.",
+      "waiting_on": "Read-back from Tarek, then Banna's push receipt."
+    },
+    {
+      "id": "Q-09", "ref": "ZB-AL-024 / R6",
+      "title": "Hot-patch module channel: release the hold",
+      "owner": "Banna (BN)", "state": "blocked", "kind": "spoken_approve",
+      "file": "workspace/BN_hot_patch_mirror/receipts/INDEX.txt",
+      "content_visible": false, "broken": true,
+      "judge": "Release the hold and restart the brain. Not proven in a browser.",
+      "waiting_on": "Tarek. Card is a receipt index only, nothing visual."
+    },
+    {
+      "id": "Q-10", "ref": "ZB-AL-015",
+      "title": "Deploy for everyone (flag B6)",
+      "owner": "Banna (BN)", "state": "pending approval", "kind": "spoken_approve",
+      "file": "workspace/ZB_approval_1118/ZB_approval_log_v5.md",
+      "content_visible": true, "broken": false,
+      "judge": "Marked approved under 'approving all' but never deployed. Going live needs a spoken approve.",
+      "waiting_on": "Tarek's read-back; Karsa to settle who acts."
+    },
+    {
+      "id": "Q-11", "ref": "Pitch Studio card, 01:19",
+      "title": "Pitch Studio: publish Drop 1",
+      "owner": "PP, card display by Wasla", "state": "pending approval", "kind": "spoken_approve",
+      "file": "vendor/pitch-studio-v3-next.html (DROP1.md, RESULTS.md beside it); not opened by Zebda or PP",
+      "content_visible": false, "broken": true,
+      "judge": "Publishing Drop 1. Only on Tarek's word.",
+      "waiting_on": "No preview anyone can open. Not yet registered in the approval list. Karsa to confirm this is the card Tarek called empty (assumption, owner Karsa)."
+    },
+    {
+      "id": "Q-12", "ref": "ZB-AL-007 / R10",
+      "title": "SEVEN pitch content package: brand assets",
+      "owner": "Bolbol, Fikra, Maktob, Rasma", "state": "blocked", "kind": "input",
+      "file": "deliverables/_memory/ZB.md",
+      "content_visible": true, "broken": false,
+      "judge": "Supply SEVEN brand assets (logo, identity). Nothing was captured.",
+      "waiting_on": "Tarek. Grandy sent the package back."
+    },
+    {
+      "id": "Q-13", "ref": "Pitch Studio",
+      "title": "Pitch Studio: beats as edit cuts and shot lengths",
+      "owner": "PP", "state": "pending approval", "kind": "like",
+      "file": "workspace/PP-beats/index.html",
+      "content_visible": true, "broken": false,
+      "judge": "Does the cut rhythm and preset look feel right. Needs Tarek's eyes: desktop and phone width. Not run or served.",
+      "waiting_on": "Tarek's like or dislike."
+    },
+    {
+      "id": "Q-14", "ref": "ZB-AL-017",
+      "title": "Pitch Studio: energy tethers and ten gesture modules",
+      "owner": "Banna; plan by PP", "state": "pending approval", "kind": "like",
+      "file": "workspace/PP-lab/2026-11-29-tethers/index.html",
+      "content_visible": true, "broken": false,
+      "judge": "Do the 3D tubes, material and glow look right. Not run by anyone. No iPad test, no verified public link.",
+      "waiting_on": "Tarek's eyes."
+    },
+    {
+      "id": "Q-15", "ref": "Pitch Studio (items 4 and 5 of the 01:19 list)",
+      "title": "Two more Pitch Studio looks, titles not recorded",
+      "owner": "PP", "state": "unknown", "kind": "like",
+      "file": "no file named in any log",
+      "content_visible": false, "broken": true,
+      "judge": "Cannot say. My 01:19 note counted four looks; only two are traceable on disk.",
+      "waiting_on": "PP to name them and attach a picture. Not invented here."
+    },
+    {
+      "id": "Q-16", "ref": "ZB-AL-022",
+      "title": "Core avatars and unified chat look",
+      "owner": "Rasma (RS), then Wasla (WS)", "state": "in progress", "kind": "like",
+      "file": "workspace/RS_core-avatars-chat/preview.html",
+      "content_visible": true, "broken": false,
+      "judge": "Real avatars restored, clear text contrast, one chat look. CSS not yet copied into the stage.",
+      "waiting_on": "Wasla copies and tests, then Tarek's eyes."
+    },
+    {
+      "id": "Q-17", "ref": "ZB-AL-023 / P1",
+      "title": "Backstage review card and Decision Card guard",
+      "owner": "Wasla (WS)", "state": "in progress", "kind": "like",
+      "file": "workspace/WS_review-fix/shot-1440.png and shot-390.png; workspace/WS_decision_card/build-receipt.md",
+      "content_visible": true, "broken": false,
+      "judge": "Does each card show its picture, title and client. Approve and Send back stay disabled until the card verifies. Live stage render not tested.",
+      "waiting_on": "Tarek's eyes on the live Approvals panel."
+    },
+    {
+      "id": "Q-18", "ref": "ZB-AL-027 / P2",
+      "title": "Stage main chat, PM group chats, DM panel",
+      "owner": "Wasla (WS)", "state": "in progress", "kind": "like",
+      "file": "no file found",
+      "content_visible": false, "broken": true,
+      "judge": "Chat rooms next to the avatar, DM with every agent.",
+      "waiting_on": "Wasla supplies file and receipt. UI guard FAILED on 30 Nov 07:53, cause not traced."
+    },
+    {
+      "id": "Q-19", "ref": "P4",
+      "title": "HAMZA design system handoff (tokens, CSS)",
+      "owner": "Wasla (WS)", "state": "pending approval", "kind": "like",
+      "file": "workspace/WS_design-system/hamza-tokens.css",
+      "content_visible": true, "broken": false,
+      "judge": "Colours, fonts and layout language against the identity Tarek approved on 30 Nov. Nothing rendered.",
+      "waiting_on": "Tarek's eyes."
+    },
+    {
+      "id": "Q-20", "ref": "P5, P6",
+      "title": "UNMADE materials and hologram, and the HAMZA chat widget fix, on the live stage",
+      "owner": "Banna (BN), Wasla (WS)", "state": "pending approval", "kind": "like",
+      "file": "live stage; receipts in deliverables/_memory/BN.md and WS.md",
+      "content_visible": false, "broken": true,
+      "judge": "Does UNMADE feel less flat. Does the chat widget open reliably. Tested headless only, no real device.",
+      "waiting_on": "Tarek's eyes on the stage. No single picture attached."
+    },
+    {
+      "id": "Q-21", "ref": "ZB-AL-006 / R11",
+      "title": "Email tools email_owner and email_important",
+      "owner": "Banna (BN)", "state": "sent back", "kind": "input",
+      "file": "deliverables/_memory/_hamza-log.md (27 Nov 02:31)",
+      "content_visible": true, "broken": false,
+      "judge": "Nothing to judge yet. Mail is an external contact, so it needs Tarek before any send.",
+      "waiting_on": "Banna's root cause. No later receipt read."
+    }
+  ],
+  "with_agent_not_tarek": [
+    { "ref": "ZB-AL-005", "title": "Hand and glove pointing direction", "owner": "Banna (BN)", "state": "sent back 21 Nov 08:39" },
+    { "ref": "ZB-AL-008", "title": "Cinematic design language across environments", "owner": "Banna (BN)", "state": "rejected by Grandy 29 Nov 01:56" },
+    { "ref": "ZB-AL-009", "title": "Redesign of open environments, each one distinct", "owner": "Banna (BN)", "state": "sent back 29 Nov 06:15" },
+    { "ref": "ZB-AL-006", "title": "Email tools (see Q-21)", "owner": "Banna (BN)", "state": "sent back 27 Nov 02:31" }
+  ],
+  "approved_already_not_re_asked": [
+    "ZB-AL-001 to 004, 010 to 013, 016 (approved earlier; 010 to 013 and 016 on 'approving all', built not tested, no Grandy audit)"
+  ],
+  "not_known": [
+    "Nothing after the 1 Dec 01:58 log line is known to this list.",
+    "What 'patron updates' means (asked at 00:38, unanswered).",
+    "The crew list per environment (Karsa to supply from the live stage).",
+    "Bolbol's six earlier stalled jobs: titles cut off in the records, not invented."
+  ],
+  "assumptions": [
+    { "text": "Q-11 is the card Tarek called empty.", "owner": "Karsa" },
+    { "text": "Q-15 exists because my 01:19 note counted four looks; only two are traceable.", "owner": "PP" }
+  ]
+}

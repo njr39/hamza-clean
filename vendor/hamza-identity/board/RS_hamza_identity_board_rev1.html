@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HAMZA Identity Board rev1 - Partner Stage (IDEAS)</title>
+<meta name="viewport" content="width=1920">
+<style>
+:root{--stage:#05090e;--deep:#04060b;--text:#eef4f7;--dim:#9fb3c2;--ice:#b4ddff;--cyan:#5ee1ff;--cobalt:#3a6fb0;--amber:#ffb454;--red:#ff7d86;
+--line:rgba(180,221,255,.22);--line2:rgba(180,221,255,.14);
+--amb:rgba(20,38,50,.30);--read:rgba(20,38,50,.78);--crit:rgba(20,38,50,.94)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+.page{width:1920px;height:1080px;position:relative;overflow:hidden;margin:0 auto 24px;background:radial-gradient(1200px 700px at 78% 12%,rgba(94,225,255,.10),transparent 60%),radial-gradient(900px 600px at 10% 100%,rgba(58,111,176,.16),transparent 60%),var(--stage)}
+.page::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55));z-index:5}
+.page::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.05;z-index:6;background-image:repeating-radial-gradient(circle at 17% 23%,#fff 0 .5px,transparent .5px 3px)}
+.in{position:absolute;inset:0;padding:72px 96px;z-index:3}
+.hd{display:flex;justify-content:space-between;font:500 14px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.ft{position:absolute;left:96px;right:96px;bottom:40px;display:flex;justify-content:space-between;font:500 14px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.16em;color:var(--dim);z-index:3}
+h1{font:600 120px/1 Inter,sans-serif;letter-spacing:-.03em}
+h2{font:600 64px/1.05 Inter,sans-serif;letter-spacing:-.02em;margin:34px 0 10px}
+.k{font:500 15px "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--cyan);text-transform:uppercase}
+p{font-size:22px;line-height:1.55;color:var(--dim);max-width:760px}
+.glass{background:var(--read);backdrop-filter:blur(22px) saturate(145%);border:1px solid var(--line);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(180,221,255,.08),0 24px 60px rgba(0,0,0,.58),0 4px 16px rgba(0,0,0,.35)}
+.amb{background:var(--amb);backdrop-filter:blur(16px)}
+.crit{background:var(--crit)}
+.g{position:absolute}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.ar{font-family:Cairo,"Noto Sans Arabic",sans-serif;direction:rtl}
+table{border-collapse:collapse;width:100%;font-size:19px}
+td,th{padding:13px 16px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top;color:var(--text)}
+th{font:500 13px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--cyan);text-transform:uppercase}
+td.d{color:var(--dim)}
+.tag{display:inline-block;font:500 13px "JetBrains Mono",monospace;letter-spacing:.12em;padding:5px 11px;border:1px solid var(--line);border-radius:99px;color:var(--ice)}
+.sw{border-radius:18px;border:1px solid var(--line2);padding:20px;display:flex;flex-direction:column;justify-content:flex-end}
+.sw b{font-size:22px}.sw span{font:500 15px "JetBrains Mono",monospace}
+.ref{border-radius:18px;border:1px solid var(--line);padding:22px;position:relative;overflow:hidden}
+.ref small{font:500 13px "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--dim);display:block;margin-top:8px}
+.ref b{font-size:24px}
+a{color:var(--ice)}
+</style>
+</head>
+<body>
+
+<!-- 01 COVER -->
+<section class="page" id="p01">
+<div class="g" style="right:-140px;top:60px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle at 36% 30%,rgba(238,244,247,.55),rgba(94,225,255,.35) 18%,rgba(58,111,176,.35) 45%,rgba(5,9,14,.0) 70%);filter:blur(1px);box-shadow:0 0 160px rgba(94,225,255,.25)"></div>
+<div class="g" style="right:170px;top:330px;width:340px;height:340px;border-radius:50%;border:1px solid var(--line);"></div>
+<div class="g" style="right:60px;top:210px;width:560px;height:560px;border-radius:50%;border:1px solid var(--line2);"></div>
+<div class="in">
+<div class="hd"><span>NOJARA Studios / HAMZA</span><span>Identity board rev1 / IDEAS</span></div>
+<div style="margin-top:250px"><div class="k">Partner Stage / pre-build</div>
+<h1 style="margin-top:22px">HAMZA<br>identity board</h1>
+<p style="margin-top:34px;font-size:28px;max-width:820px">One dark room, one sphere, glass that you can read. References, type, colour and layout rules for the Partner Stage.</p></div>
+<div style="position:absolute;left:96px;bottom:130px;display:flex;gap:14px"><span class="tag">8 PAGES</span><span class="tag">1920 x 1080</span><span class="tag">PROPOSED, NOT APPROVED</span></div>
+</div>
+<div class="ft"><span>Rasma / RS</span><span>30 Nov 2026 / v1</span></div>
+</section>
+
+<!-- 02 RECEIVED + CONFLICTS -->
+<section class="page" id="p02">
+<div class="in">
+<div class="hd"><span>02 / What I received</span><span>HAMZA identity board</span></div>
+<h2>Four sources agree. One font line does not.</h2>
+<p>I built on the locked stage tokens. The font conflict is flagged for Tarek, not blocked.</p>
+<div class="glass" style="margin-top:36px;padding:16px 20px;width:1728px">
+<table>
+<tr><th style="width:430px">Input</th><th style="width:560px">File</th><th>What I took</th></tr>
+<tr><td>Stage tokens, palette guard</td><td class="d mono" style="font-size:15px">knowledge/HAMZA_SPATIAL_V2_LOCKED.json (lines 174-300, 399-440)</td><td class="d">Hex palette, 3 glass profiles, type scale, breakpoints</td></tr>
+<tr><td>Idea library</td><td class="d mono" style="font-size:15px">knowledge/HAMZA_CAN_BUILD.md, sections 1 and 2</td><td class="d">Glass recipe, specular edge, volumetric windows</td></tr>
+<tr><td>Contract palette gates</td><td class="d mono" style="font-size:15px">Rasma contract + stage rules (in brief)</td><td class="d">Inter / Cairo / JetBrains Mono; banned hues</td></tr>
+<tr><td>Partner Stage definition</td><td class="d mono" style="font-size:15px">not found in the knowledge base</td><td class="d">ASSUMED: partner-facing view of the HAMZA stage</td></tr>
+<tr><td>Exact HAMZA logo file</td><td class="d mono" style="font-size:15px">not supplied</td><td class="d">Placeholder wordmark only. Never redrawn.</td></tr>
+</table></div>
+<div class="glass crit" style="margin-top:34px;width:1728px;padding:26px 32px;border-color:rgba(255,180,84,.5)">
+<div class="k" style="color:var(--amber)">Flag for Tarek: decide on the post-build card</div>
+<p style="max-width:1500px;color:var(--text);margin-top:10px">The v2 JSON names <b>Vonca</b> (EN) and <b>GE</b> (AR). The locked stage system names <b>Inter</b> and <b>Cairo</b>. I built with Inter, Cairo and JetBrains Mono, and show Vonca and GE as the v2 option on page 5. Font files for Vonca and GE are not in the knowledge base.</p></div>
+</div>
+<div class="ft"><span>Sources: file paths above</span><span>02</span></div>
+</section>
+
+<!-- 03 MOODBOARD -->
+<section class="page" id="p03">
+<div class="in">
+<div class="hd"><span>03 / Moodboard</span><span>Reference wall</span></div>
+<h2 style="margin-bottom:28px">Dark room. Cold light. Glass you can read.</h2>
+<div style="display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:260px 260px;gap:18px;margin-top:20px">
+ <div class="ref" style="grid-column:span 2;grid-row:span 2;background:radial-gradient(circle at 40% 35%,rgba(94,225,255,.45),rgba(58,111,176,.25) 40%,#05090e 75%)">
+  <div style="position:absolute;left:50%;top:44%;width:280px;height:280px;margin:-140px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#eef4f7,#5ee1ff 25%,#3a6fb0 60%,#05090e);box-shadow:0 0 120px rgba(94,225,255,.5)"></div>
+  <div style="position:absolute;left:22px;bottom:20px"><b>1. The sphere</b><small>Light source. Always visible.</small></div></div>
+ <div class="ref" style="grid-column:span 2;background:linear-gradient(135deg,#0b1722,#05090e)">
+  <div class="glass" style="position:absolute;left:30px;top:30px;width:300px;height:130px;padding:18px"><span class="k">Reading</span><div style="font-size:26px;margin-top:8px">Brief 04</div></div>
+  <div class="glass amb" style="position:absolute;left:210px;top:110px;width:300px;height:110px;padding:18px;transform:translateZ(0)"><span class="k">Ambient</span></div>
+  <small style="position:absolute;left:22px;bottom:14px">2. Slabs in front of the sphere</small></div>
+ <div class="ref" style="grid-column:span 2;background:#04060b">
+  <div style="display:flex;gap:10px;align-items:flex-end;height:150px">
+   <i style="width:40px;height:60px;background:var(--ice);border-radius:8px;opacity:.9"></i><i style="width:40px;height:110px;background:var(--cyan);border-radius:8px"></i><i style="width:40px;height:85px;background:var(--cobalt);border-radius:8px"></i><i style="width:40px;height:130px;background:var(--ice);border-radius:8px;opacity:.5"></i></div>
+  <div style="position:absolute;left:22px;bottom:20px"><b>3. Data in cold tones</b><small>Cyan on track, cobalt support</small></div></div>
+ <div class="ref" style="grid-column:span 1;background:var(--stage)"><div class="mono" style="font-size:54px;color:var(--cyan)">14:07</div><div style="position:absolute;left:22px;bottom:20px"><b>4. Mono numbers</b></div></div>
+ <div class="ref" style="grid-column:span 1;background:var(--stage)"><div class="ar" style="font-size:54px;line-height:1.5;text-align:right">همزة</div><div style="position:absolute;left:22px;bottom:20px"><b>5. Arabic parity</b></div></div>
+ <div class="ref" style="grid-column:span 2;background:linear-gradient(90deg,#04060b,#0b1722)">
+  <div style="position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 78px,var(--line2) 78px 79px)"></div>
+  <div style="position:absolute;left:22px;bottom:20px"><b>6. Hairline grid</b><small>1px lines, no boxes</small></div></div>
+</div>
+<p style="margin-top:26px;max-width:1500px">Tiles are my CSS studies of each idea. The real reference pages are linked on page 8. No third-party image is copied.</p>
+</div>
+<div class="ft"><span>Direction: cinematic editorial, spatial glass</span><span>03</span></div>
+</section>
+
+<!-- 04 COLOUR -->
+<section class="page" id="p04">
+<div class="in">
+<div class="hd"><span>04 / Colour</span><span>Locked tokens, v1.25 to v2.1</span></div>
+<h2>Nine colours. Each has one job.</h2>
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:34px">
+ <div class="sw" style="background:#05090e;height:250px"><b>Stage</b><span>#05090e</span></div>
+ <div class="sw" style="background:#04060b;height:250px"><b>Stage deep</b><span>#04060b</span></div>
+ <div class="sw" style="background:#eef4f7;color:#05090e;height:250px"><b>Text</b><span>#eef4f7</span></div>
+ <div class="sw" style="background:#9fb3c2;color:#05090e;height:250px"><b>Text dim</b><span>#9fb3c2</span></div>
+ <div class="sw" style="background:#b4ddff;color:#05090e;height:250px"><b>Ice, edges</b><span>#b4ddff</span></div>
+ <div class="sw" style="background:#5ee1ff;color:#05090e;height:250px"><b>Cyan, on track</b><span>#5ee1ff</span></div>
+ <div class="sw" style="background:#3a6fb0;height:250px"><b>Cobalt, support</b><span>#3a6fb0</span></div>
+ <div class="sw" style="background:#ffb454;color:#05090e;height:250px"><b>Amber, waiting on 39</b><span>#ffb454</span></div>
+ <div class="sw" style="background:#ff7d86;color:#05090e;height:250px"><b>Red, blocked</b><span>#ff7d86</span></div>
+ <div class="sw" style="border-style:dashed;height:250px"><b>Banned</b><span style="color:var(--dim)">gold, cream, brown, tan, bright green, royal blue, purple, violet</span></div>
+</div>
+<div style="display:flex;gap:60px;margin-top:34px">
+ <p style="max-width:820px"><b style="color:var(--text)">Rule of use.</b> About 90 percent stage and glass, 8 percent ice and text, 2 percent cyan accent. Status never relies on colour alone: each carries a word.</p>
+ <div class="glass" style="padding:20px 28px;display:flex;gap:26px;align-items:center;font-size:20px">
+  <span style="color:var(--cyan)">● On track</span><span style="color:var(--amber)">● Waiting on 39</span><span style="color:var(--red)">● Blocked</span><span style="color:var(--dim)">● Stale</span></div>
+</div>
+</div>
+<div class="ft"><span>Source: HAMZA_SPATIAL_V2_LOCKED.json, palette_guard and semanticColor</span><span>04</span></div>
+</section>
+
+<!-- 05 TYPE -->
+<section class="page" id="p05">
+<div class="in">
+<div class="hd"><span>05 / Typography</span><span>Inter, Cairo, JetBrains Mono</span></div>
+<h2>Three voices. Never transparent text.</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:30px">
+ <div class="glass" style="padding:34px;height:420px"><div class="k">Display 36 / H1 26 / body 16 (desktop scale)</div>
+  <div style="font:600 72px/1 Inter;letter-spacing:-.02em;margin-top:26px">Partner<br>Stage</div>
+  <div style="font-size:26px;margin-top:22px">Panel title 20, card title 18</div>
+  <p style="font-size:16px;margin-top:10px;max-width:520px">Body 16 on 1.55 line height. Caption 13. Meta 12 in mono, spaced.</p>
+  <div class="mono" style="margin-top:16px;color:var(--cyan);font-size:28px">0123456789 / 14:07:32</div></div>
+ <div class="glass" style="padding:34px;height:420px"><div class="k">Arabic, right to left, 17px minimum body</div>
+  <div class="ar" style="font-size:72px;font-weight:700;line-height:1.3;margin-top:22px">منصة الشركاء</div>
+  <div class="ar" style="font-size:26px;margin-top:10px;line-height:1.7">عنوان اللوحة والبطاقة بخط واضح</div>
+  <p class="ar" style="font-size:18px;margin-top:10px;line-height:1.7;max-width:560px;color:var(--dim)">النص الأساسي بسطر 1.7 ولا يُقصّ أبدًا.</p></div>
+</div>
+<div class="glass" style="margin-top:24px;padding:10px 20px"><table>
+<tr><th>Role</th><th>EN, locked stage</th><th>AR</th><th>Numbers</th><th>V2 option, needs Tarek</th></tr>
+<tr><td>Stage UI</td><td>Inter</td><td>Cairo</td><td>JetBrains Mono</td><td class="d">Vonca (EN), GE (AR); files not found</td></tr>
+<tr><td>HAMZA wordmark</td><td colspan="4" class="d">Jaapokki Subtract in the approved mark only. Exact logo asset required; none supplied. Placeholder text on page 1 is not the logo.</td></tr></table></div>
+</div>
+<div class="ft"><span>Source: HAMZA_SPATIAL_V2_LOCKED.json, typography_model and design_tokens</span><span>05</span></div>
+</section>
+
+<!-- 06 GLASS -->
+<section class="page" id="p06">
+<div class="in">
+<div class="hd"><span>06 / Material</span><span>Three glass profiles</span></div>
+<h2>More blur, more opacity as the text gets heavier.</h2>
+<div style="position:relative;height:520px;margin-top:34px;border-radius:26px;overflow:hidden;background:radial-gradient(circle at 70% 40%,rgba(94,225,255,.55),rgba(58,111,176,.3) 25%,#05090e 55%)">
+ <div class="g" style="left:56px;top:70px;width:470px;height:320px;padding:28px" ><div class="glass amb" style="inset:0;position:absolute;padding:28px"><div class="k">Ambient / 30% / blur 16</div><p style="margin-top:14px;color:var(--text);font-size:20px">Dock, launcher, shortcuts. Low density only.</p></div></div>
+ <div class="g" style="left:430px;top:130px;width:520px;height:340px"><div class="glass" style="position:absolute;inset:0;padding:28px"><div class="k">Reading / 78% / blur 22</div><p style="margin-top:14px;color:var(--text);font-size:20px">Projects, insights, crew, task board, chat. Text lives here.</p></div></div>
+ <div class="g" style="left:860px;top:60px;width:520px;height:340px"><div class="glass crit" style="position:absolute;inset:0;padding:28px"><div class="k" style="color:var(--amber)">Critical / 94% / blur 20</div><p style="margin-top:14px;color:var(--text);font-size:20px">Approvals and confirmations. Maximum readability, one action.</p></div></div>
+</div>
+<div style="display:flex;gap:40px;margin-top:26px">
+ <p style="font-size:20px;max-width:560px">Radius 22. Top specular edge .16. Contact plus ambient shadow stack.</p>
+ <p style="font-size:20px;max-width:560px">Line tokens: ice at 22 percent and 14 percent. Never a solid white border.</p>
+ <p style="font-size:20px;max-width:560px">Cinematic layer: grain at 5 percent, vignette on media pages.</p></div>
+</div>
+<div class="ft"><span>Sources: HAMZA_SPATIAL_V2_LOCKED.json material; HAMZA_CAN_BUILD.md glass recipe</span><span>06</span></div>
+</section>
+
+<!-- 07 LAYOUT -->
+<section class="page" id="p07">
+<div class="in">
+<div class="hd"><span>07 / Layout language</span><span>Partner Stage wireframe, 1920 x 1080 (ASSUMED structure)</span></div>
+<h2 style="font-size:52px;margin-top:22px">The sphere stays. Partners sit beside it.</h2>
+<div style="position:relative;width:1250px;height:703px;margin-top:20px;border:1px solid var(--line);border-radius:22px;background:var(--deep);overflow:hidden">
+ <div class="g" style="left:430px;top:150px;width:390px;height:390px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#eef4f7,#5ee1ff 24%,#3a6fb0 60%,#05090e);box-shadow:0 0 120px rgba(94,225,255,.45)"></div>
+ <div class="glass amb g" style="left:24px;top:20px;width:1202px;height:56px;padding:14px 22px;font:500 14px 'JetBrains Mono';color:var(--ice);letter-spacing:.14em">HAMZA / PARTNER STAGE  ·  ONE PARTNER  ·  STATUS WORD</div>
+ <div class="glass g" style="left:24px;top:110px;width:330px;height:420px;padding:22px"><span class="k">Partner card</span><div style="font-size:22px;margin-top:10px">Logo, as supplied</div><p style="font-size:16px;margin-top:8px">Transparent, header, bigger than NOJARA.</p></div>
+ <div class="glass g" style="right:24px;top:110px;width:330px;height:420px;padding:22px"><span class="k">Reading panel</span><div style="font-size:22px;margin-top:10px">Brief, tasks, output</div><p style="font-size:16px;margin-top:8px">Scrolls inside. One active panel on phone.</p></div>
+ <div class="glass amb g" style="left:420px;bottom:24px;width:410px;height:60px;border-radius:99px;padding:18px 24px;font:500 14px 'JetBrains Mono';color:var(--ice);text-align:center">HAMZA · PANELS · MENU</div>
+</div>
+<div class="glass g" style="left:1390px;top:170px;width:434px;padding:10px 20px"><table style="font-size:17px">
+<tr><th>Token</th><th>Value</th></tr>
+<tr><td>Canvas</td><td class="d mono">1920 x 1080</td></tr>
+<tr><td>Margin</td><td class="d mono">96 px</td></tr>
+<tr><td>Gutter</td><td class="d mono">24 px</td></tr>
+<tr><td>Columns</td><td class="d mono">12</td></tr>
+<tr><td>Radius</td><td class="d mono">22 px</td></tr>
+<tr><td>Dock desktop</td><td class="d">6 pills</td></tr>
+<tr><td>Dock phone</td><td class="d">1 capsule, 3</td></tr>
+<tr><td>Breakpoints</td><td class="d mono">640 / 1100</td></tr></table></div>
+<div class="g" style="left:1390px;top:610px;width:434px"><p style="font-size:18px">Sphere centre, never hidden unnecessarily. Side panels may drag. Tap target 44 px minimum.</p></div>
+</div>
+<div class="ft"><span>Source: HAMZA_SPATIAL_V2_LOCKED.json responsive_layout. Partner Stage structure is my assumption.</span><span>07</span></div>
+</section>
+
+<!-- 08 REFERENCES + CHECKS -->
+<section class="page" id="p08">
+<div class="in">
+<div class="hd"><span>08 / References and checks</span><span>Links opened 30 Nov 2026</span></div>
+<h2 style="font-size:52px;margin-top:22px">Eight references, all collected, none approved yet.</h2>
+<div class="glass" style="padding:8px 20px;margin-top:20px"><table style="font-size:16px">
+<tr><th style="width:310px">Reference</th><th style="width:120px">Year</th><th>What we take</th><th style="width:560px">Link</th></tr>
+<tr><td>Apple HIG, Designing for visionOS</td><td class="d">live</td><td class="d">Glass as planes in space, content first</td><td class="d mono" style="font-size:13px">developer.apple.com/design/human-interface-guidelines/designing-for-visionos</td></tr>
+<tr><td>Apple WWDC23, Design for spatial UI</td><td class="d">2023</td><td class="d">Glass adapts to light, no light/dark mode</td><td class="d mono" style="font-size:13px">developer.apple.com/videos/play/wwdc2023/10076/</td></tr>
+<tr><td>Apple HIG, Materials</td><td class="d">live</td><td class="d">Material layers, no opaque overuse</td><td class="d mono" style="font-size:13px">developer.apple.com/design/human-interface-guidelines/materials</td></tr>
+<tr><td>Awwwards winners (Lando Norris SOTY, Messenger dev)</td><td class="d">2025</td><td class="d">Restraint, 3D with purpose</td><td class="d mono" style="font-size:13px">awwwards.com/annual-awards/winners</td></tr>
+<tr><td>Lando Norris, OFF+BRAND (SOTD 17 Nov 2025)</td><td class="d">2025</td><td class="d">WebGL on a near-black base</td><td class="d mono" style="font-size:13px">awwwards.com/sites/lando-norris</td></tr>
+<tr><td>Immersive Garden, studio profile</td><td class="d">2024-25</td><td class="d">Cinematic camera, slow reveals</td><td class="d mono" style="font-size:13px">awwwards.com/immersivegarden/</td></tr>
+<tr><td>Malvah, Studio of the Year 2025</td><td class="d">2025</td><td class="d">Editorial type on dark</td><td class="d mono" style="font-size:13px">lbbonline.com/news/Malvah-Studio-of-the-Year-2025-Awwwards</td></tr>
+<tr><td>Vision Pro visionOS, ADC Awards</td><td class="d">n/c</td><td class="d">Spatial product craft</td><td class="d mono" style="font-size:13px">oneclub.org/awards/adcawards/-award/51430/vision-pro-visionos/</td></tr></table></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px">
+ <div class="glass" style="padding:22px 28px"><div class="k">Open items</div><p style="font-size:17px;margin-top:8px;max-width:none">1. Exact HAMZA logo: Tarek or Mansy. 2. Vonca / GE vs Inter / Cairo: Tarek. 3. Partner Stage definition: Fikra. 4. Behance and Dubai Lynx references: not found yet, 92 of 100 bank entries remain. 5. Award levels not verified for ADC entry.</p></div>
+ <div class="glass" style="padding:22px 28px"><div class="k">Checks</div><p style="font-size:17px;margin-top:8px;max-width:none">Not seen rendered by me. Needs Tarek's eyes at 1920 and phone width. Mizan originality check: pending. Grandy audit: pending. Tarek approval: pending. Nothing generated, spent or published.</p></div></div>
+</div>
+<div class="ft"><span>Rasma / RS / IDEAS stage</span><span>08</span></div>
+</section>
+
+</body>
+</html>

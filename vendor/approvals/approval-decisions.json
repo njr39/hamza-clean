@@ -1,0 +1,39 @@
+{
+ "source": "workspace/ZB_approval_list/ZB_decision_log_30Nov2026.md",
+ "logged_by": "Zebda (ZB)",
+ "decided_by": "Tarek",
+ "words": "approving all",
+ "date": "2026-11-30",
+ "time": null,
+ "note": "Display overlay written by Wasla from Zebda's log. approval-list.json is untouched. Grandy has not audited these. 30 Nov: ZB-AL-014 removed from the overlay, Zebda Rev 3 keeps it pending (no route named). 018 approved by \"approved\" in Zebda log order3.",
+ "items": {
+  "ZB-AL-010": {
+   "state": "approved",
+   "flag": "No Grandy audit on record. Board never rendered."
+  },
+  "ZB-AL-011": {
+   "state": "approved",
+   "flag": "No Grandy audit or bundle rebuild on record. Built, not tested. May be replaced by later stage work."
+  },
+  "ZB-AL-012": {
+   "state": "approved",
+   "flag": "No Grandy audit on record. Built, not tested."
+  },
+  "ZB-AL-013": {
+   "state": "approved",
+   "flag": "Built, not run. Dr. Wonder was removed from the stage on 29 Nov; Banna has not re-added it."
+  },
+  "ZB-AL-015": {
+   "state": "approved",
+   "flag": "Approval is on record. Nothing is deployed."
+  },
+  "ZB-AL-016": {
+   "state": "approved",
+   "flag": "Preview never rendered."
+  },
+  "ZB-AL-017": {
+   "state": "approved",
+   "flag": "Built, unseen, unaudited. Pitch Studio was removed from the stage on 29 Nov."
+  }
+ }
+}

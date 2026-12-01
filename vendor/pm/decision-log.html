@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Decision log</title><link rel="stylesheet" href="_s.css"></head><body><main>
+<div class="card"><div class="k">DECISION LOG</div><h1>Tarek's words, holds and handoffs</h1><p class="note">Read-only snapshot copied from Zebda's records on 1 Dec 2026. It does not update by itself. The originals are workspace/records/decision-log.md and decision-log-2026-12-01.md.</p></div>
+<div class="card"><div class="tabs" id="tabs"></div><pre id="t">Loading.</pre></div>
+<div class="card"><a class="back" href="/">Back to the stage</a></div></main>
+<script>
+var D=[["decision-log.txt","30 Nov log"],["decision-log-2026-12-01.txt","1 Dec log"]];
+function show(i){document.getElementById("tabs").innerHTML=D.map(function(d,j){return '<button type="button" data-i="'+j+'" aria-pressed="'+(i===j)+'">'+d[1]+'</button>'}).join("");
+ fetch("data/"+D[i][0]).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){document.getElementById("t").textContent=t},function(){document.getElementById("t").textContent="Could not read this file."})}
+document.getElementById("tabs").onclick=function(e){var b=e.target.closest("button");if(b)show(+b.dataset.i)};show(0);
+</script></body></html>

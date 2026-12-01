@@ -1,0 +1,7 @@
+{"steps":[
+{"title":"Event arrives","detail":"The brain hub stamps an id, a sequence number and a time, then sends it over the control channel.","agent":"Banna"},
+{"title":"Checked and ordered","detail":"Schema, permission and duplicate checks. Out-of-order events wait for the gap to fill.","agent":"Banna"},
+{"title":"Old stays until new is ready","detail":"Models, images and videos are fetched and decoded off to the side first. The scene changes only when they are whole.","agent":"Banna"},
+{"title":"Mounted and acknowledged","detail":"Only the affected object changes. The runtime sends asset.mounted after it is in the scene and registered.","agent":"Banna"},
+{"title":"Audit","detail":"Grandy checks the logs for tests 01 to 10. A test without evidence stays NOT TESTED.","agent":"Grandy"}
+]}

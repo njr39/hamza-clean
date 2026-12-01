@@ -1,0 +1,53 @@
+DECISION LOG, continuation (append-only). Continues records/decision-log.md after entry 2. Written by Zebda, 1 Dec 2026.
+
+ENTRY 3 | 1 Dec 2026 | time not given in the source, left blank
+Job: UNMADE status check, run R-20261130-AM01, stage U6 decision sheet (G2)
+Agent: Zebda, recording receipts from Sardy, Bolbol, Fikra and Mizan
+
+EVENT 1. Request by 39 (verbatim): "Hamza, you need to check what source is stopping Karsa and what are the blockers, and mention it all to me now, and give me a confirmation that each environment has the sub-agent's crew, and we're ready to generate through Unmade, and the patron updates are received." Marked: instruction, not a decision.
+
+EVENT 2. Receipts logged: AM-1796084495647 (U1, BLOCKED), BL-1796084524235 (U2, BLOCKED), BL-1796084554337 (U3, DONE), FK-1796084580230 (U4, DONE), FK-1796084615240 (U5, three routes), BL-1796084645957 (U6 claim check), MZ-1796084674667 (U6 feasibility, DONE, UNRESOLVED).
+
+EVENT 3. Mizan's message carried a flag: an "INFEASIBLE" claim with no solver receipt. Logged as not computed. Mizan's own receipt says UNRESOLVED.
+
+EVENT 4. Decision sheet written (no verdict). Route choice by 39: none on record. Paid generations: none. Spend Gate: not reached.
+
+EVENT 5. Holds, with owner.
+- 39: deadline and USD cap for one draft shot; what "patron" means; whether this run is internal; Shark Tank paddle name and logo file.
+- Karsa: crew per environment from the live stage; whether the dispatch tool is back.
+- Hesab: budget envelope. Maktob: proposition and lines. Musa: references. Samna: sound idea.
+- Zebda: the full 11-row blocker table is not on disk in the form Bolbol could read.
+
+EVENT 6. Assumptions. Run is internal HAMZA/Nojara (owner 39). Zebda's 1 Dec 00:02 count of seven real blockers is the latest (owner Zebda).
+
+WHERE WE STOPPED
+- Done: U1 to U6 receipts logged; decision sheet and validation receipt written.
+- Pending: 39's route choice; Mizan inputs.
+- Blocked: no deadline, no cap, no crew list, "patron" unknown.
+- Single next move: 39 answers deadline and cap, and picks a route.
+- Diagnosis: the run is stopped at G2 on 39's inputs.
+- Principle: run state equals receipts; nothing inferred.
+- System: this log and ZB_unmade/receipts/VALIDATION-R-20261130-AM01.json.
+- Output: this entry.
+- Next move: 39's word.
+
+ENTRY 4 | 1 Dec 2026 | time not given in the source, left blank
+Job: UNMADE status check, run R-20261130-AM01, stage U10 delivery record (G4a)
+Agent: Zebda
+
+EVENT 1. Receipts logged from the chain after entry 3: ZB-1796084715718 (U6), DI-1796084887818 (U7, BLOCKED), DP-1796084924094 (U7, BLOCKED), KT-1796084961695 (12 draft strings, held for approval), CA-1796084990441, WD-1796085019641, PD-1796085052064, PH-1796085084158, AD-1796085112757, PO-1796085140537 (U8, all BLOCKED), EG-1796085172129 (U8 step 18, BLOCKED), PR-1796085198640 (U8 step 19, BLOCKED), EG-1796085338590 (U9 step 20, BLOCKED), PO-1796085369883, LG-1796085399268, RS-1796085432176, MN-1796085467951 (U9, BLOCKED or not tested).
+EVENT 2. Brand check recorded as MN asked: 0 violations, 6 locks not applicable, 1 not tested, no frames. Shark Tank logo and owner logged as missing, owner 39.
+EVENT 3. Legal flagged KT-11 (Shark Tank name, owner unknown) as blocked; four copy lines held on single-source claims.
+EVENT 4. Delivery record written to ZB_unmade/audit.md: 4 asks and stage lines, each with evidence path or "missing". No verdict. Paid generations: none, USD 0 billed, 39's yes not asked. Route choice and G4b: none on record.
+EVENT 5. Assumption: no brief.md exists, so acceptance lines are 39's four asks plus stage exits (owner HAMZA).
+
+WHERE WE STOPPED
+- Done: receipts U1 to U9 logged; audit.md written.
+- Pending: 39's route, deadline, cap, Spend Gate yes.
+- Blocked: no shots, no cap, no crew list, "patron" unknown, Shark Tank logo and owner missing.
+- Single next move: HAMZA presents audit.md; 39 decides.
+- Diagnosis: delivery lines are mostly missing; run state equals receipts.
+- Principle: record what exists; no verdict.
+- System: this log, ZB_unmade/audit.md.
+- Output: entry 4.
+- Next move: 39's word.

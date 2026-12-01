@@ -1,0 +1,6 @@
+{"id":"camera-crane","note":"Settings for the camera crane (Banna, 1 Dec 2026). Draft until 39 presses Lock.","objects":[
+{"id":"colour.body","type":"colour","label":"Body colour","default":"#89CFF0","value":"#89CFF0"},
+{"id":"colour.rim","type":"colour","label":"Jib rim light","default":"#5EE1FF","value":"#5EE1FF"},
+{"id":"number.scale","type":"number","label":"Crane size","default":1,"value":1,"min":0.5,"max":2},
+{"id":"number.sweepSpeed","type":"number","label":"Jib sweep speed","default":0.25,"value":0.25,"min":0,"max":1}
+]}

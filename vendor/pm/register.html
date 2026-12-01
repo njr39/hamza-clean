@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Job register</title><link rel="stylesheet" href="_s.css"></head><body><main>
+<div class="card"><div class="k">JOB REGISTER</div><h1>Jobs and approvals, one list</h1><p class="sum" id="sum">Loading.</p><p class="note">No master register file exists. This page reads Karsa's status board and the approvals list live and shows both as they are. Nothing here is invented or editable.</p></div>
+<div class="card"><h2>Karsa's jobs</h2><div id="jobs"></div></div>
+<div class="card"><h2>Approvals list</h2><div class="tabs" id="tabs"></div><div id="aps"></div></div>
+<div class="card"><a class="back" href="/">Back to the stage</a></div></main>
+<script>
+var E=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})},F="all",A=[];
+function ld(u){return fetch(u+"?_="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function ap(){var by={};A.forEach(function(i){var s=String(i.state||"pending").replace(/ /g,"_");by[s]=(by[s]||0)+1});var ks=["all"].concat(Object.keys(by));
+ document.getElementById("tabs").innerHTML=ks.map(function(k){return '<button type="button" data-k="'+k+'" aria-pressed="'+(F===k)+'">'+E(k.replace("_"," "))+' '+(k==="all"?A.length:by[k])+'</button>'}).join("");
+ document.getElementById("aps").innerHTML=A.filter(function(i){return F==="all"||String(i.state).replace(/ /g,"_")===F}).map(function(i){var s=String(i.state||"pending").replace(/ /g,"_");return '<div class="row '+s+'"><span>'+E(i.title)+'</span><small>'+E(i.owner||i.owner_agent||"")+(i.date?" · "+E(i.date):"")+'</small><span class="chip">'+E(s.replace("_"," "))+'</span></div>'}).join("")||'<p class="note">Nothing here.</p>'}
+document.getElementById("tabs").onclick=function(e){var b=e.target.closest("button");if(b){F=b.dataset.k;ap()}};
+Promise.all([ld("/vendor/karsa-status/status.json").catch(function(){return null}),ld("/vendor/approvals/approval-list.json").catch(function(){return null})]).then(function(r){
+ var s=r[0],a=r[1];A=a&&a.items||[];
+ document.getElementById("sum").textContent=(s?(s.jobs||[]).length+" Karsa jobs (updated "+s.updated+")":"Karsa status not readable")+" · "+(a?A.length+" approval items (Rev "+a.revision+")":"approvals list not readable");
+ document.getElementById("jobs").innerHTML=s?(s.jobs||[]).map(function(j){var st=String(j.state||"").replace(/ /g,"_");return '<div class="row '+E(st)+'"><span>'+E(j.job)+'</span><small>'+E(j.next||"")+'</small><span class="chip">'+E(st)+'</span></div>'}).join(""):'<p class="note">Could not read /vendor/karsa-status/status.json.</p>';ap()});
+</script></body></html>

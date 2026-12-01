@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="HAMZA sphere mark (proposed, placeholder until Tarek approves)">
+  <title>HAMZA sphere mark, rev1, PROPOSED</title>
+  <defs>
+    <radialGradient id="core" cx="36%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#eef4f7"/>
+      <stop offset=".24" stop-color="#5ee1ff"/>
+      <stop offset=".6" stop-color="#3a6fb0"/>
+      <stop offset="1" stop-color="#05090e"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset=".6" stop-color="#5ee1ff" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#5ee1ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- layer 1 of 3: halo -->
+  <circle cx="256" cy="256" r="250" fill="url(#halo)"/>
+  <!-- layer 2 of 3: orbit hairlines, ice at 22% and 14% -->
+  <circle cx="256" cy="256" r="214" fill="none" stroke="#b4ddff" stroke-opacity=".14" stroke-width="2"/>
+  <circle cx="256" cy="256" r="172" fill="none" stroke="#b4ddff" stroke-opacity=".22" stroke-width="2"/>
+  <!-- layer 3 of 3: sphere -->
+  <circle cx="256" cy="256" r="132" fill="url(#core)"/>
+  <circle cx="256" cy="256" r="131" fill="none" stroke="#b4ddff" stroke-opacity=".22" stroke-width="2"/>
+</svg>

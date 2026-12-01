@@ -1,0 +1,127 @@
+{
+ "id": "pitch-studio-tethers",
+ "note": "Energy tethers on the hands in Pitch Studio V4. Edit value; default is the shipped value. The module polls this file every 1.5 s and applies it with no reload. Changes wait as a draft until 39 presses Lock.",
+ "objects": [
+  {
+   "id": "tether.on",
+   "type": "toggle",
+   "label": "Energy tethers on",
+   "default": true,
+   "value": true
+  },
+  {
+   "id": "tether.core",
+   "type": "colour",
+   "label": "Tether body (cobalt)",
+   "default": "#2F7BFF",
+   "value": "#2F7BFF"
+  },
+  {
+   "id": "tether.ice",
+   "type": "colour",
+   "label": "Pulse and rim (ice-cyan)",
+   "default": "#7FE9FF",
+   "value": "#7FE9FF"
+  },
+  {
+   "id": "tether.radius",
+   "type": "number",
+   "label": "Thickness",
+   "default": 0.0062,
+   "value": 0.0062,
+   "min": 0.002,
+   "max": 0.02,
+   "step": 0.0005
+  },
+  {
+   "id": "tether.glow",
+   "type": "number",
+   "label": "Glow (bloom feed)",
+   "default": 1.6,
+   "value": 1.6,
+   "min": 0,
+   "max": 4,
+   "step": 0.1
+  },
+  {
+   "id": "tether.pulseSpeed",
+   "type": "number",
+   "label": "Pulse speed",
+   "default": 0.9,
+   "value": 0.9,
+   "min": 0,
+   "max": 3,
+   "step": 0.05
+  },
+  {
+   "id": "tether.pulseCount",
+   "type": "number",
+   "label": "Pulses per tether",
+   "default": 3,
+   "value": 3,
+   "min": 1,
+   "max": 8,
+   "step": 1
+  },
+  {
+   "id": "tether.stiffness",
+   "type": "number",
+   "label": "Spring stiffness",
+   "default": 150,
+   "value": 150,
+   "min": 40,
+   "max": 400,
+   "step": 5
+  },
+  {
+   "id": "tether.damping",
+   "type": "number",
+   "label": "Spring damping",
+   "default": 9,
+   "value": 9,
+   "min": 2,
+   "max": 24,
+   "step": 0.5
+  },
+  {
+   "id": "tether.sag",
+   "type": "number",
+   "label": "Sag",
+   "default": 0.18,
+   "value": 0.18,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "tether.bodyRoughness",
+   "type": "number",
+   "label": "Body roughness",
+   "default": 0.28,
+   "value": 0.28,
+   "min": 0.05,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "tether.clearcoat",
+   "type": "number",
+   "label": "Clear coat",
+   "default": 1,
+   "value": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.05
+  },
+  {
+   "id": "tether.opacity",
+   "type": "number",
+   "label": "Opacity",
+   "default": 1,
+   "value": 1,
+   "min": 0.2,
+   "max": 1,
+   "step": 0.05
+  }
+ ]
+}

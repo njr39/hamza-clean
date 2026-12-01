@@ -1,0 +1,394 @@
+{
+ "title": "Approval list: single source of truth",
+ "revision": "Rev 3 (30 Nov 2026, adds Tarek's word \"approved\" on ZB-AL-018; Rev 2 states kept in each item's history)",
+ "built_by": "Zebda (ZB)",
+ "built_on": "2026-11-30",
+ "status": "Kept by Zebda. You decide.",
+ "order_from_39": "30 Nov 2026, time not given. Tarek: anything awaiting his approval or review must be in a list he can review one by one and click approve easily. Logged word for word in ZB_decision_log_30Nov2026_order2.md.",
+ "rules": [
+  "Only Tarek approves. A state changes to approved or sent back only when the record names Tarek's click or words. No agent flips a state.",
+  "Every agent registers any item awaiting 39 as a new row (state: pending) at the moment it hands the item over. See ZB_registration_rule_rev1.md.",
+  "Rows are never deleted or edited in place. A change adds a line to the item's history with date, time and who asked.",
+  "Time is null where no record gives one. Nothing is inferred."
+ ],
+ "sources": [
+  "/Users/apple/Downloads/ELCEREBRO/workspace/ZB_approval_list/approval-list.json (Rev 2, 30 Nov)",
+  "/Users/apple/Downloads/ELCEREBRO/workspace/ZB_approval_list/ZB_decision_log_30Nov2026.md",
+  "/Users/apple/Downloads/ELCEREBRO/workspace/ZB_approval_list/ZB_decision_log_30Nov2026_order3.md",
+  "/Users/apple/Downloads/ELCEREBRO/deliverables/_memory/_hamza-log.md",
+  "Bolbol receipt BL-1795991009017"
+ ],
+ "items": [
+  {
+   "id": "ZB-AL-001",
+   "title": "Card A, sky and ropes",
+   "owner": "Banna (BN)",
+   "state": "approved",
+   "date": "2026-11-18",
+   "time": null,
+   "file_link": "/Users/apple/Downloads/ELCEREBRO/workspace/ZB_pending_1119/ZB_pending_tarek_decisions_v1.md",
+   "preview": "Tarek's word: \"A\". Replaced by v1.37 and later; approval stays on card A only.",
+   "history": [
+    [
+     "2026-11-18",
+     null,
+     "approved, Tarek: \"A\""
+    ]
+   ]
+  },
+  {
+   "id": "ZB-AL-002",
+   "title": "UNMADE Route 1, Open film frame concept",
+   "owner": "Fikra (FK)",
+   "state": "approved",
+   "date": "2026-11-29",
+   "time": "04:33",
+   "file_link": "/Users/apple/Downloads/ELCEREBRO/deliverables/_memory/_hamza-log.md",
+   "preview": "Log says Tarek selected Route 1. His words are not in the log. A route pick, not a final.",
+   "history": [
+    [
+     "2026-11-29",
+     "04:33",
+     "approved per Hamza log"
+    ]
+   ]
+  },
+  {
+   "id": "ZB-AL-003",
+   "title": "UNMADE logo for the End Card",
+   "owner": "Fikra (FK)",
+   "state": "approved",
+   "date": "2026-11-29",
+   "time": "05:08",
+   "file_link": "/Users/apple/Downloads/ELCEREBRO/deliverables/_memory/_hamza-log.md",
+   "preview": "Approver not named. Replaced at 05:18 by lock of the NOJARA Studios logo for the End Card.",
+   "history": [
+    [
+     "2026-11-29",
+     "05:08",
+     "approved per Hamza log"
+    ],
+    [
+     "2026-11-29",
+     "05:18",
+     "Maktob told to lock NOJARA Studios logo instead"
+    ]
+   ]
+  },
+  {
+   "id": "ZB-AL-004",
+   "title": "Toolings sound library (piano with analogue synth)",
+   "owner": "Samna (SM)",
+   "state": "approved",
+   "date": "2026-11-29",
+   "time": "06:18",
+   "file_link": "/Users/apple/Downloads/ELCEREBRO/deliverables/_memory/_hamza-log.md",
+   "preview": "Approver not named. Later orders changed the music at 07:08 and 21:49.",
+   "history": [
+    [
+     "2026-11-29",
+     "06:18",
+     "approved per Hamza log"
+    ]
+   ]
+  },
+  {
+   "id": "ZB-AL-005",
+   "title": "Hand and glove render, pointing direction (job CH-1795245601637)",
+   "owner": "Banna (BN)",
+   "state": "sent back",
+   "date": "2026-11-21",
+   "time": "08:39",
+   "file_link": "/Users/apple/Downloads/ELCEREBRO/deliverables/_memory/_hamza-log.md",
+   "preview": "Hand points the wrong way; fix pointing accuracy, not just the skin.",
+   "history": [
+    [
+     "2026-11-21",
+     "08:39",
+     "sent back by Hamza, relaying Tarek's flag"
+    ]
+   ]
+  },
+  {
+   "id": "ZB-AL-006",
+   "title": "Email tools email_owner and email_important (job CH-1795746027996)",
+   "owner": "Banna (BN)",
+   "state": "sent back",
+   "date": "2026-11-27",
+   "time": "02:31",
+   "file_link": "/Users/apple/Downloads/ELCEREBRO/deliverables/_memory/_hamza-log.md",
+   "preview": "Find email_important in existing sources and root-cause it.",
+   "history": [
+    [
+     "2026-11-27",
+     "02:31",
+     "sent back by Hamza"
+    ]
+   ]
+  },
+  {
+   "id": "ZB-AL-007",
+   "title": "SEVEN pitch content package",
+   "owner": "Bilal, Fakir, Katib, Rasma",
+   "state": "sent back",
+   "date": "2026-11-27",
+   "time": null,
+   "file_link": "/Users/apple/Downloads/ELCEREBRO/deliverables/_memory/ZB.md",
+   "preview": "No SEVEN brand asset could be captured. Only Tarek can unblock.",
+   "history": [
+    [
+     "2026-11-27",
+     null,
+     "sent back by Grandy"
+    ]
+   ]
+  },
+  {
+   "id": "ZB-AL-008",
+   "title": "Cinematic design language across all environments (job CH-1795916964899)",
+   "owner": "Banna (BN)",
+   "state": "sent back",
+   "date": "2026-11-29",
+   "time": "01:56",
+   "file_link": "/Users/apple/Downloads/ELCEREBRO/deliverables/_memory/_hamza-log.md",
+   "preview": "Needs a real camera render on screen, haptics bundled after unmade.workflow fix, documented 2025 and 2026 references.",
+   "history": [
+    [
+     "2026-11-29",
+     "01:56",
+     "rejected by Grandy, relayed by Hamza"
+    ]
+   ]
+  },
+  {
+   "id": "ZB-AL-009",
+   "title": "Redesign of open environments (job CH-1795924527795)",
+   "owner": "Banna (BN)",
+   "state": "sent back",
+   "date": "2026-11-29",
+   "time": "06:15",
+   "file_link": "/Users/apple/Downloads/ELCEREBRO/deliverables/_memory/_hamza-log.md",
+   "preview": "Each environment completely distinct: own materials, light, time of day, design language.",
+   "history": [
+    [
+     "2026-11-29",
+     "06:15",
+     "sent back by Hamza, relaying Tarek's direction"
+    ]
+   ]
+  },
+  {
+   "id": "ZB-AL-010",
+   "title": "Lina Route 1 'Sabah El Kheir ya Lina' with line L1",
+   "owner": "Fakir, Katib, Rasma",
+   "state": "approved",
+   "date": "2026-11-30",
+   "time": null,
+   "file_link": "/Users/apple/Downloads/ELCEREBRO/workspace/ZB_Lina/ZB_Lina_Decision_Log_v2.md",
+   "preview": "Approved on Tarek's blanket words \"approving all\". Flag: no Grandy audit on record; board never rendered.",
+   "history": [
+    [
+     "2026-11-17",
+     null,
+     "pending"
+    ],
+    [
+     "2026-11-30",
+     null,
+     "approved, Tarek: \"approving all\""
+    ]
+   ]
+  },
+  {
+   "id": "ZB-AL-011",
+   "title": "Stage v1.40, seven live source files",
+   "owner": "Banna (BN)",
+   "state": "approved",
+   "date": "2026-11-30",
+   "time": null,
+   "file_link": "/Users/apple/Downloads/ELCEREBRO/workspace/ZB_approval_1118/ZB_approval_log_v5.md",
+   "preview": "Blanket approval. Flag: built, not tested; no audit or rebuild on record; may be superseded.",
+   "history": [
+    [
+     "2026-11-18",
+     null,
+     "pending"
+    ],
+    [
+     "2026-11-30",
+     null,
+     "approved, Tarek: \"approving all\""
+    ]
+   ]
+  },
+  {
+   "id": "ZB-AL-012",
+   "title": "HUD v1.42, four live files",
+   "owner": "Wasla (WS)",
+   "state": "approved",
+   "date": "2026-11-30",
+   "time": null,
+   "file_link": "/Users/apple/Downloads/ELCEREBRO/workspace/ZB_approval_1118/ZB_approval_log_v5.md",
+   "preview": "Blanket approval. Flag: built, not tested; no Grandy audit on record.",
+   "history": [
+    [
+     "2026-11-18",
+     null,
+     "pending"
+    ],
+    [
+     "2026-11-30",
+     null,
+     "approved, Tarek: \"approving all\""
+    ]
+   ]
+  },
+  {
+   "id": "ZB-AL-013",
+   "title": "Dr. Wonder stage world v2",
+   "owner": "Banna (BN)",
+   "state": "approved",
+   "date": "2026-11-30",
+   "time": null,
+   "file_link": "/Users/apple/Downloads/ELCEREBRO/workspace/ZB_pending_1119/ZB_pending_tarek_decisions_v1.md",
+   "preview": "Blanket approval. Flag: built, not run.",
+   "history": [
+    [
+     "2026-11-19",
+     null,
+     "pending"
+    ],
+    [
+     "2026-11-30",
+     null,
+     "approved, Tarek: \"approving all\""
+    ]
+   ]
+  },
+  {
+   "id": "ZB-AL-014",
+   "title": "UNMADE concept route, Taj City, alternatives v1",
+   "owner": "Fakir (FK)",
+   "state": "pending",
+   "date": "2026-11-19",
+   "time": null,
+   "waiting_on": "Tarek names one route",
+   "file_link": "/Users/apple/Downloads/ELCEREBRO/workspace/ZB_pending_1119/ZB_pending_tarek_decisions_v1.md",
+   "preview": "CONFLICT for Karsa: the 30 Nov log marks this approved, but \"approving all\" names no route. Held here as pending until a route is named. Concept gate stays closed. Tarek's later word \"approved\" (30 Nov) was applied to ZB-AL-018 only, not here.",
+   "history": [
+    [
+     "2026-11-19",
+     null,
+     "pending"
+    ],
+    [
+     "2026-11-30",
+     null,
+     "log marked approved under \"approving all\"; route unnamed, so list keeps pending; Karsa to ask Tarek"
+    ],
+    [
+     "2026-11-30",
+     null,
+     "Tarek wrote \"approved\"; not applied here (older of two pending); still pending"
+    ]
+   ]
+  },
+  {
+   "id": "ZB-AL-015",
+   "title": "Deploy for everyone (flag B6)",
+   "owner": "Banna (BN)",
+   "state": "approved",
+   "date": "2026-11-30",
+   "time": null,
+   "file_link": "/Users/apple/Downloads/ELCEREBRO/workspace/ZB_approval_1118/ZB_approval_log_v5.md",
+   "preview": "Blanket approval. Not deployed. Karsa holds the 18 Nov conflict on who acts.",
+   "history": [
+    [
+     "2026-11-18",
+     null,
+     "pending"
+    ],
+    [
+     "2026-11-30",
+     null,
+     "approved, Tarek: \"approving all\""
+    ]
+   ]
+  },
+  {
+   "id": "ZB-AL-016",
+   "title": "MIZAN safe integration, isolated candidate",
+   "owner": "Mizan (MZ), Wasla (WS)",
+   "state": "approved",
+   "date": "2026-11-30",
+   "time": null,
+   "file_link": "/Users/apple/Downloads/ELCEREBRO/workspace/ZB_mizan/ZB_mizan_log_v1.md",
+   "preview": "Blanket approval. Preview never rendered: workspace/WS_mizan/mizan-preview.html",
+   "history": [
+    [
+     "2026-11-24",
+     "02:25",
+     "pending"
+    ],
+    [
+     "2026-11-30",
+     null,
+     "approved, Tarek: \"approving all\""
+    ]
+   ]
+  },
+  {
+   "id": "ZB-AL-017",
+   "title": "Pitch Studio, tethers and ten modules",
+   "owner": "Banna (BN); plan by PP",
+   "state": "approved",
+   "date": "2026-11-30",
+   "time": null,
+   "file_link": "/Users/apple/Downloads/ELCEREBRO/deliverables/_memory/ZB.md",
+   "preview": "Blanket approval. Needs Tarek's eyes: vendor/pitch-studio-v4.html, at desktop and phone width. Unaudited.",
+   "history": [
+    [
+     "2026-11-29",
+     null,
+     "pending"
+    ],
+    [
+     "2026-11-30",
+     null,
+     "approved, Tarek: \"approving all\""
+    ]
+   ]
+  },
+  {
+   "id": "ZB-AL-018",
+   "title": "Shark Tank paddle name (HAMZA or Nojara) and logo file",
+   "owner": "AM",
+   "state": "approved",
+   "date": "2026-11-30",
+   "time": null,
+   "waiting_on": "FLAG: Tarek's word \"approved\" names no paddle name and no logo file; name and file still needed; blocks U2, U3, U6",
+   "file_link": "/Users/apple/Downloads/ELCEREBRO/workspace/AM_unmade_shark_tank/U1-AM_brief.md",
+   "preview": "Registered from Bolbol's receipt BL-1795991009017. Source brief not re-opened by Zebda.",
+   "history": [
+    [
+     "2026-11-30",
+     null,
+     "registered as pending"
+    ],
+    [
+     "2026-11-30",
+     null,
+     "approved, Tarek: \"approved\" (applied to most recent pending item only, per Karsa; see ZB_decision_log_30Nov2026_order3.md)"
+    ]
+   ]
+  }
+ ],
+ "not_listed": "Bolbol's six earlier stalled jobs: titles are cut off in the records. Not invented. Bolbol to supply titles.",
+ "counts": {
+  "pending": 1,
+  "approved": 12,
+  "sent back": 5,
+  "total": 18
+ },
+ "last_update": "30 Nov 2026, time not given: Tarek wrote \"approved\"; applied to ZB-AL-018 only; ZB-AL-014 still pending"
+}
