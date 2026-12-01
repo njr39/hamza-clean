@@ -280,6 +280,16 @@ try{var r=k.length>=20?await fetch("/auth?code="+encodeURIComponent(k),{credenti
 var j=await r.json().catch(function(){return{}});if(r.ok&&(j.scope==="owner"||j.token)){location.reload();return}
 e.textContent=r.status===403?"This device is not verified yet. Use your long Hamza key once.":r.status===429?"Too many tries. Wait a little.":j.scope==="partner"?"That is a guest code. The room needs your own key.":"That did not open it."}catch(x){e.textContent="Could not reach Hamza."}}</script></body></html>`;
 
+// 1 Dec 2026 (security): vendor pages and data that expose internal work (approvals, project register, status, identity boards, UX results, queues,
+// environment settings, edit/test/backup folders) are owner-only. Public stage assets (JS, CSS, media, models, Pitch Studio V3 and its hand-tracking
+// scripts) are not in this list and stay public. Applies to guests, partners and anonymous visitors alike; the owner (loopback or key) passes.
+const VENDOR_PRIVATE = /^\/vendor\/(approvals|approval-os|pm|karsa-status|hamza-identity|ux-validation|pitch-queue|env|data-private|pitch-v3\/(edit|shots|tests|backups[^/]*)|pitch-v4\/backups|_backup[^/]*)(\/|$)|^\/vendor\/pitch-v3\/(PITCH-STUDIO-V3-BUILD-SPEC\.json|fix-register\.json)$/i;   // /i: this Mac's disk ignores letter case
+function vendorPrivate(url) {
+  let rel; try { rel = decodeURIComponent(url).replace(/\/{2,}/g, "/"); } catch { return true; }
+  if (rel.split("/").includes("..")) return true;
+  if (rel === "/vendor/env/onboarding.settings.json") return false;   // the onboarding page needs it, as before
+  return VENDOR_PRIVATE.test(rel);
+}
 function partnerMay(method, url) {
   const m = method === "HEAD" ? "GET" : method;
   if (PARTNER_MAY.has(m + " " + url)) return true;
@@ -456,6 +466,7 @@ function handle(req, res) {
   }
   if (PARTNER && !partnerMay(req.method, (req.url || "/").split("?")[0])) { res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }); return res.end("Not available on a partner session"); }
   const url = (req.url || "/").split("?")[0];
+  if (vendorPrivate(url) && !authed(req)) { res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }); return res.end("Owner only."); }
   if (req.cerebroOnline) {
     res.setHeader("Content-Security-Policy", `frame-ancestors ${FRAME_ANCESTORS}`);
     res.setHeader("Referrer-Policy", "no-referrer"); res.setHeader("X-Content-Type-Options", "nosniff");
@@ -1667,7 +1678,7 @@ server.listen(PORT, HOST, () => {
 });
 if (ONLINE) onlineServer.listen(ONLINE_PORT, "127.0.0.1", () => {
   console.log(`\nONLINE DOOR IS OPEN on 127.0.0.1:${ONLINE_PORT}, for the HTTPS tunnel only.\n` +
-    `  Your Hamza key:  ${KEY}\n` +
+    `  Your Hamza key is in ${KEY_FILE} (it ends ${KEY.slice(-4)}). Open your owner link file on this Mac, or paste the key in the key box.\n` +
     `  Turn the tunnel on (once, in another Terminal window):  tailscale funnel --bg ${ONLINE_PORT}\n` +
     `  Then open your https://....ts.net address, or the Hamza page on nojara.com, and type the key.\n` +
     `  Keep this Mac awake and this window open. Control and C closes both doors.\n`);

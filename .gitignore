@@ -44,3 +44,19 @@ node_modules/
 *.MP4
 __pycache__/
 *.pyc
+
+# ---- added 1 Dec 2026 (safety snapshot): secrets, runtime data and backups never go to the remote ----
+/runs/
+/deliverables/
+/receipts/
+/workspace/
+/test-deliverables/
+/.venv*/
+/Hamza 2D Stage*
+*.url
+_backup-*/
+backups/
+backups-*/
+*.bak-*
+# Tarek's conversations with Hamza and the library text Mizan reads: private runtime data
+mizan/corpus/
