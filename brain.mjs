@@ -27,7 +27,7 @@ import { demoFile } from "./demo-pdf.mjs";
 import { resolveOutputs, publishFiles, makeLiveDocs, KNOWLEDGE_DIR } from "./outputs.mjs";
 import { recipientsFromBrief, cleanRecipients, sendDeckMail, sendOwnerMail, sendTalentReport } from "./mail.mjs";
 import { makeKarsaOps, KARSA_OPS, KARSA_OPS_NAMES, opsAccess } from "./karsa-ops.mjs";   // Karsa in the chat: stage + environments like Hamza, and email to Tarek only
-import { makeHamza, loadWorld } from "./hamza.mjs";
+import { makeHamza, loadWorld, isStatusQuestion } from "./hamza.mjs";
 import { makeDispatcher, DISPATCH_TOOL } from "./dispatch.mjs";   // 21 Nov 2026 Karsa direct dispatch
 import { flags as mizanFlags, mizanAccess, resolveAgentKey } from "./mizan/core.mjs";   // MIZAN (candidate): owner-only decision-intelligence agent, every flag defaults OFF
 import { createSolverService } from "./mizan/solver.mjs";
@@ -1532,6 +1532,9 @@ async function runBrief(opts) {
 }
 async function runBriefInner({ task, project = null, client = null, onChain = null }) {
   if (!task || !String(task).trim()) return send({ type: "error", message: "Empty task" });
+  // 1 Dec 2026 (fix 5): "what is stopping Karsa?", "waiting on me?", "status" are answered by Hamza, never run as a chain, even inside an UNMADE project
+  if (isStatusQuestion(task)) { const say = HAMZA && HAMZA.status ? HAMZA.status() : "I have no status to report yet."; console.log(`Brief answered as a status question, no chain: ${String(task).replace(/\s+/g, " ").slice(0, 120)}`);
+    hamzaLine({ who: "hamza", text: say, id: `ST${Date.now().toString(36)}` }); return send({ type: "brief_answered", task: String(task).slice(0, 300), say }); }
   const karsa = roster.agents.find((a) => a.code === "KR");
   if (!karsa) return send({ type: "error", message: "No agent KR" });
   const briefId = `BR-${Date.now()}`;

@@ -92,6 +92,22 @@ const saveWorld = (w) => writeFileSync(WORLD_FILE, JSON.stringify(w, null, 2) + 
 const slug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32);
 const clip = (s, n = 900) => { s = String(s ?? ""); return s.length > n ? s.slice(0, n) + " …" : s; };
 
+// 1 Dec 2026 (fix 5): a status question is answered by Hamza at once; it never becomes a chain, even when the project is UNMADE (the 1 Dec 00:20 "what is
+// stopping Karsa" question ran all 25 UNMADE steps). The classifier is conservative: it needs a status phrase AND no imperative build/do verb at the start of a clause,
+// and it ignores long briefs and "continue from U7" style orders. Anything unsure still dispatches.
+const STATUS_ASK = [/\bstatus\b/i, /\bprogress\b/i, /\bblockers?\b/i, /\bblocking\b/i, /\bstopping\b/i, /\bholding (it|things|us|karsa|the team) up\b/i,
+  /\bwaiting (on|for) (me|tarek|39)\b/i, /\bwhat'?s (left|pending|next|going on|happening|open|waiting|stuck)\b/i, /\bwhat is (left|pending|open|waiting|happening|stuck)\b/i,
+  /\bwhere (are|is) (we|it|this|that|the [a-z' -]{1,30})\b/i, /\b(are|is) (we|it|they|everything|this|that|the [a-z' -]{1,30}) (done|finished|ready|live|connected|linked|working|stuck|running|on track|removed|fixed|built|deployed|approved|sent|complete|completed)\b/i,
+  /^\W*(connected|ready|done|finished|live|linked|working|any news|any update)\W*\?+\W*$/i, /\bany (update|news|progress)\b/i, /\bupdate me\b/i, /\bhow('?s| is) (it|this|that|the [a-z' -]{1,30}) going\b/i, /\bis anything (waiting|pending|blocked|stuck)\b/i];
+const BUILD_CMD = /(?:^|[.!?;:\n]\s*|,\s*(?:and\s+|then\s+)?|\b(?:please|now|then|and|just|go|kindly)\s+)(?:build|make|create|generate|write|design|produce|render|draw|develop|implement|fix|remove|delete|add|change|rebuild|deliver|prepare|draft|compose|animate|film|shoot|send|email|publish|launch|run|start|continue|resume|finish|complete|do|dispatch|assign|approve|proceed|set up|install|upload|export|merge|deploy|move|resize|recolou?r|hide|show|open|update(?!\s+me\b))\b\s+(?!me\b|us\b|it all\b|what\b)/i;
+export function isStatusQuestion(text) {
+  let t = String(text || "").split(/\n\s*\n\s*\[Room style/i)[0].replace(/\s+/g, " ").trim();
+  t = t.replace(/^(@\w+\s+)+/, "").replace(/^(hamza|karsa|kr|hey hamza)\s*[,:]\s*/i, "").trim();
+  if (!t || t.length > 500) return false;
+  if (/\bcontinue from\b|\bfrom U\d|\bContinue from U\d/i.test(t)) return false;
+  if (!STATUS_ASK.some((rx) => rx.test(t))) return false;
+  return !BUILD_CMD.test(t);
+}
 export function makeHamza(ctx) {
   // ctx: { roster, runTask, runBrief, runRollCall, decide, held, send, STUB, contractDir, recipientsFromBrief, deliverablesRoot }
   const keyRaw = existsSync(HAMZA_KEY_FILE) ? readFileSync(HAMZA_KEY_FILE, "utf8").trim() : (process.env.CEREBRO_HAMZA_KEY || "");
@@ -414,6 +430,7 @@ export function makeHamza(ctx) {
     agents: () => ({ agents: ctx.roster.agents.map((a) => `${a.code} ${a.name}: ${a.role}`), subagents: loadWorld().subagents.map((s) => `${s.code} ${s.name} (from ${s.parent}${s.env ? `, ${s.env}` : ""}): ${clip(s.role, 100)}`), environments: loadWorld().environments.map((e) => `${e.name} [${e.id}] (${e.shape || "sphere"}, ${e.palette})${e.workflow ? `, ${e.workflow.length} steps` : ""}${e.procedures ? `, ${e.procedures.length} procedures` : ""}${e.aliases ? `, ${e.aliases.length} alias agents scoped here` : ""}`), skin: loadWorld().skin }),
     give_task: ({ task, agent, email_to, client, project, _channel }) => {
       task = String(task || "").trim(); if (!task) return { error: "The task is empty" };
+      if (isStatusQuestion(task)) { ctx.logHamza?.(`Hamza answered a status question directly, no chain started: ${clip(task, 160)}`); return { answered: "status", say: plainStatus() }; }   // 1 Dec 2026 (fix 5)
       const wa = _channel === "whatsapp"; if (wa) task += "\nSent by Tarek on WhatsApp.";
       if (project) task += `\nProject: ${String(project).slice(0, 80)}`;
       if (client) task += `\nClient: ${client}`; if (email_to) task += `\nEmail to: ${[].concat(email_to).join(", ")}`;
@@ -604,7 +621,7 @@ export function makeHamza(ctx) {
     try { const out = await TOOLS[tool](a); const { _channel, ...shown } = a; log({ tool, via: "karsa_chat", args: shown, result: out }); return out; }
     catch (e) { log({ tool, via: "karsa_chat", error: String(e) }); return { error: "Tool failed: " + String(e.message || e) }; }
   }
-  return { handler, onEvent, enabled: !!KEY, tools: Object.keys(TOOLS), crew, call, karsaEnvTools: [...KARSA_ENV_TOOLS] };
+  return { handler, onEvent, status: () => plainStatus(), enabled: !!KEY, tools: Object.keys(TOOLS), crew, call, karsaEnvTools: [...KARSA_ENV_TOOLS] };
 }
 const AGENT_NAME = (ctx, code) => (ctx.roster.agents.find((a) => a.code === code) || {}).name || code;
 export const HAMZA_PALETTES = PALETTES;
