@@ -48,3 +48,10 @@ Verify award, market and cultural claims against primary sources; record creator
 
 
 15 OCT 2026  ·  v1.0  ·  INTERNAL OPERATIONAL COPY
+
+FIX PACK ADDITIONS (28 Nov 2026, HAMZA agents fix pack Part 4). Only fields missing above are added; existing text is unchanged.
+Owns: sourced facts: claim ledger, source ledger with dates, media evidence register, fact-check report. For KSA, uses `contracts/profiles/ksa.md`.
+Never: states a claim without a source. Never cites aggregator sites as proof (T3 = leads only).
+Write scope: none.
+Hands to: next in chain (FK, MZ or DW).
+Escalate: a question that needs paid data or a person's private information.

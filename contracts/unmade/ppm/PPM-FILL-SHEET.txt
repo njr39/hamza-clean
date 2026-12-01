@@ -1,0 +1,939 @@
+=== PPM FILL SHEET ===
+# NOJARA MASTER PPM, fill sheet. One line per slot: slot = value. ' | ' (space, pipe, space) is a line break.
+# The structure is locked: 46 slides, 9 acts, this order. Never add, drop, rename or reorder a slot.
+# Image slots take a file address (https://... or a path) or 'PENDING: what the frame shows' until it is generated.
+# A slot with no value keeps its placeholder and is reported as missing. Write the copy for THIS project; the 'e.g.' lines are 39's master, for length and tone only.
+
+meta.title = 
+meta.client = 
+# Partner logos (transparent PNG; dark = for black and petrol slides, light = for paper slides). NOJARA is locked and added by the builder. Leave empty when there is no partner.
+logo.p1.name = 
+logo.p1.dark = 
+logo.p1.light = 
+logo.p2.name = 
+logo.p2.dark = 
+logo.p2.light = 
+
+# ============================================================
+# ACT 01 — THE PRODUCTION OPPORTUNITY
+# ============================================================
+
+# S01 · 01 / 46 · field: black · layout: COVER_HERO full-bleed + scrim + type
+#   image, e.g. Ghaliya Al-Baqmiyah hero cover frame
+s01.i1 = 
+#   display, e.g. GHĀLIYA
+s01.t1 = 
+#   display, e.g. AL-BAQMIYAH
+s01.t2 = 
+#   arabic, e.g. غالية البقمية
+s01.t3 = 
+#   label, e.g. A FILM TREATMENT · NOJARA × NASAH · DARAH
+s01.t4 = 
+
+# S02 · 02 / 46 · field: paper · layout: TYPOGRAPHIC_MANIFESTO, no image
+#   display, e.g. SOME STORIES
+s02.t1 = 
+#   display, e.g. ARE DIFFICULT
+s02.t2 = 
+#   display, e.g. TO PRODUCE.
+s02.t3 = 
+#   body, e.g. The further a story sits from the present, the harder it is to put on screen.
+s02.t4 = 
+
+# S03 · 03 / 46 · field: petrol · layout: TYPOGRAPHIC_MANIFESTO + bottom strip
+#   image, e.g. Cinematic dawn frame
+s03.i1 = 
+#   image, e.g. Telephoto threat lens frame
+s03.i2 = 
+#   image, e.g. Handheld battle frame
+s03.i3 = 
+#   display, e.g. MORE IS
+s03.t1 = 
+#   display, e.g. POSSIBLE.
+s03.t2 = 
+#   display, e.g. CONTROL IS
+s03.t3 = 
+#   display, e.g. HARDER.
+s03.t4 = 
+
+# S04 · 04 / 46 · field: paper · layout: TYPOGRAPHIC_MANIFESTO + right contact strip
+#   image, e.g. Dressed command room
+s04.i1 = 
+#   image, e.g. Command table and map
+s04.i2 = 
+#   image, e.g. Hand-drawn command map
+s04.i3 = 
+#   display, e.g. BUILT FOR
+s04.t1 = 
+#   display, e.g. COMPLEX
+s04.t2 = 
+#   display, e.g. PRODUCTION.
+s04.t3 = 
+#   body, e.g. Generative filmmaking is one capability inside a larger filmmaking system.
+s04.t4 = 
+
+# S05 · 05 / 46 · field: black · layout: TYPOGRAPHIC_MANIFESTO + lower-third 4-image row
+#   image, e.g. Source to scene — map table overlooking valley
+s05.i1 = 
+#   image, e.g. Cinematic frame A
+s05.i2 = 
+#   image, e.g. Material world study board
+s05.i3 = 
+#   image, e.g. Ghaliya period sword prop study
+s05.i4 = 
+#   display, e.g. THE IDEA
+s05.t1 = 
+#   display, e.g. DECIDES
+s05.t2 = 
+#   display, e.g. THE TOOL.
+s05.t3 = 
+#   label, e.g. SOURCE TO SCENE
+s05.t4 = 
+#   label, e.g. MATERIAL WORLD
+s05.t5 = 
+#   label, e.g. PROP STUDY
+s05.t6 = 
+
+# ============================================================
+# ACT 02 — THE PROJECT
+# ============================================================
+
+# S06 · 06 / 46 · field: petrol · layout: EDITORIAL_IMAGE_AND_COPY
+#   image, e.g. Turaba dawn town with smoke
+s06.i1 = 
+#   display, e.g. TURABA.
+s06.t1 = 
+#   display, e.g. 1813.
+s06.t2 = 
+#   arabic, e.g. ترابة ١٨١٣
+s06.t3 = 
+#   body, e.g. A desert town in the western Arabian highlands. The year an Ottoman army marched on it — and one woman held the line.
+s06.t4 = 
+
+# S07 · 07 / 46 · field: paper · layout: EDITORIAL split pair SOURCE vs RECONSTRUCTION
+#   image, e.g. Turaba landscape — historical reference
+s07.i1 = 
+#   image, e.g. Turaba 1813 establishing — cinematic reconstruction
+s07.i2 = 
+#   display, e.g. MAKE HISTORY
+s07.t1 = 
+#   display, e.g. VISIBLE.
+s07.t2 = 
+#   body, e.g. Archive record
+s07.t3 = 
+#   body, e.g. Cinematic reconstruction
+s07.t4 = 
+
+# S08 · 08 / 46 · field: black · layout: EDITORIAL full-bleed + colliding type
+#   image, e.g. Ghaliya central, defenders moving — Defense/Rally frame
+s08.i1 = 
+#   display, e.g. THE TOWN MOVES.
+s08.t1 = 
+#   display, e.g. SHE DOESN'T.
+s08.t2 = 
+#   arabic, e.g. المدينة تتحرك. وهي لا.
+s08.t3 = 
+
+# S09 · 09 / 46 · field: paper · layout: TYPOGRAPHIC_MANIFESTO + tall portrait right
+#   image, e.g. Ghaliya front identity portrait — cinematic reconstruction
+s09.i1 = 
+#   display, e.g. PRESENCE | BEFORE | IMPACT.
+s09.t1 = 
+#   body, e.g. She is felt before she is seen.
+s09.t2 = 
+
+# S10 · 10 / 46 · field: petrol · layout: 6-frame horizontal film strip
+#   image, e.g. Calm
+s10.i1 = 
+#   image, e.g. Threat
+s10.i2 = 
+#   image, e.g. Command
+s10.i3 = 
+#   image, e.g. Resolve
+s10.i4 = 
+#   image, e.g. Confrontation
+s10.i5 = 
+#   image, e.g. Silence
+s10.i6 = 
+#   display, e.g. THE STORY IN ONE MINUTE.
+s10.t1 = 
+#   label, e.g. CALM
+s10.t2 = 
+#   label, e.g. THREAT
+s10.t3 = 
+#   label, e.g. COMMAND
+s10.t4 = 
+#   label, e.g. RESOLVE
+s10.t5 = 
+#   label, e.g. CONFRONTATION
+s10.t6 = 
+#   label, e.g. SILENCE
+s10.t7 = 
+
+# S11 · 11 / 46 · field: paper · layout: Three large panels I / II / III
+#   image, e.g. Before Decision — town life
+s11.i1 = 
+#   image, e.g. After Decision — command
+s11.i2 = 
+#   image, e.g. What Remains — silence
+s11.i3 = 
+#   display, e.g. THE FILM HAS THREE MOVEMENTS.
+s11.t1 = 
+#   label, e.g. BEFORE THE DECISION
+s11.t2 = 
+#   label, e.g. AFTER THE DECISION
+s11.t3 = 
+#   label, e.g. WHAT REMAINS
+s11.t4 = 
+
+# S12 · 12 / 46 · field: black · layout: 2×3 contact sheet beat index
+#   image, e.g. Calm
+s12.i1 = 
+#   image, e.g. Threat
+s12.i2 = 
+#   image, e.g. Command
+s12.i3 = 
+#   image, e.g. Resolve
+s12.i4 = 
+#   image, e.g. Confrontation
+s12.i5 = 
+#   image, e.g. Silence
+s12.i6 = 
+#   display, e.g. SIX EMOTIONAL | BEATS.
+s12.t1 = 
+#   label, e.g. 01 · CALM
+s12.t2 = 
+#   label, e.g. 02 · THREAT
+s12.t3 = 
+#   label, e.g. 03 · COMMAND
+s12.t4 = 
+#   label, e.g. 04 · RESOLVE
+s12.t5 = 
+#   label, e.g. 05 · CONFRONTATION
+s12.t6 = 
+#   label, e.g. 06 · SILENCE
+s12.t7 = 
+
+# ============================================================
+# ACT 03 — FROM HISTORY TO A FILM WORLD
+# ============================================================
+
+# S13 · 13 / 46 · field: paper · layout: Split pair SOURCE vs RECONSTRUCTION
+#   image, e.g. Historical female costume — archive
+s13.i1 = 
+#   image, e.g. Ghaliya Look 01 — full front
+s13.i2 = 
+#   display, e.g. FROM SOURCE TO SCENE.
+s13.t1 = 
+#   body, e.g. Archive record — period dress & adornment
+s13.t2 = 
+#   body, e.g. Ghaliya, Look 01
+s13.t3 = 
+
+# S14 · 14 / 46 · field: paper · layout: Manifesto + proof pair bottom
+#   image, e.g. Najdi interior — archive
+s14.i1 = 
+#   image, e.g. Command room dressed — reconstruction
+s14.i2 = 
+#   display, e.g. RECONSTRUCTION. | NOT FABRICATION.
+s14.t1 = 
+#   label, e.g. Every plate is built from a documented source — mudbrick, timber, wool, brass — then reconstructed for the frame.
+s14.t2 = 
+#   label, e.g. SOURCE / REFERENCE — NAJDI DOMESTIC INTERIOR
+s14.t3 = 
+#   label, e.g. CINEMATIC RECONSTRUCTION — COMMAND ROOM
+s14.t4 = 
+
+# S15 · 15 / 46 · field: petrol · layout: Four panels, one word each
+#   image, e.g. Solemn — aftermath
+s15.i1 = 
+#   image, e.g. Human — town life
+s15.i2 = 
+#   image, e.g. Tactile — material study
+s15.i3 = 
+#   image, e.g. Monumental — establishing
+s15.i4 = 
+#   display, e.g. SOLEMN.
+s15.t1 = 
+#   display, e.g. HUMAN.
+s15.t2 = 
+#   display, e.g. TACTILE.
+s15.t3 = 
+#   display, e.g. MONUMENTAL.
+s15.t4 = 
+
+# S16 · 16 / 46 · field: paper · layout: Large hero + 3-plate strip
+#   image, e.g. Turaba master aerial — no cast
+s16.i1 = 
+#   image, e.g. Town gate
+s16.i2 = 
+#   image, e.g. Turaba square
+s16.i3 = 
+#   image, e.g. Battlefield terrain
+s16.i4 = 
+#   display, e.g. TURABA IS A CHARACTER.
+s16.t1 = 
+#   label, e.g. TOWN — AERIAL MASTER · CINEMATIC RECONSTRUCTION
+s16.t2 = 
+#   label, e.g. GATE
+s16.t3 = 
+#   label, e.g. SQUARE
+s16.t4 = 
+#   label, e.g. GEOGRAPHY
+s16.t5 = 
+
+# S17 · 17 / 46 · field: black · layout: Material contact sheet
+#   image, e.g. Material study board
+s17.i1 = 
+#   image, e.g. Brass oil lamp
+s17.i2 = 
+#   image, e.g. Command map
+s17.i3 = 
+#   image, e.g. Textile detail
+s17.i4 = 
+#   image, e.g. Dressed street
+s17.i5 = 
+#   display, e.g. NOTHING FEELS PLACED FOR CAMERA.
+s17.t1 = 
+#   label, e.g. MUDBRICK · TIMBER · WOOL · LEATHER · IRON · POTTERY · FLAME
+s17.t2 = 
+#   label, e.g. OIL LAMP
+s17.t3 = 
+#   label, e.g. MAP
+s17.t4 = 
+#   label, e.g. TEXTILE
+s17.t5 = 
+#   label, e.g. STREET
+s17.t6 = 
+
+# S18 · 18 / 46 · field: petrol · layout: Environmental master + working-table detail
+#   image, e.g. Command room dressed
+s18.i1 = 
+#   image, e.g. Map table detail
+s18.i2 = 
+#   display, e.g. THE COMMAND ROOM IS WHERE THE FILM TURNS.
+s18.t1 = 
+#   body, e.g. Every decision passes across this table.
+s18.t2 = 
+#   label, e.g. COMMAND ROOM — ENVIRONMENTAL MASTER · CINEMATIC RECONSTRUCTION
+s18.t3 = 
+#   label, e.g. WORKING TABLE DETAIL · CINEMATIC RECONSTRUCTION
+s18.t4 = 
+
+# S19 · 19 / 46 · field: paper · layout: Prop sword large + detail crop
+#   image, e.g. Ghaliya sword full object
+s19.i1 = 
+#   image, e.g. Sword hilt and scabbard detail
+s19.i2 = 
+#   display, e.g. CARRIED. | NEVER PERFORMED.
+s19.t1 = 
+#   label, e.g. Ghaliya's sword — hand-forged curved blade, hooked hilt, worn leather scabbard.
+s19.t2 = 
+#   label, e.g. FULL OBJECT · CINEMATIC RECONSTRUCTION
+s19.t3 = 
+#   label, e.g. HILT & SCABBARD DETAIL · CINEMATIC RECONSTRUCTION
+s19.t4 = 
+
+# ============================================================
+# ACT 04 — CHARACTER
+# ============================================================
+
+# S20 · 20 / 46 · field: paper · layout: 5-view identity contact sheet
+#   image, e.g. Ghaliya front
+s20.i1 = 
+#   image, e.g. Ghaliya three-quarter
+s20.i2 = 
+#   image, e.g. Ghaliya full body
+s20.i3 = 
+#   image, e.g. Ghaliya side profile
+s20.i4 = 
+#   image, e.g. Ghaliya back
+s20.i5 = 
+#   display, e.g. ONE HERO. ONE IDENTITY.
+s20.t1 = 
+#   label, e.g. FRONT
+s20.t2 = 
+#   label, e.g. 3/4
+s20.t3 = 
+#   label, e.g. FULL
+s20.t4 = 
+#   label, e.g. PROFILE
+s20.t5 = 
+#   label, e.g. BACK
+s20.t6 = 
+
+# S21 · 21 / 46 · field: black · layout: Hero large + detail contact strip
+#   image, e.g. Ghaliya full front wardrobe
+s21.i1 = 
+#   image, e.g. Medium
+s21.i2 = 
+#   image, e.g. Textile
+s21.i3 = 
+#   image, e.g. Jewelry
+s21.i4 = 
+#   image, e.g. Belt
+s21.i5 = 
+#   image, e.g. Head covering
+s21.i6 = 
+#   image, e.g. Footwear
+s21.i7 = 
+#   image, e.g. Three quarter
+s21.i8 = 
+#   image, e.g. Side
+s21.i9 = 
+#   display, e.g. GHĀLIYA LOOK 01.
+s21.t1 = 
+#   label, e.g. SILHOUETTE
+s21.t2 = 
+#   label, e.g. MEDIUM
+s21.t3 = 
+#   label, e.g. TEXTILE
+s21.t4 = 
+#   label, e.g. JEWELRY
+s21.t5 = 
+#   label, e.g. BELT
+s21.t6 = 
+#   label, e.g. HEAD COVERING
+s21.t7 = 
+#   label, e.g. FOOTWEAR
+s21.t8 = 
+#   label, e.g. 3/4 VIEW
+s21.t9 = 
+#   label, e.g. SIDE
+s21.t10 = 
+
+# S22 · 22 / 46 · field: paper · layout: Four equal portrait panels
+#   image, e.g. Tribal elder
+s22.i1 = 
+#   image, e.g. Lookout
+s22.i2 = 
+#   image, e.g. Lead defender
+s22.i3 = 
+#   image, e.g. Civilian defender from cast groups
+s22.i4 = 
+#   display, e.g. FACES CARRY THE WORLD.
+s22.t1 = 
+#   label, e.g. TRIBAL ELDER
+s22.t2 = 
+#   label, e.g. LOOKOUT
+s22.t3 = 
+#   label, e.g. LEAD DEFENDER
+s22.t4 = 
+#   label, e.g. CIVILIAN DEFENDER
+s22.t5 = 
+
+# S23 · 23 / 46 · field: petrol · layout: Vertical split TURABA vs OTTOMAN
+#   image, e.g. Turaba defenders gathered
+s23.i1 = 
+#   image, e.g. Ottoman column advancing
+s23.i2 = 
+#   display, e.g. TWO SIDES. TWO RHYTHMS.
+s23.t1 = 
+#   display, e.g. TURABA
+s23.t2 = 
+#   label, e.g. Gathered. Grounded. Still.
+s23.t3 = 
+#   display, e.g. OTTOMAN
+s23.t4 = 
+#   label, e.g. Advancing. Mechanical. Relentless.
+s23.t5 = 
+
+# ============================================================
+# ACT 05 — CINEMATIC LANGUAGE
+# ============================================================
+
+# S24 · 24 / 46 · field: paper · layout: 3 camera-choice frames + title + body
+#   image, e.g. Handheld in crowd
+s24.i1 = 
+#   image, e.g. Long lens compressed distance
+s24.i2 = 
+#   image, e.g. Locked composed frame
+s24.i3 = 
+#   display, e.g. CAMERA BEFORE EFFECT.
+s24.t1 = 
+#   body, e.g. The shot is designed on set, not rescued in post.
+s24.t2 = 
+#   label, e.g. LOW · HANDHELD · IN THE CROWD
+s24.t3 = 
+#   label, e.g. LONG LENS · COMPRESSED DISTANCE
+s24.t4 = 
+#   label, e.g. LOCKED · COMPOSED
+s24.t5 = 
+
+# S25 · 25 / 46 · field: black · layout: 6-frame camera-arc contact sheet
+#   image, e.g. Wide stable dawn
+s25.i1 = 
+#   image, e.g. Telephoto threat
+s25.i2 = 
+#   image, e.g. Controlled command
+s25.i3 = 
+#   image, e.g. Closer resolve
+s25.i4 = 
+#   image, e.g. Kinetic confrontation
+s25.i5 = 
+#   image, e.g. Static silence
+s25.i6 = 
+#   display, e.g. THE CAMERA HAS AN ARC TOO.
+s25.t1 = 
+#   label, e.g. 01 · WIDE_STABLE
+s25.t2 = 
+#   label, e.g. 02 · TELEPHOTO_THREAT
+s25.t3 = 
+#   label, e.g. 03 · CONTROLLED_COMMAND
+s25.t4 = 
+#   label, e.g. 04 · CLOSER_RESOLVE
+s25.t5 = 
+#   label, e.g. 05 · KINETIC_CONFRONTATION
+s25.t6 = 
+#   label, e.g. 06 · STATIC_SILENCE
+s25.t7 = 
+
+# S26 · 26 / 46 · field: petrol · layout: 6-frame light-source grid
+#   image, e.g. Dawn
+s26.i1 = 
+#   image, e.g. Hard exterior
+s26.i2 = 
+#   image, e.g. Oil lamp interior
+s26.i3 = 
+#   image, e.g. Practical flame smoke
+s26.i4 = 
+#   image, e.g. Dust beam golden hour
+s26.i5 = 
+#   image, e.g. Deep shadow interior
+s26.i6 = 
+#   display, e.g. LIGHT COMES FROM THE WORLD.
+s26.t1 = 
+#   label, e.g. DAWN
+s26.t2 = 
+#   label, e.g. HARD_EXTERIOR
+s26.t3 = 
+#   label, e.g. OIL_LAMP
+s26.t4 = 
+#   label, e.g. PRACTICAL_FLAME
+s26.t5 = 
+#   label, e.g. DUST_BEAM
+s26.t6 = 
+#   label, e.g. DEEP_SHADOW
+s26.t7 = 
+
+# S27 · 27 / 46 · field: paper · layout: Dominant manifesto + quiet edge plate
+#   image, e.g. Artillery smoke
+s27.i1 = 
+#   display, e.g. SOUND STARTS | THE STORY | BEFORE THE | CAMERA DOES.
+s27.t1 = 
+#   label, e.g. WIND · THE CALL TO PRAYER · DISTANT DRUMS · HOOFBEATS · THEN SILENCE.
+s27.t2 = 
+
+# S28 · 28 / 46 · field: petrol · layout: 6 chronological frames + pace markers
+#   image, e.g. Calm
+s28.i1 = 
+#   image, e.g. Threat
+s28.i2 = 
+#   image, e.g. Command
+s28.i3 = 
+#   image, e.g. Resolve
+s28.i4 = 
+#   image, e.g. Confrontation
+s28.i5 = 
+#   image, e.g. Silence
+s28.i6 = 
+#   display, e.g. THE EDIT CHANGES WITH THE THREAT.
+s28.t1 = 
+#   label, e.g. CALM
+s28.t2 = 
+#   label, e.g. LONG HOLD
+s28.t3 = 
+#   label, e.g. THREAT
+s28.t4 = 
+#   label, e.g. BUILD
+s28.t5 = 
+#   label, e.g. COMMAND
+s28.t6 = 
+#   label, e.g. TIGHT
+s28.t7 = 
+#   label, e.g. RESOLVE
+s28.t8 = 
+#   label, e.g. CUT
+s28.t9 = 
+#   label, e.g. CONFRONTATION
+s28.t10 = 
+#   label, e.g. FAST
+s28.t11 = 
+#   label, e.g. SILENCE
+s28.t12 = 
+#   label, e.g. STILL
+s28.t13 = 
+
+# ============================================================
+# ACT 06 — THE SHOOTING BOARD
+# ============================================================
+
+# S29 · 29 / 46 · field: black · layout: Shooting board — 2 scenes side by side
+#   image, e.g. SC01 Turaba wakes
+s29.i1 = 
+#   image, e.g. SC02 The approach
+s29.i2 = 
+#   display, e.g. SHOOTING BOARD
+s29.t1 = 
+#   label, e.g. ACT 06 · SCENES 01–02
+s29.t2 = 
+#   label, e.g. SC01 · TURABA WAKES
+s29.t3 = 
+#   label, e.g. EWS / AERIAL · SLOW CRANE
+s29.t4 = 
+#   body, e.g. Dawn breaks over the mud-brick town; first smoke rises.
+s29.t5 = 
+#   label, e.g. SC02 · THE APPROACH
+s29.t6 = 
+#   label, e.g. WS · LOW TELEPHOTO
+s29.t7 = 
+#   body, e.g. A column of dust and banners moves across the valley floor.
+s29.t8 = 
+
+# S30 · 30 / 46 · field: black · layout: Shooting board — 2 scenes
+#   image, e.g. SC03 The alarm
+s30.i1 = 
+#   image, e.g. SC04 The command room
+s30.i2 = 
+#   display, e.g. SHOOTING BOARD
+s30.t1 = 
+#   label, e.g. ACT 06 · SCENES 03–04
+s30.t2 = 
+#   label, e.g. SC03 · THE ALARM
+s30.t3 = 
+#   label, e.g. MCU · HANDHELD
+s30.t4 = 
+#   body, e.g. The lookout's cry turns the street; faces lift toward the ridge.
+s30.t5 = 
+#   label, e.g. SC04 · THE COMMAND ROOM
+s30.t6 = 
+#   label, e.g. MS · SLOW DOLLY
+s30.t7 = 
+#   body, e.g. Ghaliya stands at the map; the room waits on her word.
+s30.t8 = 
+
+# S31 · 31 / 46 · field: petrol · layout: Shooting board — 2 scenes
+#   image, e.g. SC05 The decision
+s31.i1 = 
+#   image, e.g. SC06 The order
+s31.i2 = 
+#   display, e.g. SHOOTING BOARD
+s31.t1 = 
+#   label, e.g. ACT 06 · SCENES 05–06
+s31.t2 = 
+#   label, e.g. SC05 · THE DECISION
+s31.t3 = 
+#   label, e.g. CU
+s31.t4 = 
+#   body, e.g. She reads the map, then the room; her mind is already made.
+s31.t5 = 
+#   label, e.g. SC06 · THE ORDER
+s31.t6 = 
+#   label, e.g. MS
+s31.t7 = 
+#   body, e.g. Around the table, she gives the order — quiet, final.
+s31.t8 = 
+
+# S32 · 32 / 46 · field: black · layout: Shooting board — SC07 with insets + SC08
+#   image, e.g. SC07 Preparation
+s32.i1 = 
+#   image, e.g. Rifle
+s32.i2 = 
+#   image, e.g. Powder
+s32.i3 = 
+#   image, e.g. Sword
+s32.i4 = 
+#   image, e.g. SC08 The muster
+s32.i5 = 
+#   display, e.g. SHOOTING BOARD
+s32.t1 = 
+#   label, e.g. ACT 06 · SCENES 07–08
+s32.t2 = 
+#   label, e.g. SC07 · PREPARATION
+s32.t3 = 
+#   label, e.g. INSERTS
+s32.t4 = 
+#   body, e.g. Hands check rifle, powder, blade; no word is wasted.
+s32.t5 = 
+#   label, e.g. SC08 · THE MUSTER
+s32.t6 = 
+#   label, e.g. MS TO WS
+s32.t7 = 
+#   body, e.g. The town's men gather at the gate; she walks among them.
+s32.t8 = 
+
+# S33 · 33 / 46 · field: black · layout: Shooting board — SC09 two stacked + SC10
+#   image, e.g. SC09 Battle handheld
+s33.i1 = 
+#   image, e.g. SC09 Smoke
+s33.i2 = 
+#   image, e.g. SC10 Aftermath
+s33.i3 = 
+#   display, e.g. SHOOTING BOARD
+s33.t1 = 
+#   label, e.g. ACT 06 · SCENES 09–10
+s33.t2 = 
+#   label, e.g. SC09 · THE BATTLE
+s33.t3 = 
+#   label, e.g. HANDHELD · KINETIC
+s33.t4 = 
+#   body, e.g. Smoke, dust, muzzle flash; the line holds.
+s33.t5 = 
+#   label, e.g. SC10 · THE AFTERMATH
+s33.t6 = 
+#   label, e.g. STATIC WS
+s33.t7 = 
+#   body, e.g. Dusk settles over the field; what remains, remains still.
+s33.t8 = 
+
+# ============================================================
+# ACT 07 — WHAT MAKES THE PRODUCTION CONTROLLED
+# ============================================================
+
+# S34 · 34 / 46 · field: paper · layout: Location-continuity grid
+#   image, e.g. Turaba master aerial
+s34.i1 = 
+#   image, e.g. Town gate
+s34.i2 = 
+#   image, e.g. Ghaliya house exterior
+s34.i3 = 
+#   image, e.g. Command room dressed
+s34.i4 = 
+#   display, e.g. ONE LOCKED WORLD.
+s34.t1 = 
+#   label, e.g. Every scene derives from a locked master plate — the town never reinvents itself.
+s34.t2 = 
+#   label, e.g. LOC_MASTER · TURABA AERIAL · CINEMATIC RECONSTRUCTION
+s34.t3 = 
+#   label, e.g. LOC_GATE · CINEMATIC RECONSTRUCTION
+s34.t4 = 
+#   label, e.g. LOC_HOUSE · CINEMATIC RECONSTRUCTION
+s34.t5 = 
+#   label, e.g. LOC_CMD · CINEMATIC RECONSTRUCTION
+s34.t6 = 
+
+# S35 · 35 / 46 · field: paper · layout: Identity control — source vs reconstruction
+#   image, e.g. Historical portrait — source
+s35.i1 = 
+#   image, e.g. Ghaliya front
+s35.i2 = 
+#   image, e.g. Ghaliya 3/4
+s35.i3 = 
+#   display, e.g. ONE LOCKED FACE.
+s35.t1 = 
+#   label, e.g. One face, held across every angle, every scene.
+s35.t2 = 
+#   body, e.g. Historical record
+s35.t3 = 
+#   label, e.g. CINEMATIC RECONSTRUCTION · FRONT
+s35.t4 = 
+#   label, e.g. CINEMATIC RECONSTRUCTION · 3/4
+s35.t5 = 
+
+# S36 · 36 / 46 · field: black · layout: Prop contact sheet 7 hard crops
+#   image, e.g. Sword
+s36.i1 = 
+#   image, e.g. Rifle
+s36.i2 = 
+#   image, e.g. Cannon
+s36.i3 = 
+#   image, e.g. Field map
+s36.i4 = 
+#   image, e.g. Oil lamp
+s36.i5 = 
+#   image, e.g. Powder kit
+s36.i6 = 
+#   image, e.g. Ottoman banner
+s36.i7 = 
+#   display, e.g. A LIBRARY OF THINGS.
+s36.t1 = 
+#   label, e.g. SWORD
+s36.t2 = 
+#   label, e.g. RIFLE
+s36.t3 = 
+#   label, e.g. CANNON
+s36.t4 = 
+#   label, e.g. FIELD MAP
+s36.t5 = 
+#   label, e.g. OIL LAMP
+s36.t6 = 
+#   label, e.g. POWDER KIT
+s36.t7 = 
+#   label, e.g. BANNER
+s36.t8 = 
+
+# S37 · 37 / 46 · field: paper · layout: Wardrobe strip — hero + details
+#   image, e.g. Ghaliya full front
+s37.i1 = 
+#   image, e.g. Textile
+s37.i2 = 
+#   image, e.g. Jewelry
+s37.i3 = 
+#   image, e.g. Belt
+s37.i4 = 
+#   image, e.g. Head covering
+s37.i5 = 
+#   display, e.g. WARDROBE AS CONTINUITY.
+s37.t1 = 
+#   label, e.g. The same garment, the same coins, the same drape — frame after frame.
+s37.t2 = 
+#   label, e.g. FULL SILHOUETTE · CINEMATIC RECONSTRUCTION
+s37.t3 = 
+#   label, e.g. TEXTILE
+s37.t4 = 
+#   label, e.g. JEWELRY
+s37.t5 = 
+#   label, e.g. BELT
+s37.t6 = 
+#   label, e.g. HEAD COVERING
+s37.t7 = 
+
+# S38 · 38 / 46 · field: paper · layout: 3-stage editorial flow with hairline arrows
+#   image, e.g. Ottoman military — archive
+s38.i1 = 
+#   image, e.g. Turaba landscape — archive
+s38.i2 = 
+#   image, e.g. Artillery position
+s38.i3 = 
+#   image, e.g. Battle dressed
+s38.i4 = 
+#   image, e.g. Smoke
+s38.i5 = 
+#   image, e.g. Handheld
+s38.i6 = 
+#   display, e.g. THE REFERENCE → RECONSTRUCTION PIPELINE.
+s38.t1 = 
+#   label, e.g. 01 · SOURCE
+s38.t2 = 
+#   label, e.g. 02 · PLATE
+s38.t3 = 
+#   label, e.g. 03 · FRAME
+s38.t4 = 
+
+# S39 · 39 / 46 · field: petrol · layout: Manifesto + 4-frame strip + numbered list
+#   image, e.g. Source to cinema
+s39.i1 = 
+#   image, e.g. Command room
+s39.i2 = 
+#   image, e.g. Command
+s39.i3 = 
+#   image, e.g. Handheld
+s39.i4 = 
+#   display, e.g. CONTROL, | NOT CHAOS.
+s39.t1 = 
+#   body, e.g. LOCKED IDENTITY
+s39.t2 = 
+#   body, e.g. LOCKED WORLD
+s39.t3 = 
+#   body, e.g. LOCKED PROPS
+s39.t4 = 
+#   body, e.g. SHOT-LEVEL BINDING
+s39.t5 = 
+
+# ============================================================
+# ACT 08 — DELIVERY
+# ============================================================
+
+# S40 · 40 / 46 · field: paper · layout: Editorial index — hard rows with thumbnails
+#   image, e.g. Film treatment
+s40.i1 = 
+#   image, e.g. Shooting board
+s40.i2 = 
+#   image, e.g. Character bible
+s40.i3 = 
+#   image, e.g. Location bible
+s40.i4 = 
+#   image, e.g. Prop bible
+s40.i5 = 
+#   image, e.g. Cinematography references
+s40.i6 = 
+#   image, e.g. Sound approach
+s40.i7 = 
+#   display, e.g. DELIVERABLES.
+s40.t1 = 
+#   body, e.g. FILM TREATMENT
+s40.t2 = 
+#   body, e.g. SHOOTING BOARD
+s40.t3 = 
+#   body, e.g. CHARACTER & WARDROBE BIBLE
+s40.t4 = 
+#   body, e.g. LOCATION BIBLE
+s40.t5 = 
+#   body, e.g. PROP BIBLE
+s40.t6 = 
+#   body, e.g. CINEMATOGRAPHY & LIGHTING REFERENCES
+s40.t7 = 
+#   body, e.g. SOUND APPROACH
+s40.t8 = 
+
+# S41 · 41 / 46 · field: paper · layout: Vertical timeline + small plate
+#   image, e.g. Source to cinema
+s41.i1 = 
+#   display, e.g. SCHEDULE & METHOD.
+s41.t1 = 
+#   body, e.g. SOURCE
+s41.t2 = 
+#   body, e.g. PLATES
+s41.t3 = 
+#   body, e.g. SHOOTING BOARD
+s41.t4 = 
+#   body, e.g. FRAMES
+s41.t5 = 
+#   body, e.g. FINISHING
+s41.t6 = 
+
+# ============================================================
+# ACT 09 — WHY THIS MATTERS BEYOND ONE FILM
+# ============================================================
+
+# S42 · 42 / 46 · field: black · layout: Full-bleed + scrim + manifesto
+#   image, e.g. Turaba establishing
+s42.i1 = 
+#   display, e.g. A SYSTEM FOR | HISTORY ITSELF.
+s42.t1 = 
+#   arabic, e.g. التاريخ نظامٌ يُروى.
+s42.t2 = 
+
+# S43 · 43 / 46 · field: paper · layout: Contact strip + title + mono line
+#   image, e.g. Location master
+s43.i1 = 
+#   image, e.g. Town life
+s43.i2 = 
+#   image, e.g. Cast groups
+s43.i3 = 
+#   image, e.g. Golden hour
+s43.i4 = 
+#   image, e.g. Aftermath
+s43.i5 = 
+#   display, e.g. MORE STORIES. | SAME CONTROL.
+s43.t1 = 
+#   label, e.g. The pipeline that built Turaba can build any world worth recovering.
+s43.t2 = 
+
+# S44 · 44 / 46 · field: petrol · layout: Full-bleed + scrim + restated core idea
+#   image, e.g. Ghaliya rally
+s44.i1 = 
+#   display, e.g. THE TOWN MOVES. | SHE DOESN’T.
+s44.t1 = 
+#   arabic, e.g. المدينة تتحرك. وهي لا.
+s44.t2 = 
+
+# S45 · 45 / 46 · field: black · layout: Full-bleed + scrim + closing proposition
+#   image, e.g. Archive world
+s45.i1 = 
+#   display, e.g. HISTORY MADE | VISIBLE.
+s45.t1 = 
+#   arabic, e.g. التاريخ مرئيًا
+s45.t2 = 
+#   label, e.g. MAKE HISTORY VISIBLE.
+s45.t3 = 
+
+# S46 · 46 / 46 · field: paper · layout: Centered editorial logo bar + colophon
+#   display, e.g. GHĀLIYA AL-BAQMIYAH · A FILM TREATMENT
+s46.t1 = 
+#   label, e.g. NOJARA STUDIOS × NASAH FILM PRODUCTION · IN PARTNERSHIP WITH DARAH | KING ABDULAZIZ FOUNDATION FOR RESEARCH AND ARCHIVES
+s46.t2 = 
+#   label, e.g. CINEMATIC RECONSTRUCTIONS SHOWN ARE PRE-PRODUCTION VISUALIZATIONS.
+s46.t3 = 
+
+=== END PPM FILL SHEET ===

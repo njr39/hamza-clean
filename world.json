@@ -4,6 +4,7 @@
     {
       "id": "unmade",
       "name": "UNMADE",
+      "noGlow": true,
       "palette": "ice",
       "shape": "lattice",
       "purpose": "A new environment wired to the main Hamza sphere, dedicated to UNMADE's workflow: the step-by-step campaign generation process (the business model NOJARA runs). Design must be spatial and tactile, with haptic feedback, and mobile-first (layout built for phones first, not scaled down from desktop). Built in Three.js WebGL as one continuous environment: a single unbroken camera movement, no cuts, one continuous scene the camera moves through back and forth.",
@@ -14,7 +15,8 @@
         "fog": "#160B08",
         "tether": "segmented SOP dashes",
         "source": "WS chroma directive 23 Nov 2026; mirrored in src/js/52-ws-chroma.js"
-      }
+      },
+      "noGlow": true
     },
     {
       "id": "elbatron-talent",
@@ -26,69 +28,26 @@
       "created": "2026-11-17T08:10:00.000Z"
     },
     {
-      "id": "eea-awards-sphere",
-      "name": "EEA Awards",
+      "id": "camera-crane",
+      "name": "Camera Crane",
       "palette": "ice",
       "shape": "lattice",
-      "labelY": 4.6,
       "noGlow": true,
-      "purpose": "EEA, Egypt's Entrepreneur Awards: '48 Hours to Doors', a private simulated T−2 prototype. A glass sphere with a real-time reflective trophy (CubeCamera) at its centre and three orbiting stations: Founder's Vision (neutral unless a cleared portrait exists), Awards Landscape (verified context only) and Build a Brief (a fictional 30-second brief becomes owner, draft, approver, next step). HAMZA is the product; the awards are the example. No capture, sending, endorsement or investment claim. One tether to Core.",
-      "created": "2026-11-21T10:00:00.000Z",
-      "chroma": {
-        "core": "#EAB308",
-        "rim": "#FEF08A",
-        "fog": "#12110C",
-        "tether": "crystalline filament; platinum #F8FAFC",
-        "source": "WS chroma directive 23 Nov 2026; mirrored in src/js/52-ws-chroma.js"
-      }
-    },
-    {
-      "id": "dialogue-table",
-      "name": "Dialogue Table",
-      "palette": "ice",
-      "labelY": 4,
-      "purpose": "A world inspired by the reference photo Tarek attached: one low table with four cut-outs and four floor cushions. Four seats, four workflow steps (sit, look across, reflect, agree). Own slot and spring tether to Core.",
-      "created": "2026-11-24T10:40:00.000Z",
-      "chroma": {
-        "core": "#2F7BFF",
-        "rim": "#7FE9FF",
-        "fog": "#050B18",
-        "tether": "light beam pulse",
-        "source": "WS build 24 Nov 2026 from Tarek's photo"
-      }
-    },
-    {
-      "id": "showclock",
-      "name": "Show Clock",
-      "palette": "ice",
-      "labelY": 4.6,
-      "purpose": "Event control room (assumption A1: the 05 Events model, brief to debrief). Six stations on a curved truss arc, from Purpose, audience and budget to Live issue coordination and debrief. One amber cue travels station to station; dependencies light before it arrives. No safety sign-off, permits or site checks are shown: those stay with people. Own slot and spring tether to Core.",
-      "created": "2026-11-25T13:55:00.000Z",
-      "chroma": {
-        "core": "#2F7BFF",
-        "rim": "#7FE9FF",
-        "fog": "#050B18",
-        "tether": "cue light pulse",
-        "source": "BN build 25 Nov 2026; amber cue token flagged for Tarek"
-      }
-    },
-    {
-      "id": "campaign-os",
-      "name": "Campaign OS",
-      "palette": "ice",
-      "labelY": 4.6,
-      "purpose": "UNMADE's campaign journey U19 to U26 as eight approval gates on one rail. An ice-cyan cue sits on the first gate not yet approved and pulls back when an approval goes stale. Journey from the SOP pp.28-35; the live app at service-39-campaign-os.ai.studio was unreadable. Approval stays a human click. Own slot and spring tether to Core.",
-      "created": "2026-11-27T09:00:00.000Z",
-      "chroma": {
-        "core": "#2F7BFF",
-        "rim": "#7FE9FF",
-        "fog": "#050B18",
-        "tether": "cue line pulse",
-        "source": "BN build 27 Nov 2026; direction B from FK, screens from WS"
-      }
+      "purpose": "A real camera crane (jib, dolly, cinema head) built as its own environment. Replaces Tarek's pin at x -5.6, y -34.4, z -186.4 (1 Dec 2026). Own slot on the radial ring, spring-tethered to Core.",
+      "created": "2026-12-01T18:00:00.000Z"
     }
   ],
-  "subagents": [],
+  "subagents": [
+    {
+      "code": "GR",
+      "name": "Graphic Designer",
+      "parent": "RS",
+      "env": null,
+      "role": "Graphic designer in Rasma's group (39, 30 Nov 2026). Rasma sits in the main sphere on the PMO and directs; the Graphic Designer does the hands-on design: Hamza's one-page report images, infographics, social and WhatsApp graphics, deck and PDF pages, layouts and type inside the project's design system. Every piece goes to Rasma for review before Tarek sees it. Upgrade ideas follow the house rule: award-winning reference with a link, ranked against the contracts, never own taste.",
+      "workflow": "Copied from Rasma's contract (contracts/13-Rasma.txt, guide contracts/guides/RS.txt); Rasma is accountable for every output.",
+      "created": "2026-11-30T03:09:18.832894Z"
+    }
+  ],
   "chroma": {
     "sphere": {
       "core": "#F59E0B",

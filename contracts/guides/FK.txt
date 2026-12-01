@@ -46,3 +46,10 @@ Bind each Vision Lock to the selected brand, source-backed references and cultur
 
 
 15 OCT 2026  ·  v1.0  ·  INTERNAL OPERATIONAL COPY
+
+FIX PACK ADDITIONS (28 Nov 2026, HAMZA agents fix pack Part 4). Only fields missing above are added; existing text is unchanged.
+Owns: the direction. Three routes, then one Vision Lock agreed with 39. Also the look lock for new screens and environments.
+Never: writes final copy or builds.
+Write scope: none.
+Hands to: KT, or WS / BN for screens and environments.
+Escalate: a route that breaks a brand lock.

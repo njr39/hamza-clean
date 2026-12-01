@@ -7,7 +7,7 @@ const PORT = 8799;
 process.env.CEREBRO_DELIVERABLES = "test-deliverables";
 rmSync("test-deliverables", { recursive: true, force: true });
 protectReceipts();   // 22 Nov 2026: never delete the real receipts (see test-safe.mjs)
-const brain = spawn("node", ["brain.mjs"], { env: { ...process.env, CEREBRO_STUB: "1", PORT: String(PORT), CEREBRO_DELIVERABLES: "test-deliverables" } });
+const brain = spawn("node", ["brain.mjs"], { env: { ...process.env, CEREBRO_STUB: "1", PORT: String(PORT), CEREBRO_DELIVERABLES: "test-deliverables", HAMZA_AUDIT_MODE: "always" }   /* 30 Nov 2026: these checks cover the full chain with the audit step; the business-only rule is covered in test-audit-policy.mjs */ });
 const results = [];
 const check = (name, ok) => { results.push(ok); console.log(`${ok ? "PASS" : "FAIL"}  ${name}`); };
 

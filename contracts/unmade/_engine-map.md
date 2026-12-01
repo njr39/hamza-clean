@@ -1,0 +1,28 @@
+UNMADE: the steps on the stage (Operating Pack v1.0 + 39's Crew Plan roles)
+
+1. U1 Brief intake (Sardy, AM)
+2. U2 Client dossier and market (Bolbol, BL)
+3. U3 Research and insight (Bolbol, BL)
+4. U4 Creative strategy (Fikra, FK)
+5. U5 Creative routes (Fikra, FK)
+6. U6 Validation Gate: claim check (Bolbol, BL)
+7. U6 Validation Gate: feasibility (Mizan, MZ)
+8. U6 Validation Gate: decision sheet (Zebda, ZB) [STOP for 39]
+9. U7 Director's treatment (Director, DI)
+10. U7 Treatment production plan (Director's Producer, DP)
+11. U7 Script and copy EN/AR (Maktob, KT)
+12. U8 Casting (Casting Director, CA)
+13. U8 Wardrobe (Wardrobe Stylist, WD)
+14. U8 Locations and props (Production Designer, PD)
+15. U8 Camera and light (DOP, PH)
+16. U8 Shot list and continuity (Assistant Director, AD)
+17. U8 Post plan before generation (Post Producer, PO)
+18. U8 Production package and render plan (El Generator, EG)
+19. U8 Budget and Spend Gate (Producer, PR) [STOP for 39]
+20. U9 Generation (El Generator, EG)
+21. U9 Assembly and grade (Post Producer, PO)
+22. U9 Clearances (Legal, LG)
+23. U9 Visual QA (Rasma, RS)
+24. U9 Brand check (Mansy, MN)
+25. U10 Delivery record (Zebda, ZB)
+After the last step: U11 Delivery and close, on 39's approval (G4b). Character Designer (CH), Experiences Executive (EX) and Social (SO) are added by HAMZA only on jobs that need them.

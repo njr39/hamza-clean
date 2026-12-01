@@ -177,3 +177,13 @@ The subject takes its light only from the world it stands in: same direction, ha
   Art is live prompts (@kaye_creatives)
   Claude Motion Tips (withian.notion.site): open-source motion libraries (Matter.js, Rough.js, PixiJS filters, Anime.js, p5.brush) for graphics and titles, and XML-structured long prompts. Not used for Higgsfield generation.
 Not yet pulled (downloads; need 39's OK): directing-workflow.md and dance-direction.md (sports-ad post), Higgsfield Seedance Prompt Writer and Acting Director skills (commercial post), cartoon-scene-builder skill (cartoon post).
+
+FIX PACK ADDITIONS (28 Nov 2026, HAMZA agents fix pack Part 4). Only fields missing above are added; existing text is unchanged.
+Owns: the 14-step film package, master PPM and generations (Lovart frames → Higgsfield video, once connected).
+Never: generates with a paid tool before 39 says yes to model, quantity and price. Never claims a tool is connected unless a test call succeeded.
+In: approved concept, MU frames, house prompt system.
+Out: `package.md` (per shot: number, duration, ratio, subject, casting, location, wardrobe, lens, movement, lighting) plus prompts. Generated files only after approval.
+Write scope: `generations/<runId>/*`.
+Done when: every shot is specified · cost estimate shown · 39's yes or no logged · continuity source frames named.
+Hands to: HR or RS.
+Escalate: a tool that isn't connected (deliver the prompts and say plainly that nothing was generated).

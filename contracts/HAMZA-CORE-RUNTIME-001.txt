@@ -1,0 +1,521 @@
+# HAMZA — GLOBAL LIVE RUNTIME & MEDIA CONTRACT
+
+**Contract ID:** `HAMZA-CORE-RUNTIME-001`  
+**Classification:** Global Architecture Contract  
+**Scope:** All HAMZA environments, spatial studios, stages, dashboards, agents, panels, interfaces, assets, and media pipelines  
+**Priority:** P0 — Mandatory  
+**Status:** Proposed for architectural lock  
+**Change Policy:** Immutable by default. Changes require an explicitly approved, versioned contract revision.
+
+---
+
+## 1. CORE DIRECTIVE
+
+HAMZA must operate as a persistent, real-time, event-driven spatial environment.
+
+All environments, dashboards, stages, media surfaces, generative AI outputs, interface components, and 3D assets must support **dynamic insertion, updates, replacement, synchronization, and removal without requiring a browser refresh, application restart, or complete scene reconstruction.**
+
+The existing Three.js runtime must remain operational while new assets and information are delivered asynchronously from the back-end.
+
+**Fundamental rule:**
+
+> Update the content, not the entire environment.
+
+This contract applies to all current and future HAMZA builds, including HAMZA Spatial Studio, UNMADE workflows, agent environments, investor presentations, cinematic production dashboards, and newly generated spatial experiences.
+
+No new feature, environment, agent, or dashboard may introduce a separate runtime architecture that bypasses this contract.
+
+---
+
+## 2. PERSISTENT RUNTIME ARCHITECTURE
+
+Implement a single persistent runtime responsible for maintaining:
+
+- Three.js `WebGLRenderer`
+- Active `Scene` and scene graph
+- Camera and spatial coordinate systems
+- Rendering and animation loops
+- Lighting, materials, shaders, and post-processing
+- Existing webcam and microphone sessions
+- MediaPipe hand tracking and gesture interactions
+- Raycasting and object manipulation
+- Spatial anchors and registered object transforms
+- Active media playback
+- Dashboard and interface state
+- Agent orchestration and generation states
+- Asset registry, ownership, and lifecycle management
+
+The renderer must remain active throughout ordinary content updates.
+
+Individual stages and environments may use their own scene groups, cameras, rendering settings, and configurations, but they must be managed through the shared HAMZA runtime.
+
+**Prohibited behavior:**
+
+- Refreshing the browser to display a new asset
+- Reinitializing the entire renderer after receiving media
+- Restarting the camera when a panel is updated
+- Rebuilding the complete scene graph to replace one object
+- Resetting gesture tracking during normal asset insertion
+- Clearing existing media when unrelated content changes
+- Creating independent WebGL runtimes for ordinary dashboard or stage updates
+- Losing session or interaction state during environment transitions
+
+Full renderer recreation is permitted only for explicitly controlled recovery, device-context loss, or other exceptional lifecycle events.
+
+---
+
+## 3. REAL-TIME BACK-END COMMUNICATION
+
+HAMZA must establish a persistent bidirectional communication layer between the front-end and its back-end services.
+
+### Required communication channels
+
+**A. WebSocket — Primary Control Channel**
+
+Used for:
+
+- Generation job events
+- Asset availability notifications
+- Dashboard updates
+- UI configuration changes
+- Agent state changes
+- Stage transitions
+- Media replacement instructions
+- Object transforms
+- Workflow progress
+- Session synchronization
+- Error and recovery events
+
+**B. HTTPS — Primary Asset Delivery**
+
+Used for:
+
+- GLB/GLTF assets
+- Images and textures
+- Videos and media files
+- Environment configurations
+- Asset manifests
+- Versioned resources
+
+**C. WebRTC — Optional Real-Time Transport**
+
+Used where appropriate for:
+
+- Live video and audio streams
+- Low-latency spatial collaboration
+- Peer-to-peer communication
+- Binary asset delivery through DataChannels
+
+WebRTC must not be treated as mandatory for every static asset. Select the transport according to media characteristics, latency, reliability, and deployment requirements.
+
+All communication must use authenticated, versioned message schemas with validation and access control.
+
+---
+
+## 4. GLOBAL EVENT CONTRACT
+
+All runtime changes must be initiated through standardized events.
+
+### Required event families
+
+| Event | Runtime action |
+|---|---|
+| `asset.ready` | Load and register a completed asset |
+| `asset.insert` | Insert asset into an existing stage |
+| `asset.update` | Modify asset properties |
+| `asset.replace` | Replace an existing asset |
+| `asset.remove` | Remove asset and release owned resources |
+| `texture.update` | Update texture or material maps |
+| `image.update` | Replace or update displayed imagery |
+| `video.update` | Update a video source or playback configuration |
+| `stream.attach` | Attach an authorized live media stream |
+| `stream.detach` | Disconnect a stream safely |
+| `panel.mount` | Mount a dashboard or interface panel |
+| `panel.update` | Update an existing panel |
+| `panel.unmount` | Remove a panel |
+| `ui.config.update` | Apply a validated interface configuration |
+| `stage.update` | Apply a targeted stage configuration update |
+| `environment.patch` | Modify an active environment incrementally |
+| `agent.state.update` | Synchronize agent state |
+| `scene.sync` | Reconcile scene state with an authoritative snapshot |
+
+Each event must contain, as applicable:
+
+- Schema version
+- Unique event ID
+- Session ID
+- Environment ID
+- Target object or panel ID
+- Event type
+- Asset ID and revision
+- Payload or authorized asset reference
+- Timestamp
+- Sequence or ordering information
+- Correlation/job ID
+- Required permissions
+
+Events must be validated, deduplicated, ordered where necessary, and handled idempotently.
+
+Receiving the same event more than once must not create duplicate scene objects or panels.
+
+---
+
+## 5. LIVE 3D ASSET INSERTION
+
+When a generative AI model finishes producing a 3D asset, the back-end must publish an `asset.ready` event.
+
+The front-end must:
+
+1. Receive and validate the event.
+2. Resolve the asset URL or authorized transfer channel.
+3. Retrieve the GLB asynchronously.
+4. Validate its format, integrity, size, and supported extensions.
+5. Parse the GLB using Three.js `GLTFLoader`.
+6. Decode required compressed geometry or textures using the appropriate configured decoders.
+7. Create or update an entry in the HAMZA Asset Registry.
+8. Apply the specified scale, position, rotation, orientation, and parent hierarchy.
+9. Insert the asset into the existing scene graph.
+10. Register it with raycasting, gesture interactions, selection, and manipulation systems as required.
+11. Emit an `asset.mounted` acknowledgement after successful integration.
+12. Preserve all existing scene objects and runtime state.
+
+Generated assets must never trigger a full-page reload or renderer reconstruction.
+
+For WebRTC DataChannel asset delivery, implement chunking, backpressure, reassembly, integrity verification, and interruption recovery.
+
+Standard GLB parsing must begin only when a complete, valid GLB payload is available, unless an explicitly supported progressive asset format is implemented.
+
+---
+
+## 6. UNIVERSAL MEDIA CONTRACT
+
+**All media must be treated as dynamically managed runtime assets.**
+
+This rule applies to:
+
+- Still images
+- Textures
+- Video files
+- Live video streams
+- Audio files
+- Live audio streams
+- GLB/GLTF models
+- Procedural 3D geometry
+- Shader resources
+- Animated assets
+- UI graphics
+- Dashboard visualizations
+- Spatial interface elements
+- Agent-generated content
+- External media feeds
+
+The back-end must be capable of publishing events containing media references, authorized stream descriptors, content revisions, or validated UI configurations.
+
+The front-end must respond by updating only the affected media component or scene object.
+
+### Images and textures
+
+When a new image is available:
+
+- Preload and decode it asynchronously.
+- Update the relevant texture or image component.
+- Preserve the existing object's geometry and transform.
+- Keep the previous texture visible until the replacement is ready.
+- Release superseded GPU resources when no longer referenced.
+- Preserve material settings unless explicitly changed.
+
+### Video files
+
+When a new video source is available:
+
+- Preload or prepare playback where supported.
+- Update the existing video component or `VideoTexture`.
+- Maintain its spatial placement, dimensions, and material configuration.
+- Preserve playback controls and user interaction.
+- Avoid interrupting unrelated active media.
+- Respect browser autoplay and audio-permission restrictions.
+
+### Live video streams
+
+When a live stream is provided:
+
+- Resolve the authorized stream transport.
+- Attach the incoming `MediaStream` to the designated video element or texture.
+- Maintain synchronized playback where required.
+- Handle reconnection and stream termination.
+- Preserve the existing camera and rendering session.
+
+An image URL, video URL, or stream descriptor must not be interpreted as unrestricted permission to load arbitrary external content.
+
+All media must pass validation, access-control, and origin-policy checks.
+
+---
+
+## 7. DYNAMIC DASHBOARD AND UI UPDATES
+
+HAMZA dashboards must support incremental, configuration-driven updates.
+
+The back-end may publish validated UI configurations containing:
+
+- Panel identity and type
+- Layout and positioning rules
+- Component references
+- Theme tokens
+- Content and data bindings
+- Media sources
+- Visibility states
+- Interaction permissions
+- Animation parameters
+- Agent associations
+- Stage relationships
+
+Upon receiving a `panel.mount`, `panel.update`, or `ui.config.update` event, the front-end must update the designated interface region without reconstructing the entire dashboard.
+
+**Required behavior:**
+
+- Add panels to the active workspace.
+- Update existing panel content.
+- Replace panel media dynamically.
+- Modify panel position or configuration.
+- Remove obsolete panels.
+- Preserve unaffected component state.
+- Maintain responsive layouts.
+- Preserve mobile-first behavior.
+- Retain approved typography, logos, visual tokens, and interface identity.
+- Maintain accurate Arabic/RTL layout when applicable.
+
+Dynamic UI configurations must be interpreted through a **registered component system with an allowlisted schema**.
+
+The back-end must not be allowed to inject unrestricted executable JavaScript or arbitrary HTML into the front-end.
+
+---
+
+## 8. ENVIRONMENT AND STAGE PATCHING
+
+All HAMZA environments must support targeted runtime changes.
+
+Create a standardized `EnvironmentPatch` mechanism capable of updating:
+
+- Scene objects
+- Stage geometry
+- Object transforms
+- Materials and textures
+- Lighting parameters
+- Media surfaces
+- Interface panels
+- Camera presets
+- Animation configurations
+- Interaction registrations
+- Agent-linked elements
+
+Patches must target stable object IDs.
+
+Changes must be applied to the active environment without reconstructing unrelated elements.
+
+Complex patches must support pre-validation, atomic application where practical, rollback on failure, and explicit acknowledgements.
+
+When switching environments, HAMZA must preserve shared runtime services and restore the destination environment's saved state according to its lifecycle configuration.
+
+---
+
+## 9. CENTRAL ASSET AND MEDIA REGISTRY
+
+Implement a shared Asset Registry that tracks every runtime-managed resource.
+
+Each asset record must contain, as applicable:
+
+- Asset ID
+- Asset type
+- Source and revision
+- Environment and stage association
+- Parent object ID
+- Loading status
+- Transfer status
+- Transform data
+- Material and texture references
+- Media playback state
+- Interaction permissions
+- Memory and GPU resource ownership
+- Creation and modification timestamps
+
+The registry must support:
+
+- Insert
+- Update
+- Replace
+- Remove
+- Reuse
+- Reference counting where appropriate
+- Resource disposal
+- Version tracking
+- Recovery and synchronization
+
+Replacing one asset must not accidentally dispose of textures, materials, or geometry still shared by other scene objects.
+
+---
+
+## 10. RUNTIME PERFORMANCE AND CONTINUITY
+
+All media and scene updates must be asynchronous wherever technically possible.
+
+Required safeguards:
+
+- Keep heavy asset decoding and preparation off the critical rendering path where supported.
+- Avoid unnecessary shader recompilation.
+- Reuse textures, materials, and geometries when appropriate.
+- Use caching and versioned asset URLs.
+- Apply GPU memory budgets.
+- Dispose of unused resources deterministically.
+- Throttle high-frequency updates.
+- Batch compatible scene mutations.
+- Monitor rendering performance and memory pressure.
+- Recover from failed transfers without clearing the active environment.
+
+Loading a complex asset may affect frame time, but must not intentionally stop or recreate the rendering loop.
+
+Performance degradation must be measured and addressed through profiling rather than hidden scene resets.
+
+---
+
+## 11. SESSION STATE AND RECOVERY
+
+HAMZA must maintain a recoverable runtime state.
+
+If a WebSocket disconnects:
+
+1. Preserve the currently rendered environment.
+2. Attempt reconnection with controlled backoff.
+3. Resume from the last acknowledged sequence where supported.
+4. Retrieve missed events or a current authoritative snapshot.
+5. Reconcile the Asset Registry and scene state.
+6. Apply only the changes needed to restore consistency.
+
+If an asset fails to load:
+
+- Preserve the previous valid asset when replacing.
+- Display a non-blocking failure state.
+- Log the asset ID, revision, and failure reason.
+- Permit retry without resetting the stage.
+
+Client rendering state, transient interaction state, and authoritative persistent state must remain clearly separated.
+
+---
+
+## 12. SHARED CORE, INDEPENDENT EXPERIENCES
+
+All HAMZA applications and environments must reuse the same underlying contracts.
+
+The following are shared infrastructure:
+
+- Runtime lifecycle
+- Event transport
+- Asset Registry
+- Media delivery
+- Scene patching
+- UI component registry
+- Error recovery
+- Interaction registration
+- Performance monitoring
+
+Individual products retain their own:
+
+- Approved branding
+- Layouts and visual identities
+- Scene composition
+- Workflow logic
+- Agent behavior
+- Permissions
+- Media content
+- Domain-specific functionality
+
+For example, the HAMZA Spatial Studio must retain its approved camera, gesture, lighting, shader, and 3D object systems when adopting this contract.
+
+UNMADE may use the same infrastructure to display dynamically generated production assets and workflow panels without becoming a separate runtime.
+
+**Shared infrastructure does not authorize changing previously approved product behavior or design.**
+
+---
+
+## 13. GLOBAL ACCEPTANCE TESTS
+
+Every new HAMZA environment, dashboard, stage, and media integration must pass the following tests.
+
+**TEST 01 — Live 3D insertion**
+
+Generate or deliver a GLB while a scene is running. The model appears in the existing scene without browser refresh or renderer restart.
+
+**TEST 02 — Live image replacement**
+
+Push a new image reference. The target image or texture updates while its position and surrounding environment remain unchanged.
+
+**TEST 03 — Live video replacement**
+
+Push a new video source. The designated media surface updates without interrupting unrelated videos or the active camera.
+
+**TEST 04 — Dynamic panel insertion**
+
+Publish a `panel.mount` event. A new panel appears in the existing dashboard without reconstructing other panels.
+
+**TEST 05 — Environment patch**
+
+Change the lighting, transform, or material of one selected object. All unrelated objects preserve their state.
+
+**TEST 06 — Gesture continuity**
+
+Insert and interact with a new 3D object while hand tracking is active. Gesture tracking remains available without reinitialization.
+
+**TEST 07 — Connection recovery**
+
+Interrupt and restore the event connection. HAMZA reconciles state without losing the active environment.
+
+**TEST 08 — Asset replacement and removal**
+
+Replace and remove assets without duplicate objects, unintended disposal of shared resources, or accumulating GPU memory leaks.
+
+**TEST 09 — Session preservation**
+
+Perform multiple consecutive asset, media, and UI updates. Camera, interaction, renderer, and unrelated media sessions remain operational.
+
+**TEST 10 — Cross-environment consistency**
+
+Execute the same asset and media operations across different HAMZA stages and dashboards using the shared runtime contract.
+
+All tests require observable evidence, logs, and pass/fail results. A visual demonstration alone does not constitute complete verification.
+
+---
+
+## 14. NON-NEGOTIABLE ENGINEERING RULES
+
+1. **Never reload an entire page to update ordinary runtime content.**
+2. **Never rebuild the complete scene to insert or replace an individual asset.**
+3. **Never restart an active camera or tracking session because new media arrives.**
+4. **Never introduce a separate asset-delivery protocol without compatibility with the global contract.**
+5. **Never hardcode generated media directly into scene initialization when it can be registered dynamically.**
+6. **Never bypass the central event and asset lifecycle systems.**
+7. **Never overwrite approved branding, components, layouts, or stage behavior as a side effect of runtime integration.**
+8. **Never execute untrusted code from back-end UI configuration payloads.**
+9. **Never treat an asset-transfer acknowledgement as proof of successful rendering or interaction registration.**
+10. **Never claim the runtime has passed acceptance until the corresponding tests have been executed and verified.**
+
+---
+
+## 15. DEFINITION OF DONE
+
+A HAMZA build is compliant only when:
+
+- Its scene or dashboard remains operational during content updates.
+- Media and 3D assets can be delivered dynamically.
+- Updates use the standard event contracts.
+- Existing runtime and interaction state are preserved.
+- Assets are correctly registered and disposed of.
+- Connections recover without unnecessary reconstruction.
+- Changes do not violate approved product or visual requirements.
+- Relevant acceptance tests have passed.
+
+**Final architectural principle:**
+
+HAMZA is not a collection of isolated scenes that must be restarted whenever content changes.
+
+**HAMZA is one persistent spatial operating environment with dynamically managed scenes, assets, media, agents, and interface components.**
+
+Every future HAMZA build must comply with this contract unless an explicitly approved and versioned architectural amendment supersedes it.

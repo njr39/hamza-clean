@@ -137,7 +137,7 @@
         say("Step 4 of 5: downloading the hand model", "model download");
         var buf; try { buf = await getBytes(modelUrls, "Step 4 of 5: downloading the hand model", "model download", 7819105); } catch (e) { throw fail("model download", e); }
         // STEP 5 init. iPhone and iPad start on the CPU and fall back to the GPU; other devices the other way round. Each try has its own timeout and its own error in the report.
-        var lmOpts = function (d) { return { baseOptions: { modelAssetBuffer: buf, delegate: d }, runningMode: "VIDEO", numHands: 2,
+        var lmOpts = function (d) { return { baseOptions: { modelAssetBuffer: buf, delegate: d }, runningMode: "VIDEO", numHands: (opts && opts.numHands === 1 ? 1 : 2),
           minHandDetectionConfidence: 0.7, minHandPresenceConfidence: 0.7, minTrackingConfidence: 0.5 }; };
         var lm, order = IOS ? ["CPU", "GPU"] : ["GPU", "CPU"], errs = [];
         for (var di = 0; di < order.length && !lm; di++) {
@@ -146,6 +146,8 @@
           catch (e) { errs.push(order[di] + ": " + msg(e)); }
         }
         if (!lm) throw fail("model init", new Error(errs.join(" | ")));
+        // 29 Nov 2026 (iPad camera fix): keep the model so Stop can free it; a start that was cancelled while the model loaded frees it at once
+        state.lm = lm; if (!state.running) { try { lm.close(); } catch (ce) {} state.lm = null; return; }
         say("Hands on: show your hand to the camera", "ready");
         /* v1.19 fixes from the 16 Nov screen recording:
            1) the model sometimes detects the same physical hand twice, so a phantom
@@ -202,15 +204,17 @@
         })();
       } catch (e) { if (!state.running && /stopped$/.test(String(e && e.message))) return; state.error = String(e && e.message || e); state.running = false; try { if (state.stream) state.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e3) {} say("Hands off: " + state.error, e && e.step); }
     })();
-    state.stop = function () { state.running = false; if (state.stream) state.stream.getTracks().forEach(function (t) { t.stop(); }); state.hands = []; try { video.srcObject = null; video.remove(); } catch (e) {} say("Hands off"); };
+    state.stop = function () { state.running = false; if (state.stream) state.stream.getTracks().forEach(function (t) { t.stop(); }); state.hands = []; try { if (state.lm) { state.lm.close(); state.lm = null; } } catch (ce) {} try { video.srcObject = null; video.remove(); } catch (e) {} say("Hands off"); };
     return state;
   };
 
   /* ---------------- gloves ---------------- */
   var BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
   api.makeGloves = function (canvas, THREE) {
-    var r = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
-    r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(innerWidth, innerHeight); r.setClearColor(0x000000, 0);
+    // 29 Nov 2026 (iPad camera fix): on iPhone and iPad this second full-screen view is drawn without antialias at pixel ratio 1, to leave memory for the main 3D view and the hand model
+    var GIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && (navigator.maxTouchPoints || 0) > 1);
+    var r = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: !GIOS });
+    r.setPixelRatio(GIOS ? 1 : Math.min(devicePixelRatio, 1.75)); r.setSize(innerWidth, innerHeight); r.setClearColor(0x000000, 0);
     var scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(0, innerWidth, 0, innerHeight, -1000, 1000);
     var mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       uniforms: { uTime: { value: 0 }, uA: { value: new THREE.Color(0x5ee1ff) }, uB: { value: new THREE.Color(0xffb454) }, uPinch: { value: 0 } },

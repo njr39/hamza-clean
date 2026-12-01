@@ -1,0 +1,27 @@
+import { createRequire } from "node:module"; import fs from "node:fs";
+const R = "/Users/apple/Downloads/ELCEREBRO/";
+const require = createRequire(R);
+globalThis.window = globalThis;
+const THREE = null;
+let T = THREE; if (!T) { const src = fs.readFileSync(R + "vendor/three.min.js", "utf8"); new Function("window","self","exports","module", src + ";window.THREE=window.THREE||this;").call(globalThis, globalThis, globalThis, undefined, undefined); T = globalThis.THREE; }
+console.log("three", T.REVISION);
+const _m={exports:{}};new Function("module","window",fs.readFileSync(R+"vendor/env/hot/hz-hot-core.js","utf8"))(_m,undefined);const core=_m.exports;
+const scene = new T.Scene(), camera = new T.PerspectiveCamera(50, 1, .1, 400); camera.position.set(3, 4, 5);
+const sceneRef = scene, camRef = camera, camBefore = camera.position.toArray().join();
+core.init({ THREE: T, scene, camera, log: () => {} });
+const ok = (n, c) => { console.log((c ? "PASS " : "FAIL ") + n); if (!c) process.exitCode = 1; };
+const src = fs.readFileSync(R + "vendor/env/hot/sample-ring.js", "utf8");
+let r = core.apply("sample-ring", src); ok("first load ok", r.ok && !r.swapped);
+core.update(.1, 0); core.update(.1, 0); const h = core.use("sample-ring"); const s1 = h.spin(); ok("update runs", s1 > 0);
+const n1 = scene.children.length;
+r = core.apply("sample-ring", src.replace("version: 1", "version: 2")); ok("swap ok", r.ok && r.swapped && r.version === 2);
+ok("same handle sees v2", h.version === 2); ok("state carried over", Math.abs(h.spin() - s1) < 1e-9);
+ok("no duplicate scene nodes", scene.children.length === n1);
+r = core.apply("sample-ring", src.replace("var m =", "throw new Error('boom'); var m =")); ok("bad factory keeps old (non-critical)", !r.ok && !r.critical && r.kept);
+ok("old still live + one node", h.version === 2 && scene.children.length === n1);
+r = core.apply("sample-ring", "HZ_HOT('sample-ring', function(){ return {"); ok("syntax error is critical", !r.ok && r.critical);
+r = core.apply("sample-ring", "var x=1;"); ok("no registration is critical", !r.ok && r.critical);
+ok("old survives critical failure", h.version === 2 && scene.children.length === n1);
+let leak = false; r = core.apply("sample-ring", "HZ_HOT('sample-ring', function(c){ try{ c.camera.position.set(9,9,9); }catch(e){} try{ c.camera.position = null }catch(e){} return {exports:{ g: typeof scene==='undefined' && typeof ws==='undefined'}}; });"); 
+ok("module cannot see stage closure", core.use("sample-ring").g === true); ok("camera untouched", camera.position.toArray().join() === camBefore && camera === camRef && scene === sceneRef);
+ok("remove cleans group", core.remove("sample-ring") && scene.children.length === n1 - 1);

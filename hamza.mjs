@@ -7,6 +7,8 @@ import { readFileSync, writeFileSync, existsSync, appendFileSync, mkdirSync, rea
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import path from "node:path";
 import { computeStats } from "./stats.mjs";
+import { templateConfig } from "./wa-out.mjs";
+import { applyAudit } from "./audit-policy.mjs";   // 30 Nov 2026 (39): Grandy audits project management for businesses only
 
 const APPROVE_WORD = /\b(approve|approved|i approve)\b|وافق|موافق/i;
 export const HAMZA_KEY_FILE = process.env.CEREBRO_HAMZA_KEY_FILE || ".cerebro-hamza-key";
@@ -15,6 +17,38 @@ const PALETTES = { atrium: ["#5ee1ff", "#ffb454"], ember: ["#ff8a3d", "#ff5a64"]
 const SHAPES = ["lattice", "rings", "crystal", "particles"];
 const MAX_BODY = 64 * 1024;
 const DEMO_TOOLS = new Set(["whoami", "demo_pdf"]);
+// 29 Nov 2026 (39): Hamza develops himself. self_upgrade proposals change his own ElevenLabs prompt or knowledge base,
+// only through propose_change > prepare_change > Tarek says approve > confirm_change. The model is never touched except to keep it Gemini.
+const SELF_AGENT_ID = process.env.HAMZA_AGENT_ID || "agent_7201m53ed3kred6ba17rvzmyv9q4";
+const SELF_PROMPT_MAX = 34000;   // the prompt was cut from ~103k to ~31k on 29 Nov (v3.0); never let it bloat again
+const SELF_TARGETS = { prompt: "prompt_add", prompt_add: "prompt_add", add_rule: "prompt_add", prompt_replace: "prompt_replace", replace_section: "prompt_replace", kb_add_url: "kb_add_url", kb_add: "kb_add_url", knowledge: "kb_add_url", kb_remove: "kb_remove", kb_drop: "kb_remove" };
+function selfKey() { const f = process.env.CEREBRO_VOICE_KEY_FILE || ".cerebro-voice-key"; try { if (existsSync(f)) return readFileSync(f, "utf8").trim(); } catch {} return process.env.ELEVENLABS_API_KEY || ""; }
+async function xi(method, url, body) {
+  const key = selfKey(); if (!key) throw new Error("No ElevenLabs key on this Mac (npm run voice-key)");
+  const r = await fetch("https://api.elevenlabs.io" + url, { method, headers: { "xi-api-key": key, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(30000) });
+  const t = await r.text(); let j = {}; try { j = t ? JSON.parse(t) : {}; } catch {}
+  if (!r.ok) throw new Error(`ElevenLabs ${r.status}: ${String((j.detail && (j.detail.message || j.detail)) || t).slice(0, 200)}`);
+  return j;
+}
+async function applySelfUpgrade(p) {
+  const a = await xi("GET", `/v1/convai/agents/${SELF_AGENT_ID}`);
+  const pr = (((a.conversation_config || {}).agent || {}).prompt) || {};
+  let prompt = String(pr.prompt || ""); let kb = Array.isArray(pr.knowledge_base) ? pr.knowledge_base.slice() : [];
+  const before = a.version_id || null;
+  if (p.selfTarget === "prompt_add") prompt = prompt.trimEnd() + "\n\n" + p.details.trim();
+  if (p.selfTarget === "prompt_replace") {
+    const head = p.details.trim().split("\n")[0].trim(); const i = prompt.indexOf(head);
+    if (i < 0) throw new Error(`No section called "${head}" in the prompt`);
+    const rest = prompt.slice(i + head.length); const m = rest.search(/\n# /); const end = m < 0 ? prompt.length : i + head.length + m;
+    prompt = prompt.slice(0, i) + p.details.trim() + prompt.slice(end);
+  }
+  if (p.selfTarget === "kb_add_url") { const d = await xi("POST", "/v1/convai/knowledge-base/url", { url: p.url, name: p.name || p.url }); kb.push({ type: "url", name: d.name || p.name || p.url, id: d.id, usage_mode: "auto" }); }
+  if (p.selfTarget === "kb_remove") { const q = String(p.details).trim().toLowerCase(); const n = kb.length; kb = kb.filter((k) => k.id.toLowerCase() !== q && String(k.name || "").toLowerCase() !== q); if (kb.length === n) throw new Error(`No knowledge document called "${p.details}"`); }
+  if (prompt.length > SELF_PROMPT_MAX) throw new Error(`That would make the prompt ${prompt.length} characters; the limit is ${SELF_PROMPT_MAX}. Propose a prompt_replace that tightens a section instead.`);
+  const llm = /^gemini-/.test(String(pr.llm || "")) ? pr.llm : "gemini-3.8-flash";   // Gemini only, always
+  const out = await xi("PATCH", `/v1/convai/agents/${SELF_AGENT_ID}`, { conversation_config: { agent: { prompt: { prompt, knowledge_base: kb, llm, backup_llm_config: { preference: "override", order: ["gemini-3.7-flash", "gemini-3.5-flash"] } } } } });
+  p.rollback = before; p.version = out.version_id || null;
+}
 // v1.4 Tarek, 21 Nov 2026: Hamza's own technical KB (Technical Translator & Educator protocol) -- workspace/_kb
 // for the lookup table + architecture map + reference summaries, src/js + src/css for inspecting the live UI.
 const KB_DIR = path.resolve(process.env.CEREBRO_WORK || "workspace", "_kb");
@@ -35,7 +69,7 @@ function envExtras(e) {
   const id = String(e.id || "").replace(/[^a-z0-9-]/gi, ""); if (!id) return e;
   const out = { ...e }, js = path.join(ENV_DIR, id + ".js"), wf = path.join(ENV_DIR, id + ".workflow.json");
   try { if (existsSync(js)) out.scene = `vendor/env/${id}.js?v=${Math.round(statSync(js).mtimeMs)}`; } catch {}
-  try { if (existsSync(wf)) { const j = JSON.parse(readFileSync(wf, "utf8")); const steps = Array.isArray(j) ? j : j.steps; if (!Array.isArray(j) && j.orchestrator) { out.orchestrator = clip(j.orchestrator, 8); out.orchestratorNote = clip(j.orchestrator_note || "", 400); } if (Array.isArray(steps)) out.workflow = steps.slice(0, 16).map((s) => typeof s === "string" ? { title: clip(s, 80) } : { title: clip(s.title || s.name || "", 80), detail: clip(s.detail || s.does || "", 200), agent: clip(s.agent || "", 40), code: /^[A-Z]{2}$/.test(String(s.code || "")) ? s.code : null, gate: s.gate === "approval" ? "approval" : null });
+  try { if (existsSync(wf)) { const j = JSON.parse(readFileSync(wf, "utf8")); const steps = Array.isArray(j) ? j : j.steps; if (!Array.isArray(j) && j.orchestrator) { out.orchestrator = clip(j.orchestrator, 8); out.orchestratorNote = clip(j.orchestrator_note || "", 400); } if (Array.isArray(steps)) out.workflow = steps.slice(0, 30).map((s) => typeof s === "string" ? { title: clip(s, 80) } : { title: clip(s.title || s.name || "", 80), detail: clip(s.detail || s.does || "", 200), agent: clip(s.agent || "", 40), code: /^[A-Z]{2}$/.test(String(s.code || "")) ? s.code : null, gate: s.gate === "approval" ? "approval" : null });
     // v1.5 21 Nov 2026: a world can carry its phases, procedures and scoped alias agents (UNMADE Sphere): the brain serves them to Hamza
     if (!Array.isArray(j)) { if (Array.isArray(j.phases)) out.phases = j.phases.slice(0, 8).map((x) => clip(x, 40));
       if (Array.isArray(j.procedures)) out.procedures = j.procedures.slice(0, 12).map((pr) => ({ number: pr.number, name: clip(pr.name, 60), steps: (pr.steps || []).slice(0, 8).map((x) => clip(x, 220)) }));
@@ -147,7 +181,8 @@ export function makeHamza(ctx) {
   function newPending(kind, data) { const token = String(1000 + (randomBytes(2).readUInt16BE() % 9000)); const p = { token, kind, ...data, expires: Date.now() + 120e3 }; pending.set(token, p); return p; }
 
   // ---------- live changes ----------
-  function applyProposal(p) {
+  async function applyProposal(p) {
+    if (p.kind === "self") { await applySelfUpgrade(p); return; }
     const w = (() => { try { const j = JSON.parse(readFileSync(WORLD_FILE, "utf8")); return { ...j, environments: j.environments || [], subagents: j.subagents || [] }; } catch { return { skin: "atrium", environments: [], subagents: [] }; } })();   // raw file: scene and workflow are never written into world.json
     let newEnv = null;
     if (p.kind === "skin") { w.skin = p.palette; }
@@ -162,10 +197,29 @@ export function makeHamza(ctx) {
     ctx.send({ type: "world", world: loadWorld() });
     if (newEnv && ctx.onEnvironmentLive) try { ctx.onEnvironmentLive(newEnv, p.plan || ""); } catch {}   // v1.26 Banna builds its world while Tarek watches
   }
+  function proposeSelf({ target, name, details }) {
+    const st = SELF_TARGETS[String(target || "prompt_add").toLowerCase().replace(/[^a-z_]/g, "")];
+    if (!st) return { error: "For self_upgrade, target must be prompt_add, prompt_replace, kb_add_url or kb_remove" };
+    details = String(details || "").trim(); if (!details) return { error: "Say exactly what the upgrade is (the rule text, the section, the link or the document name)" };
+    if (details.length > 4000) return { error: "Keep one upgrade under 4000 characters" };
+    if (/\b(gpt|claude|llama|qwen|deepseek|grok|mistral)\b/i.test(details) && /\b(model|llm|switch|use)\b/i.test(details)) return { error: "Hamza's conversation runs on Google Gemini only. That upgrade is refused." };
+    const id = `CHG-${Date.now().toString(36).toUpperCase()}`;
+    const p = { id, kind: "self", selfTarget: st, status: "waiting", created: Date.now(), details, name: name ? clip(String(name), 80) : null };
+    if (st === "kb_add_url") { if (!/^https:\/\/\S+$/.test(details)) return { error: "kb_add_url needs one https link in details" }; p.url = details; }
+    if (st === "prompt_replace" && !/^# /.test(details)) return { error: "prompt_replace must start with the exact section heading line, beginning with # " };
+    const what = { prompt_add: "add a rule to his instructions", prompt_replace: `rewrite his section "${details.split("\n")[0].slice(2, 70)}"`, kb_add_url: `add ${p.name || details} to his knowledge base`, kb_remove: `remove "${details}" from his knowledge base` }[st];
+    p.title = `Hamza upgrades himself: ${what}`; p.worker = null;   // 30 Nov 2026 (39): no Grandy pre-check; Hamza's call stands and 39 approves
+    p.prep = `Hamza proposes to upgrade himself: ${what}.\n---\n${clip(details, 3000)}\n---\nIn under 80 words: does it conflict with Tarek's hard rules (approval only by the word approve, Gemini only, no invented facts, no emailing anyone he did not name, privacy for guests), and is it clear enough to follow? PASS or FIX with the exact fix. Do no other work.`;
+    proposals.set(id, p);
+    ctx.send({ type: "proposal", id, title: p.title, kind: "self", status: "waiting" });
+    p.plan = clip(details, 700); ctx.send({ type: "proposal_ready", id, plan: p.plan });
+    return { proposal_id: id, title: p.title, say: `${p.title}. It is ready. When you want it live, I'll read it back and you say approve.` };
+  }
   function propose({ kind, name, target, details, palette, shape, env }) {
     kind = String(kind || "").toLowerCase().replace(/[^a-z_]/g, "");
-    const map = { new_environment: "environment", environment: "environment", sub_agent: "subagent", subagent: "subagent", skin: "skin", change_skin: "skin", upgrade: "upgrade", upgrade_agent: "upgrade" };
-    kind = map[kind]; if (!kind) return { error: "kind must be new_environment, sub_agent, skin or upgrade" };
+    const map = { new_environment: "environment", environment: "environment", sub_agent: "subagent", subagent: "subagent", skin: "skin", change_skin: "skin", upgrade: "upgrade", upgrade_agent: "upgrade", self_upgrade: "self", self: "self", hamza_upgrade: "self", upgrade_self: "self" };
+    kind = map[kind]; if (!kind) return { error: "kind must be new_environment, sub_agent, skin, upgrade or self_upgrade" };
+    if (kind === "self") return proposeSelf({ target, name, details });
     details = clip(String(details || "").trim(), 1200);
     const id = `CHG-${Date.now().toString(36).toUpperCase()}`;
     const p = { id, kind, status: "waiting", created: Date.now(), details };
@@ -264,7 +318,7 @@ export function makeHamza(ctx) {
   // ---------- v1.23 one agent's page: role, now, past tasks and numbers ----------
   function crew(code, opts = {}) {
     const a = ctx.roster.agents.find((x) => x.code === code || x.name.toLowerCase() === String(code || "").toLowerCase()); if (!a) return null;
-    const st = ctx.stats ? (ctx.stats()[a.code] || null) : null, now = open.get(a.code);
+    const st = opts.stats ? (opts.stats[a.code] || null) : ctx.stats ? (ctx.stats()[a.code] || null) : null, now = open.get(a.code);
     const mine = tasks.filter((t) => t.code === a.code && !String(t.chain || "").startsWith("ROLL-")).slice(-15).reverse();
     const cs = ctx.contractSummary ? ctx.contractSummary(a) : {};
     let fullHistory = null;
@@ -275,6 +329,39 @@ export function makeHamza(ctx) {
       fullHistory,
       numbers: st ? { tasks: st.tasks, done: st.done, blocked: st.blocked, approved: st.approved, sent_back: st.sentBack, approval_rate: st.approvalRate, avg_minutes: st.avgMs ? Math.round(st.avgMs / 6000) / 10 : null, last: st.lastAt, days: st.days } : null,
       say: `${a.name}, ${a.role}. ${now ? `Working now on: ${clip(now.task, 120)}.` : "Not working right now."} ${mine.length ? `Last: ${clip(mine[0].task, 100)} (${mine[0].state}).` : "No tasks yet."}` };
+  }
+  // ---------- 30 Nov 2026 (39): WhatsApp task window ----------
+  // A task Tarek gives on WhatsApp gets an update every minute until it closes (done, stopped, or waiting for his approve),
+  // for at most 5 minutes from his message; "extend" adds 5 more. Sent with the approved template (wa-out.mjs).
+  const WIN_TICK = 60e3, WIN_SPAN = 5 * 60e3, windows = [];
+  let winTimer = null;
+  function openWindow({ task, code }) {
+    const w = { id: Date.now(), task: clip(task, 160), code: code || null, start: Date.now(), deadline: Date.now() + WIN_SPAN, waitingAt: waitingList().length, quietTicks: 0, sent: 0 };
+    windows.push(w); if (!winTimer) { winTimer = setInterval(tickWindows, WIN_TICK); if (winTimer.unref) winTimer.unref(); }
+    return w;
+  }
+  function windowStatus(w) {
+    const mine = (t) => (!w.code || w.code === "KR") ? true : t.code === w.code;
+    const since = (t) => Date.parse(t.start) >= w.start - 5000;
+    const working = [...open.values()].filter((t) => since(t) && mine(t));
+    const finished = tasks.filter((t) => since(t) && mine(t) && t.end);
+    if (working.length) { const t = working[working.length - 1]; return { closed: false, line: `${t.agent} working${t.steps.length ? ": " + clip(t.steps[t.steps.length - 1], 200) : ""}${finished.length ? ` (${finished.length} step${finished.length > 1 ? "s" : ""} finished)` : ""}` }; }
+    if (waitingList().length > w.waitingAt) return { closed: true, line: "Done and waiting for your approve. Reply: what's waiting on me." };
+    const last = finished[finished.length - 1];
+    if (last && last.state === "blocked") return { closed: true, line: `Stopped: ${last.agent}: ${clip(firstLine(last.result), 220)}. Reply: continue, or status.` };
+    if (last) { w.quietTicks++; if ((w.code && w.code !== "KR") || w.quietTicks >= 2) return { closed: true, line: `Done: ${last.agent}: ${clip(firstLine(last.result), 260)}` }; return { closed: false, line: `${last.agent} finished a step; the next one is starting.` }; }
+    return { closed: false, line: "Queued, not started yet." };
+  }
+  async function tickWindows() {
+    const { sendTaskUpdate } = await import("./wa-out.mjs");
+    for (const w of [...windows]) {
+      let st; try { st = windowStatus(w); } catch { st = { closed: false, line: "Checking." }; }
+      const over = Date.now() >= w.deadline;
+      const line = st.closed ? st.line : over ? `Window closed after ${Math.round((w.deadline - w.start) / 60000)} min. Still running: ${st.line}. Reply extend for 5 more minutes, or status anytime.` : st.line;
+      try { await sendTaskUpdate(w.task, line); w.sent++; } catch {}
+      if (st.closed || over) windows.splice(windows.indexOf(w), 1);
+    }
+    if (!windows.length && winTimer) { clearInterval(winTimer); winTimer = null; }
   }
   // ---------- the tools ----------
   const TOOLS = {
@@ -341,6 +428,41 @@ export function makeHamza(ctx) {
       if (ctx.gcal && ctx.gcal.state().linked) try { const g = await ctx.gcal.events(mb.date, 1); mb.google_today = g; if (g.length) mb.say += ` On your Google calendar today: ${g.slice(0, 4).map((e) => `${e.time || "all day"} ${e.title}`).join("; ")}.`; } catch {}
       return mb; },
     crew: ({ agent }) => { const a = agentBy(agent); if (!a) return { error: `No agent called ${agent}` }; return crew(a.code); },
+    // 30 Nov 2026 (39): extend or stop the 1-minute WhatsApp updates of a task
+    task_window: ({ action }) => { const a = String(action || "list").toLowerCase();
+      if (!windows.length) return { say: "No task updates are running right now." };
+      if (a === "extend") { for (const w of windows) w.deadline += WIN_SPAN;
+        const until = new Date(Math.max(...windows.map((w) => w.deadline))).toLocaleTimeString("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" });
+        return { say: `Extended 5 minutes. Updates every minute until ${until} Cairo.` }; }
+      if (a === "stop") { windows.length = 0; return { say: "Updates stopped. Ask status anytime." }; }
+      return { open: windows.map((w) => ({ task: w.task, minutes_left: Math.max(0, Math.round((w.deadline - Date.now()) / 60000)) })) }; },
+    // 30 Nov 2026 (39): "search me on YouTube" on WhatsApp. Top videos as links; if YouTube can't be read, a tap-to-search link.
+    youtube_search: async ({ query }) => {
+      const { youtubeSearch } = await import("./youtube-search.mjs");
+      const q = String(query || "").trim(); const link = `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+      let r; try { r = await youtubeSearch(q, { limit: 5 }); } catch (e) { r = { error: "YouTube could not be reached." }; }
+      if (r.error) return { error: r.error, search_link: link, say: `${r.error} Send this search link as it is: ${link}` };
+      return { query: q, results: r.results, say: "Send the top 3 as links, one per message, each with one short line: title, channel, length. Offer the rest if he wants more." }; },
+    // 30 Nov 2026 (39): on WhatsApp 39 names any agent, or "team", and gets ONE image back: a one-page report
+    // (state, stoppers, what waits on him, numbers, last runs, next move). Facts from the ledger and receipts only.
+    agent_report: async (a) => {
+      const R = await import("./agent-report.mjs"); const now = Date.now();
+      const waitAll = waitingList(), stops = R.blockersAll({ now }), stats = ctx.stats ? ctx.stats() : null;   // read the receipts once, not once per agent
+      const one = (ag) => { const c = crew(ag.code, { stats }); const stp = R.groupStoppers(stops.get(ag.code) || []);
+        const w = waitAll.filter((x) => x.owners.some((o) => o.startsWith(ag.code + " ")));
+        return R.agentModel({ agent: ag, crew: c, stoppers: stp, waiting: w, analysis: a.analysis, now }); };
+      const q = String(a.agent || "").trim();
+      let model;
+      if (!q || /^(all|team|everyone|everybody|the team|the house|house|crew|الكل|كله|كلهم|الفريق|الفريق كله)$/i.test(q)) {
+        const rows = ctx.roster.agents.map((ag) => { const m = one(ag);
+          return { code: ag.code, name: ag.name, state: m.state, done14: m.numbers.days.reduce((s, x) => s + x, 0), blocked7: m.stoppers.reduce((s, x) => s + x.count, 0), stoppers: m.stoppers }; });
+        model = R.teamModel({ rows, waitingCount: waitAll.length, analysis: a.analysis, now });
+      } else { const ag = agentBy(q); if (!ag) return { error: `No agent called ${q}`, say: `I don't have an agent called ${q}. Say the name again, or say: team.` }; model = one(ag); }
+      const r = await R.makeReport(model, { base: a._base });
+      if (r.error) return { error: r.error, say: `${r.error} Here it is in words: ${model.state ? model.name + " is " + model.state.toLowerCase() + ". " : ""}${model.diagnosis} Next: ${model.next}` };
+      const url = `${a._base}/d/${r.token}`;
+      return { url, image: url + ".png", state: model.state || null, diagnosis: model.diagnosis, next: model.next,
+        say: `Report ready. Send this link as it is, in its own message, then one line with the next move: ${url}` }; },
     // v1.5 Tarek, 21 Nov 2026: asks the open screens for a fresh report first, and includes the 3D stage itself (nodes, worlds, overlaps)
     stage_state: async () => { let st = null; try { st = ctx.requestStageState ? await ctx.requestStageState() : (ctx.stageState ? ctx.stageState() : null); } catch { st = ctx.stageState ? ctx.stageState() : null; }
       if (!st || !st.at) return { say: "No stage is open right now, or it has not reported yet." };
@@ -369,8 +491,18 @@ export function makeHamza(ctx) {
       // v1.6 Tarek, 21 Nov 2026: "give it to Karsa" is a brief, never a Karsa -> Grandy worker job. As a worker Karsa only wrote a plan
       // nobody started (the three-environment build at 09:10 and 09:20). As a brief he plans, his dispatch tool starts the agents,
       // and if he only writes the plan the brain starts it from his lines.
+      // 29 Nov 2026 (39: "the unmade agents are not wired"): UNMADE production runs through the UNMADE workflow and its crew
+      // (Director, Director's Producer, Casting, Wardrobe, Production Designer, DOP, AD, Post Producer, Producer, Legal), never one agent and Grandy.
+      // "continue from U7" starts at that stage with the approved work carried in; generation (Higgsfield) only exists inside that run, after the Spend Gate.
+      if (a && !sub && a.code !== "KR" && /\bunmade\b/i.test(`${project || ""} ${task}`) &&
+          (/\b(continue|resume|carry on|pick up|go on)\b[^\n]{0,60}\bfrom\b/i.test(task) || (a.code === "EG" && /\b(generat|video|render|higgsfield|shoot)/i.test(task)))) {
+        const t2 = /\bfrom\s+(stage\s+|step\s+)?U?\d/i.test(task) ? task : `${task}\nContinue from U8.`;
+        ctx.logHamza?.(`Hamza sent this UNMADE job into the UNMADE workflow (asked for ${a.name}): ${t2}`);
+        ctx.runBrief({ task: t2, project: project || "UNMADE", client: client || null });
+        return { started: "workflow", say: "That runs through the UNMADE crew on the stage, from the stage you named, with the approved work carried in. It stops at the Spend Gate for your go before anything is generated." };
+      }
       if (a && a.code === "KR" && !sub) { ctx.logHamza?.(`Hamza gave Karsa this brief: ${task}`); ctx.runBrief({ task, project: project || null, client: client || null });
-        return { started: "brief", say: "Karsa has it as a brief: he plans it and the agents he picks start right away, with Grandy auditing at the end." }; }
+        return { started: "brief", say: "Karsa has it as a brief: he plans it and the agents he picks start right away. The result comes straight to you, with no audit step." }; }
       const prd = ctx.intake && ctx.intake.current();
       if (!a && prd && !prd.handed) {
         // the attached PRD goes to Karsa with Tarek's answers from the call
@@ -384,8 +516,9 @@ export function makeHamza(ctx) {
       if (!a) { ctx.logHamza?.(`Hamza gave Karsa (brief, no agent named) this task: ${task}`); ctx.runBrief({ task, project: project || null, client: client || null }); return { started: "brief", say: wa ? "Brief sent to Karsa. The team is working on the stage now; message me 'status' anytime and I'll tell you where it is." : "Brief sent to Karsa. He is choosing the team now; you can watch it on the stage." }; }
       const t = sub ? `You are working as ${sub.name}, a sub-agent copied from your workflow${sub.env ? ` for the ${sub.env} environment` : ""}. Role: ${sub.role}\n\n${task}` : task;
       ctx.logHamza?.(`Hamza gave ${sub ? sub.name : a.name} (${sub ? sub.parent : a.code}) this task: ${t}`);
-      ctx.runChain({ agents: [a.code, "GD"], task: t, project: project || null, assign: [t, "Audit this work against what done looks like and the locked elements. Pass it or send it back with a written note."] });
-      return { started: a.code, say: `${sub ? sub.name : a.name} is on it, then Grandy checks it. It will wait for you at the end.` };
+      const ch = applyAudit({ agents: [a.code, "GD"], task: t, project: project || null, assign: [t, "Audit this work against what done looks like and the locked elements. Pass it or send it back with a written note."] });
+      ctx.runChain({ agents: ch.agents, task: t, project: project || null, assign: ch.assign });
+      return { started: a.code, audit: ch.audit, say: ch.audit ? `${sub ? sub.name : a.name} is on it, then Grandy checks it (${ch.why}). It will wait for you at the end.` : `${sub ? sub.name : a.name} is on it and delivers straight to you, with no audit in between. You review the final.` };
     },
     ask_agent: async ({ agent, question }) => {
       const a = agentBy(agent); if (!a) return { error: `No agent called ${agent}` }; if (!String(question || "").trim()) return { error: "The question is empty" };
@@ -434,9 +567,9 @@ export function makeHamza(ctx) {
         const L = (k, xs) => { xs = [].concat(xs || []).filter(Boolean); return xs.length ? `\n${k}:\n` + xs.map((x) => `- ${x}`).join("\n") : ""; };
         const brief = summary + L("Done criteria", done_criteria) + L("Locked elements (do not change)", locked_elements) + L("Labelled assumptions", assumptions);
         ctx.logHamza?.(`Hamza gave Karsa this brief (with a contract record): ${brief}`); ctx.runBrief({ task: brief });
-        return { started: "brief", say: "Karsa has it as a brief with the contract record: he plans it and dispatches the agents right away; Grandy audits at the end." }; }
+        return { started: "brief", say: "Karsa has it as a brief with the contract record: he plans it and dispatches the agents right away, with no audit step on the main stage." }; }
       const doneList = [].concat(done_criteria || []).filter(Boolean), lockedList = [].concat(locked_elements || []).filter(Boolean), assumeList = [].concat(assumptions || []).filter(Boolean);
-      if (!doneList.length) return { error: "Done criteria are required -- Grandy sends this back without them. Say what counts as finished, as one or more exact, checkable lines." };
+      if (!doneList.length) return { error: "Done criteria are required. Say what counts as finished, as one or more exact, checkable lines." };
       if (!lockedList.length) return { error: "Locked elements are required -- say what must NOT change (palette, fonts, the four master spheres, the approval rule, etc.)." };
       const rev = revision ? String(revision) : "Rev 1 of 1";
       const t = (sub ? `You are working as ${sub.name}, a sub-agent copied from your workflow${sub.env ? ` for the ${sub.env} environment` : ""}. Role: ${sub.role}\n\n` : "") +
@@ -444,8 +577,9 @@ export function makeHamza(ctx) {
         `\nDone criteria (exact, checkable):\n` + doneList.map((x) => `- ${x}`).join("\n") +
         (assumeList.length ? `\nLabelled assumptions:\n` + assumeList.map((x) => `- ${x}`).join("\n") : "");
       ctx.logHamza?.(`Hamza dispatched ${sub ? sub.name : a.name} (${sub ? sub.parent : a.code}) with a Contract Section 4 job record: ${summary}`);
-      ctx.runChain({ agents: [a.code, "GD"], task: t, assign: [t, "Audit this work against the written done criteria and the locked elements above. Pass it or send it back with a written note naming exactly what's missing."] });
-      return { started: a.code, say: `${sub ? sub.name : a.name} is on it with a full contract record, then Grandy checks it against the exact done criteria.` };
+      const ch = applyAudit({ agents: [a.code, "GD"], task: t, assign: [t, "Audit this work against the written done criteria and the locked elements above. Pass it or send it back with a written note naming exactly what's missing."] });
+      ctx.runChain({ agents: ch.agents, task: t, assign: ch.assign });
+      return { started: a.code, audit: ch.audit, say: ch.audit ? `${sub ? sub.name : a.name} is on it with a full contract record, then Grandy checks it against the exact done criteria (${ch.why}).` : `${sub ? sub.name : a.name} is on it with a full contract record and delivers straight to you, with no audit in between. You review the final against the done criteria.` };
     },
     roll_call: () => { ctx.runRollCall(); return { say: "Roll call started. All agents will answer, six at a time." }; },
     prepare_approval: ({ chain_id, email_to }) => {
@@ -485,14 +619,14 @@ export function makeHamza(ctx) {
       const pe = newPending("change", { proposalId: p.id });
       return { readback_id: pe.token, say: `Making live: ${p.title}.${p.plan ? ` Plan: ${clip(p.plan, 300)}` : ""} Say approve to make it live.` };
     },
-    confirm_change: ({ readback_id, owner_words }) => {
+    confirm_change: async ({ readback_id, owner_words }) => {
       if (!needWords(owner_words)) return { error: "Not approved. Tarek must say the word approve." };
       const { p, err } = takePending(readback_id, "change"); if (err) return { error: err };
       const pr = proposals.get(p.proposalId); if (!pr || pr.status !== "waiting") return { error: "That change is no longer waiting." };
-      try { applyProposal(pr); } catch (e) { return { error: "Could not apply: " + String(e.message || e) }; }
+      try { await applyProposal(pr); } catch (e) { return { error: "Could not apply: " + String(e.message || e) }; }
       pr.status = "live"; ctx.send({ type: "proposal", id: pr.id, title: pr.title, kind: pr.kind, status: "live" });
       log({ tool: "confirm_change", proposal: pr, owner_words });
-      return { say: `Live: ${pr.title}.` };
+      return { say: `Live: ${pr.title}.${pr.kind === "self" ? " It takes effect from the next call." : ""}`, ...(pr.rollback ? { rollback_version: pr.rollback } : {}) };
     },
     round_up: ({ summary, tasks }) => {
       const list = Array.isArray(tasks) ? tasks.slice(0, 8) : [];
@@ -525,12 +659,15 @@ export function makeHamza(ctx) {
       args._guest = true; args._caller = gate.caller || "unknown"; args._say = gate.say; } }
     args._channel = gate.channel; args._conv = conv;
     args._base = "https://" + String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
-    if (gate.channel === "whatsapp" && !/^(briefing|status|live_steps|task_result|projects|crew|stage_state|inbox|list_waiting|agents|team_audit|last_calls|read_prd)$/.test(tool))
+    if (gate.channel === "whatsapp" && !/^(briefing|status|live_steps|task_result|projects|crew|stage_state|inbox|list_waiting|agents|team_audit|last_calls|read_prd|agent_report|youtube_search|task_window)$/.test(tool))
       try { ctx.send({ type: "whatsapp_in", tool, text: clip(args.task || args.title || args.note || args.question || args.summary || args.action || "", 200), project: args.project || null }); } catch {}
     // show Hamza's hand on the stage, pointing at what he is working on
     try { const tgt = args && (args.agent ? (subBy(args.agent) ? ctx.roster.agents.find((x) => x.code === subBy(args.agent).parent) : agentBy(args.agent)) : null);
       ctx.send({ type: "hamza_act", tool, code: tgt ? tgt.code : (tool === "give_task" || tool === "round_up" ? "KR" : null), text: clip(args.task || args.question || args.note || args.name || args.summary || "", 120) }); } catch {}
-    try { const out = await fn(args || {}); const { _channel, _conv, ...shown } = args; log({ tool, channel: _channel, args: shown, result: out }); return done(200, out); }
+    try { const out = await fn(args || {}); const { _channel, _conv, ...shown } = args;
+      if (tool === "give_task" && gate.channel === "whatsapp" && out && out.started && !out.error) {   // 30 Nov 2026 (39): 1-minute updates, 5-minute window
+        openWindow({ task: args.task, code: out.started === "brief" || out.started === "workflow" ? null : out.started });
+        if (templateConfig() && out.say) out.say += " I'll update you here every minute for 5 minutes; say extend for 5 more."; } log({ tool, channel: _channel, args: shown, result: out }); return done(200, out); }
     catch (e) { log({ tool, args, error: String(e) }); return done(500, { error: "Hamza tool failed: " + String(e.message || e) }); }
   }
   // In-process door for Karsa's chat (brain.mjs / karsa-ops.mjs). Same tool table, same checks, same receipts; only these tools, never the approvals of deliverables.

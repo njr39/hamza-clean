@@ -5,6 +5,7 @@
 export const DISPATCH_TOOL = "dispatch_agents";
 export const NEVER_DISPATCHED = new Set(["KR", "DR", "GD", "HM"]);   // Karsa does not dispatch himself, Driver is not a worker, Grandy is appended automatically
 export const MAX_JOBS = 5;                                     // runChain allows 6 agents; the sixth is Grandy
+import { applyAudit } from "./audit-policy.mjs";   // 30 Nov 2026 (39): Grandy audits project management for businesses only
 import { resolveAgentKey } from "./mizan/core.mjs";   // extra spellings only: @Mizan / @Solver / MZ
 export const FIXED_LOCKED = [
   "The core agent definitions and their roles (19 agents; 20 when the MIZAN candidate is enabled).",
@@ -51,12 +52,13 @@ export function makeDispatcher({ roster, runChain, send, log = () => {} }) {
     if (plan.error) return { error: plan.error, skipped: plan.skipped || [] };
     const task = String((state && state.task) || input.brief || plan.jobs.map((j) => j.task).join("\n")).trim();
     const project = (state && state.project) || input.project || null;
+    { const ch = applyAudit({ agents: plan.agents, assign: plan.assign, project, task }); plan.agents = ch.agents; plan.assign = ch.assign; plan.audit = ch.audit; }
     const rec = { at: new Date().toISOString(), agents: plan.agents, project, briefId: (state && state.briefId) || null };
     if (state) state.started = rec;
     send({ type: "karsa_dispatch", briefId: rec.briefId, agents: plan.agents, jobs: plan.jobs.map((j) => ({ code: j.code, name: j.name, task: clip(j.task, 200) })), project });
-    log(`Karsa dispatched ${plan.jobs.map((j) => `${j.name} (${j.code})`).join(", ")} directly, with Grandy auditing at the end.`);
+    log(`Karsa dispatched ${plan.jobs.map((j) => `${j.name} (${j.code})`).join(", ")} directly${plan.audit ? ", with Grandy auditing at the end (business project management)" : ", with no audit step: the result goes straight to Hamza and Tarek"}.`);
     send({ type: "brief_plan", briefId: rec.briefId, agents: plan.agents, assign: plan.assign });
     Promise.resolve().then(() => runChain({ agents: plan.agents, task, assign: plan.assign, project })).catch((e) => send({ type: "error", message: "Dispatch chain failed: " + String((e && e.message) || e) }));
-    return { started: plan.agents, skipped: plan.skipped, say: `Started ${plan.jobs.map((j) => j.name).join(", ")} in that order; Grandy audits at the end and the result waits for Tarek.` };
+    return { started: plan.agents, skipped: plan.skipped, say: `Started ${plan.jobs.map((j) => j.name).join(", ")} in that order; ${plan.audit ? "Grandy audits at the end and the result waits for Tarek" : "no audit step, the result goes straight to Tarek for his final review"}.` };
   };
 }
