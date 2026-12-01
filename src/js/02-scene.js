@@ -107,7 +107,7 @@
     for(var i=0;i<2400;i++){var r=60+Math.random()*120,t=Math.random()*Math.PI*2,p=Math.acos(2*Math.random()-1);
       sp[i*3]=r*Math.sin(p)*Math.cos(t);sp[i*3+1]=r*Math.cos(p);sp[i*3+2]=r*Math.sin(p)*Math.sin(t);}
     sg.setAttribute("position",new THREE.BufferAttribute(sp,3));
-    var bnStars=new THREE.Points(sg,new THREE.PointsMaterial({color:0x9fb6e0,size:0.22,transparent:true,opacity:.38,fog:false}));bnStars.visible=BN_SKY_VOID;window.wsCinStars=bnStars;   // v1.41: no stars in a sunset sky
+    var bnStars=new THREE.Points(sg,new THREE.PointsMaterial({color:0x9fb6e0,size:0.22,transparent:true,opacity:.38,fog:false}));bnStars.visible=/[?&]stars=1/.test(location.search);   /* 29 Nov 2026 BN: blue particle circle removed; ?stars=1 brings it back */ window.wsCinStars=bnStars;   // v1.41: no stars in a sunset sky
     scene.add(bnStars);
 
     // the sphere: lat-long shell

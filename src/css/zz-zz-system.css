@@ -2327,7 +2327,7 @@ html body #wsChat .wsavt .avb button{width:auto!important;min-width:0!important;
 
 
 /* 27 Nov 2026 WS: @mention chips above the command bar. Recognised = cobalt #3A6FB0, unknown = dim outline. Live CSS swap, no layout change to the bar. */
-#wsD{position:relative}
+/* 28 Nov 2026 (39): removed #wsD{position:relative}; it pulled the command bar out of its fixed place and cropped it at the bottom. A fixed bar already anchors the chips. */
 #wsmchips{position:absolute;inset-inline-start:88px;bottom:calc(100% + 6px);display:none;gap:6px;flex-wrap:wrap;max-width:calc(100vw - 32px);pointer-events:none;z-index:2}
 #wsmchips.has{display:flex;animation:wsup .18s ease}
 #wsmchips span{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;font-size:12px;backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 16px rgba(0,0,0,.35)}
@@ -2338,3 +2338,43 @@ html body #wsChat .wsavt .avb button{width:auto!important;min-width:0!important;
 #wsmen button.on,#wsmen button:focus-visible{outline:1px solid #3A6FB0;outline-offset:-1px}
 @media (max-width:600px){#wsmchips{inset-inline-start:0}}
 @media (prefers-reduced-motion:reduce){#wsmchips.has{animation:none}}
+
+/* 28 Nov 2026 (WS): main stage chat shows the shared backstage reply card (vendor/viz) exactly as backstage draws it.
+   The chat's generic .md, em and 44px-button rules must not restyle the card. Glass chat chrome around it is unchanged. */
+html body #wsChat .wsd .md .hzv-card{width:min(340px,100%)!important;min-width:0!important;height:auto!important;min-height:0!important;max-width:100%;box-sizing:border-box;margin-top:8px;padding:0;text-align:start;background:#f2f2f1;color:#1d1d1b;font:400 13px/1.4 Inter,Cairo,system-ui,sans-serif;white-space:normal}
+html body #wsChat .wsd .md .hzv-card .cv{color:var(--ink)}
+html body #wsChat .wsd .md .hzv-card .cv h4{margin:2px 0 0;font:700 19px/1.05 Vonca,Inter,sans-serif;color:inherit;text-transform:uppercase}
+html body #wsChat .wsd .md .hzv-card .bd{color:#1d1d1b;font-size:13px;line-height:1.4}
+html body #wsChat .wsd .md .hzv-card *{max-width:100%}
+
+/* v1.60 PDF viewer: frameless single view, floating translucent pill (Banna, 28 Nov 2026) */
+.hq .hqview.frame.pdf{position:relative;height:min(72dvh,860px);border-radius:0;background:#0b1118;margin:-2px -4px}
+.hq .hqview.frame.pdf iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b1118}
+.hq .hqpill{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:2px;max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none;padding:5px;border-radius:999px;background:rgba(20,38,50,.55);backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);border:1px solid rgba(180,221,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 32px rgba(0,0,0,.5)}
+.hq .hqpill::-webkit-scrollbar{display:none}
+.hq .hqpill button,.hq .hqpill a{flex:none;min-height:34px;min-width:34px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#eef4f7;font:inherit;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.hq .hqpill button:hover,.hq .hqpill a:hover{background:rgba(94,225,255,.16);color:#5ee1ff}
+.hq .hqpill span{min-width:44px;text-align:center;font-size:11.5px;color:#9fb3c2;font-family:"JetBrains Mono",monospace}
+
+/* ===== WS 30 Nov 2026 (v2.1): review card shows a 16:9 picture of the deliverable; tap opens it. Remove to the end marker to roll back. ===== */
+html body #wsB .wsbc .wspvf{display:block;position:relative;flex:0 0 auto;width:100%;aspect-ratio:16/9;padding:0;margin:0;overflow:hidden;border-radius:14px;border:1px solid rgba(180,221,255,.22);background:#05090e;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:44px}
+html body #wsB .wsbc .wspvf:focus-visible{outline:2px solid #5EE1FF;outline-offset:2px}
+html body #wsB .wsbc .wspvf .wspvi{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;background:#05090e;pointer-events:none}
+html body #wsB .wsbc .wspvf.k-html .wspvi{width:1440px;height:810px;transform-origin:0 0;object-fit:fill}
+html body #wsB .wsbc .wspvf .wspvt{position:absolute;right:8px;bottom:8px;padding:6px 12px;border-radius:999px;background:rgba(10,14,22,.78);border:1px solid rgba(94,225,255,.5);color:#5EE1FF;font:600 12px/1 Vonca,GE,sans-serif;pointer-events:none}
+html body #wsB .wsbc .wspvf.bad .wspvi{display:none}
+html body #wsB .wsbc .wspvf.none{cursor:default;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;color:#9FB3C2;font:500 13px/1.5 Vonca,GE,sans-serif;border-style:dashed}
+@media (prefers-reduced-motion:no-preference){html body #wsB .wsbc .wspvf{transition:border-color .18s ease}html body #wsB .wsbc .wspvf:hover{border-color:#5EE1FF}}
+/* ===== end WS review card preview ===== */
+
+/* 30 Nov WS: Hamza widget opens reliably. An open card or work view no longer hides it on a phone; loading and retry states. */
+html.look-glass body.hzopen .wdg#hzw.show:not(.moved),html.look-glass body.hzopen.carding .wdg#hzw.show:not(.moved),html.look-glass body.hzopen.workon .wdg#hzw.show:not(.moved){display:flex!important;z-index:var(--z-hz,52)!important}
+#hzw .tx .act.wsld{display:inline-flex;align-items:center;gap:8px;color:var(--hz-cyan)}
+#hzw .wsdots{width:14px;height:14px;border-radius:50%;border:2px solid rgba(94,225,255,.25);border-top-color:var(--hz-cyan);animation:wsspin .8s linear infinite}
+@keyframes wsspin{to{transform:rotate(360deg)}}
+#hzw .tx .act.wsrt{color:var(--hz-text);border:1px solid rgba(255,125,134,.5);background:rgba(255,125,134,.08);border-radius:14px;padding:6px 12px}
+#hzw .wsretry{height:44px;min-height:44px;box-sizing:border-box;min-width:44px;margin-inline-start:6px;padding:0 16px;border-radius:999px;background:rgba(94,225,255,.14);border:1px solid rgba(94,225,255,.6);color:var(--hz-text);font-family:inherit;font-weight:500;font-size:12px;line-height:1;cursor:pointer}
+#hzw .wsretry:focus-visible{outline:2px solid var(--hz-cyan);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#hzw .wsdots{animation:none}}
+/* 30 Nov 2026 (39): the world header card never shows in any environment */
+#envhud{display:none!important}
