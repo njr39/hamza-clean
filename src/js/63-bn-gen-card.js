@@ -18,8 +18,31 @@
     var x=el.querySelector(".bngx");if(x)x.onclick=function(){el.classList.remove("on");};
     var g=el.querySelector(".bngg");if(g)g.onclick=function(ev){if(!ev.isTrusted)return;try{ws.send(JSON.stringify({type:"gen_go",chainId:BNG.chain}));g.disabled=true;g.textContent="…";}catch(_){}};
   }
+  /* 1 Dec 2026: the Spend Gate asks 39 for the cap. The brain refuses an approval that has no cap (event cap_needed); this asks for it and sends the same
+     decision again with cap_usd. A real click only (isTrusted), like Go. The brain checks the number again (above zero, under the limit). */
+  function bngCap(e){
+    var old=document.getElementById("bngcap");if(old)old.remove();
+    var mx=Number(e.max)||500,d=document.createElement("div");d.id="bngcap";d.setAttribute("role","dialog");d.setAttribute("aria-label","Spend cap");
+    d.style.cssText="position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(4,8,12,.6);";
+    var sum=(e.shots?e.shots+" shot"+(e.shots===1?"":"s"):"")+(e.est_total_usd!=null?(e.shots?", ":"")+"estimated total "+bngUsd(e.est_total_usd):"");
+    d.innerHTML='<form style="box-sizing:border-box;width:min(380px,calc(100vw - 32px));padding:18px;border-radius:18px;background:rgba(20,38,50,.96);border:1px solid rgba(180,221,255,.22);color:#eef4f7;font:14px/1.45 Inter,system-ui,sans-serif">'+
+      '<b style="display:block;font-size:16px;color:#b4ddff;margin-bottom:6px">Set the spend cap</b>'+
+      '<p style="margin:0 0 10px;color:#9fb3c2">'+bngEsc(e.why?("Needed: "+e.why+". "):"")+(sum?bngEsc(sum)+". ":"")+'Enter the most you allow to be spent on this run, in US dollars (up to '+bngUsd(mx)+'). Nothing is generated above it.</p>'+
+      '<input type="number" inputmode="decimal" min="0.01" max="'+mx+'" step="0.01" required aria-label="Cap in US dollars" style="box-sizing:border-box;width:100%;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid rgba(180,221,255,.22);background:rgba(0,0,0,.25);color:#eef4f7;font:inherit">'+
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button type="button" class="bngcx" style="min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid rgba(180,221,255,.22);background:transparent;color:#eef4f7;font:inherit">Cancel</button>'+
+      '<button type="button" class="bngok" style="min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #3a6fb0;background:#3a6fb0;color:#eef4f7;font:inherit">Approve with this cap</button></div></form>';
+    document.body.appendChild(d);var f=d.querySelector("form"),inp=d.querySelector("input");inp.focus();
+    d.querySelector(".bngcx").onclick=function(){d.remove();};
+    function go(ev){if(!ev.isTrusted)return;   /* a real click or key press only, like Go */
+      var v=Number(inp.value);if(!(v>0)||v>mx){inp.setCustomValidity("Enter an amount above 0 and up to "+mx);inp.reportValidity();return;}
+      inp.setCustomValidity("");try{ws.send(JSON.stringify({type:"decision",chainId:e.chainId,decision:"approve",mailTo:"",cap_usd:v}));}catch(_){}d.remove();}
+    f.onsubmit=function(ev){ev.preventDefault();};
+    d.querySelector(".bngok").onclick=go;
+    inp.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();go(ev);}};
+  }
   function hgOnEvent(e){
     if(!e||!e.type)return;
+    if(e.type==="cap_needed"){bngCap(e);return;}
     if(e.type==="gen_output"){if(BNG.chain!==e.chainId){BNG.chain=e.chainId;BNG.items=[];BNG.go=false;}BNG.items.push(e);BNG.cap=e.cap_usd||BNG.cap;BNG.spent=e.spent_usd||BNG.spent;BNG.blocked="";bngDraw();}
     else if(e.type==="gen_blocked"){BNG.chain=e.chainId;BNG.blocked="BLOCKED: "+e.why+". Nothing was generated for this step.";bngDraw();}
     else if(e.type==="gen_go"&&e.chainId===BNG.chain){BNG.go=true;if(e.state){BNG.spent=e.state.spent_usd;BNG.cap=e.state.cap_usd||BNG.cap;}bngDraw();}

@@ -12,6 +12,7 @@ export const HF_ALLOWED = new Set([`mcp__${HF_SERVER}__${HF_TOOL}`]);
 export const hfCanUse = (toolName) => HF_ALLOWED.has(toolName);   // El Generator may call this one tool and nothing else from this server
 export const HF_BASE = "https://api.higgsfield.ai";
 export const HF_GATE_STEP = 19;   // UNMADE step 19: U8 Budget and Spend Gate (Producer), vendor/env/unmade.workflow.json
+export const HF_GEN_STEP = 20;   // UNMADE step 20: U9 Generation (El Generator). A gate after it holds the run for 39's Go (1 Dec 2026)
 // Image text-to-image endpoints whose request schema was read in the official docs (docs.higgsfield.ai/docs/models/<name>/...). Nothing else is called.
 export const HF_IMAGE_MODELS = {
   "z-image/turbo": { name: "Z-Image Turbo", doc: "https://docs.higgsfield.ai/docs/models/z-image-turbo/generate.md" },
@@ -34,19 +35,32 @@ const approvalFile = (receipts, chainId) => path.join(receipts, `APPROVAL-${chai
 const goFile = (receipts, chainId) => path.join(receipts, `GO-${chainId}.json`);
 
 // Called by the brain right after 39 approves the gate. Copies render-plan.json into a receipt with its hash, so what runs is exactly what 39 approved.
-export function hfSnapshotPlan({ chainId, workRoot, receipts }) {
+export const HF_CAP_MAX = 500;   // 1 Dec 2026: the largest cap (USD) the Spend Gate accepts; a bigger number is a typo or needs a decision outside this tool
+export function hfSnapshotPlan({ chainId, workRoot, receipts, cap: capIn }) {
   const src = path.join(hfRunDir(workRoot, chainId), "render-plan.json"), plan = rd(src);
   const snap = { chain_id: chainId, step: HF_GATE_STEP, approved_at: new Date().toISOString(), source: path.relative(workRoot, src) };
   const bad = (why) => { writeFileSync(spendFile(receipts, chainId), JSON.stringify({ ...snap, ok: false, why }, null, 2)); return { ok: false, why }; };
-  if (!plan) return bad("no render-plan.json in the run folder when the gate was approved");
+  if (!plan) return bad("no render plan was saved for this run");
+  // 1 Dec 2026 (fix 2): El Generator writes the plan BEFORE the Spend Gate, so it cannot know the cap. 39 sets it here, at approval: it is checked,
+  // written into render-plan.json, and only then is the plan locked (hashed) as what 39 approved.
+  if (capIn != null && capIn !== "") {
+    const c = Number(capIn);
+    if (!Number.isFinite(c) || c <= 0) return bad("the cap must be a number above zero (USD)");
+    if (c > HF_CAP_MAX) return bad(`the cap is above the ${HF_CAP_MAX} USD limit`);
+    plan.cap_usd = c; plan.cap_set_by = "39, at the Spend Gate"; plan.cap_set_at = snap.approved_at;
+    try { writeFileSync(src, JSON.stringify(plan, null, 2)); } catch (e) { return bad("could not save the cap into the render plan"); }
+  }
   const cap = Number(plan.cap_usd);
-  if (!(cap > 0)) return bad("render-plan.json has no cap_usd above zero");
+  const nShots = (Array.isArray(plan.shots) ? plan.shots : []).filter((s) => String((s && (s.shot_id ?? s.id)) ?? "").trim()).length;
+  if (!nShots) return bad("the render plan has no shots");
+  if (!(cap > 0)) return bad("the render plan has no cap (USD) yet");
+  if (cap > HF_CAP_MAX) return bad(`the cap is above the ${HF_CAP_MAX} USD limit`);
   const shots = (Array.isArray(plan.shots) ? plan.shots : []).map((s) => ({
     shot_id: String(s.shot_id ?? s.id ?? "").trim(), prompt: String(s.still_prompt || s.prompt || "").trim(), model: String(s.model || "").trim(),
     draft_model: String(s.draft_model || s.model || "").trim(), settings: s.settings && typeof s.settings === "object" ? s.settings : {},
     estimated_cost_usd: s.estimated_cost_usd == null ? null : Number(s.estimated_cost_usd), draft_estimated_cost_usd: s.draft_estimated_cost_usd == null ? null : Number(s.draft_estimated_cost_usd),
   })).filter((s) => s.shot_id);
-  if (!shots.length) return bad("render-plan.json has no shots with a shot_id");
+  if (!shots.length) return bad("the render plan has no shots");
   writeFileSync(spendFile(receipts, chainId), JSON.stringify({ ...snap, ok: true, plan_sha256: sha(readFileSync(src)), cap_usd: cap, shots }, null, 2));
   return { ok: true, shots: shots.length, cap };
 }
@@ -58,6 +72,19 @@ export function hfRecordGo({ chainId, workRoot, receipts }) {
   if (!draft) return { ok: false, why: "there is no finished draft to say go to" };
   writeFileSync(goFile(receipts, chainId), JSON.stringify({ chain_id: chainId, decision: "go", by: "Tarek", at: new Date().toISOString(), draft_file: draft.file, draft_request_id: draft.request_id }, null, 2));
   return { ok: true, draft: draft.file };
+}
+// 1 Dec 2026 (fix 4): after 39's Go, the brain runs El Generator's tool for every approved shot that has no final yet, one at a time, through the same
+// gates (UNMADE, step 19 approved, locked plan hash, cap, cost log). It stops at the first refusal or block and says why. Nothing here bypasses a gate.
+export function hfRemainingShots({ chainId, workRoot, receipts }) {
+  const spend = rd(spendFile(receipts, chainId)); if (!spend || !spend.ok) return null;
+  const log = rd(path.join(hfRunDir(workRoot, chainId), "cost-log.json")) || [];
+  return spend.shots.map((s) => s.shot_id).filter((id) => !log.some((e) => e.shot_id === id && e.mode === "final" && e.status === "completed"));
+}
+export async function hfRunRemaining(ctx) {
+  const ids = hfRemainingShots(ctx); if (!ids) return { ok: false, why: "there is no locked render plan on this run", done: [], failed: null };
+  const done = [];
+  for (const id of ids) { const r = await hfGenerate({ shot_id: id }, ctx); if (!r.ok) return { ok: false, why: String(r.line || r.status || "refused").replace(/^(Refused|BLOCKED): /, ""), done, failed: id }; done.push(id); }
+  return { ok: true, done };
 }
 export function hfState({ chainId, workRoot, receipts }) {   // read-only, for the stage
   const log = rd(path.join(hfRunDir(workRoot, chainId), "cost-log.json")) || [], spend = rd(spendFile(receipts, chainId));
