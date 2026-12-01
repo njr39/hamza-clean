@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pitch Studio approval queue</title>
+<style>
+:root{--s:rgba(20,38,50,.88);--l:rgba(180,221,255,.22);--t:#eef4f7;--d:#9fb3c2;--c:#5ee1ff;--i:#b4ddff;--cb:#3a6fb0;--a:#ffb454;--r:#ff7d86}
+*{box-sizing:border-box}body{margin:0;background:#05090e;color:var(--t);font:15px/1.5 Inter,system-ui,sans-serif;padding:20px;max-width:760px;margin-inline:auto}
+h1{font-size:22px;margin:4px 0 4px}p.sub{color:var(--d);margin:0 0 18px}
+.card{background:var(--s);border:1px solid var(--l);border-radius:20px;padding:18px;margin:0 0 14px;backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 24px 60px rgba(0,0,0,.5)}
+.k{font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--c)}.k.w{color:var(--a)}
+h2{font-size:17px;margin:8px 0}.m{color:var(--d);font-size:13px;margin:4px 0}.j{margin:8px 0 4px;color:var(--i)}
+details{margin:6px 0;color:var(--d);font-size:13px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+a.b,button{min-height:44px;min-width:44px;padding:0 18px;border-radius:999px;border:1px solid var(--l);background:rgba(180,221,255,.06);color:var(--t);font:inherit;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}button.on{background:var(--cb);border-color:var(--c)}
+button.pub{border-color:var(--a);color:var(--a)}.note{font-size:13px;color:var(--a);margin-top:8px}
+.st{font-size:13px;margin-top:8px;color:var(--i)}
+</style></head><body>
+<h1>Pitch Studio: approval queue</h1><p class="sub">Like keeps a creative look. Dislike sends it back with a checklist. Only your spoken word puts anything live.</p>
+<div id="q"></div>
+<script>
+var items=[
+{id:"drop1",live:1,t:"Drop 1: record clean",st:"Built in -next, headless-tested only. Not seen on iPad. Not published.",link:"/vendor/pitch-studio-v3-next.html",judge:"Does recording look clean? Are the fingertip rings and strokes out of the exported video?",no:["Rings or strokes still show in the export","9:16 centre crop cuts the subject","Recording lags or stutters on iPad","Controls too small for fingers"],say:"Say or write: publish. The -next file then replaces the live one; a backup is saved first. Hamza reads it back to you before it goes."},
+{id:"hand",live:0,t:"Choice inside Drop 1: hand effects in the export",st:"Default is out of the video. A panel switch puts them in. No answer recorded.",link:"/vendor/pitch-studio-v3-next.html",judge:"Out of the video by default, or in? Is the 9:16 centre crop right for you?",no:["Want effects in by default","Want a different 9:16 framing"],say:""},
+{id:"tethers",live:0,t:"Energy tethers and ten gestures (PP, 29 Nov)",st:"Files only, never run.",link:"/vendor/pitch-queue/tethers.html",judge:"The glow, the tube feel, the gesture list.",no:["Glow too weak or too loud","Tubes feel stiff or flat","Gesture list too long or unclear","Breaks at phone width"],say:""},
+{id:"beats",live:0,t:"Beats as cuts and shots (PP, 1 Dec)",st:"Files only, never run, not in the editor.",link:"/vendor/pitch-queue/beats.html",judge:"The cut points and the shot lengths.",no:["Cuts land off the beat","Shots too long or too short","Hard to read at phone width"],say:""},
+{id:"presets",live:0,t:"Presets library (PP, 1 Dec)",st:"Six presets. Frames are generated on a gradient plate, not footage.",link:"/vendor/pitch-queue/presets.html",judge:"The looks, the title placement, the end cards.",no:["Looks feel generic","Titles in the wrong place","End cards weak","Generated frames read as real footage"],say:""}];
+var S=JSON.parse(localStorage.getItem("pq")||"{}");function sv(){localStorage.setItem("pq",JSON.stringify(S))}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function draw(){document.getElementById("q").innerHTML=items.map(function(x){var v=S[x.id]||{};
+return '<section class="card"><div class="k '+(x.live?'w':'')+'">'+(x.live?'NEEDS YOUR SPOKEN WORD':'CREATIVE LOOK')+'</div><h2>'+esc(x.t)+'</h2><div class="m">'+esc(x.st)+'</div><div class="j"><b>Judge:</b> '+esc(x.judge)+'</div>'+
+(x.say?'<div class="note">'+esc(x.say)+'</div>':'')+
+'<div class="row"><a class="b" href="'+x.link+'" target="_blank" rel="noopener">Open</a>'+
+(x.live?'':'<button data-i="'+x.id+'" data-a="like" class="'+(v.d==="like"?'on':'')+'" aria-pressed="'+(v.d==="like")+'">Like</button><button data-i="'+x.id+'" data-a="dislike" class="'+(v.d==="dislike"?'on':'')+'" aria-pressed="'+(v.d==="dislike")+'">Dislike</button>')+
+'</div>'+(v.d==="dislike"?'<details open><summary>What you may not like</summary>'+x.no.map(function(n,k){return '<label style="display:flex;min-height:44px;align-items:center;gap:10px"><input type="checkbox" data-i="'+x.id+'" data-k="'+k+'" '+((v.c||[])[k]?'checked':'')+' style="width:22px;height:22px"> '+esc(n)+'</label>'}).join('')+'</details>':'')+
+(v.d?'<div class="st">'+(v.d==="like"?'Kept. Creative only; nothing goes live.':'Sent back for revisiting.')+'</div>':'')+'</section>'}).join('')}
+document.addEventListener("click",function(e){var b=e.target.closest("button[data-a]");if(!b)return;var i=b.dataset.i;S[i]=S[i]||{};S[i].d=b.dataset.a;sv();draw()});
+document.addEventListener("change",function(e){var c=e.target;if(c.dataset.k==null)return;var i=c.dataset.i;S[i].c=S[i].c||[];S[i].c[c.dataset.k]=c.checked;sv()});
+draw();
+</script></body></html>

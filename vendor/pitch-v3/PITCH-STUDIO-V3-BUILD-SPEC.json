@@ -1,0 +1,172 @@
+{
+  "spec": {
+    "name": "HAMZA Spatial Pitch Studio V3",
+    "version": "V3 as of 2026-11-28 09:10 Cairo (uncommitted working copy)",
+    "owner": "39 (Tarek Nojara)",
+    "purpose": "A camera-first, hands-controlled 3D presentation stage: the HAMZA agent sphere, screen towers, a spiral media gallery, data HUDs, spatial Insights and beta holograms, all driven by 42-point hand tracking, with skin-mapped energy tattoos and a cinematic grade. Used by 39 for external pitches; separate from the Hamza agent platform.",
+    "source_of_truth": "vendor/pitch-studio-v3.html in github.com/njr39/hamza-shark (local: ~/Downloads/ELCEREBRO)",
+    "rule_for_rebuilders": "Every numeric value below is read from the running code. Anything marked assumption must be confirmed by 39 before it is locked."
+  },
+
+  "delivery": {
+    "format": "One self-contained HTML file (about 3.2 MB) with inline three.js, inline shaders, inline glove models (glTF base64) and inline CSS.",
+    "helper_scripts": ["vendor/pitch-v3/hand-id.js (hand identity tracking)", "vendor/pitch-v3/gesture-sm.js (gesture state machine, opt-in with ?gestsm=1)", "vendor/pitch-v3/infer-worker.js (MediaPipe inference worker)", "vendor/lib/omggif.js (GIF decoding, MIT)"],
+    "models": ["vendor/mediapipe/vision_bundle.mjs + wasm (MediaPipe Tasks Vision 0.10.21, CDN fallback)", "Hand landmarker (21 points per hand, 2 hands)", "vendor/models/selfie_multiclass_256x256.tflite (skin mask; Google storage fallback)", "vendor/lib/webxr-hands/left.glb and right.glb (rigged glove meshes, also inlined)"],
+    "data": ["vendor/data/ne_110m_land.json (Natural Earth land polygons for the globe dots)", "vendor/env/unmade-videos/s1.mp4 and vendor/env/media/eg-hologram.mp4 (default glass panel clips)"],
+    "served_by": "brain.mjs static server: local http://localhost:8787/vendor/pitch-studio-v3.html, online https://apples-macbook-pro.tail930d9f.ts.net/vendor/pitch-studio-v3.html (Tailscale Funnel). .tflite must be in STATIC_TYPES.",
+    "opened_from": "2D stage (stage-2d.html) Pitch Studio button, own pop-up window at the online link"
+  },
+
+  "renderer": {
+    "engine": "three.js (inline build), WebGL2, one renderer, one requestAnimationFrame master loop",
+    "post": {"pipeline": "EffectComposer: RenderPass, UnrealBloomPass, custom lens/grade pass", "bloom": {"strength": 0.30, "radius": 0.45, "threshold": 0.85}, "bloom_safety": "camera picture clamped below luminance 0.84 so only holograms bloom"},
+    "background": "obsidian void dome (radius 190) from the stage sky shader, void branch; camera picture plane behind everything when the camera is on",
+    "camera_grade": {"looks": {"Cinema": {"warm": 0.26, "con": 1.12, "sat": 0.92, "grain": 0.03, "vig": 0.5, "split": 1, "curve": 0.55}, "Teal night": {"warm": -0.22, "con": 1.14, "sat": 0.84, "grain": 0.034, "vig": 0.62, "split": 1.35, "curve": 0.5}, "Warm film": {"warm": 0.5, "con": 1.06, "sat": 0.98, "grain": 0.04, "vig": 0.42, "split": 0.55, "curve": 0.4}, "Mono": {"warm": 0, "con": 1.24, "sat": 0.06, "grain": 0.05, "vig": 0.7, "split": 0.25, "curve": 0.6}, "Off": "neutral"}, "film_look": "lifted blacks, warm tint, scratches; camera picture only", "dimmer": "0 to 100%, default 85%"},
+    "quality": "High / Low (Low: forearm tattoo shortened, label redraw every 100 ms instead of 50 ms)",
+    "performance_readout": "telemetry button: fps, p50/p95/p99/max for update, render submit, GPU (timer query) and inference; 60 s ring buffer at 30 samples per second"
+  },
+
+  "palette": {
+    "rule": "No violet or pink anywhere.",
+    "tokens": {"cobalt": "#3A6FB0", "aiPulse": "#2EE6C9 (assumption: name given, no hex)", "amber": "#FFB454", "cyan": "#5EE1FF", "ice": "#B4DDFF", "coral": "#FF788A", "signal": "#FFAC72", "gold": "#EAC96C", "lime": "#C0E57C", "mint": "#52DDBD"},
+    "ui_text": "#EEF4F7", "ui_dim": "#9FB3C2", "ui_glass": "rgba(20,38,50,0.72 to 0.94) with 1px rgba(180,221,255,0.22 to 0.26) line",
+    "fonts": {"wordmark": "JaapokkiSubtract", "ui": "system-ui / Vonca", "numbers_and_labels": "JetBrains Mono"}
+  },
+
+  "hamza_agent_sphere": {
+    "visibility": "On screen from the start in every mode (Cinema and Legacy). Elements panel can hide it. The agent network always shows with the Core.",
+    "core": {"geometry": "sphere r 1.0 (96x96) inside a glass lens r 1.42", "shader": "stage liquid-light orb (02-scene.js): fbm caustics, fresnel atmosphere", "uniforms": {"uColor": "#F59E0B (live SPHERE amber, 52-ws-chroma.js)", "uAtmosphereStrength": 0.72, "uSurfaceDriftSpeed": 0.22, "uRingOpacity": 0.42, "uHaloScale": 1.32}, "lens": "MeshPhysicalMaterial color #EAF4FF, transmission 0.96, thickness 0.6, ior 1.35, opacity 0.34, clearcoat 1", "glow": "sprite #D4AF37 (KR), scale 5.2, opacity 0.26"},
+    "outer_shell": {"what": "the stage's big glass sphere around the whole network", "material": "glassShellMaterial front + back (rim #7FE9FF, body #2F7BFF, two hard specular glints, breathing rim)", "radius": "reach(spread) x 1.12 + 0.25, follows open/close"},
+    "workflow_nodes": {"names": ["Intent", "Context", "Blueprint", "Build", "Validate", "Operate"], "layout": "ring, angle i/6 x TAU + 0.4, alternating depth +-0.38, tiers 0.94 / 1.07", "material": "glass body #9FC4FF transmission 0.6 + node heart", "reach": "lerp(0.82, 1.55, spread)"},
+    "agents": {"count": 20, "layout": "Fibonacci sphere (stage fib(), 05-agents.js), scale U x 0.55, luminous fibre tether to the Core", "roster_and_colours": {"GD Grandy": "#E9EEF5", "BL Bilal": "#4C8DFF", "EG El Generator": "#FF7A3D", "MN Mansy": "#2EC4B6", "DR Driver": "#7BD88F", "FK Fakir": "#FFD23F", "KT Katib": "#F4A261", "BN Banna": "#8ECAE6", "ZB Zebda": "#C7F464", "KR Karsa": "#D4AF37", "MU Musa": "#00B4D8", "RS Rasma": "#FF9ECD", "SM Samna": "#FFB703", "DW DAWWAR": "#90BE6D", "HR Haraka": "#FF6B6B", "WS Wasla": "#06D6A0", "AM Account Manager": "#E76F51", "HS Hesab": "#A7C957", "BI Billion": "#B08D57", "MZ Mizan": "#6EC9FF"}, "note": "names are the stage roster at build time; the 27 Nov renames (Fakir to Fikra, Bilal to Bolbol, Katib to Maktob) are not applied in V3 yet"},
+    "worlds": {"count": 4, "items": ["UNMADE", "El Batron Talent", "EEA Awards", "Dialogue Table"], "behaviour": "small wire globes on the sphere; enter a world and the Core and towers step aside"},
+    "physics": {"step": "fixed 1/60 s", "linear_damping": "2.2 per second (exp(-2.2 dt))", "spin_damping": "3.2 per second", "springs": {"K_HOME": 40, "K_NEAR": 16, "K_DRAG": 260}, "modes": ["Zero-G (default: a moved node stays where it is left)", "Gravity (nodes hang on their tethers and collide)"], "free_radius": 3.4, "throw": "a thrown node keeps momentum about 1 s and bounces off its room edge"},
+    "controls": {"one_hand_pinch_node": "move a node on its tether, hand depth moves it in z, twist spins its ring", "two_hands": "spread or close to open or close the Core, move together to move it, twist to roll, both hands toward the camera to zoom", "buttons": ["Open the Core", "Reset"], "keys": {"R": "reset", "O": "open / close", "Left/Right": "roll"}}
+  },
+
+  "hands": {
+    "tracking": {"points": "21 per hand, 2 hands (42)", "inference": "MediaPipe hand landmarker in a worker, one frame in flight, single mirror flip", "smoothing": {"filter": "1 euro per landmark per axis", "minCutoff": 1.2, "beta": 10.0, "derivativeCutoff": 1.0}, "identity": "hand-id.js keeps left/right slots stable, phantom-twin removal when two detections overlap"},
+    "grips": {"pinch": {"on": 0.22, "off": 0.34, "measure": "thumb-tip to index-tip distance / hand size"}, "grasp": {"on": 0.42, "off": 0.56, "measure": "mean fingertip spread around their centroid / hand size"}, "debounce_ms": 50, "other_states": ["IDLE", "POINT", "OPEN_PALM", "FIST", "THUMBS", "PINCH_DRAG", "GRASP", "TWO_HAND"], "poke_tap": "fast index push toward the camera, speed > 2.6, drift < 15 px, 500 ms cool-down"},
+    "target_priority": ["hologram under the hand", "HUD panel or card under the hand", "tower under the hand", "workflow node (20% magnetic pad, only when the Core is open)", "the Core (within reach)"],
+    "lock": "one target per press; nothing re-targets while the grip holds; 120 ms rest after release",
+    "gloves": {"mesh": "rigged WebXR hand glTF, bone-length locked, joint limits", "material": "MeshPhysical #142632, roughness 0.28, metalness 0.25, clearcoat 0.7, normal inflate 0.0034, cover 1.07", "glow": "fresnel rim + travelling bands; colour is ONE shared colour for both hands = the tattoo colour picked in the build (starts Blue #4AA8FF); a pinch warms the rim toward amber"},
+    "fingertip_glow": {"where": "all five fingertips of each hand, locked to landmarks 4, 8, 12, 16, 20", "idle": {"size": 6.5, "opacity": 0.55, "colour": "cyan"}, "hot": {"when": "touching, pinching or grasping", "size": 11, "opacity": 0.95, "colour": "amber / ice"}, "touch_check": "every 2 frames"},
+    "tethers": {"what": "fine energy streams from the fingertips to what is held", "shown": "only while holding", "dim": "0.7 when level 2, else 0.4"},
+    "tattoos": {
+      "design": "Eye of Ra only, classic form: brow with long tail, almond eye with kohl line, full iris, vertical teardrop marking ending in a triangle, curling spiral; energy streams along both edges",
+      "placement": {"back_of_hand": "4x7 grid warped from the wrist to the four knuckles (landmarks 0, 5, 9, 13, 17)", "fingers": "one quad per phalanx (15 quads), one flowing sine wave of energy per finger, no joint dots", "forearm": "estimated from wrist along the knuckle-to-wrist line, small Eye of Ra and two streams", "palm": "sun ring with spokes"},
+      "atlas": "1024 canvas: back of hand 512, fingers strip 256, forearm 512, palm 512",
+      "stroke": "three passes: halo 6x width at 0.1, glow 2.6x at 0.32, core 1x at 1.0; base width 10 px (fingers 16 px)",
+      "shader": "additive; hot white core where line > 0.62; colour glow x (1.15 + flow x 2.2); two travelling current bands; flicker 0.7 to 1.0; brighter with hand speed",
+      "inks": ["Blue #4AA8FF", "Red #FF4D5E", "Green #4DFF88", "Gold #FFC24D", "Emerald #1FD6A2", "Cobalt #3A6FB0"],
+      "mask": {"model": "selfie_multiclass_256x256 (classes: background, hair, body-skin, face-skin, clothes, others)", "rule": "draw only on body skin, never on face skin or clothes", "rate": "every 2nd camera frame", "fallback": "if the model fails, tattoos still show without the mask"},
+      "modes": "shown in every mode including Cinema"
+    }
+  },
+
+  "towers": {
+    "count": 2,
+    "style": "clean glass-rail racks: two glass uprights, top and base rail, a thin accent light line under each slot (no ironwork, scrolls, rings or braces)",
+    "glass": "MeshPhysical #DFF3FF, transmission 0.9, roughness 0.06, ior 1.4, opacity 0.42, clearcoat 1, edge lines #9FDCFF additive 0.55",
+    "accents": {"left": "#45C9FF", "right": "#2EE6C9"},
+    "size": {"height": 3.4, "width": 0.95},
+    "screens": {"left": ["INTENT", "CONTEXT", "BLUEPRINT", "RACI (Responsible, Accountable, Consulted, Informed)", "SOPs (Standard operating procedures)"], "right": ["OPERATE", "BUILD", "VALIDATE", "UNMADE", "PRECISION"], "each": "0.86 x 0.52 plane with fbm motion shader, label canvas, own tilt"},
+    "media": "replace any screen with a picture, clip or GIF from the device (Screens media button or the selection panel); GIFs decoded by omggif up to 480 px",
+    "hands": "pinch to move a tower, two hands to resize and turn it; tap a screen to select it and play or pause its clip"
+  },
+
+  "cards_gallery": {
+    "layout": "helix (reference: sketchbook.curllmooha.com, spiral mode). Cards sit on a spiral around a vertical axis and the whole spiral turns continuously (0.16 rad/s). Cards never move on their own.",
+    "geometry": {"radius": "card width x 1.95 x gallery scale", "pitch": "card width x 0.2 x gallery scale", "step": "TAU / clamp(count, 6, 9)", "card_width": "clamp(min(W x 0.17, H x 0.25), 104, 190) px x 1.2 x gallery scale"},
+    "depth_look": "front card fully bright, back cards fade to 22%; labels only on cards facing the viewer",
+    "frame": "hologram 3D frame: accent box frame (opacity pulses), additive edge lines, cyan corner brackets with glow, inner hairline, faint scan lines",
+    "cards": ["OPERATE", "BUILD", "VALIDATE", "UNMADE", "PRECISION", "SHOWREEL", "THE BRIEF", "ARCHIVE"],
+    "categories": ["Favorites", "All", "Video", "Audio", "Gaming", "Documents", "Folders"],
+    "accents": ["#49D9FF", "#6386FF", "#3A6FB0", "#FFB454", "#FF788A", "#FFAC72", "#52DDBD", "#A9E7FF"],
+    "controls": {
+      "one_hand_pinch_drag": "turn the gallery; a fast release keeps it spinning and slows at 2.2 per second",
+      "one_hand_fist": "carry the whole gallery anywhere",
+      "hand_depth_while_holding": "scale the gallery (power 1.6), 0.45x to 2.4x",
+      "two_hands": "spread or close to size it, move together to carry it, twist to turn it",
+      "mouse": {"drag": "turn", "shift_drag": "carry", "wheel": "size", "double_click": "reset size and place"},
+      "tap_or_click_a_card": "opens the device media picker for that card",
+      "drop_file_on_card": "replaces its media"
+    },
+    "media": "picture, clip or GIF; covers the card (cropped to 1.6:1); videos loop muted",
+    "persistence": "gallery size and place saved in localStorage hz-pitch-gallery; card media is session-only",
+    "cinema": "off by default in Cinema; summon from Elements"
+  },
+
+  "hud_panels": {
+    "count": 3,
+    "panels": {
+      "A": {"tag": "A · WAVEFORM", "size": "512 x 300", "shows": "trend waveform with travelling scan, trend arrow + title", "colour": "#FFD23F"},
+      "B": {"tag": "B · TELEMETRY", "size": "320 x 320", "shows": "three-ring radial gauge led by the first percentage, title under it (16 chars)", "colour": "#FF4D6D"},
+      "C": {"tag": "C · INSIGHT", "size": "430 x 300", "shows": "up to 3 KPIs (label 15 chars, value, delta) + bar sparkline", "colour": "#FFFFFF"}
+    },
+    "content": "each panel has its own plain-text content parsed for numbers, percentages, units and trend words; an empty box falls back to the shared HUD text",
+    "parser": "deterministic: splits sentences, keeps label + value + unit + delta + trend",
+    "controls": "drag to move, double-tap to put back, pinch to move, two hands to scale and rotate, throw, pull-to-recall, fist to close",
+    "storage": {"per_panel": "hz-pitch-hud-panels", "shared": "hz-pitch-hud"}
+  },
+
+  "spatial_insights": {
+    "editor": "one glass panel (Insights button) holding HUD A/B/C, Glass 1/2 and the 10 Insights",
+    "insights": [
+      {"id": "insight-01", "layout": "radial-timeline", "motion": "chronology-orbit", "accent": "#49D9FF"},
+      {"id": "insight-02", "layout": "volumetric-bars", "motion": "data-sweep", "accent": "#6386FF"},
+      {"id": "insight-03", "layout": "orbital-network", "motion": "node-orbit", "accent": "#3A6FB0"},
+      {"id": "insight-04", "layout": "evidence-stack", "motion": "layer-parallax", "accent": "#FFB454"},
+      {"id": "insight-05", "layout": "media-ribbon", "motion": "ribbon-travel", "accent": "#FF788A"},
+      {"id": "insight-06", "layout": "branching-tree", "motion": "branch-signal", "accent": "#FFAC72"},
+      {"id": "insight-07", "layout": "relationship-graph", "motion": "elastic-network", "accent": "#EAC96C"},
+      {"id": "insight-08", "layout": "milestone-stars", "motion": "milestone-pulse", "accent": "#C0E57C"},
+      {"id": "insight-09", "layout": "architectural-stack", "motion": "vertical-flow", "accent": "#52DDBD"},
+      {"id": "insight-10", "layout": "spatial-roadmap", "motion": "path-travel", "accent": "#A9E7FF"}
+    ],
+    "per_insight_actions": ["Apply", "Preview", "Edit", "Focus", "Reset", "Dismiss"],
+    "titles_and_headers": {
+      "rule": "every header and title box allows exactly the characters that fit, measured from its font and the space it is drawn in, with a live n / max count; a paste that is too long is cut and the panel says so",
+      "limits_now": {"HUD A header": 14, "HUD A title": 14, "HUD B header": 18, "HUD B title": 16, "HUD C header": 30, "Glass title": 28, "Insight title": "46 to 53 by layout"},
+      "reserve": "8 characters stay free on HUD headers for the DEMO or time stamp"
+    },
+    "click_to_jump": "with the editor open, clicking a HUD, glass panel or Insight in the scene scrolls to its boxes",
+    "storage": {"titles": "hz-pitch-titles-v1", "insights": "hz-pitch-spatial-insights-v1"}
+  },
+
+  "holograms_beta": {
+    "hologram": {"what": "particle crystal (2400 points) rising from the palm, icosahedron shell and inner octahedron", "controls": "pinch to move, grasp to turn, two hands to scale and twist", "data": "not yet (open request)"},
+    "globe": {"what": "translucent globe with lat/long grid, land dots from Natural Earth 110m, three orbit rings", "data": "not yet (open request; data must come from 39)"},
+    "glass": {"count": "up to 2", "size": "1.7 x 0.96", "defaults": ["UNMADE S1 clip", "EG HOLOGRAM clip"], "colours": {"Glass 1": "#3A6FB0", "Glass 2": "#7FA8C9"}, "tap": "one tap opens the device media picker; the picked picture or clip replaces its media", "outline": "edge outline brightens to 0.95 when aimed at or held (0.18 otherwise)", "controls": "pinch to move, two hands to scale and twist, fist to close"},
+    "material": "shared hologram shader: fresnel, scanlines, glass"
+  },
+
+  "modes": {
+    "session": ["home (start card)", "preview (Try with touch, no camera)", "core (camera)", "studio (footage and widget studio)"],
+    "presentation": {"Cinema": "one hero; towers, cards, HUD and bunny off until summoned from Elements; Hamza agent sphere always visible", "Legacy V3": "the saved full layout"},
+    "elements_panel": "Cinema only: summon or dismiss the Core and agent sphere, each tower, cards, HUD, Insights, holograms; Reveal all / Dismiss all"
+  },
+
+  "toolbar": ["Live captions", "Language EN/AR", "Mode: Cinema / Legacy V3", "Towers", "Grade", "Film look", "Full screen", "Tattoos On/Off", "Tattoo colour", "Pattern: Eye of Ra", "Tethers", "Cards", "Hologram (beta)", "Globe (beta)", "Glass (beta)", "HUD", "Insights…", "Bunny", "Quality", "Auto-hide", "Physics: Zero-G / Gravity", "Sound", "Screens media", "Elements", "More", "Record", "Dimmer", "Exit"],
+  "other_features": {"captions": "browser speech recognition, 2 lines, 2.4 s silence clears, 55 ms word stagger", "recording": "MP4 record with Download and Share or save to Drive", "sound": "subtle glass clicks, air whoosh, pinch ticks; mute", "bunny": "pencil-sketch bunny wandering the floor", "voice_commands": "tattoo colour and pattern by voice (English and Egyptian Arabic words)"},
+
+  "storage_keys": ["hz-pitch-v3a (preferences)", "hz-pitch-v3-cinema-v1", "hz-pitch-v3-elements-v1", "hz-pitch-look", "hz-pitch-film", "hz-pitch-dim", "hz-pitch-gallery", "hz-pitch-hud", "hz-pitch-hud-panels", "hz-pitch-titles-v1", "hz-pitch-spatial-insights-v1", "hz-infer-worker", "hz-bench-runs-v1"],
+
+  "test_hooks": {"window.__ironoj": "core state, feed(hands) for synthetic hands, boot(kind), pick(x,y), CAR, HUD, carSetMedia", "window.__IRONOJ_TEST": "true lets boot('core') run without a camera", "window.__hzGesture": "gesture event log", "window.__hzInsights": "Insight API", "window.__hzTitles": "titles, limits, HUD panel content", "tests": "vendor/pitch-v3/tests/*.js (synthetic gestures, holograms, insights, tattoo safety)"},
+
+  "status": {
+    "verified_in_browser_with_mouse_or_synthetic_hands": ["agent sphere visible in Cinema", "gallery turn, carry, two-hand scale", "card media via picker (bug fixed 28 Nov: the picked file list was cleared before use)", "HUD per-panel content", "Insights editor limits", "no console errors"],
+    "not_tested_with_a_real_camera": "everything hand-driven",
+    "uncommitted": true,
+    "backups": "vendor/pitch-v3/backups-28nov/"
+  },
+
+  "open_items": [
+    {"item": "Globe shows real data", "owner": "39 supplies or approves the data"},
+    {"item": "Hologram shows data", "owner": "39 to say which data"},
+    {"item": "AI Pulse hex", "owner": "39"},
+    {"item": "Agent renames (Fikra, Bolbol, Maktob) and Account Manager name in the sphere", "owner": "39 to confirm"},
+    {"item": "Card media survives a reload", "owner": "build"},
+    {"item": "Commit after 39's visual approval", "owner": "39"}
+  ]
+}
