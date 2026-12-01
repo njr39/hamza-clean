@@ -29,12 +29,12 @@
     radial-gradient(1px 1px at 85% 20%,rgba(255,255,255,.3),transparent),radial-gradient(1px 1px at 35% 75%,rgba(255,255,255,.2),transparent)}
   button,input,select{font:inherit;color:var(--text)}
   .glass{background:var(--surface);border:1px solid var(--line);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:16px}
-  .btn{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;white-space:nowrap}
+  .btn{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;white-space:nowrap}
   a.btn{color:var(--text);text-decoration:none;display:inline-flex;align-items:center}.btn:hover{border-color:var(--ice)}.btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
   .btn.primary{background:var(--cobalt);border-color:var(--cobalt)}
   .btn[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}
   .btn .n{font-family:var(--mono);font-size:12px;margin-left:6px;padding:1px 7px;border-radius:999px;background:rgba(255,180,84,.18);color:var(--amber)}
-  input,select{min-height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);padding:8px 12px;min-width:0}
+  input,select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);padding:8px 12px;min-width:0}
   input:focus,select:focus{outline:2px solid var(--cyan);outline-offset:0}
 
   /* ---- top bar ---- */
@@ -46,7 +46,7 @@
   #conn i{width:8px;height:8px;border-radius:50%;background:var(--amber)}#conn.on i{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
   #clock{font:12px var(--mono);color:var(--dim)}
   #top .sp{flex:1}
-  #strip{position:fixed;z-index:9;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);
+  #strip{position:fixed;top:calc(var(--safeT) + 76px);z-index:9;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 16px;transition:opacity .6s}
   #strip b{color:var(--ice);font-weight:600}
 
@@ -84,7 +84,7 @@
   .sheet .hd{display:flex;align-items:center;gap:12px;padding:14px 14px 12px 16px;border-bottom:1px solid var(--line)}
   .sheet .hd h2{margin:0;font-size:15px;font-weight:600;flex:1;min-width:0}
   .sheet .bd{overflow:auto;padding:14px 16px 18px;-webkit-overflow-scrolling:touch}
-  .x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:18px;line-height:1;color:var(--dim)}
+  .x{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:18px;line-height:1;color:var(--dim)}
   .kick{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin:16px 0 8px}
   .kick:first-child{margin-top:0}
   /* right side on wide screens, bottom sheet on phones and iPad portrait */
@@ -119,7 +119,7 @@
   .muted{color:var(--dim);font-size:13px}
   /* register */
   .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-  .tabs .btn{min-height:34px;padding:5px 12px;font-size:12.5px}
+  .tabs .btn{min-height:44px;padding:5px 14px;font-size:12.5px}
   .tabs .btn .c{font-family:var(--mono);margin-left:6px;color:var(--dim)}
   .rg{width:100%;border-collapse:collapse;font-size:13px}
   .rg th{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:500;text-align:left;padding:8px 8px 8px 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgb(20,38,50)}
@@ -156,7 +156,7 @@
   #story::before{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(to top,rgba(7,16,25,.92),rgba(7,16,25,.6) 45%,transparent)}
   #story .stlogo{display:none}
   #story .stbar{position:absolute;top:calc(var(--safeT) + 12px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:999px;pointer-events:auto;max-width:calc(100vw - 20px)}
-  #story .stbar .btn{min-height:36px;padding:6px 12px;font-size:13px}
+  #story .stbar .btn{min-height:44px;padding:6px 12px;font-size:13px}
   #story .stname{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ice);padding:0 6px;white-space:nowrap}#story .stnum{font:11px var(--mono);color:var(--dim);padding-right:4px}
   #story .stlogo{position:absolute;top:calc(var(--safeT) + 74px);left:0;right:0;text-align:center;font-family:Jaap,var(--ui);letter-spacing:.42em;font-size:15px;color:var(--ice);opacity:.85}
   #story .stcap{position:absolute;left:50%;bottom:calc(var(--safeB) + 64px);transform:translateX(-50%);width:min(900px,calc(100vw - 32px));margin:0;text-align:center;
@@ -174,8 +174,16 @@
   #wa.open{transform:none}#wab .ws{display:none}
   /* phone: the top bar keeps every button on screen (it overflowed before the WhatsApp button) */
   #regb .rs,#moreb .mi{display:none}
-  @media (max-width:520px){#wab .wl,#regb .rl{display:none}#wab .ws,#regb .rs{display:inline}#top{gap:4px;padding-left:12px}#top .btn{padding:6px 8px;font-size:13px;min-height:40px}#moreb .ml{display:none}#moreb .mi{display:block}#moreb{min-width:40px;display:grid;place-items:center}#brand{font-size:14px;letter-spacing:.05em;margin-right:0}#top .btn .n{margin-left:4px;padding:1px 5px}}
-  @media (max-width:375px){#brand{display:none}}
+  @media (max-width:520px){#wab .wl,#regb .rl{display:none}#wab .ws,#regb .rs{display:inline}#top{gap:4px;padding-left:12px}#top .btn{padding:6px 8px;font-size:13px;min-height:44px;min-width:44px}#moreb .ml{display:none}#moreb .mi{display:block}#moreb{min-width:44px;display:grid;place-items:center}#brand{font-size:14px;letter-spacing:.05em;margin-right:0}#top .btn .n{margin-left:4px;padding:1px 5px}}
+  @media (max-width:430px){#brand{display:none}}
+  @media (max-width:820px){#zoom{flex-direction:row}}
+  body:has(#chat.open,#wa.open,#jy.open,#reg.open,#more.open,#detail.open) #strip{opacity:0!important;pointer-events:none}
+  .hit{pointer-events:all}
+  #more select,#more input{min-height:44px!important;height:44px;flex:none}
+  #jysel[hidden]{display:none}
+  #jy .jh #jyx{margin-left:auto}
+  #offl{position:fixed;z-index:15;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 32px));padding:20px;text-align:center;display:none}
+  #offl.show{display:block}#offl b{display:block;font-size:16px;margin-bottom:6px;color:var(--ice)}#offl p{margin:0 0 14px;color:var(--dim);font-size:13px}
   #wa .wah{display:flex;align-items:center;gap:10px;padding:14px 14px 10px;border-bottom:1px solid var(--line)}#wa .wah b{color:var(--ice);font-size:15px}#wa .wah span{flex:1;color:var(--dim);font-size:12px}
   #wal{flex:1;overflow-y:auto;padding:10px 12px 16px;display:flex;flex-direction:column;gap:14px}
   .waempty{color:var(--dim);margin:20px 6px}
@@ -236,6 +244,7 @@
   <button class="btn" id="moreb" type="button" aria-controls="more" aria-label="More"><span class="ml">More</span><svg class="mi" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="3.5" cy="9" r="1.7" fill="currentColor"/><circle cx="9" cy="9" r="1.7" fill="currentColor"/><circle cx="14.5" cy="9" r="1.7" fill="currentColor"/></svg></button>
 </header>
 <div id="strip" aria-live="off"></div>
+<div id="offl" class="glass" role="status" aria-live="polite"><b>Hamza is offline</b><p>The stage cannot reach the brain. It keeps trying every 3 seconds. Check that the brain is running on the Mac, then try again.</p><button class="btn primary" id="offr" type="button">Try again now</button></div>
 <div id="zoom" class="glass"><button class="zb" id="zin" type="button" aria-label="Zoom in">+</button><button class="zb" id="zout" type="button" aria-label="Zoom out">&minus;</button><button class="zb" id="zfit" type="button" aria-label="Fit to screen">Fit</button></div>
 
 <section id="detail" class="sheet glass" role="dialog" aria-label="Agent"></section>
@@ -324,7 +333,7 @@ var PERS_INLINE=[{"code":"HM","name":"Hamza","role":"Executive Producer","tier":
     var r=Math.max(15,Math.min(40,Math.min(W,H)*.048)), fs, best=null;
     for(;r>=9;r-=1){
       var lab=r*.45+16, rH=r*1.3, top2=T+rH*2+lab+6, cx=W/2, cy=(top2+B)/2;
-      var rx=W/2-r-10, ry=(B-top2)/2-r-lab*.5; if(ry>rx*1.6)ry=rx*1.6; var cap=ry>220?1.45:2.6; if(rx>ry*cap)rx=ry*cap;
+      var rx=W/2-Math.max(r+10,W<1000?60:0), ry=(B-top2)/2-r-lab*.5; if(ry>rx*1.6)ry=rx*1.6; var cap=ry>220?1.45:2.6; if(rx>ry*cap)rx=ry*cap;
       var mn=Math.min(rx,ry), inner=.56, gapNeed=2*r+lab;
       var okO=!nO||mn*2*Math.PI/nO>=gapNeed+18, okI=mn*inner*2*Math.PI/Math.max(1,nI)>=gapNeed+8, okR=mn*(1-inner)>=2*r+lab*.8, okK=mn*inner>=r*1.4+r+14;
       best={W:W,H:H,r:r,rH:rH,rK:r*1.3,cx:cx,cy:cy,rx:rx,ry:ry,inner:inner,hx:cx,hy:T+rH+4,lab:lab};
@@ -356,6 +365,7 @@ var PERS_INLINE=[{"code":"HM","name":"Hamza","role":"Executive Producer","tier":
       var cp=el("clipPath",{id:"cp"+c},defs);el("circle",{cx:0,cy:0,r:r-3},cp);
       var teth=c==="HM"?null:el("path",{"class":"wire teth",stroke:c==="KR"?colorOf("HM"):col},T);
       var g=el("g",{"class":"node",tabindex:"0",role:"button","aria-label":a.name+", "+(persona(c).role||a.role||"")},Nd);
+      el("circle",{"class":"hit",r:Math.max(r+6,23),fill:"transparent"},g);
       el("circle",{"class":"halo",r:r+10,fill:col,filter:"blur(6px)"},g);
       el("circle",{"class":"disc",r:r,fill:col,opacity:.35},g);
       var f=faceOf(c); if(f){var im=el("image",{x:-r,y:-r,width:2*r,height:2*r,"clip-path":"url(#cp"+c+")",preserveAspectRatio:"xMidYMid slice"},g);im.setAttribute("href",f);im.setAttributeNS(XL,"href",f)}
@@ -589,11 +599,12 @@ var PERS_INLINE=[{"code":"HM","name":"Hamza","role":"Executive Producer","tier":
     case"rollcall_start":showHold("Roll call: asking all "+e.count+" agents.",false);break;
     case"rollcall_done":$("holdtxt").textContent="Roll call finished. Tap any agent to read what they need.";break;
     }}
-  function connect(){try{ws=new WebSocket(WSURL)}catch(x){setTimeout(connect,3000);return}
-    ws.onopen=function(){$("conn").classList.add("on");$("connt").textContent="Connected"};
-    ws.onclose=function(){$("conn").classList.remove("on");$("connt").textContent="Offline";setTimeout(connect,3000)};
+  function connect(){if(ws&&ws.readyState<2)return;try{ws=new WebSocket(WSURL)}catch(x){$("offl").classList.add("show");setTimeout(connect,3000);return}
+    ws.onopen=function(){$("conn").classList.add("on");$("connt").textContent="Connected";$("offl").classList.remove("show")};
+    ws.onclose=function(){$("conn").classList.remove("on");$("connt").textContent="Offline";$("offl").classList.add("show");setTimeout(connect,3000)};
     ws.onmessage=function(m){var e;try{e=JSON.parse(m.data)}catch(x){return}onEvent(e)}}
-  function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
+  function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));else $("offl").classList.add("show")}
+  $("offr").onclick=function(){connect()};
   $("f").onsubmit=function(ev){ev.preventDefault();var t=$("task");if(!t.value.trim())return;send({agentCode:$("who").value,task:t.value});t.value=""};
   $("cf").onsubmit=function(ev){ev.preventDefault();var t=$("ctask");if(!t.value.trim())return;send({type:"chain",agents:[$("c1").value,$("c2").value],task:t.value});t.value=""};
   $("bf").onsubmit=function(ev){ev.preventDefault();var t=$("btask");if(!t.value.trim())return;hmStep(0);st("HM").peek=t.value.slice(0,160);st("HM").task=t.value;paint("HM");send({type:"brief",task:t.value});t.value="";close("more")};
@@ -765,6 +776,7 @@ var PERS_INLINE=[{"code":"HM","name":"Hamza","role":"Executive Producer","tier":
   function pdfUrl(j,n){var f=folders[j.id],p=pdfs[j.id+"|"+n.who];return f&&p?"/deck/"+encodeURIComponent(f)+"/"+encodeURIComponent(p):null}
   var drawn={};
   function render(){var sel=$("jysel");if(!sel)return;
+    sel.hidden=!J.length;
     sel.innerHTML=J.slice().reverse().map(function(j){return '<option value="'+esc(j.id)+'"'+(cur&&j.id===cur.id?" selected":"")+'>'+esc((j.title||"Job").slice(0,48))+'</option>'}).join("");
     var j=cur;if(!j)return;
     $("jyt").textContent=j.title||"Job";
