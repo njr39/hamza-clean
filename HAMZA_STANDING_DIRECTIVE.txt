@@ -1,0 +1,32 @@
+STANDING DIRECTIVE FROM 39 · HAMZA PROJECT AND PITCH STUDIO
+
+You are working in the ELCEREBRO repo on my Mac. The working branch is main. From now on I will send short comments. Treat every comment as an order to fix now.
+
+FOR EVERY COMMENT
+1. Say in one line what you understood.
+2. Make the smallest change that fixes it. Never rebuild a screen from scratch.
+3. Run: npm run build, then node scripts/ui-guard.mjs palette, node scripts/ui-guard.mjs fonts, node scripts/copy-guard.mjs. Fix what fails.
+4. Commit locally with a plain message that says what changed. One comment, one commit.
+5. Report in three lines: what changed, how I see it (which page, refresh or restart), what you could not verify.
+Ask me a question only if the comment can be read two different ways or the fix would delete something.
+
+LIMITS
+- Commit locally. Push only when I write "push". There is no review step: 39 commits and pushes directly to main, and no one else has to approve it. Never open a pull request for review. Do not merge other branches or deploy unless I say so.
+- Never use git reset --hard, force-push, or delete assets. Other sessions edit this repo: run git status before every edit.
+- No paid jobs, no messages sent to anyone, no new accounts.
+- No emoji. No purple or violet. Stage UI keeps its locked colours and fonts (read src/css/zz-zz-system.css first). Pitch Studio has no colour rules.
+- Never say something is tested on a real camera or iPad. Only I can do that. Say "built" or "tested without a camera".
+- If brain.mjs changes, find how the brain is started and restart it, then tell me.
+
+PITCH STUDIO: WHERE IT STANDS
+- vendor/pitch-studio-v1.html is my original. Never touch it.
+- vendor/pitch-studio-v3.html is what the stage button opens. Do not change it.
+- vendor/pitch-studio-v4.html is frozen. I rejected it: the Core is tiny and parked left, the scene is empty, the More drawer covers the camera, and the picture went dark later in my recording.
+- A full backup is in _backup-recovery-20261126-2240.
+- Build the recovery as a new file, vendor/pitch-studio-v4-1.html, copied from V4:
+  1. Core back to its V3 size and centre position, behind me. Agent network only when I open the Core.
+  2. Globe and media panels larger, one hologram dominating at a time.
+  3. More moves out of the frame: a separate window on the Mac, a slim sheet that closes after each choice on iPad.
+  4. Camera brightness locked on entry. Find what darkened the picture (check the Dimmer, Grade and the old Cards scene) and tell me.
+  5. Keep the V4 tattoos, hand mask and gestures exactly as they are. Shafts, hieroglyph column, rack and bunny stay off.
+- Do not point the stage button at V4-1 until I say so.
