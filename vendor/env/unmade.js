@@ -3,132 +3,341 @@
    Step wording not confirmed by the SOP is labelled proposed in the workflow file.
    Logo: the real wordmark PNG at the Arrival gate (vendor/env/unmade-logo.png). Fallback: text card, no invented logo.
    Reduced motion: the flow packet stays still. Not run or tested by Banna. */
+/* REBUILT AGAIN 29 Nov 2026 (Banna, Karsa job, Contract Section 4 Rev 1): UNMADE is a behind-the-scenes FILM SET on a soundstage: lighting grid with hung Fresnels, c-stands with flags, light stands, softbox, dolly on rails
+   pushing in on the hologram's mark, a swinging jib camera, video village, road cases, flats, clapper slate that reads the live run, REC tally. The stations (U1 to U11), stop gates, hologram, camera film and workflow reading are unchanged.
+   Previous hall text follows for history. (Backup: workspace/BN-unmade-film-set/backup/unmade.js.bak-20261129.)
+   REBUILT 29 Nov 2026 (Banna): UNMADE is now a production HALL, not a glass sphere on a disc. A steel portal-frame shed with open trusses, an overhead gantry,
+   one conveyor down the middle and a glowing loading door at the far end (Audit). Light falls in shafts onto the stations that are working. The stations are the pack's
+   stages U1 to U11, read at run time from vendor/env/unmade.workflow.json ('stages' list, steps joined by U-code). The two stops (U6 route choice, U8 Spend Gate) carry a gate
+   frame across the conveyor and turn amber while the run waits for 39. No sphere shell, no hub-and-spoke fibres, no mote particles. Kit: vendor/lib/arch/arch-kit.js. */
 HAMZA_ENV(function (ctx) {
   var T = ctx.THREE, root = new T.Group(), R = 3.75;
+  var UWF = null;   // the workflow file as served (full titles, stages); falls back to ctx.env.workflow if it cannot be read
+  return Promise.all([fetch('vendor/env/unmade.workflow.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }), ctx.need(['arch/arch-kit.js'])]).then(function (rs) { UWF = rs[0];
+  var Arch = window.HamzaArch;
   ctx.group.add(root);
   var CYAN = 0x5ee1ff, ICE = 0xb4ddff, COBALT = 0x3a6fb0, AMBER = 0xffb454, RED = 0xff7d86;
-  var geos = [], mats = [], stations = [], cards = [], pulse = [];
+  var geos = [], mats = [], stations = [], cards = [], pulse = [], pbrTex = [];
 
   function mat(c, o) { var m = new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o == null ? 1 : o }); mats.push(m); return m; }
   function lineMat(c, o) { var m = new T.LineBasicMaterial({ color: c, transparent: true, opacity: o == null ? 1 : o }); mats.push(m); return m; }
   function geo(g) { geos.push(g); return g; }
-  // v1.5 (Banna, 21 Nov 2026): seven stations at EVEN screen spacing (1.25 units in x) on a circle of radius R, the arc opening toward the viewer. The old equal-angle arc bunched the end stations (0.5 apart in x from the front) so their cards overlapped.
-  function pos(a) { var x = ((180 - a) / 30 - 3) * 1.15; return new T.Vector3(x, 0, -Math.sqrt(Math.max(0.25, R * R - x * x))); }
   function wire(g, c, o) { var l = new T.LineSegments(geo(new T.EdgesGeometry(g)), lineMat(c, o)); geos.push(g); return l; }
 
-  var floor = new T.Mesh(geo(new T.RingGeometry(3.7, 4.25, 64, 1, 0, Math.PI)), mat(COBALT, 0.16));
-  floor.rotation.x = Math.PI / 2; floor.rotation.z = 0; floor.scale.y = -1; root.add(floor);
   // v1.49 (Banna, 19 Nov 2026, Tarek's live prompt): SPATIAL OVERHAUL. Four layouts (orbital helix, grid depth matrix, constellation force graph, studio gallery arc) driven by
   // window.HamzaScene.get() (35-scene-controller.js; read only, this file never writes it). Every station group (plinth, outline, card, pods, frames, logo) moves with its zone
   // through the registry att(z, obj); z.p is the live position, z.p0 the studio spot. Studio floor: polished obsidian PBR over a Reflector mirror, a soft-shadow key spot and a
   // #5EE1FF rim light. Not run or tested by Banna (no terminal, no browser): see the build record.
   function pmat(c, o, rough, metal) { var m = new T.MeshPhysicalMaterial({ color: c, roughness: rough, metalness: metal, clearcoat: 0.6, clearcoatRoughness: 0.15, transparent: true, opacity: o, envMapIntensity: 1.2 }); mats.push(m); return m; }
-  var base = new T.Mesh(geo(new T.CylinderGeometry(4.3, 4.3, 0.04, 64)), pmat(0x0a141c, 0.8, 0.12, 0.85));
-  base.position.y = -0.06; base.receiveShadow = true; root.add(base);
+  var base = new T.Mesh(geo(new T.PlaneGeometry(1, 1)), pmat(0x0a141c, 0.8, 0.12, 0.85));   // kept only so the layout code can write its opacity; the floor is the hall's slab
   // ---------- v1.5 (Banna, 21 Nov 2026, Tarek): LIQUID-GLASS SPHERE SHELL. The circular stage sits inside a refractive-look outer sphere using the stage's own
   // glassShellMaterial (03-shaders.js, handed over as ctx.bnShell): fresnel rim 0x7FE9FF, body 0x2F7BFF (the stage shell defaults). Back face drawn first, front face last, so the cards read through it.
   // Light-rim rings (equator + two meridians, cobalt/cyan) and a lit platform lip make it read as a sphere, not a disc. Palette: obsidian, cobalt, ice-cyan only.
-  var SHR = 4.9, SCY = 0.9, shellMats = [], shellOK = !!ctx.bnShell;
-  if (shellOK) {
-    var shg = geo(new T.SphereGeometry(SHR, 96, 64));
-    [false, true].forEach(function (front) {
-      var sm = ctx.bnShell(front); sm.uniforms.uRim.value.setHex(0x7fe9ff); sm.uniforms.uBody.value.setHex(0x2f7bff); sm.uniforms.uTint.value.setHex(0x2f7bff);
-      var sh = new T.Mesh(shg, sm); sh.position.y = SCY; sh.renderOrder = front ? 5 : -5; sh.userData.noPick = true; root.add(sh); shellMats.push(sm);
-    });
+  var shellMats = [], HH = 6.6;
+  // ---------- v2.0 FILM SET (Banna, 29 Nov 2026, Karsa job, Contract Section 4 Rev 1): UNMADE is a behind-the-scenes SOUNDSTAGE mid-shoot. ----------
+  // Static kit (one baked mesh per material kind, vendor/lib/arch/arch-kit.js): painted stage floor, acoustic wall panels, portal ribs, a pipe grid with hung Fresnels, c-stands with flags, light stands, road cases,
+  // apple boxes, flats with braces, cable runs, dolly track, video village, director's chairs. Live parts (lit standard materials): the camera dolly pushing in on the hologram's mark, a jib camera swinging,
+  // a clapper slate that reads the live run, the REC tally over the load-out door, the village monitors, and additive light cones for the three-point rig on the hologram.
+  var A = Arch.create(T, { kinds: { concrete: 0x8a9199, steel: 0x2d3138, sand: 0x2b3037, glow: 0xffd6b0 }, key: [0.1, 0.9, 0.2], keyColor: 0xffb88a, cool: 0x7d93a8, ambient: 0.4, rise: 0.6, fog: 0x090c11, far: 38, height: HH, span: 9 });
+  var QY = new T.Quaternion(), EU = new T.Euler(), MM = new T.Matrix4(), ML = new T.Matrix4(), V3 = new T.Vector3(), S3 = new T.Vector3(1, 1, 1), YA = new T.Vector3(0, 1, 0), XA0 = new T.Vector3(1, 0, 0);
+  function P3(x, y, z) { return new T.Vector3(x, y, z); }
+  function basis(x, y, z, ry, rx) { EU.set(rx || 0, ry || 0, 0, 'YXZ'); QY.setFromEuler(EU); return new T.Matrix4().compose(V3.set(x, y, z), QY, S3); }
+  function L(kind, g, B, lx, ly, lz, rx, ry, rz) { EU.set(rx || 0, ry || 0, rz || 0); QY.setFromEuler(EU); ML.compose(V3.set(lx || 0, ly || 0, lz || 0), QY, S3); g.applyMatrix4(B ? MM.multiplyMatrices(B, ML) : ML); A.put(kind, g, 0, 0, 0, 0, 0, 0); }
+  function rod(kind, a, b, t) { var d = new T.Vector3().subVectors(b, a), len = Math.max(0.001, d.length()), q = new T.Quaternion().setFromUnitVectors(XA0, d.clone().normalize()); var g = new T.BoxGeometry(len, t, t); g.applyMatrix4(new T.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), q, S3)); A.put(kind, g, 0, 0, 0, 0, 0, 0); }
+  var matCool = new T.MeshBasicMaterial({ color: 0xcfeaff, toneMapped: false }), matCyan = new T.MeshBasicMaterial({ color: 0x7fe9ff, toneMapped: false }); mats.push(matCool, matCyan);
+  var smMap = null;
+  function sm(c, r, m) { if (!smMap && typeof pbrMaps === 'function') smMap = pbrMaps('steel', 71); var q = new T.MeshStandardMaterial({ color: c, roughness: Math.min(1, r + 0.1), metalness: m, envMapIntensity: 1.2 }); if (smMap) { q.roughnessMap = smMap.r; q.normalMap = smMap.n; q.normalScale = new T.Vector2(0.35, 0.35); } mats.push(q); return q; }
+  function LG(g, B, lx, ly, lz, rx, ry, rz, material) { EU.set(rx || 0, ry || 0, rz || 0); QY.setFromEuler(EU); ML.compose(V3.set(lx || 0, ly || 0, lz || 0), QY, S3); g.applyMatrix4(B ? MM.multiplyMatrices(B, ML) : ML); var m = new T.Mesh(geo(g), material); m.userData.noPick = true; root.add(m); return m; }
+  var HOLO = P3(0, 1.0, 0.3), GRID = HH - 1.0;   // the hologram's mark and the height of the lighting grid pipes
+
+  // stage shell: painted floor with a slab edge, acoustic wall panels (dark, ribbed, two tones), a low side wall so the set reads from above, the load-out door at the far end
+  A.slab('sand', 15, 27, 0, 0, -1); A.box('sand', 15, 0.6, 27, 0, -0.31, -1);
+  for (var wx = -6.6; wx <= 6.6; wx += 0.6) { if (Math.abs(wx) < 1.5) continue; A.box(Math.round((wx + 7) / 0.6) % 2 ? 'concrete' : 'steel', 0.5, HH + 0.4, 0.25, wx, (HH + 0.4) / 2, -13.8); }
+  A.box('steel', 3.6, 1.2, 0.5, 0, HH - 0.4, -13.8); A.box('glow', 2.6, HH - 1.3, 0.06, 0, (HH - 1.3) / 2, -14.2);
+  [-1.3, 0, 1.3].forEach(function (mx) { A.box('steel', 0.05, HH - 1.3, 0.1, mx, (HH - 1.3) / 2, -14.1); });   // roller-door ribs against the daylight slot
+  [-1, 1].forEach(function (sx) { for (var pz = 11; pz > -13.5; pz -= 0.6) { A.box(Math.round(pz / 0.6) % 2 ? 'concrete' : 'steel', 0.22, 3.6, 0.5, sx * 7.0, 1.9, pz); } A.box('steel', 0.3, 0.25, 25, sx * 7.0, 3.85, -1.2); A.box('steel', 0.3, 0.25, 25, sx * 7.0, 0.1, -1.2); });
+  // portal ribs of the stage building, four frames with an open lattice header
+  [11, 4, -3, -10].forEach(function (fz) {
+    [-6.4, 6.4].forEach(function (cx) { A.box('steel', 0.3, HH, 0.3, cx, HH / 2, fz); A.box('concrete', 0.7, 0.4, 0.7, cx, 0.2, fz); });
+    A.box('steel', 13.2, 0.14, 0.14, 0, HH, fz); A.box('steel', 13.2, 0.12, 0.12, 0, HH - 0.9, fz);
+    for (var dx = -6; dx < 6; dx += 1.0) { var up = (Math.round(dx + 6) % 2) === 0; A.put('steel', new T.BoxGeometry(0.06, 1.1, 0.06), dx + 0.5, HH - 0.45, fz, 0, 0, up ? 0.7 : -0.7); }
+  });
+  // the lighting grid: long pipes and cross pipes at 5.6 m, hung from the roof trusses by short drops
+  [-4.5, -3, -1.5, 0, 1.5, 3, 4.5].forEach(function (gx) { rod('steel', P3(gx, GRID, 10.5), P3(gx, GRID, -13), 0.07); });
+  for (var gz = 10; gz >= -12.5; gz -= 2.5) rod('steel', P3(-5.2, GRID, gz), P3(5.2, GRID, gz), 0.06);
+  [11, 4, -3, -10].forEach(function (fz) { [-3, 0, 3].forEach(function (gx) { A.box('steel', 0.04, HH - GRID - 0.9, 0.04, gx, (GRID + HH - 0.9) / 2, fz); }); });
+  // hung fixtures: a Fresnel is a cylinder with a lens face, a rear housing, barn doors and a yoke; pitched with 'YXZ' so +z is the beam
+  function fresnel(x, y, z, ry, rx, s, hang) {
+    s = s || 1; var B = basis(x, y, z, ry, rx);
+    L('steel', new T.CylinderGeometry(0.13 * s, 0.13 * s, 0.34 * s, 16), B, 0, 0, 0, Math.PI / 2, 0, 0);
+    L('steel', new T.BoxGeometry(0.2 * s, 0.2 * s, 0.12 * s), B, 0, 0, -0.22 * s);
+    L('glow', new T.CylinderGeometry(0.105 * s, 0.105 * s, 0.02 * s, 16), B, 0, 0, 0.175 * s, Math.PI / 2, 0, 0);
+    [[0, 0.16, 0.2, 0.3, 0.01], [0, -0.16, 0.2, 0.3, 0.01], [0.16, 0, 0.2, 0.01, 0.3], [-0.16, 0, 0.2, 0.01, 0.3]].forEach(function (d) { L('steel', new T.BoxGeometry(d[3] * s, d[4] * s, 0.012 * s), B, d[0] * s, d[1] * s, d[2] * s, d[4] > d[3] ? 0 : 0.5, d[4] > d[3] ? 0.5 : 0, 0); });
+    L('steel', new T.BoxGeometry(0.34 * s, 0.025 * s, 0.025 * s), B, 0, 0.16 * s, 0);
+    if (hang != null) A.box('steel', 0.03, hang, 0.03, x, y + 0.2 * s + hang / 2, z);
   }
-  function ring(r, rx, rz, c, o) { var p = []; for (var q = 0; q <= 128; q++) { var an = q / 128 * Math.PI * 2; p.push(new T.Vector3(Math.cos(an) * r, Math.sin(an) * r, 0)); }
-    var l = new T.LineLoop(geo(new T.BufferGeometry().setFromPoints(p)), lineMat(c, o)); l.rotation.set(rx, 0, rz); l.position.y = SCY; l.userData.noPick = true; root.add(l); return l; }
-  ring(SHR, Math.PI / 2, 0, 0x7fe9ff, 0.22); ring(SHR, 0, 0, 0x2f7bff, 0.16); ring(SHR, 0, Math.PI / 2, 0x2f7bff, 0.16).rotation.y = Math.PI / 2;
-  var lip = new T.Mesh(geo(new T.TorusGeometry(4.3, 0.028, 10, 128)), mat(0x7fe9ff, 0.75)); lip.rotation.x = Math.PI / 2; lip.position.y = -0.03; lip.userData.noPick = true; root.add(lip);
-  var tl = new T.Mesh(geo(new T.TorusGeometry(4.3, 0.12, 10, 128)), mat(0x2f7bff, 0.16)); tl.rotation.x = Math.PI / 2; tl.position.y = -0.04; tl.userData.noPick = true; root.add(tl);
+  for (var hx = -4.5; hx <= 4.5; hx += 1.5) for (var hz = 9; hz > -12; hz -= 5) { if (Math.abs(hx) < 1) continue; var aimY = Math.atan2(0 - hx, 0.3 - hz) * 0.5 + (hx * 0.04); fresnel(hx, GRID - 0.32, hz, aimY, 0.9 + ((hz + 12) % 3) * 0.1, 1.0, 0.16); }
+  // Kino tubes and LED panels hung over the work lanes
+  [-2.4, 2.4].forEach(function (kx, ki) { for (var kz = 8; kz > -12; kz -= 4.5) { var KB = basis(kx, GRID - 0.3, kz - (ki ? 1.2 : 0), 0, 0.5); L('steel', new T.BoxGeometry(0.16, 0.1, 1.3), KB, 0, 0, 0); LG(new T.BoxGeometry(0.12, 0.02, 1.2), KB, 0, -0.055, 0, 0, 0, 0, matCool); A.box('steel', 0.03, 0.2, 0.03, kx, GRID - 0.12, kz - (ki ? 1.2 : 0)); } });
+  // tripods: three slim legs from a head point to the floor, with the bottom of each leg weighted by a sandbag on one
+  function tripod(x, z, h0, spread, rot) { for (var k = 0; k < 3; k++) { var a = rot + k * Math.PI * 2 / 3; rod('steel', P3(x, h0, z), P3(x + Math.cos(a) * spread, 0.02, z + Math.sin(a) * spread), 0.028); if (k === 0) A.box('steel', 0.34, 0.08, 0.18, x + Math.cos(a) * spread * 0.55, 0.06, z + Math.sin(a) * spread * 0.55, -a); } }
+  // combo light stand with a Fresnel aimed at the hologram's mark
+  function lightStand(x, z, h, tx, ty, tz, s) { tripod(x, z, 0.7, 0.55, x * 0.7); A.cyl('steel', 0.02, 0.026, h, 8, x, h / 2, z); var dxz = Math.hypot(tx - x, tz - z); fresnel(x, h + 0.1, z, Math.atan2(tx - x, tz - z), Math.atan2(h + 0.1 - ty, dxz), s || 1); }
+  // c-stand: three-leg base with a turtle, a column, a grip head and arm, and a flag or net on the arm
+  function cstand(x, z, h, ry, fw, fh, kind) {
+    for (var k = 0; k < 3; k++) { var a = ry + k * Math.PI * 2 / 3; rod('steel', P3(x, 0.15, z), P3(x + Math.cos(a) * 0.5, 0.03, z + Math.sin(a) * 0.5), 0.03); }
+    A.cyl('steel', 0.02, 0.024, h, 8, x, h / 2, z); A.box('concrete', 0.06, 0.06, 0.06, x, h, z);
+    var ex = x + Math.cos(ry) * 0.7, ez = z + Math.sin(ry) * 0.7; rod('steel', P3(x, h, z), P3(ex, h + 0.04, ez), 0.022);
+    A.put(kind || 'steel', new T.BoxGeometry(fw, fh, 0.012), ex, h + 0.04, ez, 0, -ry + Math.PI / 2, 0); A.box('concrete', 0.14, 0.1, 0.08, x + Math.cos(ry + 1) * 0.42, 0.06, z + Math.sin(ry + 1) * 0.42);   // flag plus a sandbag
+  }
+  // softbox on a stand: a four-sided frustum with a glowing front, tilted to the mark
+  function softbox(x, z, h, tx, tz, s) { s = s || 1; tripod(x, z, 0.8, 0.6, 0.5); A.cyl('steel', 0.02, 0.026, h, 8, x, h / 2, z);
+    var B = basis(x, h + 0.25, z, Math.atan2(tx - x, tz - z), Math.atan2(h + 0.25 - 1, Math.hypot(tx - x, tz - z)));
+    L('steel', new T.CylinderGeometry(0.55 * s, 0.2 * s, 0.55 * s, 4, 1, true), B, 0, 0, 0, Math.PI / 2, Math.PI / 4, 0);
+    LG(new T.BoxGeometry(0.76 * s, 0.76 * s, 0.02), B, 0, 0, 0.28 * s, 0, 0, 0, matCool); L('steel', new T.BoxGeometry(0.1, 0.1, 0.18), B, 0, 0, -0.3 * s); }
+  // the three-point rig on the hologram: key (warm Fresnel, right), fill (cool softbox, left), back (grid Fresnel behind and above)
+  lightStand(3.7, 3.1, 2.1, HOLO.x, HOLO.y, HOLO.z, 1.25); softbox(-3.6, 2.7, 1.9, HOLO.x, HOLO.z, 1.1); fresnel(0.0, GRID - 0.4, -2.6, Math.PI, 0.78, 1.3, 0.1);
+  // flags and nets around the rig, and bounce boards
+  cstand(3.2, 1.4, 1.9, 2.6, 0.9, 0.6, 'steel'); cstand(-3.3, 0.7, 1.7, 0.4, 0.8, 0.8, 'concrete'); cstand(4.3, -1.4, 2.1, 3.4, 0.6, 1.0, 'steel'); cstand(-4.3, -2.2, 2.0, -0.4, 1.2, 0.5, 'steel'); cstand(4.6, 5.8, 1.6, 2.2, 0.7, 0.7, 'concrete'); cstand(-4.8, 8.4, 1.8, 0.5, 0.9, 0.5, 'steel');
+  lightStand(4.5, -5.2, 2.0, 1.2, 1.0, -4.3, 1.0); lightStand(-4.6, -6.5, 1.9, -1.2, 1.0, -6.0, 1.0); softbox(4.7, -9, 1.7, 1.5, -8.3, 0.9); lightStand(-4.4, 5.9, 1.9, -1.2, 1.0, 5.6, 0.9);
+  // set dressing upstage: two flats with rear braces and sandbags, the half-built scene
+  [[4.9, -3.3, -0.4], [4.9, -7.4, 0.3], [-5.1, -8.7, -0.2]].forEach(function (f) { var fy = f[2]; A.put('concrete', new T.BoxGeometry(1.8, 3.2, 0.07), f[0], 1.62, f[1], 0, fy, 0); A.put('steel', new T.BoxGeometry(1.8, 0.08, 0.1), f[0], 0.04, f[1], 0, fy, 0);
+    rod('steel', P3(f[0] + 0.5 * Math.cos(fy), 0.2, f[1] - 0.5 * Math.sin(fy)), P3(f[0] + 0.5 * Math.cos(fy) + 0.2 * Math.sin(fy) + 0.6, 2.6, f[1] - 0.5 * Math.sin(fy) - 0.9 - 0.2 * Math.cos(fy)), 0.05); A.box('concrete', 0.3, 0.12, 0.2, f[0] + 0.8, 0.07, f[1] - 0.9); A.box('steel', 0.3, 0.12, 0.2, f[0] + 0.6, 0.07, f[1] - 1.05); });
+  // road cases, apple boxes, a camera cart and cables
+  function cases(x, z, ry) { A.put('steel', new T.BoxGeometry(1.0, 0.62, 0.62), x, 0.31, z, 0, ry, 0); A.put('concrete', new T.BoxGeometry(1.02, 0.04, 0.64), x, 0.62, z, 0, ry, 0); A.put('steel', new T.BoxGeometry(0.9, 0.5, 0.58), x - 0.05, 0.89, z, 0, ry + 0.12, 0); A.put('concrete', new T.BoxGeometry(0.92, 0.04, 0.6), x - 0.05, 1.14, z, 0, ry + 0.12, 0); A.put('concrete', new T.BoxGeometry(0.1, 0.1, 0.02), x + 0.32 * Math.sin(ry), 0.31, z + 0.32 * Math.cos(ry), 0, ry, 0); }
+  cases(-5.5, 10.2, 0.1); cases(-5.6, 9.2, -0.15); cases(5.6, 10.0, 0.2); cases(5.7, -10.6, 0.05); cases(-5.6, -11.4, -0.1); cases(-5.4, -3.8, 0.0);
+  function apple(x, z, ry) { A.put('concrete', new T.BoxGeometry(0.5, 0.2, 0.3), x, 0.1, z, 0, ry, 0); A.put('steel', new T.BoxGeometry(0.46, 0.1, 0.28), x + 0.02, 0.25, z, 0, ry + 0.2, 0); A.put('concrete', new T.BoxGeometry(0.3, 0.05, 0.18), x, 0.325, z, 0, ry - 0.1, 0); }
+  apple(1.7, 1.6, 0.3); apple(3.6, 6.4, 0.8); apple(-3.6, 3.6, -0.4); apple(5.4, 2.0, 0.1); apple(-5.2, -0.8, 0.5);
+  function cable(pts) { for (var k = 0; k < pts.length - 1; k++) rod('steel', P3(pts[k][0], 0.025, pts[k][1]), P3(pts[k + 1][0], 0.025, pts[k + 1][1]), 0.05); }
+  cable([[3.7, 3.1], [3.4, 4.3], [4.8, 5.6], [5.9, 7.0], [6.0, 9.6]]); cable([[-3.6, 2.7], [-4.4, 3.8], [-5.0, 6.6], [-5.5, 8.6]]); cable([[4.5, -5.2], [4.0, -6.8], [5.2, -8.4], [5.6, -10.2]]); cable([[-4.6, -6.5], [-5.2, -8.0], [-5.5, -10.8]]);
+  // dolly track: two rails and sleepers, six metres of straight track pointed at the hologram's mark, with buffers at each end
+  [-0.2, 0.2].forEach(function (rx) { rod('steel', P3(rx, 0.06, 10.6), P3(rx, 0.06, 2.2), 0.045); });
+  for (var sz = 10.5; sz >= 2.3; sz -= 0.35) A.box('concrete', 0.7, 0.03, 0.07, 0, 0.025, sz);
+  A.box('steel', 0.6, 0.16, 0.1, 0, 0.1, 2.1); A.box('steel', 0.6, 0.16, 0.1, 0, 0.1, 10.7);
+  // video village: a canopy on four poles, a table, three monitor frames, two director's chairs
+  [[-1.1, -0.7], [1.1, -0.7], [-1.1, 0.7], [1.1, 0.7]].forEach(function (c) { A.cyl('steel', 0.025, 0.025, 2.2, 8, -5.2 + c[0], 1.1, -6.6 + c[1]); });
+  A.box('steel', 2.4, 0.05, 1.7, -5.2, 2.22, -6.6); A.box('concrete', 2.2, 0.06, 0.7, -5.2, 0.85, -6.9); [-0.9, 0.9].forEach(function (tx) { A.box('steel', 0.05, 0.85, 0.05, -5.2 + tx, 0.43, -6.9); });
+  [-0.62, 0, 0.62].forEach(function (mx) { A.box('steel', 0.54, 0.34, 0.04, -5.2 + mx, 1.2, -6.95, 0.12 * (mx > 0 ? -1 : 1)); A.box('steel', 0.05, 0.3, 0.05, -5.2 + mx, 1.02, -7.0); });
+  [-0.55, 0.55].forEach(function (cx, ci) { var cxx = -5.2 + cx, czz = -5.7, ry = ci ? 0.5 : -0.4; A.put('steel', new T.BoxGeometry(0.46, 0.04, 0.42), cxx, 0.46, czz, 0, ry, 0); A.put('steel', new T.BoxGeometry(0.46, 0.34, 0.03), cxx - Math.sin(ry) * 0.2, 0.74, czz - Math.cos(ry) * 0.2, 0, ry, 0);
+    [[-0.2, -0.18], [0.2, -0.18], [-0.2, 0.18], [0.2, 0.18]].forEach(function (l) { A.box('steel', 0.03, 0.46, 0.03, cxx + l[0], 0.23, czz + l[1], ry); }); });
+  // a boom pole with a blimped mic aimed at the mark, held on a stand
+  tripod(3.9, 0.9, 0.9, 0.6, 1.1); A.cyl('steel', 0.025, 0.03, 1.9, 8, 3.9, 0.95, 0.9); rod('steel', P3(3.9, 1.9, 0.9), P3(0.35, 2.55, 0.35), 0.025); A.put('concrete', new T.CylinderGeometry(0.05, 0.05, 0.34, 10), 0.5, 2.52, 0.38, 0, 0, Math.PI / 2 - 0.2); A.box('concrete', 0.14, 0.1, 0.1, 3.9, 1.9, 0.9);
+  var kitFrom = root.children.length;
+  A.finish(root, function (x) { return x.isMaterial ? mat1(x) : geo(x); });
+  function mat1(m) { mats.push(m); return m; }
+  // ---------- PBR UPGRADE (Banna, 29 Nov 2026, Karsa job Rev 1): the kit's baked vertex-colour shader is swapped for lit MeshStandardMaterial per surface kind. ----------
+  // Procedural tileable maps (canvas, no network): a normal map and a roughness map per finish (painted concrete, brushed steel, scuffed stage floor). Box-projected UVs are added in world metres.
+  // The kit's baked vertex colour stays as albedo and ambient-occlusion gradient (dark at the floor, lighter up the walls). Distance falloff to the hall fog colour is injected with onBeforeCompile.
+  function tileNoise(n, seed) { var g = [], i, j, s = seed; for (i = 0; i < n * n; i++) { s = (s * 16807) % 2147483647; g.push(s / 2147483647); }
+    return function (x, y) { var xf = x * n, yf = y * n, xi = Math.floor(xf), yi = Math.floor(yf), fx = xf - xi, fy = yf - yi; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+      var a = g[(yi % n) * n + (xi % n)], b = g[(yi % n) * n + ((xi + 1) % n)], c = g[((yi + 1) % n) * n + (xi % n)], d = g[((yi + 1) % n) * n + ((xi + 1) % n)]; return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; }; }
+  function pbrMaps(kind, seed) {
+    var N = 256, hs = new Float32Array(N * N), o1 = tileNoise(8, seed), o2 = tileNoise(16, seed + 7), o3 = tileNoise(64, seed + 13), o4 = tileNoise(128, seed + 5), x, y, i;
+    for (y = 0; y < N; y++) for (x = 0; x < N; x++) { var u = x / N, v = y / N, h;
+      if (kind === 'steel') h = 0.35 * o1(u, v) + 0.65 * o4(u * 0.06, v);
+      else if (kind === 'floor') h = 0.5 * o1(u, v) + 0.3 * o2(u, v) + 0.2 * o3(u, v);
+      else h = 0.35 * o1(u, v) + 0.35 * o2(u, v) + 0.3 * o3(u, v);
+      hs[y * N + x] = h; }
+    var nc = document.createElement('canvas'), rc = document.createElement('canvas'); nc.width = nc.height = rc.width = rc.height = N;
+    var nx = nc.getContext('2d'), rx = rc.getContext('2d'), nd = nx.createImageData(N, N), rd = rx.createImageData(N, N), str = kind === 'steel' ? 2.2 : kind === 'floor' ? 3.2 : 4.2;
+    for (y = 0; y < N; y++) for (x = 0; x < N; x++) { var l = hs[y * N + (x + N - 1) % N], r = hs[y * N + (x + 1) % N], up = hs[((y + N - 1) % N) * N + x], dn = hs[((y + 1) % N) * N + x];
+      var dx = (l - r) * str, dy = (up - dn) * str, il = 1 / Math.sqrt(dx * dx + dy * dy + 1); i = (y * N + x) * 4;
+      nd.data[i] = (dx * il * 0.5 + 0.5) * 255; nd.data[i + 1] = (dy * il * 0.5 + 0.5) * 255; nd.data[i + 2] = (il * 0.5 + 0.5) * 255; nd.data[i + 3] = 255;
+      var h2 = hs[y * N + x], rough = kind === 'steel' ? 0.38 + 0.3 * h2 : kind === 'floor' ? 0.5 + 0.42 * h2 : 0.72 + 0.26 * h2;
+      if (kind === 'floor' && ((x * 7 + y * 3) % 61 === 0 || (x * 3 + y * 11) % 97 === 0)) rough = Math.max(0.22, rough - 0.28);   // scuffs and tape lines catch the light
+      var g8 = Math.min(255, rough * 255); rd.data[i] = rd.data[i + 1] = rd.data[i + 2] = g8; rd.data[i + 3] = 255; }
+    nx.putImageData(nd, 0, 0); rx.putImageData(rd, 0, 0);
+    var nt = new T.CanvasTexture(nc), rt = new T.CanvasTexture(rc);
+    [nt, rt].forEach(function (t) { t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; pbrTex.push(t); }); return { n: nt, r: rt };
+  }
+  function boxUV(g) { var p = g.attributes.position, nrm = g.attributes.normal, uv = new Float32Array(p.count * 2), i, ax, ay, az;
+    for (i = 0; i < p.count; i++) { ax = Math.abs(nrm.getX(i)); ay = Math.abs(nrm.getY(i)); az = Math.abs(nrm.getZ(i));
+      if (ay >= ax && ay >= az) { uv[i * 2] = p.getX(i) * 0.5; uv[i * 2 + 1] = p.getZ(i) * 0.5; } else if (ax >= az) { uv[i * 2] = p.getZ(i) * 0.5; uv[i * 2 + 1] = p.getY(i) * 0.5; } else { uv[i * 2] = p.getX(i) * 0.5; uv[i * 2 + 1] = p.getY(i) * 0.5; } }
+    g.setAttribute('uv', new T.BufferAttribute(uv, 2)); }
+  var pbrMats = [], pbrFog = new T.Color(0x090c11);
+  function pbrStd(kind, rough, metal, seed, nScale) { var mp = pbrMaps(kind, seed);
+    var m = new T.MeshStandardMaterial({ color: kind === 'steel' ? 0xb8b8b8 : 0x6a6a6a, vertexColors: true, roughness: 1, metalness: metal, roughnessMap: mp.r, normalMap: mp.n, normalScale: new T.Vector2(nScale, nScale), envMapIntensity: kind === 'steel' ? 0.9 : 0.3 });
+    m.onBeforeCompile = function (sh) { sh.uniforms.uFogC = { value: pbrFog }; sh.uniforms.uNear = { value: 4 }; sh.uniforms.uFar = { value: 30 };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vBnD;').replace('#include <project_vertex>', '#include <project_vertex>\nvBnD = -mvPosition.z;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBnD; uniform vec3 uFogC; uniform float uNear; uniform float uFar;')
+        .replace('#include <dithering_fragment>', 'gl_FragColor.rgb = mix(gl_FragColor.rgb, uFogC, smoothstep(uNear, uFar, vBnD) * 0.7);\n#include <dithering_fragment>'); };
+    mats.push(m); pbrMats.push(m); return m; }
+  var kitKinds = ['concrete', 'steel', 'sand'], pbrBy = { concrete: pbrStd('rock', 0.85, 0.05, 11, 0.9), steel: pbrStd('steel', 0.5, 0.78, 29, 0.55), sand: pbrStd('floor', 0.7, 0.12, 47, 0.4) };
+  root.children.slice(kitFrom).forEach(function (mesh) { if (!mesh.isMesh || !mesh.geometry.attributes.color) return;
+    var gm = mesh.material; if (!gm.isShaderMaterial) return;   // the glow mesh is a MeshBasicMaterial and stays emissive (door slot)
+    var order = root.children.slice(kitFrom).indexOf(mesh), kind = kitKinds[order] || 'concrete'; boxUV(mesh.geometry); mesh.material = pbrBy[kind]; mesh.castShadow = kind !== 'sand'; mesh.receiveShadow = true; });
+  // contact shadow under the hologram's mark and soft pools under the live rigs (multiply-dark radial, no depth write)
+  function contactTex() { var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 4, 64, 64, 62); g.addColorStop(0, 'rgba(0,0,0,0.85)'); g.addColorStop(0.55, 'rgba(0,0,0,0.38)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); var t = new T.CanvasTexture(c); pbrTex.push(t); return t; }
+  var cTex = contactTex();
+  function contact(x, z, s, o) { var m = new T.MeshBasicMaterial({ map: cTex, transparent: true, opacity: o, depthWrite: false, toneMapped: false, color: 0x000000 }); mats.push(m); var q = new T.Mesh(geo(new T.PlaneGeometry(s, s)), m); q.rotation.x = -Math.PI / 2; q.position.set(x, 0.012, z); q.renderOrder = 2; q.userData.noPick = true; root.add(q); return q; }
+  [[0, 0.3, 2.6, 0.8], [3.9, 0.9, 1.4, 0.6], [-5.2, -6.4, 3.2, 0.55], [0, 6.4, 2.2, 0.6], [5.2, -3, 2.4, 0.5], [-3.6, 2.7, 1.2, 0.5], [3.7, 3.1, 1.2, 0.5]].forEach(function (c) { contact(c[0], c[1], c[2], c[3]); });
+  // ---- live set pieces: lit standard materials, animated in update() ----
+  var setLive = { dolly: null, dollyHead: null, jibArm: null, jibCam: null, tally: null, monitors: [], beams: [], clap: null, clapCv: null, clapTx: null, clapKey: '', clapArm: null };
+  function mkCam(g, s) { // a cine camera body facing -z with a matte box, handle and a side monitor (used by the dolly and the jib)
+    var body = sm(0x0c0e11, 0.55, 0.5), trim = sm(0x232a31, 0.45, 0.7), c = new T.Group();
+    var b = new T.Mesh(geo(new T.BoxGeometry(0.26, 0.24, 0.46)), body); c.add(b);
+    var m1 = new T.Mesh(geo(new T.BoxGeometry(0.16, 0.12, 0.18)), trim); m1.position.set(0, 0.0, -0.3); c.add(m1);
+    var lens = new T.Mesh(geo(new T.CylinderGeometry(0.075, 0.085, 0.3, 18)), trim); lens.rotation.x = Math.PI / 2; lens.position.set(0, 0, -0.5); c.add(lens);
+    var glass = new T.Mesh(geo(new T.CircleGeometry(0.06, 18)), matCyan); glass.position.set(0, 0, -0.655); glass.rotation.y = Math.PI; c.add(glass);
+    var mb = new T.Mesh(geo(new T.BoxGeometry(0.24, 0.2, 0.14)), body); mb.position.set(0, 0, -0.68); c.add(mb);
+    var fl = new T.Mesh(geo(new T.BoxGeometry(0.3, 0.012, 0.18)), body); fl.position.set(0, 0.13, -0.7); c.add(fl);
+    var hd = new T.Mesh(geo(new T.BoxGeometry(0.03, 0.03, 0.34)), trim); hd.position.set(0, 0.17, 0.0); c.add(hd);
+    var mon = new T.Mesh(geo(new T.BoxGeometry(0.2, 0.13, 0.015)), body); mon.position.set(0.22, 0.14, 0.02); mon.rotation.y = -0.4; c.add(mon);
+    var mf = new T.Mesh(geo(new T.PlaneGeometry(0.18, 0.11)), matCyan); mf.position.set(0, 0, 0.009); mon.add(mf);
+    c.scale.setScalar(s || 1); return c; }
+  (function () {   // the camera dolly on its rails: platform, four wheels, hydraulic column, fluid head, camera
+    var g = new T.Group(), dm = sm(0x0f1317, 0.6, 0.6), ac = sm(0x1d3a60, 0.5, 0.4);
+    var pl = new T.Mesh(geo(new T.BoxGeometry(0.82, 0.07, 1.0)), dm); pl.position.y = 0.2; g.add(pl);
+    var sk = new T.Mesh(geo(new T.BoxGeometry(0.84, 0.03, 1.02)), ac); sk.position.y = 0.155; g.add(sk);
+    [[-0.2, -0.38], [0.2, -0.38], [-0.2, 0.38], [0.2, 0.38]].forEach(function (w) { var wh = new T.Mesh(geo(new T.CylinderGeometry(0.085, 0.085, 0.07, 18)), sm(0x07080a, 0.8, 0.2)); wh.rotation.z = Math.PI / 2; wh.position.set(w[0], 0.1, w[1]); g.add(wh); });
+    var col = new T.Mesh(geo(new T.CylinderGeometry(0.05, 0.06, 0.72, 14)), sm(0x3b434b, 0.4, 0.8)); col.position.y = 0.6; g.add(col);
+    var sea = new T.Mesh(geo(new T.BoxGeometry(0.34, 0.05, 0.3)), dm); sea.position.set(0, 0.97, 0); g.add(sea);
+    var head = new T.Group(); head.position.set(0, 1.12, 0); g.add(head); var cam = mkCam(head, 1.0); head.add(cam);
+    var grip = new T.Mesh(geo(new T.BoxGeometry(0.22, 0.05, 0.4)), dm); grip.position.set(0, 0.4, 0.55); grip.rotation.x = 0.1; g.add(grip);   // the grip's step
+    g.position.set(0, 0, 6.4); root.add(g); setLive.dolly = g; setLive.dollyHead = head;
+  })();
+  (function () {   // the jib: base, post, a long arm over the left stations with counterweights, and a camera hung from the tip
+    var g = new T.Group(), dm = sm(0x0f1317, 0.6, 0.6), ar = sm(0x2f373f, 0.45, 0.75);
+    var bs = new T.Mesh(geo(new T.BoxGeometry(0.9, 0.16, 0.9)), dm); bs.position.y = 0.08; g.add(bs);
+    var ps = new T.Mesh(geo(new T.CylinderGeometry(0.06, 0.08, 3.0, 14)), ar); ps.position.y = 1.6; g.add(ps);
+    var pivot = new T.Group(); pivot.position.y = 3.1; g.add(pivot);
+    var arm = new T.Mesh(geo(new T.BoxGeometry(5.0, 0.08, 0.12)), ar); arm.position.x = 1.0; pivot.add(arm);
+    for (var k = 0; k < 4; k++) { var w = new T.Mesh(geo(new T.CylinderGeometry(0.16, 0.16, 0.07, 16)), dm); w.position.set(-1.4 - k * 0.0, -0.08 + k * 0.075, 0); pivot.add(w); }
+    var dr = new T.Mesh(geo(new T.CylinderGeometry(0.02, 0.02, 0.55, 8)), ar); dr.position.set(3.4, -0.3, 0); pivot.add(dr);
+    var cw = new T.Group(); cw.position.set(3.4, -0.66, 0); cw.rotation.y = Math.PI / 2; var jc = mkCam(cw, 0.85); cw.add(jc); jc.rotation.y = Math.PI; pivot.add(cw);
+    g.position.set(-4.6, 0, 4.6); root.add(g); setLive.jibArm = pivot; setLive.jibCam = cw;
+  })();
+  (function () {   // REC tally over the load-out door; village monitors with a cyan picture; both react in update()
+    var tm = new T.MeshBasicMaterial({ color: 0x5ee1ff, toneMapped: false, transparent: true, opacity: 0.25 }); mats.push(tm);
+    var t = new T.Mesh(geo(new T.BoxGeometry(1.1, 0.26, 0.08)), tm); t.position.set(0, HH - 0.2, -13.45); root.add(t); setLive.tally = t;
+    var cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; var x = cv.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 256, 64); x.fillStyle = '#fff'; x.font = '700 40px Inter, sans-serif'; x.fillText('REC · UNMADE', 12, 46);
+    var tx = new T.CanvasTexture(cv); mats.push(tx); var tl = new T.Mesh(geo(new T.PlaneGeometry(1.04, 0.26)), new T.MeshBasicMaterial({ map: tx, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); tl.position.set(0, HH - 0.2, -13.4); root.add(tl); mats.push(tl.material); setLive.tallyTx = tx;
+    [-0.62, 0, 0.62].forEach(function (mx, mi) { var mm2 = new T.MeshBasicMaterial({ color: 0x7fe9ff, toneMapped: false, transparent: true, opacity: 0.6 }); mats.push(mm2); var mp = new T.Mesh(geo(new T.PlaneGeometry(0.48, 0.28)), mm2); mp.position.set(-5.2 + mx, 1.2, -6.92); mp.rotation.y = Math.PI + 0.12 * (mx > 0 ? -1 : 1); root.add(mp); setLive.monitors.push({ m: mm2, i: mi }); });
+  })();
+  (function () {   // the clapper slate on an apple box, facing the dolly camera; reads the live run (scene = the working station, roll = stations done)
+    var g = new T.Group(), cv = document.createElement('canvas'); cv.width = 384; cv.height = 256; var tx = new T.CanvasTexture(cv); tx.minFilter = T.LinearFilter; tx.generateMipmaps = false;
+    var board = new T.Mesh(geo(new T.BoxGeometry(0.56, 0.38, 0.03)), [sm(0x15171b, 0.5, 0.2), sm(0x15171b, 0.5, 0.2), sm(0x15171b, 0.5, 0.2), sm(0x15171b, 0.5, 0.2), new T.MeshBasicMaterial({ map: tx, toneMapped: false }), sm(0x15171b, 0.5, 0.2)]);
+    board.material[4].map = tx; mats.push(board.material[4]); board.position.y = 0.19; g.add(board);
+    var sc = document.createElement('canvas'); sc.width = 256; sc.height = 32; var sx = sc.getContext('2d'); sx.fillStyle = '#e8eef2'; sx.fillRect(0, 0, 256, 32); sx.fillStyle = '#15171b'; for (var q = -2; q < 10; q++) { sx.beginPath(); sx.moveTo(q * 32, 32); sx.lineTo(q * 32 + 16, 32); sx.lineTo(q * 32 + 32, 0); sx.lineTo(q * 32 + 16, 0); sx.fill(); }
+    var st = new T.CanvasTexture(sc); mats.push(st);
+    var arm = new T.Group(); arm.position.set(-0.28, 0.395, 0.0); g.add(arm); var ab = new T.Mesh(geo(new T.BoxGeometry(0.56, 0.055, 0.035)), [sm(0x15171b, 0.5, 0.2), sm(0x15171b, 0.5, 0.2), sm(0x15171b, 0.5, 0.2), sm(0x15171b, 0.5, 0.2), new T.MeshBasicMaterial({ map: st, toneMapped: false }), sm(0x15171b, 0.5, 0.2)]); ab.position.x = 0.28; arm.add(ab); mats.push(ab.material[4]);
+    g.position.set(0.55, 0.34, 1.55); g.rotation.y = 0.1; root.add(g); setLive.clap = g; setLive.clapCv = cv; setLive.clapTx = tx; setLive.clapArm = arm;
+  })();
+  (function () {   // the hologram's mark: a taped ring and cross on the floor, the circle of the hero light
+    var tm = new T.MeshBasicMaterial({ color: 0x7fe9ff, transparent: true, opacity: 0.55, side: T.DoubleSide, toneMapped: false }), am = new T.MeshBasicMaterial({ color: 0xffb454, transparent: true, opacity: 0.7, side: T.DoubleSide, toneMapped: false }); mats.push(tm, am);
+    var r1 = new T.Mesh(geo(new T.RingGeometry(0.98, 1.02, 72)), tm); r1.rotation.x = -Math.PI / 2; r1.position.set(0, 0.016, 0.3); root.add(r1);
+    [[0.45, 0.035, 0], [0.45, 0.035, Math.PI / 2]].forEach(function (c) { var m = new T.Mesh(geo(new T.PlaneGeometry(c[0] * 2, c[1])), am); m.rotation.x = -Math.PI / 2; m.rotation.z = c[2]; m.position.set(1.6, 0.017, 2.2); root.add(m); });
+    [[-1.5, 0.3], [1.5, 0.3], [0, 1.8], [0, -1.2]].forEach(function (p) { var m = new T.Mesh(geo(new T.PlaneGeometry(0.22, 0.035)), am); m.rotation.x = -Math.PI / 2; m.rotation.z = p[0] ? Math.PI / 2 : 0; m.position.set(p[0] * 0.9, 0.017, p[1]); root.add(m); });
+  })();
+  function beam(a, b, r0, r1, col, op, ph) {   // additive light cone from a lamp to the mark; opacity is driven by the run state
+    var d = new T.Vector3().subVectors(a, b), len = d.length();
+    var mm = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { uC: { value: new T.Color(col) }, uOp: { value: op }, uT: { value: 0 }, uPh: { value: ph || 0 } },
+      vertexShader: 'varying vec2 vU; varying vec3 vN; varying vec3 vV; void main(){ vU = uv; vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'uniform vec3 uC; uniform float uOp; uniform float uT; uniform float uPh; varying vec2 vU; varying vec3 vN; varying vec3 vV; void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float a = pow(f, 2.0) * mix(0.1, 1.0, vU.y) * uOp * (0.92 + 0.08 * sin(uT * 0.8 + uPh + vU.y * 6.0)); gl_FragColor = vec4(uC * a, 1.0); }' });
+    mats.push(mm); var m = new T.Mesh(geo(new T.CylinderGeometry(r0, r1, len, 28, 1, true)), mm); m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(YA, d.clone().normalize()); m.userData.noPick = true; m.frustumCulled = false; root.add(m); setLive.beams.push({ m: m, mm: mm, op: op }); }
+  beam(P3(3.7, 2.3, 3.1), P3(0.1, 0.5, 0.35), 0.12, 0.8, 0xffb88a, 0.55, 0); beam(P3(-3.6, 2.2, 2.7), P3(-0.1, 0.5, 0.35), 0.35, 0.95, 0xbfe8ff, 0.4, 1.7); beam(P3(0, GRID - 0.5, -2.6), P3(0, 0.4, 0.2), 0.14, 0.7, 0xffd9b8, 0.5, 3.1);
   // the world title is parked in front of the platform's lower rim (not at the top of the sphere), so it never meets the NOJARA HAMZA mark or the UNMADE [Back] bar (46-env-legibility.js reads this);
   // the entry frame (26-hamza-control.js hzOrbEnter): the whole shell fits the screen, portrait or landscape, sitting a little low to leave the top bar clear.
-  ctx.group.userData.hzLabelAt = { x: 0, y: -0.5, z: 4.5 };
-  ctx.group.userData.hzFrame = { R: SHR + 0.3, ly: 1.5, th: Math.PI / 2, ph: 1.1, pad: 1.42 };
+  ctx.group.userData.hzLabelAt = { x: 0, y: -0.4, z: 11.5 };
+  ctx.group.userData.hzFrame = { R: 15, ly: 2.4, th: Math.PI / 2, ph: 1.15, pad: 1.1 };
   var refl = null, reflOK = false;
-  try { ctx.need(['Reflector']).then(function () { if (disposed || !T.Reflector) return;
-    refl = new T.Reflector(geo(new T.CircleGeometry(4.25, 64)), { textureWidth: 512, textureHeight: 512, color: 0x5d7488, clipBias: 0.003 });
-    refl.rotation.x = -Math.PI / 2; refl.position.y = -0.045; refl.visible = false; root.add(refl); reflOK = true; }).catch(function (e) { console.warn('UNMADE reflector: ' + e.message); }); } catch (e0) {}
   var keyL = new T.SpotLight(0xeaf6ff, 0.35, 18, 0.65, 0.85, 2); keyL.position.set(-2.6, 7, 5.5); keyL.target.position.set(0, 0, -1.2);
   keyL.castShadow = true; keyL.shadow.mapSize.set(1024, 1024); keyL.shadow.bias = -0.0004; keyL.shadow.radius = 4; root.add(keyL); root.add(keyL.target);
   var rimL = new T.PointLight(0x5ee1ff, 0.25, 9, 2); rimL.position.set(0, 2.4, -4.6); root.add(rimL);
+  // PBR light rig (Banna, 29 Nov 2026): warm key (above, with soft contact shadows, the spot above), cool fill from the opposite side, cyan rim behind the mark, amber kicker from the load-out door,
+  // and a hemisphere gradient (cool ceiling, dark warm floor bounce) so the walls fall off in depth. Cyan #5ee1ff and amber #ffb454 stay the two accents.
+  keyL.color.setHex(0xffe2c4); keyL.shadow.mapSize.set(2048, 2048); keyL.shadow.radius = 5; keyL.shadow.bias = -0.0003; keyL.angle = 0.8; keyL.penumbra = 1; keyL.distance = 26;
+  var fillL = new T.SpotLight(0x9fc4ff, 0.45, 24, 0.9, 1, 2); fillL.position.set(6.2, 5.2, 7.5); fillL.target.position.set(0, 1, -1); root.add(fillL); root.add(fillL.target);
+  var rimL2 = new T.PointLight(0x5ee1ff, 1.1, 10, 2); rimL2.position.set(-1.6, 2.6, -3.2); root.add(rimL2);
+  var kickL = new T.PointLight(0xffb454, 0.6, 12, 2); kickL.position.set(0, 3.2, -11.5); root.add(kickL);
+  var hemiL = new T.HemisphereLight(0x8fb4d8, 0x1a1410, 0.18); root.add(hemiL);
   var gridH = new T.GridHelper(6.4, 16, ICE, COBALT); gridH.material.transparent = true; gridH.material.opacity = 0; gridH.position.y = -0.035; gridH.visible = false; root.add(gridH);
   // constellation filaments: one pre-sized segment buffer, drawRange picks how many are live this frame
-  var EDGES = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [3, 5], [2, 4]], NPAIR = 21;
+  var EDGES = [], NPAIR = 90;
   var filPos = new Float32Array(NPAIR * 6), filCol = new Float32Array(NPAIR * 6), filGeo = new T.BufferGeometry();
   filGeo.setAttribute('position', new T.BufferAttribute(filPos, 3)); filGeo.setAttribute('color', new T.BufferAttribute(filCol, 3)); filGeo.setDrawRange(0, 0);
   var filMat = new T.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false });
   var fil = new T.LineSegments(filGeo, filMat); fil.frustumCulled = false; fil.visible = false; root.add(fil);
+  function mkEdges() { EDGES.length = 0; for (var q = 0; q < zones.length - 1; q++) EDGES.push([q, q + 1]); }
   function att(z, o) { if (!z.objs) z.objs = []; z.objs.push({ o: o, b: o.position.clone() }); }
   function bezel(c, w, h) {   // physical glass thickness and a cyan outline behind every station card (the card still faces the camera, the bezel rides on it)
     var slab = new T.Mesh(new T.BoxGeometry(w + 0.08, h + 0.08, 0.05), new T.MeshPhysicalMaterial({ color: 0x142632, roughness: 0.08, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.5, depthWrite: false, envMapIntensity: 1.6 }));
+    slab.material.userData.hzPart = 'card-bezel';
     slab.position.z = -0.055; c.add(slab);
     var em = lineMat(CYAN, 0.3), ed = new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(w + 0.07, h + 0.07)), em); ed.position.z = -0.03; c.add(ed); c.userData.edgeMat = em; c.userData.slab = slab; }
 
-  var zones = [
-    { s: [0], t: 'Arrival', d: 'Profile', a: 180 },
-    { s: [1, 2], t: 'Foundation', d: '17 inputs + U19', a: 150 },
-    { s: [3], t: 'Concept', d: 'U20', a: 120 },
-    { s: [4, 5, 6], t: 'Production', d: 'U21 U22 U23', a: 90 },
-    { s: [7], t: 'Client PPM', d: 'U24, 10 sections', a: 60 },
-    { s: [8], t: 'Media review', d: 'U25', a: 30 },
-    { s: [9], t: 'Handoff', d: 'U26 prepared', a: 0 }
-  ];
+  // small helper for the two stop gates (amber lintel is emissive, posts are steel)
+  var A2 = { box: function (w, h, d, x, y, z, col) { var m = new T.Mesh(geo(new T.BoxGeometry(w, h, d)), col ? mat(new T.MeshBasicMaterial({ color: col })) : pmat(0x2d3138, 1, 0.5, 0.6)); m.position.set(x, y, z); m.userData.noPick = true; root.add(m); return m; } };
+  // ---------- the stations: one per stage of the workflow file (U1 to U11), steps joined by U-code; read at run time, never hard-coded ----------
+  var WFS = (UWF && Array.isArray(UWF.steps) ? UWF.steps : (ctx.env.workflow || [])), STG = (UWF && Array.isArray(UWF.stages) && UWF.stages.length) ? UWF.stages : null;
+  function ucode(t) { var m = /^U(\d+)\b/.exec(String(t || '')); return m ? 'U' + m[1] : ''; }
+  if (!STG) { STG = []; WFS.forEach(function (st) { var c = ucode(st.title); if (!c) c = 'S' + (STG.length + 1); if (!STG.some(function (g) { return g.code === c; })) STG.push({ code: c, name: String(st.title || '').replace(/^U\d+\s*/, '').split(':')[0] }); }); }
+  var zones = STG.map(function (g, i) {
+    var idx = []; WFS.forEach(function (st, k) { if (ucode(st.title) === g.code || (!ucode(st.title) && g.code === 'S' + (i + 1) && k === i)) idx.push(k); });
+    var agents = []; idx.forEach(function (k) { var a = WFS[k].agent; if (a && agents.indexOf(a) < 0) agents.push(a); });
+    var gate = idx.some(function (k) { return WFS[k].gate === 'approval'; });
+    var det = g.stop ? g.stop : (g.note ? g.note : (idx.length + ' step' + (idx.length === 1 ? '' : 's') + (agents.length ? ' · ' + agents.slice(0, 3).join(', ') + (agents.length > 3 ? '…' : '') : '')));
+    return { s: idx, t: g.code + ' ' + g.name, d: det, a: 90, stop: !!g.stop || gate, p0x: (i % 2 ? 1.9 : -1.9), p0z: 9.4 - i * 1.95 };
+  });
+  if (!zones.length) zones = [{ s: [], t: 'No workflow file', d: 'vendor/env/unmade.workflow.json not read', a: 90, stop: false, p0x: 0, p0z: 0 }];
+  var PAL7 = [0x5ee1ff, 0x3a6fb0, 0x89cff0, 0xff8e79, 0x4fb3d9, 0xe6f6ff, 0x5dd8bf];
 
   var pts = [];
   zones.forEach(function (z) {
-    var p = pos(z.a); z.col = [0x5ee1ff,0x3a6fb0,0x89cff0,0xff8e79,0x4fb3d9,0xe6f6ff,0x5dd8bf][zones.indexOf(z)]; pts.push(p.clone().setY(0.05));
-    var plinth = new T.Mesh(geo(new T.BoxGeometry(0.9, 0.12, 0.9)), pmat(z.col, 0.5, 0.25, 0.7)); plinth.castShadow = true;
+    var p = new T.Vector3(z.p0x, 0, z.p0z), zi = zones.indexOf(z); z.col = z.stop ? 0xffb454 : PAL7[zi % PAL7.length]; pts.push(p.clone().setY(0.05));
+    var plinth = new T.Mesh(geo(new T.BoxGeometry(0.9, 0.12, 0.9)), pmat(z.col, 0.5, 0.25, 0.7)); plinth.castShadow = true; plinth.material.userData.hzNoMat = true;   // v2.1: its colour, emissive and opacity are the live station state, so the preset loader leaves it alone
     plinth.position.copy(p); plinth.rotation.y = -z.a * Math.PI / 180 + Math.PI / 2; root.add(plinth);
-    z.plinth = plinth; z.p = p; z.p0 = p.clone(); z.objs = []; z.i = zones.indexOf(z); z.rot = plinth.rotation.y;
+    z.plinth = plinth; z.p = p; z.p0 = p.clone(); z.objs = []; z.i = zi; z.rot = plinth.rotation.y;
     var outline = wire(new T.BoxGeometry(0.9, 0.12, 0.9), z.col, 0.9); outline.position.copy(p); outline.rotation.copy(plinth.rotation); root.add(outline); z.outline = outline;
-    var c = ctx.card(z.t, z.d, { kicker: 'STATION 0' + (zones.indexOf(z) + 1), w: 1.2, h: 0.57 });
+    var c = ctx.card(z.t, z.d, { kicker: (z.stop ? 'STOP · ' : 'STATION ') + String(zi + 1).padStart(2, '0'), w: 1.2, h: 0.57 });
     c.position.set(p.x * 1.0, 1.55, p.z * 1.0); c.scale.setScalar(0.92); root.add(c);
     var pad = new T.Mesh(geo(new T.CircleGeometry(0.62, 40)), mat(z.col, 0.28)); pad.rotation.x = -Math.PI / 2; pad.position.set(p.x, 0.012, p.z); root.add(pad); att(z, pad); cards.push(c); bezel(c, 1.2, 0.57); z.card = c;
     att(z, plinth); att(z, outline); att(z, c);
-    if (z.s.length === 1 && z.t !== 'Foundation') stations.push({ z: z, items: [plinth] });
-    if (ctx.phase) { var meta = { title: z.t, detail: z.d }; ctx.phase(plinth, z.s.map(function (i) { return i + 1; }), meta); ctx.phase(c, z.s.map(function (i) { return i + 1; }), meta); }
+    if (z.s.length === 1) stations.push({ z: z, items: [plinth] });
+    var phs = z.s.map(function (i) { return i + 1; });
+    if (ctx.phase && phs.length) { var meta = { title: z.t, detail: z.d }; ctx.phase(plinth, phs, meta); ctx.phase(c, phs, meta); }
+    if (z.stop) {   // the stop gate: two posts and an amber lintel across the conveyor at this station's depth
+      A2.box(0.08, 2.5, 0.08, -0.78, 1.25, p.z); A2.box(0.08, 2.5, 0.08, 0.78, 1.25, p.z); A2.box(1.64, 0.1, 0.1, 0, 2.5, p.z, 0xffb454);
+    }
   });
 
+  mkEdges();
+  // light: a shaft on each station, dim until the stage is working or waiting for 39; two steady shafts over the aisle. Tops sit in the open roof; dir (0.1,-1,-0.2).
+  var SHD = [0.1, -1, -0.2], shKits = [], zShafts = zones.map(function (z) { var k = Arch.shafts(T, root, function (x) { return x.isMaterial ? mat1(x) : geo(x); }, [{ x: z.p0.x - 0.67, y: HH + 0.1, z: z.p0.z + 1.34, w: 0.9, color: 0xffd2b0, op: 0.0, floor: 0.02 }], { dir: SHD }); shKits.push(k); return k.items[0]; });
+  var aisle = Arch.shafts(T, root, function (x) { return x.isMaterial ? mat1(x) : geo(x); }, [{ x: -0.6, y: HH + 0.1, z: 2.5, w: 1.2, color: 0xffc7a0, op: 0.18 }, { x: -0.6, y: HH + 0.1, z: -5.5, w: 1.2, color: 0xffc7a0, op: 0.18 }], { dir: SHD });
+  var camLoc = new T.Vector3();
+
   // ---------- v1.62 (Wasla, 24 Nov 2026, Tarek): UNMADE example films play on every station card. portfolio/UNMADE Examples, transcoded to 640px muted loops in vendor/env/unmade-videos/s1..s7.mp4 (one per station, so seven decoders, not seventeen). The film sits in front of the card, the station name stays on a caption strip; if a file fails to load the original text card shows. ----------
-  var vids = [];
+  var vids = [], VP = [];
+  // v1.63 (Banna, 29 Nov 2026): ONE pool of seven decoders (s1..s7) feeds every screen: the station cards and all wall monitors share them (was one decoder per station, eleven). Each mesh crops to its own aspect through its UVs, never the shared texture.
+  function vpool(k) { k = ((k % 7) + 7) % 7; if (VP[k]) return VP[k];
+    var v = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.src = 'vendor/env/unmade-videos/s' + (k + 1) + '.mp4';
+    // v1.64 (Banna, 29 Nov 2026, Rev 3): if the transcoded loop is missing, stream the original MP4 straight from portfolio/UNMADE Examples through the brain's read-only /media/ route.
+    var DIRECT = ['Drama_Unmade.MP4', 'Media_Unmade.MP4', 'Meet_Unmade.MP4', 'AI_Screens_Man.MP4', 'AI_Girl_redroom.MP4', 'AI_BIKER_SH.MP4', 'AI_CHAIR_Fire.MP4'], tried = false;
+    v.addEventListener('error', function () { if (tried) return; tried = true; v.src = '/media/' + encodeURIComponent('UNMADE Examples') + '/' + encodeURIComponent(DIRECT[k]); v.load(); });
+    var vt = new T.VideoTexture(v); vt.minFilter = T.LinearFilter; vt.magFilter = T.LinearFilter; vt.generateMipmaps = false;
+    var p = VP[k] = { v: v, vt: vt, ready: false, subs: [], k: k };
+    v.addEventListener('loadeddata', function () { p.ready = true; p.subs.slice().forEach(function (f) { try { f(); } catch (e) {} }); });
+    var go = function () { var q = v.play(); if (q && q.catch) q.catch(function () {}); }; v.addEventListener('canplay', go); go(); return p; }
+  function vsub(p, fn) { if (p.ready) fn(); else p.subs.push(fn); return fn; }
+  function vunsub(p, fn) { var i = p.subs.indexOf(fn); if (i >= 0) p.subs.splice(i, 1); }
+  function cropUV(g, vw, vh, mw, mh) { var uv = g.attributes.uv; if (!g.userData.uv0) g.userData.uv0 = uv.array.slice(); var o = g.userData.uv0, a = vw / vh, fa = mw / mh, rx = 1, ry = 1; if (a > fa) rx = fa / a; else ry = a / fa;
+    for (var i = 0; i < uv.count; i++) { uv.array[i * 2] = (1 - rx) / 2 + o[i * 2] * rx; uv.array[i * 2 + 1] = (1 - ry) / 2 + o[i * 2 + 1] * ry; } uv.needsUpdate = true; }
   zones.forEach(function (z, zi) {
     try {
-      var v = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous';
-      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.src = 'vendor/env/unmade-videos/s' + (zi + 1) + '.mp4';
-      var vt = new T.VideoTexture(v); vt.minFilter = T.LinearFilter; vt.magFilter = T.LinearFilter; vt.generateMipmaps = false;
-      var pl = new T.Mesh(new T.PlaneGeometry(1.2, 0.57 - 0.11), new T.MeshBasicMaterial({ map: vt, toneMapped: false, color: 0xe6e6e6 })); pl.position.set(0, 0.055, 0.012); pl.visible = false; z.card.add(pl);
+      var p = vpool(zi), pg = new T.PlaneGeometry(1.2, 0.57 - 0.11);
+      var pl = new T.Mesh(pg, new T.MeshBasicMaterial({ map: p.vt, toneMapped: false, color: 0xe6e6e6 })); pl.position.set(0, 0.055, 0.012); pl.visible = false; z.card.add(pl);
       var cc = document.createElement('canvas'); cc.width = 512; cc.height = 48; var x = cc.getContext('2d'); x.fillStyle = '#142632'; x.fillRect(0, 0, 512, 48); x.fillStyle = '#5ee1ff'; x.font = '600 22px Inter, sans-serif'; x.fillText('STATION 0' + (zi + 1), 12, 31); x.fillStyle = '#eef4f7'; x.font = '600 24px Inter, Cairo, sans-serif'; x.fillText(z.t, 150, 32);
       var ct = new T.CanvasTexture(cc), cm = new T.Mesh(new T.PlaneGeometry(1.2, 0.11), new T.MeshBasicMaterial({ map: ct, toneMapped: false })); cm.position.set(0, -0.23, 0.012); cm.visible = false; z.card.add(cm);
-      var on = function () { var a = v.videoWidth / v.videoHeight, fa = 1.2 / 0.46; if (a > fa) { vt.repeat.x = fa / a; vt.offset.x = (1 - vt.repeat.x) / 2; } else { vt.repeat.y = a / fa; vt.offset.y = (1 - vt.repeat.y) / 2; } pl.visible = true; cm.visible = true; };
-      v.addEventListener('loadeddata', on);
-      var go = function () { var q = v.play(); if (q && q.catch) q.catch(function () {}); }; v.addEventListener('canplay', go); go();
+      var on = function () { cropUV(pg, p.v.videoWidth || 16, p.v.videoHeight || 9, 1.2, 0.46); pl.visible = true; cm.visible = true; };
+      vsub(p, on);
       if (ctx.phase) { var mt = { title: z.t, detail: z.d }; ctx.phase(pl, z.s.map(function (i) { return i + 1; }), mt); ctx.phase(cm, z.s.map(function (i) { return i + 1; }), mt); }
-      vids.push({ v: v, vt: vt, pl: pl, cm: cm, ct: ct });
+      vids.push({ pl: pl, cm: cm, ct: ct, p: p, on: on });
     } catch (e) { console.warn('UNMADE film ' + zi + ': ' + e.message); }
   });
 
-  var fz = zones[1], fp = fz.p, pods = [];
-  for (var i = 0; i < 17; i++) {
-    var a = i / 17 * Math.PI * 2;
-    var pod = new T.Mesh(geo(new T.BoxGeometry(0.1, 0.1, 0.1)), mat(ICE, 0.35));
-    pod.position.set(fp.x + Math.cos(a) * 0.62, 0.12, fp.z + Math.sin(a) * 0.62); root.add(pod); pods.push(pod); att(fz, pod);
-  }
-  var seal = new T.Mesh(geo(new T.CylinderGeometry(0.2, 0.2, 0.08, 6)), mat(ICE, 0.3));
-  seal.position.set(fp.x, 0.16, fp.z); root.add(seal); att(fz, seal);
-
-  var pz = zones[3], pp = pz.p, prod = [];
-  [-0.55, 0, 0.55].forEach(function (dx) {
-    var b = new T.Mesh(geo(new T.BoxGeometry(0.4, 0.3, 0.4)), mat(ICE, 0.3));
-    b.position.set(pp.x + dx, 0.2, pp.z + 0.1); root.add(b); prod.push(b); att(pz, b);
-  });
-
-  var mz = zones[4], mp = mz.p;
-  for (var k = 0; k < 10; k++) {
-    var col = k % 5, row = Math.floor(k / 5);
-    var slot = wire(new T.BoxGeometry(0.14, 0.02, 0.14), ICE, 0.6);
-    slot.position.set(mp.x - 0.32 + col * 0.16, 0.14, mp.z - 0.1 + row * 0.18); root.add(slot); att(mz, slot);
-  }
+  var pods = [];
 
   // Logo above the Arrival gate: the real UNMADE wordmark (Drive: 03 UNMADE/Unmade-HQ-26/Branding/Unmade wordmark logo.png, 2048x1152,
   // white wordmark on black with a thin orange line). Additive blending makes the black ground vanish on the dark stage.
@@ -158,17 +367,15 @@ HAMZA_ENV(function (ctx) {
   // ---------- v1.5 (Banna, 21 Nov 2026): LUMINOUS FIBRE TETHERS, hub to every station. Same shader as the agent tethers (bnFibreMaterial via ctx.bnFibre), one unit-length
   // bezier per station, laid hub -> station each frame so it follows every layout (studio arc, helix, grid, constellation). Core tether state: idle / working / hold (asking Tarek) / blocked / done.
   var HUBY = 0.14, FL = 3.5, fibres = [], hubMesh = null;
-  hubMesh = new T.Mesh(geo(new T.CylinderGeometry(0.36, 0.42, 0.06, 48)), pmat(COBALT, 0.85, 0.2, 0.7)); hubMesh.position.y = 0.0; hubMesh.userData.noPick = true; root.add(hubMesh);
-  var hubRing = new T.Mesh(geo(new T.TorusGeometry(0.4, 0.02, 8, 64)), mat(0x7fe9ff, 0.9)); hubRing.rotation.x = Math.PI / 2; hubRing.position.y = 0.04; hubRing.userData.noPick = true; root.add(hubRing);
   var XA = new T.Vector3(1, 0, 0), fH = new T.Vector3(0, HUBY, 0), fS = new T.Vector3(), fD = new T.Vector3();
-  if (ctx.bnFibre) zones.forEach(function (z) {
+  if (false) zones.forEach(function (z) {
     var cv = new T.CubicBezierCurve3(new T.Vector3(0, 0, 0), new T.Vector3(FL * 0.33, 0.16, 0), new T.Vector3(FL * 0.66, 0.16, 0), new T.Vector3(FL, 0, 0));
     var core = ctx.bnFibre(cv, 0.034, 0x5ee1ff), halo = ctx.bnFibre(cv, 0.11, 0x7db4ff);
     core.material.uniforms.uPulseColor.value.setHex(0x8ce6ff); halo.material.uniforms.uGain.value = 0.6; halo.material.uniforms.uCap.value = 0.5;
     [core, halo].forEach(function (m) { m.frustumCulled = false; m.userData.noPick = true; root.add(m); });
     fibres.push({ z: z, core: core, halo: halo, st: '' });
   });
-  var TSTATE = { done: 'done', working: 'working', asking: 'hold', stopped: 'blocked', next: 'idle' };
+  var TSTATE = { done: 'done', working: 'working', asking: 'hold', stopped: 'idle', blocked: 'blocked', next: 'idle' };
   function bnTethers() {
     fibres.forEach(function (f) {
       var z = f.z, st = TSTATE[stateOf(z)] || 'idle';
@@ -181,7 +388,8 @@ HAMZA_ENV(function (ctx) {
   }
 
   function stateOf(z) {
-    var order = { stopped: 5, asking: 4, working: 3, next: 2, done: 1 }, best = 'done', allDone = true;
+    if (!z.s.length) return 'next';
+    var order = { blocked: 6, stopped: 5, asking: 4, working: 3, next: 2, done: 1 }, best = 'done', allDone = true;
     z.s.forEach(function (n) {
       var s = ctx.stepState(n);
       if (s !== 'done') allDone = false;
@@ -189,7 +397,7 @@ HAMZA_ENV(function (ctx) {
     });
     return allDone ? 'done' : best;
   }
-  var COL = { done: CYAN, working: CYAN, asking: AMBER, stopped: RED, next: ICE };
+  var COL = { done: CYAN, working: CYAN, asking: AMBER, stopped: ICE, blocked: RED, next: ICE };
 
   // ---------- the real work, in plain frames (no effects): the brief at Arrival, each agent's first page along the line, the client deck at Handoff ----------
   var FW = 0.5, FH = 0.889, walls = zones.map(function (z) { var g = new T.Group(); g.position.set(z.p.x, 0.12, z.p.z); root.add(g); att(z, g); return { z: z, g: g, items: [], key: '' }; });
@@ -214,7 +422,45 @@ HAMZA_ENV(function (ctx) {
   function libTex(id) { var url = 'vendor/env/unmade-images/web/' + id + '.jpg'; if (texCache[url]) return texCache[url];
     var t = texLoader.load(url, function (tx) { var a = tx.image.width / tx.image.height, fa = FW / FH; if (a > fa) { tx.repeat.x = fa / a; tx.offset.x = (1 - tx.repeat.x) / 2; } else { tx.repeat.y = a / fa; tx.offset.y = (1 - tx.repeat.y) / 2; } tx.needsUpdate = true; });
     t._hzCached = true; t.minFilter = T.LinearFilter; texCache[url] = t; return t; }
-  var WORD = { done: 'Done', working: 'Working', asking: 'Needs Tarek', stopped: 'Stopped', next: 'Next' }, wallT = 9, libT = 0;
+  // ---------- v1.63 (Banna, 29 Nov 2026): PRODUCTION MONITORS. The flat wall frames are now on-set monitors on stands: a dark steel housing with a chin caption, a glass cover with clearcoat, an unlit (emissive-style, toneMapped:false) screen that plays the UNMADE example reels from the shared decoder pool, a scanline and vignette overlay, a soft additive halo, and a tally lamp that follows the station state (cyan working, amber waiting for 39, red stopped, ice idle). Real task output (brief, deck, agent first pages) shows on a vertical monitor as a still; everything else is a landscape reel monitor. The reels are the UNMADE example films from portfolio/UNMADE Examples, labelled as library reels, never client work. ----------
+  var MH = { house: pmat(0x1b2026, 1, 0.38, 0.85), glass: new T.MeshPhysicalMaterial({ color: 0xcfeaff, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.1, depthWrite: false, envMapIntensity: 1.8 }) };
+  mats.push(MH.glass); MH.house.transparent = false; MH.house.opacity = 1; MH.house.userData.hzPart = 'monitor-house';
+  var scanTex = (function () { var c = document.createElement('canvas'); c.width = 128; c.height = 128; var x = c.getContext('2d'); x.clearRect(0, 0, 128, 128);
+    for (var y = 0; y < 128; y += 2) { x.fillStyle = 'rgba(0,0,0,0.5)'; x.fillRect(0, y, 128, 1); }
+    var g = x.createRadialGradient(64, 64, 30, 64, 64, 96); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.55)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
+  var haloTex = (function () { var c = document.createElement('canvas'); c.width = 64; c.height = 64; var x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+  MH.scan = new T.MeshBasicMaterial({ map: scanTex, transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }); mats.push(MH.scan);
+  var MONI = { done: CYAN, working: CYAN, asking: AMBER, stopped: ICE, blocked: RED, next: ICE };
+  function monitorMesh(o) {   // o: {w, h (screen size), vp (video pool entry) or tex (still), kicker, cap, zi}
+    var g = new T.Group(), w = o.w, h = o.h, chin = 0.085, bw = w + 0.07, bh = h + 0.07 + chin, cy = 0.5 + bh / 2, own = [], ownG = [], ownT = [];
+    function G(x) { ownG.push(x); return x; }
+    var body = new T.Mesh(G(new T.BoxGeometry(bw, bh, 0.06)), MH.house); body.position.set(0, cy, 0); g.add(body);
+    var hump = new T.Mesh(G(new T.BoxGeometry(bw * 0.6, bh * 0.6, 0.07)), MH.house); hump.position.set(0, cy, -0.06); g.add(hump);
+    var pole = new T.Mesh(G(new T.BoxGeometry(0.035, 0.5 + bh / 2, 0.035)), MH.house); pole.position.set(0, (0.5 + bh / 2) / 2 - 0.0, -0.1); g.add(pole);
+    var foot = new T.Mesh(G(new T.BoxGeometry(0.34, 0.025, 0.22)), MH.house); foot.position.set(0, 0.0125, -0.08); g.add(foot);
+    var sy = cy + chin / 2 + 0.002;
+    var smat = new T.MeshBasicMaterial({ toneMapped: false, color: 0xe6e6e6 }); own.push(smat);
+    var sg = G(new T.PlaneGeometry(w, h)), screen = new T.Mesh(sg, smat); screen.position.set(0, sy, 0.032); g.add(screen);
+    if (o.vp) { smat.map = o.vp.vt; screen.visible = false; var fn = vsub(o.vp, function () { cropUV(sg, o.vp.v.videoWidth || 16, o.vp.v.videoHeight || 9, w, h); screen.visible = true; smat.needsUpdate = true; }); g.userData.unsub = function () { vunsub(o.vp, fn); }; }
+    else { smat.map = o.tex; smat.needsUpdate = true; }
+    var scan = new T.Mesh(sg, MH.scan); scan.position.set(0, sy, 0.034); g.add(scan);
+    var gl = new T.Mesh(G(new T.PlaneGeometry(w, h)), MH.glass); gl.position.set(0, sy, 0.038); g.add(gl);
+    var edge = new T.LineSegments(G(new T.EdgesGeometry(new T.PlaneGeometry(bw + 0.004, bh + 0.004))), lineMat(CYAN, 0.55)); edge.position.set(0, cy, 0.031); g.add(edge);
+    var hmat = new T.MeshBasicMaterial({ map: haloTex, color: CYAN, transparent: true, opacity: 0.22, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }); own.push(hmat);
+    var halo = new T.Mesh(G(new T.PlaneGeometry(bw * 1.7, bh * 1.7)), hmat); halo.position.set(0, cy, -0.015); halo.userData.noPick = true; g.add(halo);
+    var tmat = new T.MeshBasicMaterial({ color: CYAN, toneMapped: false }); own.push(tmat);
+    var tally = new T.Mesh(G(new T.SphereGeometry(0.014, 12, 8)), tmat); tally.position.set(bw / 2 - 0.03, cy - bh / 2 + chin / 2, 0.034); g.add(tally);
+    var cv = document.createElement('canvas'); cv.height = 64; cv.width = Math.max(256, Math.round(bw / chin * 64 * 0.8)); var x = cv.getContext('2d');
+    x.fillStyle = '#0d1217'; x.fillRect(0, 0, cv.width, 64); x.fillStyle = '#5ee1ff'; x.font = '600 22px "JetBrains Mono", Inter, monospace'; x.fillText(String(o.kicker || '').slice(0, 22), 14, 26);
+    x.fillStyle = '#eef4f7'; x.font = '600 22px Inter, Cairo, sans-serif'; x.fillText(String(o.cap || '').slice(0, Math.floor(cv.width / 12.5)), 14, 54);
+    var ctex = new T.CanvasTexture(cv); ownT.push(ctex); var cmat = new T.MeshBasicMaterial({ map: ctex, toneMapped: false }); own.push(cmat);
+    var cap = new T.Mesh(G(new T.PlaneGeometry(bw - 0.07, chin * 0.92)), cmat); cap.position.set(-0.012, cy - bh / 2 + chin / 2 + 0.002, 0.0335); g.add(cap);
+    g.userData.tick = function (state, t, still) { var c = MONI[state] || ICE; tmat.color.setHex(c); hmat.color.setHex(c);
+      var on = state === 'working' || state === 'asking' || state === 'blocked'; hmat.opacity = on ? (still ? 0.3 : 0.26 + 0.08 * Math.sin(t * 2.4 + (o.zi || 0))) : 0.13;
+      smat.color.setScalar(still ? 0.92 : 0.9 + 0.04 * Math.sin(t * 9 + (o.zi || 0) * 2)); tally.scale.setScalar(on && !still ? 1 + 0.35 * (0.5 + 0.5 * Math.sin(t * 5)) : 1); };
+    g.userData.dispose = function () { if (g.userData.unsub) g.userData.unsub(); own.forEach(function (m) { m.dispose(); }); ownG.forEach(function (q) { q.dispose(); }); ownT.forEach(function (q) { q.dispose(); }); };
+    return g; }
+  var WORD = { done: 'Done', working: 'Working', asking: 'Needs Tarek', stopped: 'Stopped', blocked: 'Blocked', next: 'Next' }, wallT = 9, libT = 0;
   function fillWalls() {
     var cp = ctx.checkpoint && ctx.checkpoint(), wf = ctx.env.workflow || [], Z = zones.length, plan = walls.map(function () { return []; });
     if (cp && cp.steps) {
@@ -225,18 +471,18 @@ HAMZA_ENV(function (ctx) {
     walls.forEach(function (w, zi) { var pool = LIBPOOL[zi], need = 3 - plan[zi].length; if (!plan[zi].length && !pool.length) plan[zi].push({ kind: 'wait', title: w.z.t, note: (wf[w.z.s[0]] && wf[w.z.s[0]].agent ? wf[w.z.s[0]].agent + ': ' : '') + 'waiting for output' });
       for (var q = 0; q < Math.min(3, need) && pool.length; q++) plan[zi].unshift({ kind: 'lib', id: pool[(libTick * 3 + q) % pool.length], title: w.z.t }); });
     walls.forEach(function (w, zi) {
-      var items = plan[zi].slice(-3), key = JSON.stringify(items.map(function (it) { return it.kind === 'step' ? [it.st.n, it.st.state, it.st.thumb, it.st.thumb ? 0 : libTick] : it.kind === 'deck' ? it.cp.deck.thumb : it.kind === 'brief' ? it.cp.chainId : it.kind === 'lib' ? it.id : it.title + libTick; }));
+      var items = plan[zi].slice(-3), key = JSON.stringify(items.map(function (it) { return it.kind === 'step' ? [it.st.n, it.st.state, it.st.thumb, it.st.thumb ? 0 : libTick] : it.kind === 'deck' ? it.cp.deck.thumb : it.kind === 'brief' ? it.cp.chainId : it.kind === 'lib' ? [it.id, libTick] : it.title + libTick; }));
       if (key === w.key) return; w.key = key;
       w.items.forEach(function (g) { w.g.remove(g); g.userData.dispose(); }); w.items = [];
-      items.forEach(function (it, k) { var tex, cap;
-        if (it.kind === 'step') { var lp = LIBPOOL[walls.indexOf(w)] || []; tex = it.st.thumb ? imgTex(ctx.media(it.st.thumb)) : lp.length ? libTex(lp[(it.st.n * 5 + libTick) % lp.length]) : paper([{ t: it.st.name, s: 40, b: 1, c: '#eef4f7' }, { t: WORD[it.st.state] || '', s: 26, c: '#9fb3c2' }, { t: it.st.headline || 'Working on it', s: 24, c: '#eef4f7' }], { bg: '#142632' });   // v1.61: no thumb yet -> library image, status stays in the caption
-          cap = String(it.st.n).padStart(2, '0') + ' ' + it.st.name + ' · ' + (WORD[it.st.state] || ''); }
-        else if (it.kind === 'deck') { tex = imgTex(ctx.media(it.cp.deck.thumb)); cap = 'Client deck' + (it.cp.deck.pages ? ' · ' + it.cp.deck.pages + ' p' : ''); }
-        else if (it.kind === 'brief') { tex = paper([{ t: 'BRIEF', s: 22, b: 1, c: '#D12128' }, { t: it.cp.project || 'UNMADE', s: 36, b: 1, gap: 18 }, { t: String(it.cp.task || '').replace(/^Client brief \(via Unmade intake\):\s*/i, '').slice(0, 900), s: 24 }]); cap = 'Input · the brief'; }
-        else if (it.kind === 'lib') { tex = libTex(it.id); cap = it.title + ' · library ' + it.id.replace(/^LV-/, '').slice(-11); }
-        else { var lq = LIBPOOL[walls.indexOf(w)] || []; if (lq.length) { tex = libTex(lq[libTick % lq.length]); cap = it.title + ' · waiting'; } else { tex = paper([{ t: it.title, s: 36, b: 1, c: '#eef4f7' }, { t: it.note, s: 24, c: '#9fb3c2' }], { bg: '#1D1D1B' }); cap = it.title + ' · waiting'; } }
-        var g = frameMesh(tex, cap); g.position.x = (k - (items.length - 1) / 2) * (FW + 0.28); w.g.add(g); w.items.push(g);
-        if (ctx.phase) g.traverse(function (o) { if (o.isMesh) ctx.phase(o, w.z.s.map(function (i) { return i + 1; }), { title: w.z.t, detail: w.z.d }); }); });
+      var cum = 0, widths = items.map(function (it) { var pg = it.kind === 'deck' || it.kind === 'brief' || (it.kind === 'step' && it.st.thumb); return pg ? 0.34 + 0.07 : 0.62 + 0.07; }), tot = widths.reduce(function (a, b) { return a + b; }, 0) + 0.16 * (items.length - 1);
+      items.forEach(function (it, k) { var o = { zi: walls.indexOf(w) }, vi = (o.zi * 2 + k * 3 + libTick) % 7;
+        if (it.kind === 'step' && it.st.thumb) { o.w = 0.34; o.h = 0.6; o.tex = imgTex(ctx.media(it.st.thumb)); o.kicker = 'AGENT OUTPUT · VERT'; o.cap = String(it.st.n).padStart(2, '0') + ' ' + it.st.name + ' · ' + (WORD[it.st.state] || ''); }
+        else if (it.kind === 'deck') { o.w = 0.34; o.h = 0.6; o.tex = imgTex(ctx.media(it.cp.deck.thumb)); o.kicker = 'CLIENT DECK · VERT'; o.cap = 'Client deck' + (it.cp.deck.pages ? ' · ' + it.cp.deck.pages + ' p' : ''); }
+        else if (it.kind === 'brief') { o.w = 0.34; o.h = 0.6; o.tex = paper([{ t: 'BRIEF', s: 22, b: 1, c: '#D12128' }, { t: it.cp.project || 'UNMADE', s: 36, b: 1, gap: 18 }, { t: String(it.cp.task || '').replace(/^Client brief \(via Unmade intake\):\s*/i, '').slice(0, 900), s: 24 }]); o.kicker = 'INPUT · VERT'; o.cap = 'The brief'; }
+        else { o.w = 0.62; o.h = 0.349; o.vp = vpool(vi); o.kicker = 'CAM 0' + (k + 1) + ' · REEL s' + (o.vp.k + 1);
+          o.cap = it.kind === 'step' ? String(it.st.n).padStart(2, '0') + ' ' + it.st.name + ' · ' + (WORD[it.st.state] || '') : w.z.t + ' · library reel'; }
+        var g = monitorMesh(o); g.position.x = -tot / 2 + widths.slice(0, k).reduce(function (a, b) { return a + b; }, 0) + k * 0.16 + widths[k] / 2; g.position.y = -0.12; w.g.add(g); w.items.push(g);
+        if (ctx.phase) g.traverse(function (q) { if (q.isMesh) ctx.phase(q, w.z.s.map(function (i) { return i + 1; }), { title: w.z.t, detail: w.z.d }); }); });
     }); }
 
   // El Generator orchestrates UNMADE: his hologram walks to the working station, builds there, and carries the real output (17 Nov 2026)
@@ -292,24 +538,47 @@ HAMZA_ENV(function (ctx) {
     filGeo.setDrawRange(0, n * 2); filGeo.attributes.position.needsUpdate = true; filGeo.attributes.color.needsUpdate = true; filMat.opacity = 0.75 * mk.cons; fil.visible = mk.cons > 0.02;
     gridH.visible = mk.grid > 0.02; gridH.material.opacity = 0.32 * mk.grid;
     if (refl) refl.visible = mk.std > 0.5;
-    keyL.intensity = 0.35 + 2.4 * mk.std; rimL.intensity = 0.25 + 1.6 * mk.std;
+    keyL.intensity = 0.35 + 1.5 * mk.std; rimL.intensity = 0.25 + 1.6 * mk.std;
     base.material.opacity = 0.8; base.material.envMapIntensity = 0.9 + 0.5 * mk.std;
   }
 
+
+  // ---------- live set: dolly push-in, jib swing, tally, monitors, slate, light cones ----------
+  var clapT = 0, clapHit = -1;
+  function bnSet(dt, t) {
+    var wk = 0, ask = 0, done = 0, act = null, i;
+    for (i = 0; i < zones.length; i++) { var s = stateOf(zones[i]); if (s === 'working') { wk++; if (!act) act = zones[i]; } else if (s === 'asking') { ask++; if (!act) act = zones[i]; } else if (s === 'done') done++; }
+    var tz = still ? 6.4 : 6.4 + 2.7 * Math.sin(t * 0.12);   // the dolly pushes in on the mark and pulls back, one slow move
+    if (setLive.dolly) { setLive.dolly.position.z = tz; setLive.dollyHead.rotation.y = still ? 0 : 0.07 * Math.sin(t * 0.4); setLive.dollyHead.rotation.x = still ? 0 : -0.03 + 0.02 * Math.sin(t * 0.31); }
+    if (setLive.jibArm) { setLive.jibArm.rotation.y = still ? 0.76 : 0.76 + 0.2 * Math.sin(t * 0.17); setLive.jibArm.rotation.z = still ? 0 : 0.03 * Math.sin(t * 0.23); setLive.jibCam.rotation.y = Math.PI / 2 + (still ? 0 : -0.1 * Math.sin(t * 0.17)); }
+    if (setLive.tally) { var on = wk > 0 ? (still ? 1 : 0.65 + 0.35 * Math.sin(t * 4)) : ask > 0 ? 0.55 : 0.2; setLive.tally.material.opacity = on; setLive.tally.material.color.setHex(ask > 0 && !wk ? AMBER : CYAN); }
+    setLive.monitors.forEach(function (m) { m.m.opacity = (wk || ask ? 0.55 : 0.3) + (still ? 0 : 0.12 * Math.sin(t * 5 + m.i * 2) * (wk ? 1 : 0.3)); });
+    var bo = wk || ask ? 1.0 : 0.55;
+    setLive.beams.forEach(function (b) { b.mm.uniforms.uT.value = t; b.mm.uniforms.uOp.value += (b.op * bo * (ask && !wk ? 0.8 : 1) - b.mm.uniforms.uOp.value) * Math.min(1, dt * 2); });
+    var key = (act ? act.t.split(' ')[0] : '--') + '|' + done;
+    if (setLive.clapCv && key !== setLive.clapKey) { setLive.clapKey = key; var x = setLive.clapCv.getContext('2d'); x.fillStyle = '#15171b'; x.fillRect(0, 0, 384, 256); x.strokeStyle = '#e8eef2'; x.lineWidth = 3; x.strokeRect(10, 10, 364, 236);
+      x.fillStyle = '#e8eef2'; x.font = '700 30px Inter, sans-serif'; x.fillText('PROD  UNMADE', 24, 56); x.font = '600 24px Inter, sans-serif'; x.fillText('SCENE', 24, 108); x.fillText('ROLL', 214, 108);
+      x.font = '700 64px Inter, sans-serif'; x.fillStyle = act ? '#7fe9ff' : '#9fb3c2'; x.fillText(act ? act.t.split(' ')[0] : '--', 24, 178); x.fillStyle = '#e8eef2'; x.fillText(String(done).padStart(2, '0'), 214, 178);
+      x.font = '500 20px Inter, sans-serif'; x.fillStyle = '#9fb3c2'; x.fillText(zones.length + ' stations · behind the scenes', 24, 226); setLive.clapTx.needsUpdate = true; clapHit = 0; }
+    if (setLive.clapArm) { if (clapHit >= 0) { clapHit += dt; var a = clapHit < 0.12 ? 0.5 * (1 - clapHit / 0.12) : 0; setLive.clapArm.rotation.z = still ? 0 : a; if (clapHit > 0.4) clapHit = -1; } }
+  }
   var cam = new T.Vector3(), wp = new T.Vector3();
-  return {
-    grade: { warm: -0.35, contrast: 1.08, sat: 0.92, bloom: 0.5 },
+  var API = {
+    grade: { warm: 0.45, contrast: 1.16, sat: 0.92, grain: 0.05, vig: 1.15, bloom: 0.55 }, focusY: 2.6,
     update: function (dt, t) {
-      bnLayout(dt, t); bnTethers();
+      bnLayout(dt, t); bnTethers(); bnSet(dt, t);
+      ctx.camera.getWorldPosition(camLoc); root.worldToLocal(camLoc); aisle.update(camLoc, t); shKits.forEach(function (k) { k.update(camLoc, t); });
+      zones.forEach(function (z, zi) { var sh = zShafts[zi], ss = stateOf(z), want = (ss === 'working' || ss === 'asking' ? 0.6 : ss === 'done' ? 0.1 : 0) * mk.std; if (ss === 'working' && !still) want *= 0.8 + 0.2 * Math.sin(t * 2.2 + zi);
+        sh.mm.uniforms.uOp.value += (want - sh.mm.uniforms.uOp.value) * Math.min(1, dt * 2); sh.pm.uniforms.uOp.value = sh.mm.uniforms.uOp.value * 1.8; var hc = ss === 'asking' ? 0xffb454 : 0xffd2b0; sh.mm.uniforms.uC.value.setHex(hc); sh.pm.uniforms.uC.value.setHex(hc);
+        zShafts[zi].m.visible = zShafts[zi].pool.visible = mk.std > 0.2; });
       zones.forEach(function (z) {
         var s = stateOf(z), c = COL[s] || ICE;
-        var base = (s === 'asking' || s === 'stopped') ? c : z.col;
+        var base = (s === 'asking' || s === 'blocked') ? c : z.col;
         z.plinth.material.color.setHex(base);
         z.plinth.material.emissive.setHex(base).multiplyScalar(s === 'working' ? 0.7 : s === 'done' ? 0.4 : s === 'asking' ? 0.5 : 0.08);   // emissive so the bloom lifts the active stations only
         if (z.card && z.card.userData.edgeMat) z.card.userData.edgeMat.opacity = (s === 'working' || s === 'asking') ? 1 : 0.3;
         z.plinth.material.opacity = s === 'done' ? 0.8 : s === 'working' ? (still ? 0.7 : 0.55 + 0.3 * Math.sin(t * 3)) : 0.45;
       });
-      pods.forEach(function (p) { p.material.color.setHex(COL[stateOf(zones[1])] || ICE); });
       var u = still ? 0.5 : (t * 0.08) % 1; packet.position.copy(curve.getPoint(u));
       ctx.camera.getWorldPosition(cam);
       cards.forEach(function (c) { c.getWorldPosition(wp); c.lookAt(cam); });
@@ -317,17 +586,50 @@ HAMZA_ENV(function (ctx) {
       if (holo) holo.update(dt, t);
       libT += dt; if (libT > 14) { libT = 0; libTick++; wallT = 9; }
       wallT += dt; if (wallT > 1.5) { wallT = 0; try { fillWalls(); } catch (e) { console.warn('UNMADE frames: ' + e.message); } }
+      walls.forEach(function (w) { var st = stateOf(w.z); w.items.forEach(function (g) { if (g.userData.tick) g.userData.tick(st, t, still); }); });
       walls.forEach(function (w) { w.g.getWorldPosition(wp); w.g.rotation.y = Math.atan2(cam.x - wp.x, cam.z - wp.z); });
     },
     dispose: function () {
-      holoGone = true; vids.forEach(function (o) { try { o.v.pause(); o.v.removeAttribute('src'); o.v.load(); o.vt.dispose(); o.pl.material.dispose(); o.pl.geometry.dispose(); o.cm.material.dispose(); o.cm.geometry.dispose(); o.ct.dispose(); } catch (e) {} }); if (holo) { holo.dispose(); holo = null; }
+      holoGone = true; vids.forEach(function (o) { try { vunsub(o.p, o.on); o.pl.material.dispose(); o.pl.geometry.dispose(); o.cm.material.dispose(); o.cm.geometry.dispose(); o.ct.dispose(); } catch (e) {} }); VP.forEach(function (p) { try { p.v.pause(); p.v.removeAttribute('src'); p.v.load(); p.vt.dispose(); } catch (e) {} }); try { scanTex.dispose(); haloTex.dispose(); } catch (e) {} if (holo) { holo.dispose(); holo = null; }
       walls.forEach(function (w) { w.items.forEach(function (g) { g.userData.dispose(); }); }); Object.keys(texCache).forEach(function (k) { texCache[k].dispose(); });
       disposed = true; if (logoTex) logoTex.dispose();
       fibres.forEach(function (f) { ctx.bnFibreDrop(f.core); ctx.bnFibreDrop(f.halo); }); shellMats.forEach(function (m) { ctx.bnShellDrop(m); });
       try { if (refl && refl.getRenderTarget) refl.getRenderTarget().dispose(); if (keyL.shadow && keyL.shadow.map) keyL.shadow.map.dispose(); keyL.dispose && keyL.dispose(); gridH.geometry.dispose(); gridH.material.dispose(); filGeo.dispose(); filMat.dispose(); } catch (e3) {}
       ctx.group.remove(root);
-      root.traverse(function (o) { if (o.material && o.material.map && o.material.map !== logoTex) o.material.map.dispose(); if (o.material && o.material.dispose && mats.indexOf(o.material) < 0) o.material.dispose(); if (o.geometry && geos.indexOf(o.geometry) < 0) o.geometry.dispose(); });
-      geos.forEach(function (g) { g.dispose(); }); mats.forEach(function (m) { m.dispose(); });
+      root.traverse(function (o) { if (o.material && o.material.map && o.material.map !== logoTex && o.material.map.dispose) o.material.map.dispose(); if (o.material && o.material.dispose && mats.indexOf(o.material) < 0) o.material.dispose(); if (o.geometry && geos.indexOf(o.geometry) < 0) o.geometry.dispose(); });
+      geos.forEach(function (g) { g.dispose(); }); mats.forEach(function (m) { m.dispose(); }); pbrTex.forEach(function (t) { t.dispose(); }); [fillL, rimL2, kickL, hemiL].forEach(function (l) { l.dispose && l.dispose(); });
     }
   };
+  /* v1.cine (Banna, 29 Nov 2026): this world's own camera film and parallax depth, from vendor/lib/cine/cine-rig.js (HamzaCine). Settings: camera.filmEnabled, camera.filmSpeed. */
+  (function () {
+    var gone = false, d = API.dispose;
+    var sv2 = function (id, def) { try { var m = ctx.env.settings, o = m && m.objects && m.objects.filter(function (x) { return x.id === id; })[0]; return o && o.value !== undefined ? o.value : def; } catch (e) { return def; } };
+    API.dispose = function () { gone = true; if (d) d.call(API); };
+    ctx.need(['cine/cine-rig.js']).then(function () {
+      if (gone || !window.HamzaCine) return;
+      var z0 = zones[0].p0, zN = zones[zones.length - 1].p0, zm = zones[Math.floor(zones.length / 2)].p0, zs = zones[Math.min(5, zones.length - 1)].p0;
+      // one take down the line: the door, a low run along the conveyor, a rise under the gantry, across the gates, to the Audit door and back out. The parallax mote layers are not used here.
+      if (sv2('camera.filmEnabled', true) !== false) API.film = window.HamzaCine.film(root, [
+        { t: 0,  p: [0, 1.6, 15.5], l: [0, 1.6, 4], fov: 46 },
+        { t: 4,  p: [0.2, 0.9, z0.z + 1.6], l: [0, 0.8, z0.z - 4], fov: 52, roll: 0.03, hap: 'tap' },
+        { t: 9,  p: [-3.4, 1.4, zs.z + 2.4], l: [0.6, 1.0, zs.z - 2.5], fov: 44, roll: -0.03, hap: 'tap' },
+        { t: 14, p: [0, 4.6, zm.z + 4], l: [0, 1.4, zm.z - 5], fov: 50, roll: 0.02, hap: 'pinch' },
+        { t: 19, p: [0.6, 1.5, zN.z + 4.2], l: [0, 2.4, -14], fov: 40, roll: 0, hap: 'tap' },
+        { t: 25, p: [4, 3.2, 14], l: [0, 1.2, -2], fov: 46, ease: 'settle', hap: 'scene' }], { speed: Number(sv2('camera.filmSpeed', 1)) || 1 });
+      /* 30 Nov 2026 (39: "a camera that walks through UNMADE while Hamza talks"): the WALK. One continuous take that glides to each station in order, holds on it
+         with a slow push-in, then glides on. The stage plays it with stage_show action walk (start, step, next, prev, pause, resume, stop). Touch does not cancel it;
+         stop, pause or leaving the world does. Settings: camera.walkHold (seconds on a station, default 7), camera.walkMove (seconds between stations, default 3). */
+      var hold = Math.max(3, Number(sv2('camera.walkHold', 7)) || 7), move = Math.max(1.5, Number(sv2('camera.walkMove', 3)) || 3), wb = [], ws = [], wt = 0;
+      wb.push({ t: 0, p: [0, 1.7, 14], l: [0, 1.2, 4], fov: 46 });
+      zones.forEach(function (z, i) {
+        var p = z.p0, side = p.x < 0 ? 1 : -1, cp = [p.x + side * 2.2, 1.6, p.z + 2.2], lp = [p.x, 1.25, p.z - 0.1], a = wt;
+        wt += move; wb.push({ t: wt, p: cp, l: lp, fov: 44, hap: 'tap' });
+        var b = wt; wt += hold; wb.push({ t: wt, p: [cp[0] - side * 0.25, cp[1] + 0.08, cp[2] - 0.35], l: lp, fov: 42, ease: 'settle' });
+        ws.push({ n: i + 1, title: z.t, a: a, b: b, c: wt, phases: z.s.map(function (k) { return k + 1; }) });
+      });
+      API.walk = window.HamzaCine.film(root, wb, { speed: 1 }); API.walkStations = ws;
+    }).catch(function (e) { console.warn('unmade cine rig not loaded: ' + e.message); });
+  })();
+  return API;
+  });
 });

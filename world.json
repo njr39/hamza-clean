@@ -4,17 +4,52 @@
     {
       "id": "unmade",
       "name": "UNMADE",
+      "noGlow": true,
       "palette": "ice",
       "shape": "lattice",
       "purpose": "A new environment wired to the main Hamza sphere, dedicated to UNMADE's workflow: the step-by-step campaign generation process (the business model NOJARA runs). Design must be spatial and tactile, with haptic feedback, and mobile-first (layout built for phones first, not scaled down from desktop). Built in Three.js WebGL as one continuous environment: a single unbroken camera movement, no cuts, one continuous scene the camera moves through back and forth.",
       "created": "2026-11-16T21:55:28.158Z",
       "chroma": {
-        "core": "#FF5A36",
-        "rim": "#FF9E80",
+        "core": "#FF6B57",
+        "rim": "#FFB3A6",
         "fog": "#160B08",
-        "tether": "segmented SOP dashes",
-        "source": "WS chroma directive 23 Nov 2026; mirrored in src/js/52-ws-chroma.js"
-      }
+        "tether": "segmented SOP dashes, thick, warm halo",
+        "source": "Env identity rule 2 Dec 2026; mirrored in src/js/52-ws-chroma.js"
+      },
+      "tabs": [
+        {
+          "id": "chat",
+          "kind": "group-chat",
+          "slot": "chat",
+          "label": "Group chat",
+          "order": 1,
+          "enabled": true
+        },
+        {
+          "id": "crew",
+          "kind": "crew",
+          "slot": "persona",
+          "label": "Crew",
+          "order": 2,
+          "enabled": true
+        },
+        {
+          "id": "status",
+          "kind": "status",
+          "slot": "output",
+          "label": "Status",
+          "order": 3,
+          "enabled": true
+        },
+        {
+          "id": "files",
+          "kind": "files",
+          "slot": "files",
+          "label": "Files",
+          "order": 4,
+          "enabled": true
+        }
+      ]
     },
     {
       "id": "elbatron-talent",
@@ -23,72 +58,155 @@
       "labelY": 12.6,
       "noGlow": true,
       "purpose": "El Batron's talent world, built on the concrete grain silo of Marwan Pablo's Ghaba video: the forest of pillars, the great pier, the crown over Cairo, the cathedral of light. One continuous 31-second camera film on arrival, then free orbit. Stations from the El Batron founding document and Talent OS.",
-      "created": "2026-11-17T08:10:00.000Z"
+      "created": "2026-11-17T08:10:00.000Z",
+      "tabs": [
+        {
+          "id": "chat",
+          "kind": "group-chat",
+          "slot": "chat",
+          "label": "Group chat",
+          "order": 1,
+          "enabled": true
+        },
+        {
+          "id": "crew",
+          "kind": "crew",
+          "slot": "persona",
+          "label": "Crew",
+          "order": 2,
+          "enabled": true
+        },
+        {
+          "id": "status",
+          "kind": "status",
+          "slot": "output",
+          "label": "Status",
+          "order": 3,
+          "enabled": true
+        },
+        {
+          "id": "files",
+          "kind": "files",
+          "slot": "files",
+          "label": "Files",
+          "order": 4,
+          "enabled": true
+        }
+      ]
     },
     {
-      "id": "eea-awards-sphere",
-      "name": "EEA Awards",
+      "id": "camera-crane",
+      "name": "Camera Crane",
       "palette": "ice",
       "shape": "lattice",
-      "labelY": 4.6,
       "noGlow": true,
-      "purpose": "EEA, Egypt's Entrepreneur Awards: '48 Hours to Doors', a private simulated T−2 prototype. A glass sphere with a real-time reflective trophy (CubeCamera) at its centre and three orbiting stations: Founder's Vision (neutral unless a cleared portrait exists), Awards Landscape (verified context only) and Build a Brief (a fictional 30-second brief becomes owner, draft, approver, next step). HAMZA is the product; the awards are the example. No capture, sending, endorsement or investment claim. One tether to Core.",
-      "created": "2026-11-21T10:00:00.000Z",
+      "purpose": "A real camera crane (jib, dolly, cinema head) built as its own environment. Replaces Tarek's pin at x -5.6, y -34.4, z -186.4 (1 Dec 2026). Own slot on the radial ring, spring-tethered to Core.",
+      "created": "2026-12-01T18:00:00.000Z",
       "chroma": {
-        "core": "#EAB308",
-        "rim": "#FEF08A",
-        "fog": "#12110C",
-        "tether": "crystalline filament; platinum #F8FAFC",
-        "source": "WS chroma directive 23 Nov 2026; mirrored in src/js/52-ws-chroma.js"
-      }
+        "core": "#3FD8FF",
+        "rim": "#C9F4FF",
+        "fog": "#06141B",
+        "tether": "twin-cable helix, thin, tight halo",
+        "source": "Env identity rule 2 Dec 2026; mirrored in src/js/52-ws-chroma.js"
+      },
+      "tabs": [
+        {
+          "id": "chat",
+          "kind": "group-chat",
+          "slot": "chat",
+          "label": "Group chat",
+          "order": 1,
+          "enabled": true
+        },
+        {
+          "id": "crew",
+          "kind": "crew",
+          "slot": "persona",
+          "label": "Crew",
+          "order": 2,
+          "enabled": true
+        },
+        {
+          "id": "status",
+          "kind": "status",
+          "slot": "output",
+          "label": "Status",
+          "order": 3,
+          "enabled": true
+        },
+        {
+          "id": "files",
+          "kind": "files",
+          "slot": "files",
+          "label": "Files",
+          "order": 4,
+          "enabled": true
+        }
+      ]
     },
     {
-      "id": "dialogue-table",
-      "name": "Dialogue Table",
+      "id": "cistern-hall",
+      "name": "The Cistern",
       "palette": "ice",
-      "labelY": 4,
-      "purpose": "A world inspired by the reference photo Tarek attached: one low table with four cut-outs and four floor cushions. Four seats, four workflow steps (sit, look across, reflect, agree). Own slot and spring tether to Core.",
-      "created": "2026-11-24T10:40:00.000Z",
+      "shape": "lattice",
+      "noGlow": true,
+      "labelY": 5.6,
+      "purpose": "A concrete hall of pillars with long shafts of light and one figure in the beam, built from the image Nida sent (assumed: the newest inbox attachment). Proposed lead: Rasma (Fikra's proposal, awaiting Tarek). Own slot on the radial ring, spring-tethered to Core.",
+      "created": "2026-12-02T00:00:00.000Z",
       "chroma": {
-        "core": "#2F7BFF",
-        "rim": "#7FE9FF",
-        "fog": "#050B18",
-        "tether": "light beam pulse",
-        "source": "WS build 24 Nov 2026 from Tarek's photo"
-      }
-    },
-    {
-      "id": "showclock",
-      "name": "Show Clock",
-      "palette": "ice",
-      "labelY": 4.6,
-      "purpose": "Event control room (assumption A1: the 05 Events model, brief to debrief). Six stations on a curved truss arc, from Purpose, audience and budget to Live issue coordination and debrief. One amber cue travels station to station; dependencies light before it arrives. No safety sign-off, permits or site checks are shown: those stay with people. Own slot and spring tether to Core.",
-      "created": "2026-11-25T13:55:00.000Z",
-      "chroma": {
-        "core": "#2F7BFF",
-        "rim": "#7FE9FF",
-        "fog": "#050B18",
-        "tether": "cue light pulse",
-        "source": "BN build 25 Nov 2026; amber cue token flagged for Tarek"
-      }
-    },
-    {
-      "id": "campaign-os",
-      "name": "Campaign OS",
-      "palette": "ice",
-      "labelY": 4.6,
-      "purpose": "UNMADE's campaign journey U19 to U26 as eight approval gates on one rail. An ice-cyan cue sits on the first gate not yet approved and pulls back when an approval goes stale. Journey from the SOP pp.28-35; the live app at service-39-campaign-os.ai.studio was unreadable. Approval stays a human click. Own slot and spring tether to Core.",
-      "created": "2026-11-27T09:00:00.000Z",
-      "chroma": {
-        "core": "#2F7BFF",
-        "rim": "#7FE9FF",
-        "fog": "#050B18",
-        "tether": "cue line pulse",
-        "source": "BN build 27 Nov 2026; direction B from FK, screens from WS"
-      }
+        "core": "#8E9DB3",
+        "rim": "#F8FAFC",
+        "fog": "#0C0F14",
+        "tether": "crystalline filament, hairline, no halo",
+        "source": "Env identity rule 2 Dec 2026; mirrored in src/js/52-ws-chroma.js"
+      },
+      "tabs": [
+        {
+          "id": "chat",
+          "kind": "group-chat",
+          "slot": "chat",
+          "label": "Group chat",
+          "order": 1,
+          "enabled": true
+        },
+        {
+          "id": "crew",
+          "kind": "crew",
+          "slot": "persona",
+          "label": "Crew",
+          "order": 2,
+          "enabled": true
+        },
+        {
+          "id": "status",
+          "kind": "status",
+          "slot": "output",
+          "label": "Status",
+          "order": 3,
+          "enabled": true
+        },
+        {
+          "id": "files",
+          "kind": "files",
+          "slot": "files",
+          "label": "Files",
+          "order": 4,
+          "enabled": true
+        }
+      ]
     }
   ],
-  "subagents": [],
+  "subagents": [
+    {
+      "code": "GR",
+      "name": "Graphic Designer",
+      "parent": "RS",
+      "env": null,
+      "role": "Graphic designer in Rasma's group (39, 30 Nov 2026). Rasma sits in the main sphere on the PMO and directs; the Graphic Designer does the hands-on design: Hamza's one-page report images, infographics, social and WhatsApp graphics, deck and PDF pages, layouts and type inside the project's design system. Every piece goes to Rasma for review before Tarek sees it. Upgrade ideas follow the house rule: award-winning reference with a link, ranked against the contracts, never own taste.",
+      "workflow": "Copied from Rasma's contract (contracts/13-Rasma.txt, guide contracts/guides/RS.txt); Rasma is accountable for every output.",
+      "created": "2026-11-30T03:09:18.832894Z"
+    }
+  ],
   "chroma": {
     "sphere": {
       "core": "#F59E0B",

@@ -16,9 +16,9 @@ HAMZA_ENV(function (ctx) {
   function own(x) { (x.isMaterial ? mats : geos).push(x); return x; }
   var still = false; try { still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e0) {}
   var CYAN = 0x5ee1ff, ICE = 0xb4ddff, COBALT = 0x3a6fb0, SURFACE = 0x142632, AMBER = 0xffb454, RED = 0xff7d86, TEXT = 0xeef4f7, DIM = 0x9fb3c2;
-  var COL = { done: CYAN, working: CYAN, asking: AMBER, stopped: RED, next: ICE };
-  var HEX = { done: '#5ee1ff', working: '#5ee1ff', asking: '#ffb454', stopped: '#ff7d86', next: '#b4ddff' };
-  var WORD = { done: 'DONE', working: 'WORKING', asking: 'NEEDS TAREK', stopped: 'STOPPED', next: 'NEXT' };
+  var COL = { done: CYAN, working: CYAN, asking: AMBER, stopped: ICE, blocked: RED, next: ICE };
+  var HEX = { done: '#5ee1ff', working: '#5ee1ff', asking: '#ffb454', stopped: '#b4ddff', blocked: '#ff7d86', next: '#b4ddff' };
+  var WORD = { done: 'DONE', working: 'WORKING', asking: 'NEEDS TAREK', stopped: 'STOPPED', blocked: 'BLOCKED', next: 'NEXT' };
   var PI = Math.PI;
 
   // ---------- colours: only blends of the stage tokens ----------

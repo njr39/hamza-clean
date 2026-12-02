@@ -1,0 +1,152 @@
+{
+ "id": "yah-boy",
+ "note": "Settings for the YAH boy character (Banna, 29 Nov 2026). Edit value; default is the shipped value. Draft until 39 presses Lock.",
+ "objects": [
+  {
+   "id": "shader.headScale",
+   "type": "number",
+   "label": "Head size",
+   "default": 1.35,
+   "value": 1.35,
+   "min": 0.5,
+   "max": 2.2
+  },
+  {
+   "id": "shader.skinTone",
+   "type": "colour",
+   "label": "Skin tone (tan-brown range)",
+   "default": "#D49A66",
+   "value": "#D49A66"
+  },
+  {
+   "id": "shader.hairColor",
+   "type": "colour",
+   "label": "Hair colour",
+   "default": "#1B1B1D",
+   "value": "#1B1B1D"
+  },
+  {
+   "id": "shader.beadSize",
+   "type": "number",
+   "label": "Curl bead size (x)",
+   "default": 1,
+   "value": 1,
+   "min": 0.5,
+   "max": 1.5
+  },
+  {
+   "id": "shader.spin",
+   "type": "number",
+   "label": "Head turn (radians)",
+   "default": 0.35,
+   "value": 0.35,
+   "min": 0,
+   "max": 1
+  },
+  {
+   "id": "shader.tilt",
+   "type": "number",
+   "label": "Head tilt",
+   "default": 0.06,
+   "value": 0.06,
+   "min": -0.3,
+   "max": 0.3
+  },
+  {
+   "id": "shader.bob",
+   "type": "number",
+   "label": "Float bob (x)",
+   "default": 0.5,
+   "value": 0.5,
+   "min": 0,
+   "max": 2
+  },
+  {
+   "id": "shader.rimStrength",
+   "type": "number",
+   "label": "Ice rim light",
+   "default": 1,
+   "value": 1,
+   "min": 0,
+   "max": 2
+  },
+  {
+   "id": "shader.bloom",
+   "type": "number",
+   "label": "Bloom",
+   "default": 0.35,
+   "value": 0.35,
+   "min": 0,
+   "max": 1
+  },
+  {
+   "id": "shader.grain",
+   "type": "number",
+   "label": "Film grain",
+   "default": 0.02,
+   "value": 0.02,
+   "min": 0,
+   "max": 0.035
+  },
+  {
+   "id": "face.smile",
+   "type": "number",
+   "label": "Smile curve",
+   "default": 1,
+   "value": 1,
+   "min": -0.5,
+   "max": 2
+  },
+  {
+   "id": "face.blink",
+   "type": "toggle",
+   "label": "Blink",
+   "default": true,
+   "value": true
+  },
+  {
+   "id": "face.mark",
+   "type": "toggle",
+   "label": "Beauty mark by the right eye",
+   "default": true,
+   "value": true
+  },
+  {
+   "id": "face.blush",
+   "type": "toggle",
+   "label": "Cheek blush (IMG_1264 only)",
+   "default": false,
+   "value": false
+  },
+  {
+   "id": "balloon.string",
+   "type": "toggle",
+   "label": "Balloon knot and string (IMG_1266)",
+   "default": true,
+   "value": true
+  },
+  {
+   "id": "label.text",
+   "type": "text",
+   "label": "Caption on the card",
+   "default": "YAH BOY",
+   "value": "YAH BOY"
+  },
+  {
+   "id": "camera.filmEnabled",
+   "type": "toggle",
+   "label": "Camera film on arrival",
+   "default": true,
+   "value": true
+  },
+  {
+   "id": "camera.filmSpeed",
+   "type": "number",
+   "label": "Camera film speed (1 = authored)",
+   "default": 1,
+   "value": 1,
+   "min": 0.5,
+   "max": 2
+  }
+ ]
+}

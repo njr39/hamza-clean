@@ -1,0 +1,2418 @@
+{
+ "schema": "approval-os.feed.v1",
+ "at": "2026-12-01T02:10:28.328Z",
+ "source": "BN feed.mjs (read-only)",
+ "counts": {
+  "open_items": 21,
+  "broken_cards": 7,
+  "by_kind": {
+   "input": 4,
+   "spoken_approve": 9,
+   "like": 8
+  },
+  "by_state": {
+   "blocked": 6,
+   "pending approval": 10,
+   "unknown": 1,
+   "in progress": 3,
+   "sent back": 1
+  },
+  "jobs_running": 5,
+  "approvals_on_hold": 136,
+  "agents_working": 6
+ },
+ "jobs": [
+  {
+   "id": "CH-1796089012731",
+   "kind": "chain",
+   "state": "in progress",
+   "agents": [
+    "BL",
+    "FK",
+    "WS",
+    "RS"
+   ],
+   "task": "I have no idea what UX validation get ready. I don't know what that is. We-- I'm a creative agency, okay? So whatever you do in the backend ",
+   "since": null
+  },
+  {
+   "id": "CH-1796090339085",
+   "kind": "chain",
+   "state": "in progress",
+   "agents": [
+    "ZB",
+    "FK",
+    "RS",
+    "WS",
+    "BN"
+   ],
+   "task": "i need simple approval interactive visual led approval list and proper workflow operating system visualised dashboard [Room style, from 39] ",
+   "since": null
+  },
+  {
+   "id": "CH-1796090406160",
+   "kind": "chain",
+   "state": "in progress",
+   "agents": [
+    "ZB",
+    "WS",
+    "RS"
+   ],
+   "task": "wherw is the he project managment tools are here ? [Room style, from 39] Answer as yourself. First line: one or two short, human sentences t",
+   "since": null
+  },
+  {
+   "id": "CH-1796090457375",
+   "kind": "chain",
+   "state": "in progress",
+   "agents": [
+    "ZB",
+    "FK",
+    "RS",
+    "WS"
+   ],
+   "task": "Projects and its visual progress for each project [Room style, from 39] Answer as yourself. First line: one or two short, human sentences to",
+   "since": null
+  },
+  {
+   "id": "CH-1796090860641",
+   "kind": "chain",
+   "state": "in progress",
+   "agents": [
+    "ZB",
+    "FK",
+    "RS",
+    "WS"
+   ],
+   "task": "anything i requested in the past 48 hours must go immediatly as a batched approcval [Room style, from 39] Answer as yourself. First line: on",
+   "since": null
+  }
+ ],
+ "approvals": [
+  {
+   "id": "CH-1795055493453",
+   "state": "pending approval",
+   "agents": [
+    "KR",
+    "BL",
+    "FK",
+    "EG",
+    "MU",
+    "HR",
+    "KT",
+    "GD"
+   ],
+   "task": "/ @BL — SOP UNBLOCKED (RESUME ZERO-STOP) The SOP has been copied into `workspace/BL_unmade_workflow/UNMADE_ELBATRON_MAKE_IN_EGYPT_SOPS.txt`.",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-11-19T02:34:44.740Z"
+  },
+  {
+   "id": "CH-1795232432324",
+   "state": "pending approval",
+   "agents": [
+    "WS",
+    "BN",
+    "GD"
+   ],
+   "task": "when user clicks on the chat button and the attached image it should open the Direct DM not the chat with Hamza and allow pasting images or ",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-21T03:43:34.864Z"
+  },
+  {
+   "id": "CH-1795236530437",
+   "state": "pending approval",
+   "agents": [
+    "WS",
+    "GD"
+   ],
+   "task": "Separate the Hamza widget (transcript, text box, attachments) visually and structurally from the workspace chat panel, so the two are distin",
+   "project": null,
+   "revision": 1,
+   "since": "2026-11-21T04:51:42.453Z"
+  },
+  {
+   "id": "CH-1795236744547",
+   "state": "pending approval",
+   "agents": [
+    "WS",
+    "GD"
+   ],
+   "task": "The mute button in the Hamza widget is not working. Fix it so it reliably mutes and unmutes.",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-21T04:53:18.464Z"
+  },
+  {
+   "id": "CH-1795236721091",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Two things. One: the elastic spring-tether physics upgrade is not visibly applied on the stage — UNMADE and the EA Awards environment are st",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-21T04:53:30.455Z"
+  },
+  {
+   "id": "CH-1795237516389",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Build the UNMADE sphere now that the elastic spring-tether work is accepted. Wire it to the main Hamza core the same way other environments ",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-11-21T05:05:54.186Z"
+  },
+  {
+   "id": "CH-1795242102621",
+   "state": "pending approval",
+   "agents": [
+    "WS",
+    "GD"
+   ],
+   "task": "Use the attached reference IMG_3616.png (in deliverables/_inbox) as the cinematic aesthetic and style reference to maintain across the stage",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-21T06:22:30.224Z"
+  },
+  {
+   "id": "CH-1795242205138",
+   "state": "pending approval",
+   "agents": [
+    "WS",
+    "GD"
+   ],
+   "task": "Apply the cinematic shader, texture treatment, and gold active rings from IMG_3616 to the live stage, mapping the tokens to the core code. C",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-21T06:24:46.480Z"
+  },
+  {
+   "id": "CH-1795242493951",
+   "state": "pending approval",
+   "agents": [
+    "WS",
+    "GD"
+   ],
+   "task": "Rename every UI label and reference from \"UNMADE Sphere\" to \"The Studio\" wherever it appears on the live stage (HUD tags, panel titles, envi",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-21T06:28:46.584Z"
+  },
+  {
+   "id": "CH-1795244372092",
+   "state": "pending approval",
+   "agents": [
+    "KR",
+    "BL",
+    "FK",
+    "EG",
+    "MU",
+    "HR",
+    "KT",
+    "GD"
+   ],
+   "task": "i need a full wireframe and report of the workflow of unmade in this build and its full build specs , same for elbatron talent enviroment Ta",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-11-21T07:03:39.903Z"
+  },
+  {
+   "id": "CH-1795244982198",
+   "state": "pending approval",
+   "agents": [
+    "KR",
+    "BL",
+    "FK",
+    "EG",
+    "MU",
+    "HR",
+    "KT",
+    "GD"
+   ],
+   "task": "Re-run the three-environments brief now that Karsa auto-dispatches: build and enhance all three reference environments at once — HAMZA-Film-",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-11-21T07:10:41.066Z"
+  },
+  {
+   "id": "CH-1795245102626",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Build and wire a direct dispatch tool for Karsa so he can immediately and autonomously trigger tasks for other agents (like Banna, Wasla, an",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-21T07:16:05.738Z"
+  },
+  {
+   "id": "CH-1795245596505",
+   "state": "pending approval",
+   "agents": [
+    "KR",
+    "GD"
+   ],
+   "task": "Re-run the three-environments build brief now that the brain has restarted and Karsa's auto-dispatch upgrade is live: build and enhance all ",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-21T07:20:28.776Z"
+  },
+  {
+   "id": "CH-1795246335405",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "WS",
+    "RS",
+    "GD"
+   ],
+   "task": "those must be built, and enhanced the ui/ux , all at once , 3 enviroments /Users/apple/Downloads/ELCEREBRO/knowledge/library/enviroments-liv",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-21T07:57:35.143Z"
+  },
+  {
+   "id": "CH-1795248727119",
+   "state": "pending approval",
+   "agents": [
+    "WS",
+    "BN",
+    "GD"
+   ],
+   "task": "Two UI fixes: 1) Remove the floating cards shown for new environments — match the reference image Tarek attached on the stage (pasted-mwq4nj",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-11-21T08:13:32.037Z"
+  },
+  {
+   "id": "CH-1795250482668",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Extend camera and core control so spin has a controllable speed (faster/slower on command), and add a \"bounce\" interaction, so Hamza can res",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-21T08:42:44.475Z"
+  },
+  {
+   "id": "CH-1795250385660",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Fix the glove renders and camera movement: match the chrome glove skin to the reference image already provided (pasted-mwq1e4eg.png), and ge",
+   "project": null,
+   "revision": 1,
+   "since": "2026-11-21T08:51:25.999Z"
+  },
+  {
+   "id": "CH-1795250800383",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Implement ten camera speed levels for all movements (including spin and drag) and map drag gestures to camera control, working globally acro",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-21T08:52:31.205Z"
+  },
+  {
+   "id": "CH-1795250356155",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Unify the hand tracking and operator glove animation logic using the shared forty-two-point coordinate system, and fix the rendering so the ",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-21T08:55:33.019Z"
+  },
+  {
+   "id": "CH-1795252134353",
+   "state": "pending approval",
+   "agents": [
+    "ZB",
+    "GD"
+   ],
+   "task": "stop bilal",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-21T09:10:04.382Z"
+  },
+  {
+   "id": "CH-1795252092391",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "WS",
+    "ZB",
+    "GD"
+   ],
+   "task": "sorted the usage",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-21T09:11:05.407Z"
+  },
+  {
+   "id": "CH-1795442146480",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "DW",
+    "FK",
+    "KT",
+    "RS",
+    "GD"
+   ],
+   "task": "new concept for a real estarte company",
+   "project": "real-estate-company-concept",
+   "revision": 0,
+   "since": "2026-11-23T14:48:04.564Z"
+  },
+  {
+   "id": "CH-1795464172911",
+   "state": "pending approval",
+   "agents": [
+    "KR",
+    "BL",
+    "FK",
+    "EG",
+    "MU",
+    "HR",
+    "KT",
+    "GD"
+   ],
+   "task": "/ @BN / @WS — UNMADE SPATIAL OVERHAUL, ACCURATE SCENE MODES & ELASTIC CORE TETHER (ZERO-STOP) STANDING ORDER — ZERO-STOP EXECUTION: Rule 2 p",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-11-23T20:05:15.483Z"
+  },
+  {
+   "id": "CH-1795464296372",
+   "state": "pending approval",
+   "agents": [
+    "KR",
+    "BL",
+    "FK",
+    "EG",
+    "MU",
+    "HR",
+    "KT",
+    "GD"
+   ],
+   "task": "Good. One more step on v6: the full SOP text is now readable at /Users/apple/Downloads/ELCEREBRO/knowledge/library/UNMADE_ELBATRON_MAKE_IN_E",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-11-23T20:07:02.732Z"
+  },
+  {
+   "id": "CH-1795465471158",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "the mic in the chat box and agents dm is not transcribing and writing what i recorded",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-23T20:27:59.684Z"
+  },
+  {
+   "id": "CH-1795486084917",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "HS",
+    "WS",
+    "ZB",
+    "GD"
+   ],
+   "task": "HAMZA | MIZAN SAFE INTEGRATION DIRECTIVE Status: Architecture review and isolated implementation candidate Target: HAMZA / CEREBRO Priority:",
+   "project": "HAMZA MIZAN Safe Integration",
+   "revision": 0,
+   "since": "2026-11-24T02:25:45.340Z"
+  },
+  {
+   "id": "CH-1795506637020",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "SM",
+    "FK",
+    "RS",
+    "AM",
+    "HS",
+    "GD"
+   ],
+   "task": "ask @WS and abanna to recommend a new upgrade to el batron talents enviroment",
+   "project": "El Batron Talent",
+   "revision": 0,
+   "since": "2026-11-24T07:51:55.205Z"
+  },
+  {
+   "id": "CH-1795509463860",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "BN",
+    "WS",
+    "ZB",
+    "GD"
+   ],
+   "task": "follow up on wasla's task, and dispatch to whoever should be helping",
+   "project": "Nida image environment follow-up",
+   "revision": 0,
+   "since": "2026-11-24T08:40:31.275Z"
+  },
+  {
+   "id": "CH-1795510517389",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "FK",
+    "KT",
+    "RS",
+    "HR",
+    "GD"
+   ],
+   "task": "what if this wasn't an environment and it was the product itself where i could see 4 entities discussing an idea and talking to each other w",
+   "project": "Product video: four entities debating around the red geometric table",
+   "revision": 0,
+   "since": "2026-11-24T09:04:05.486Z"
+  },
+  {
+   "id": "CH-1795537240380",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "tour",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-24T16:24:38.572Z"
+  },
+  {
+   "id": "CH-1795544851158",
+   "state": "pending approval",
+   "agents": [
+    "KR",
+    "BL",
+    "FK",
+    "EG",
+    "MU",
+    "HR",
+    "KT",
+    "GD"
+   ],
+   "task": "fly me to unmade",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-11-24T18:29:43.982Z"
+  },
+  {
+   "id": "CH-1795560955896",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "FK",
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "is the banban enviroment with the branding done?",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-24T23:00:04.407Z"
+  },
+  {
+   "id": "CH-1795561064245",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "FK",
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "instruct the build now for banban",
+   "project": "Banban Films environment",
+   "revision": 0,
+   "since": "2026-11-24T23:03:56.158Z"
+  },
+  {
+   "id": "CH-1795572624431",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "take me in a tour",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-25T02:12:00.544Z"
+  },
+  {
+   "id": "CH-1795572703908",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "take me in a tour",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-25T02:12:57.383Z"
+  },
+  {
+   "id": "CH-1795573061643",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "next",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-25T02:19:26.229Z"
+  },
+  {
+   "id": "CH-1795573117403",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "FK",
+    "RS",
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "next enviroment",
+   "project": "next-environment",
+   "revision": 0,
+   "since": "2026-11-25T02:28:36.516Z"
+  },
+  {
+   "id": "CH-1795575607110",
+   "state": "pending approval",
+   "agents": [
+    "KR",
+    "BL",
+    "FK",
+    "EG",
+    "MU",
+    "HR",
+    "KT",
+    "GD"
+   ],
+   "task": "I want to remove the sphere around the studio And rename it again unmade And remove the sphere around L generator And remove the sphere arou",
+   "project": "The Studio",
+   "revision": 0,
+   "since": "2026-11-25T03:01:27.194Z"
+  },
+  {
+   "id": "CH-1795576154926",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "to build and environment for a production company operating budgeting system workflow I will give you the company website link and I need yo",
+   "project": "Banban Films budgeting workflow environment",
+   "revision": 0,
+   "since": "2026-11-25T03:18:00.758Z"
+  },
+  {
+   "id": "CH-1795585870582",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "inforce the render and wirinf for the sounds the @SM found I wrote the wiring module and a library register, but nothing is live on the stag",
+   "project": "SM audio wiring and render on stage",
+   "revision": 0,
+   "since": "2026-11-25T05:57:55.622Z"
+  },
+  {
+   "id": "CH-1795585974636",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "FK",
+    "RS",
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "Ahmed Abbas Digi say, lets build their enviroment he just messages me now!",
+   "project": "Ahmed Abbas Digi environment",
+   "revision": 0,
+   "since": "2026-11-25T05:59:07.009Z"
+  },
+  {
+   "id": "CH-1795586482112",
+   "state": "pending approval",
+   "agents": [
+    "SM",
+    "BL",
+    "BN",
+    "GD"
+   ],
+   "task": "i need this exact reference for the sound @SM use this library reference https://www.youtube.com/watch?v=Sbsy55bL4qQ",
+   "project": "Sound reference library",
+   "revision": 0,
+   "since": "2026-11-25T06:07:12.942Z"
+  },
+  {
+   "id": "CH-1795591599478",
+   "state": "pending approval",
+   "agents": [
+    "WS",
+    "MZ",
+    "BN",
+    "GD"
+   ],
+   "task": "CRITICAL REBUILD DIRECTIVE — STOP PATCHING 2D OVERLAYS & FOLLOW ATTACHED REFERENCES > I tested the live Mac build and identified critical vi",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-25T08:02:47.756Z"
+  },
+  {
+   "id": "CH-1795595782299",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "MU",
+    "WS",
+    "BN",
+    "GD"
+   ],
+   "task": "you must bring all the media and images of benabn, the owner and the videos and place it embed it in each panel, dont make anything empoty",
+   "project": "Banban environment media fill",
+   "revision": 0,
+   "since": "2026-11-25T08:42:52.808Z"
+  },
+  {
+   "id": "CH-1795602694082",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "DW",
+    "FK",
+    "KT",
+    "RS",
+    "GD"
+   ],
+   "task": "i want to create a company focused on real estate. i will go out personally in social media to do any content necessary. i have a company lr",
+   "project": "KR_realestate-company",
+   "revision": 0,
+   "since": "2026-11-25T10:39:44.263Z"
+  },
+  {
+   "id": "CH-1795614578079",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "FK",
+    "RS",
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "Build new enviroment",
+   "project": "New environment",
+   "revision": 0,
+   "since": "2026-11-25T13:58:04.060Z"
+  },
+  {
+   "id": "CH-1795614578069",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "Banna and wasla to build this inn a new enviroment [File attached by Tarek: HAMZA-Spatial-Pitch-Studio-V1.html] <!doctype html> <html lang=\"",
+   "project": "HAMZA Spatial Pitch Studio environment",
+   "revision": 0,
+   "since": "2026-11-25T14:35:04.863Z"
+  },
+  {
+   "id": "CH-1795739142876",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "SM",
+    "FK",
+    "RS",
+    "AM",
+    "HS",
+    "GD"
+   ],
+   "task": "Create a new campaign concept for El Batron Talent OS, promoting it to two audiences at once: artists, creators, managers and labels on one ",
+   "project": "El Batron Talent OS",
+   "revision": 0,
+   "since": "2026-11-27T00:26:30.893Z"
+  },
+  {
+   "id": "CH-1795745935217",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "SM",
+    "MZ",
+    "FK",
+    "KT",
+    "GD"
+   ],
+   "task": "@KR @MZ @BL @SM https://www.nojara.com/elbatron [File attached by Tarek: el-batron-talent-os™_2_7.zip (application/zip). No readable text ca",
+   "project": "El Batron Talent OS",
+   "revision": 0,
+   "since": "2026-11-27T02:21:42.591Z"
+  },
+  {
+   "id": "CH-1795746609840",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Fix the email tool: both email_owner and email_important are returning HTTP 404 errors consistently and cannot send or retrieve mail right n",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-27T02:31:27.052Z"
+  },
+  {
+   "id": "CH-1795746697090",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "FK",
+    "WS",
+    "BN",
+    "GD"
+   ],
+   "task": "https://service-39-campaign-os.ai.studio/",
+   "project": "Service 39 Campaign OS",
+   "revision": 1,
+   "since": "2026-11-27T02:33:39.675Z"
+  },
+  {
+   "id": "CH-1795747350646",
+   "state": "pending approval",
+   "agents": [
+    "RS",
+    "GD"
+   ],
+   "task": "Once Zebda's last-24-hours task report is ready, lay it out as a clean, well-designed PDF: a proper table with task, agent, what was done, s",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-27T02:43:06.969Z"
+  },
+  {
+   "id": "CH-1795747347341",
+   "state": "pending approval",
+   "agents": [
+    "ZB",
+    "GD"
+   ],
+   "task": "Pull a complete report of every task from the last twenty-four hours: agent, what was requested, what was delivered, status, and the direct ",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-27T02:45:14.740Z"
+  },
+  {
+   "id": "CH-1795747528763",
+   "state": "pending approval",
+   "agents": [
+    "WS",
+    "GD"
+   ],
+   "task": "Remove the Pitch Studio card, its chip/button and any entry point from the live stage completely. It currently opens an external lab page on",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-27T02:51:38.614Z"
+  },
+  {
+   "id": "CH-1795748121790",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "FK",
+    "KT",
+    "RS",
+    "GD"
+   ],
+   "task": "https://freespeech.gubrica.com/",
+   "project": "Free Speech reference (gubrica)",
+   "revision": 0,
+   "since": "2026-11-27T02:59:13.634Z"
+  },
+  {
+   "id": "CH-1795746554325",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "FK",
+    "RS",
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "Save Tarek's pasted identity/Shark-Tank-origin text into the main workspace folder as a permanent reference. Then plan what it would take to",
+   "project": "Hamza master agent and cinematic onboarding",
+   "revision": 0,
+   "since": "2026-11-27T03:13:32.496Z"
+  },
+  {
+   "id": "CH-1795755041095",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "FK",
+    "KT",
+    "RS",
+    "GD"
+   ],
+   "task": "creative concept for tarek nojara content",
+   "project": "Tarek Nojara Content Concept",
+   "revision": 0,
+   "since": "2026-11-27T04:54:05.207Z"
+  },
+  {
+   "id": "CH-1795764339670",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "MN",
+    "FK",
+    "KT",
+    "RS",
+    "GD"
+   ],
+   "task": "everything about this client activities, events coming, all their brand assets breakdown for rebuild use, logo, brand assets, componenets as",
+   "project": "Seven.sa Pitch: Digital Destination Activation",
+   "revision": 0,
+   "since": "2026-11-27T07:32:27.323Z"
+  },
+  {
+   "id": "CH-1795773449899",
+   "state": "pending approval",
+   "agents": [
+    "ZB",
+    "GD"
+   ],
+   "task": "@hamza , last task ? [Room style, from 39] Answer as yourself. First line: one or two short, human sentences to 39 (no greetings, no technic",
+   "project": "Hamza last task status",
+   "revision": 0,
+   "since": "2026-11-27T09:58:13.254Z"
+  },
+  {
+   "id": "CH-1795804678431",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "Guys, I want to know why when I mention someone, it doesn't work. [Room style, from 39] Answer as yourself. First line: one or two short, hu",
+   "project": "Stage @mention fix",
+   "revision": 1,
+   "since": "2026-11-27T18:39:10.228Z"
+  },
+  {
+   "id": "CH-1795893967694",
+   "state": "pending approval",
+   "agents": [
+    "MZ",
+    "FK",
+    "RS",
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "# HAMZA — GLOBAL LIVE RUNTIME & MEDIA CONTRACT **Contract ID:** `HAMZA-CORE-RUNTIME-001` **Classification:** Global Architecture Contract **",
+   "project": "HAMZA Global Live Runtime",
+   "revision": 0,
+   "since": "2026-11-28T19:56:23.448Z"
+  },
+  {
+   "id": "CH-1795896149474",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Refine El Batron silo environment geometry and textures: widen column spacing, clean concrete textures by removing circle markings, and seal",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-28T20:03:44.856Z"
+  },
+  {
+   "id": "CH-1795896235987",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Overhaul PDF file viewer: remove split-window layout for clean frameless single view, with floating translucent pill controls for zoom, fit,",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-28T20:05:13.358Z"
+  },
+  {
+   "id": "CH-1795895898902",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Fix stage close behavior so executing close cleanly unmounts and removes all open UI panels, project overlays, and lingering cards from the ",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-28T20:15:02.781Z"
+  },
+  {
+   "id": "CH-1795899492199",
+   "state": "pending approval",
+   "agents": [
+    "RS",
+    "GD"
+   ],
+   "task": "Inspect the attached image pasted-mx0w6ndj.png from deliverables/_inbox, describe the architectural structure, column spacing, and visual re",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-28T20:58:54.248Z"
+  },
+  {
+   "id": "CH-1795899506910",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Restore the El Batron concrete silo architecture, widen column spacing by 20%, and clamp camera collision so the camera cannot clip through ",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-28T21:00:07.442Z"
+  },
+  {
+   "id": "CH-1795899890338",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Restore the El Batron concrete column silo architecture and increase spacing between columns. CONTRACT SECTION 4 (for Grandy's audit): Revis",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-28T21:05:40.764Z"
+  },
+  {
+   "id": "CH-1795913630136",
+   "state": "pending approval",
+   "agents": [
+    "ZB",
+    "BN",
+    "GD"
+   ],
+   "task": "implemented ? [Room style, from 39] Answer as yourself. First line: one or two short, human sentences to 39 (no greetings, no technical word",
+   "project": "HAMZA status check",
+   "revision": 0,
+   "since": "2026-11-29T00:55:17.248Z"
+  },
+  {
+   "id": "CH-1795917398032",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Implement cinematic design language across all environments: real camera movement, spatial depth, touch and haptic feedback, mobile-first, u",
+   "project": null,
+   "revision": 1,
+   "since": "2026-11-29T02:38:31.148Z"
+  },
+  {
+   "id": "CH-1795922615887",
+   "state": "pending approval",
+   "agents": [
+    "FK",
+    "RS",
+    "WS",
+    "GD"
+   ],
+   "task": "make the new agents avatar shapes hexagons, and give them different gradient colors [Room style, from 39] Answer as yourself. First line: on",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-29T03:27:04.739Z"
+  },
+  {
+   "id": "CH-1795923212917",
+   "state": "pending approval",
+   "agents": [
+    "FK",
+    "GD"
+   ],
+   "task": "تطوير ٣ أفكار إعلانية كوميدية وذكية لحملة شارك تانك (همزة ونُچارة ستوديوز وطريق نُچارة). كل فكرة تطلع في صفحة واحدة مستقلة (one-page deck fo",
+   "project": "Shark Tank",
+   "revision": 0,
+   "since": "2026-11-29T03:34:59.002Z"
+  },
+  {
+   "id": "CH-1795924015393",
+   "state": "pending approval",
+   "agents": [
+    "FK",
+    "GD"
+   ],
+   "task": "اعتماد الفكرة الأولى من أفكار حملة شارك تانك والبدء فوراً في الخطوة التالية: تطوير المعالجة الإبداعية وسيناريو التنفيذ والـ Storyboard للفكر",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-29T03:48:16.971Z"
+  },
+  {
+   "id": "CH-1795924161140",
+   "state": "pending approval",
+   "agents": [
+    "EG",
+    "GD"
+   ],
+   "task": "تجهيز أوصاف الشوتات والـ Storyboard المرئية للفكرة الأولى من إعلان شارك تانك بناءً على معالجة فكرة وسيناريو ٦٠ ثانية.",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-29T03:51:31.126Z"
+  },
+  {
+   "id": "CH-1795584657433",
+   "state": "pending approval",
+   "agents": [
+    "KR",
+    "BL",
+    "FK",
+    "EG",
+    "MU",
+    "HR",
+    "KT",
+    "GD"
+   ],
+   "task": "remove Sphere around a generator around e hours Around Unmade",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-11-29T04:28:02.073Z"
+  },
+  {
+   "id": "CH-1795926453883",
+   "state": "pending approval",
+   "agents": [
+    "FK",
+    "GD"
+   ],
+   "task": "Develop three distinct creative concepts for the ad campaign based on the approved intake foundation. Each route must have its own core visu",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-11-29T04:28:54.660Z"
+  },
+  {
+   "id": "CH-1795926618399",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Update on-set monitor video textures to source content exclusively from the UNMADE library in UNMADE_DATA_1611. CONTRACT SECTION 4 (for Gran",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-29T04:31:21.417Z"
+  },
+  {
+   "id": "CH-1795926801015",
+   "state": "pending approval",
+   "agents": [
+    "FK",
+    "GD"
+   ],
+   "task": "Tarek selected Route 1: Open film frame concept. Advance to Step 8 Vision Lock and treatment, then hand off to Maktob for the EN/AR script a",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-11-29T04:34:52.624Z"
+  },
+  {
+   "id": "CH-1795926821913",
+   "state": "pending approval",
+   "agents": [
+    "WS",
+    "GD"
+   ],
+   "task": "Fix viewer mount and asset updates so new media and cards bind dynamically without requiring a page reload. CONTRACT SECTION 4 (for Grandy's",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-29T04:36:12.649Z"
+  },
+  {
+   "id": "CH-1795925120717",
+   "state": "pending approval",
+   "agents": [
+    "WS",
+    "GD"
+   ],
+   "task": "Fix review panel viewer mount and display the waiting Shark Tank concept one review card. CONTRACT SECTION 4 (for Grandy's audit): Revision:",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-29T04:37:06.274Z"
+  },
+  {
+   "id": "CH-1795926595654",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Convert the visual image cards into on-set production video monitors playing visual reel content from the studio media library. CONTRACT SEC",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-29T04:39:00.532Z"
+  },
+  {
+   "id": "CH-1795926539323",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Rebuild the UNMADE world interior into an authentic behind-the-scenes film set, complete with studio equipment, camera rigs, lighting gear, ",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-29T04:45:14.788Z"
+  },
+  {
+   "id": "CH-1795926963435",
+   "state": "pending approval",
+   "agents": [
+    "WS",
+    "GD"
+   ],
+   "task": "Replace El Batron text panels with spatial game screens running the step-by-step Talent Assessment, allowing hand and voice selection, with ",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-29T04:49:08.712Z"
+  },
+  {
+   "id": "CH-1795927899233",
+   "state": "pending approval",
+   "agents": [
+    "FK",
+    "GD"
+   ],
+   "task": "Lock Step 8 Vision Lock and treatment for Route 1 (Open film frame concept). Complete the treatment and pass it immediately to Maktob for th",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-11-29T04:52:30.751Z"
+  },
+  {
+   "id": "CH-1795928210541",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "FK",
+    "KT",
+    "EG",
+    "RS",
+    "GD"
+   ],
+   "task": "Approved [Room style, from 39] Answer as yourself. First line: one or two short, human sentences to 39 (no greetings, no technical words). T",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-11-29T05:01:09.618Z"
+  },
+  {
+   "id": "CH-1795927995668",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Upgrade UNMADE environment materials and lighting with realistic textures, PBR shading, and balanced depth to remove the flat feeling. CONTR",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-29T05:08:22.329Z"
+  },
+  {
+   "id": "CH-1795928898255",
+   "state": "pending approval",
+   "agents": [
+    "FK",
+    "GD"
+   ],
+   "task": "The UNMADE logo in the environment is approved for the End Card. Lock Beat 7 with this logo across the script, shot list, and visual package",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-11-29T05:09:59.826Z"
+  },
+  {
+   "id": "CH-1795929009370",
+   "state": "pending approval",
+   "agents": [
+    "MZ",
+    "GD"
+   ],
+   "task": "Run feasibility check for Route 1 Open Film Frame concept as a pure AI generative pipeline (zero physical shoot days). Calculate compute and",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-11-29T05:10:50.731Z"
+  },
+  {
+   "id": "CH-1795928477657",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "FK",
+    "RS",
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "Use the relevant materials from attached in the main stage and here too ATTACHED BY 39 (open and study every file with your Read tool before",
+   "project": "Stage PBR Material Library",
+   "revision": 0,
+   "since": "2026-11-29T05:12:15.390Z"
+  },
+  {
+   "id": "CH-1795928761757",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "FK",
+    "PP",
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "All approved [Room style, from 39] Answer as yourself. First line: one or two short, human sentences to 39 (no greetings, no technical words",
+   "project": "NOJARA HQ: approved batch",
+   "revision": 0,
+   "since": "2026-11-29T05:12:27.035Z"
+  },
+  {
+   "id": "CH-1795928317949",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "FK",
+    "BN",
+    "ZB",
+    "GD"
+   ],
+   "task": "@ppm go fix the pitch studio pls, i need 10 new media pipe features but first change the tattoe insteado f inc make it energy thethers 3d wi",
+   "project": "Pitch Studio",
+   "revision": 0,
+   "since": "2026-11-29T05:13:21.680Z"
+  },
+  {
+   "id": "CH-1795929539633",
+   "state": "pending approval",
+   "agents": [
+    "KT",
+    "GD"
+   ],
+   "task": "Lock the NOJARA Studios logo for the End Card instead of UNMADE across the campaign script and shot list. Write the complete English and Ara",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-11-29T05:20:50.239Z"
+  },
+  {
+   "id": "CH-1795929621220",
+   "state": "pending approval",
+   "agents": [
+    "RS",
+    "GD"
+   ],
+   "task": "Prepare the complete visual package for Route 1 (Open film frame concept) for the PPM: Casting directions, Location references, Art directio",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-11-29T05:23:14.317Z"
+  },
+  {
+   "id": "CH-1795932662072",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "PP",
+    "FK",
+    "GD"
+   ],
+   "task": "you guys finished ? [Room style, from 39] Answer as yourself. First line: one or two short, human sentences to 39 (no greetings, no technica",
+   "project": "Status check",
+   "revision": 0,
+   "since": "2026-11-29T06:12:34.931Z"
+  },
+  {
+   "id": "CH-1795933171614",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Add a 3D spatial annotation feature: double-clicking anywhere in the stage or on an object drops a 3D pin with a comment input attached to t",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-29T06:22:34.071Z"
+  },
+  {
+   "id": "CH-1795933217039",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Build an interactive 3D spatial annotation system: double-clicking any object, tether, environment, or space drops an annotation pin support",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-29T06:25:39.000Z"
+  },
+  {
+   "id": "CH-1795933101004",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Wire and bind Samna's newly approved Toolings sound library (acoustic piano with deep analogue electronic synths) to the live stage audio la",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-29T06:29:52.715Z"
+  },
+  {
+   "id": "CH-1795935472863",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "FK",
+    "KT",
+    "RS",
+    "GD"
+   ],
+   "task": "young and human ATTACHED BY 39 (open and study every file with your Read tool before you answer; look at images and frames, read the text co",
+   "project": "Young and Human",
+   "revision": 0,
+   "since": "2026-11-29T07:00:33.232Z"
+  },
+  {
+   "id": "CH-1795935530809",
+   "state": "pending approval",
+   "agents": [
+    "SM",
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "Um, guys, can you make, uh, the music, uh, uh, that Sana brought and the sound effects, uh, level, uh, volume, uh, 40%? [Room style, from 39",
+   "project": "Stage audio levels",
+   "revision": 0,
+   "since": "2026-11-29T07:01:31.872Z"
+  },
+  {
+   "id": "CH-1795936115370",
+   "state": "pending approval",
+   "agents": [
+    "SM",
+    "GD"
+   ],
+   "task": "Lower the stage audio volume by 60%, strip out any creepy or unsettling tones, and rework the audio profile to feel cool, hip, modern, and e",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-29T07:11:13.347Z"
+  },
+  {
+   "id": "CH-1795936145758",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Implement seamless live stage upgrades without requiring a page refresh, preserving active camera, scene graph state, and UI sessions dynami",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-29T07:11:23.149Z"
+  },
+  {
+   "id": "CH-1795936075489",
+   "state": "pending approval",
+   "agents": [
+    "RS",
+    "GD"
+   ],
+   "task": "Undo hexagon avatars for core team and restore their real avatars across all views. Implement a single unified chatroom UI/UX across all sta",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-29T07:11:33.949Z"
+  },
+  {
+   "id": "CH-1795935804425",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "CH",
+    "FK",
+    "EG",
+    "BN",
+    "GD"
+   ],
+   "task": "here are the images of the character u must use ATTACHED BY 39 (open and study every file with your Read tool before you answer; look at ima",
+   "project": "Young and Human",
+   "revision": 0,
+   "since": "2026-11-29T07:13:01.144Z"
+  },
+  {
+   "id": "CH-1795936415098",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Remove extra secondary environments from the main stage scene hierarchy as ordered by Tarek. CONTRACT SECTION 4 (for Grandy's audit): Revisi",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-29T07:14:37.395Z"
+  },
+  {
+   "id": "CH-1795937066852",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "PP",
+    "BN",
+    "WS",
+    "PR",
+    "GD"
+   ],
+   "task": "dot stop, continue and find solutions, [Room style, from 39] Answer as yourself. First line: one or two short, human sentences to 39 (no gre",
+   "project": "Unblock all open work",
+   "revision": 0,
+   "since": "2026-11-29T07:30:52.870Z"
+  },
+  {
+   "id": "CH-1795937767624",
+   "state": "pending approval",
+   "agents": [
+    "AM",
+    "BL",
+    "FK",
+    "MZ",
+    "GD",
+    "DI",
+    "DP",
+    "KT",
+    "CA",
+    "WD",
+    "PD",
+    "PH",
+    "AD",
+    "PO",
+    "EG",
+    "PR",
+    "LG",
+    "RS",
+    "MN"
+   ],
+   "task": "Run the UNMADE workflow for the Shark Tank ad campaign through the full 25-step chain. Continue through production planning to deliver the c",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-11-29T07:39:08.640Z"
+  },
+  {
+   "id": "CH-1795952186766",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "ZB",
+    "GD"
+   ],
+   "task": "hey [Room style, from 39] Answer as yourself. First line: one or two short, human sentences to 39 (no greetings, no technical words). Then a",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-29T11:39:05.076Z"
+  },
+  {
+   "id": "CH-1795991549508",
+   "state": "pending approval",
+   "agents": [
+    "ZB",
+    "WS",
+    "GD"
+   ],
+   "task": "approved [Room style, from 39] Answer as yourself. First line: one or two short, human sentences to 39 (no greetings, no technical words). T",
+   "project": "HAMZA stage",
+   "revision": 0,
+   "since": "2026-11-29T23:06:36.131Z"
+  },
+  {
+   "id": "CH-1796011792667",
+   "state": "pending approval",
+   "agents": [
+    "EG",
+    "GD"
+   ],
+   "task": "Generate 1 cinematic visual frame in Maadi: bird's eye view of Aswan, dramatic natural light over the Nile, granite rocks, feluccas, warm go",
+   "project": "HAMZA",
+   "revision": 0,
+   "since": "2026-11-30T04:10:33.112Z"
+  },
+  {
+   "id": "CH-1796011725576",
+   "state": "pending approval",
+   "agents": [
+    "RS",
+    "GD"
+   ],
+   "task": "تجهيز بورد الهوية البصرية والمراجع التصميمية لبراند HAMZA (Design System, Visual References, Typography, Layout Language) تمهيداً لبناء الـ ",
+   "project": "HAMZA",
+   "revision": 0,
+   "since": "2026-11-30T04:11:10.615Z"
+  },
+  {
+   "id": "CH-1796012236952",
+   "state": "pending approval",
+   "agents": [
+    "RS",
+    "GD"
+   ],
+   "task": "مراجعة كارت الـ Review في الـ Backstage واقتراح ترقيات بصرية وتصميمية للـ Card UI: جعل النقاط التلاتة (القرار/المحتوى، اللي عدى، وسبب الإرجا",
+   "project": "HAMZA",
+   "revision": 0,
+   "since": "2026-11-30T04:18:33.266Z"
+  },
+  {
+   "id": "CH-1796017155161",
+   "state": "pending approval",
+   "agents": [
+    "AM",
+    "BL",
+    "FK",
+    "MZ",
+    "GD",
+    "DI",
+    "DP",
+    "KT",
+    "CA",
+    "WD",
+    "PD",
+    "PH",
+    "AD",
+    "PO",
+    "EG",
+    "PR",
+    "LG",
+    "RS",
+    "MN"
+   ],
+   "task": "Finish the UNMADE production workflow for the Shark Tank ad campaign Route 1 (Open Film Frame) immediately: deliver the final 60-second dual",
+   "project": "Shark Tank",
+   "revision": 0,
+   "since": "2026-11-30T06:21:32.290Z"
+  },
+  {
+   "id": "CH-1796019829372",
+   "state": "pending approval",
+   "agents": [
+    "WS",
+    "GD"
+   ],
+   "task": "Build and hand off the complete HAMZA design system: tokens, assets, CSS, WebGL, and Three.js brand identity specs for the design handoff",
+   "project": "HAMZA",
+   "revision": 0,
+   "since": "2026-11-30T06:25:21.718Z"
+  },
+  {
+   "id": "CH-1796019827699",
+   "state": "pending approval",
+   "agents": [
+    "FK",
+    "GD"
+   ],
+   "task": "Curate the visual references and creative direction moodboard for HAMZA brand identity. Deliverable: curated visual references board coverin",
+   "project": "HAMZA",
+   "revision": 0,
+   "since": "2026-11-30T06:25:25.416Z"
+  },
+  {
+   "id": "CH-1796019828547",
+   "state": "pending approval",
+   "agents": [
+    "RS",
+    "GD"
+   ],
+   "task": "Execute HAMZA full brand identity, UI visual language, and brand assets deliverable package. Deliverable: full brand asset package and visua",
+   "project": "HAMZA",
+   "revision": 0,
+   "since": "2026-11-30T06:26:30.568Z"
+  },
+  {
+   "id": "CH-1796021043643",
+   "state": "pending approval",
+   "agents": [
+    "AM",
+    "BL",
+    "FK",
+    "MZ",
+    "GD",
+    "DI",
+    "DP",
+    "KT",
+    "CA",
+    "WD",
+    "PD",
+    "PH",
+    "AD",
+    "PO",
+    "EG",
+    "PR",
+    "LG",
+    "RS",
+    "MN"
+   ],
+   "task": "Review the proposed technical upgrades for the UNMADE environment against the UNMADE crew unit current capabilities and guidelines. Evaluate",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-11-30T06:51:49.044Z"
+  },
+  {
+   "id": "CH-1796021592835",
+   "state": "pending approval",
+   "agents": [
+    "AM",
+    "BL",
+    "FK",
+    "MZ",
+    "GD",
+    "DI",
+    "DP",
+    "KT",
+    "CA",
+    "WD",
+    "PD",
+    "PH",
+    "AD",
+    "PO",
+    "EG",
+    "PR",
+    "LG",
+    "RS",
+    "MN"
+   ],
+   "task": "Send to karsa, tell it to bring back the recommended ugrgrapdes for unmade enviroment based on its crew unit current capabilities and guidel",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-11-30T06:59:02.182Z"
+  },
+  {
+   "id": "CH-1796021800139",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "BN",
+    "ZB",
+    "GD"
+   ],
+   "task": "update on above task ?",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-11-30T06:59:22.963Z"
+  },
+  {
+   "id": "CH-1796022122535",
+   "state": "pending approval",
+   "agents": [
+    "WS",
+    "GD"
+   ],
+   "task": "Dispatch immediately to Wasla: Add next to the avatar Stage main chat room, PM Group chat, and 2 chat groups. Fix the white text box in the ",
+   "project": "Stage UI",
+   "revision": 0,
+   "since": "2026-11-30T07:06:03.656Z"
+  },
+  {
+   "id": "CH-1796022324228",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Build an isolated runtime hot-patch module channel under vendor env hot, patch the live build handler to intercept JavaScript updates and sw",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-30T07:07:42.783Z"
+  },
+  {
+   "id": "CH-1796022498704",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "GD"
+   ],
+   "task": "Resolve accessibility of vendor/env/hot/hz-hot-core.js and receipt files so they reside within the readable workspace and can be directly ve",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-30T07:09:08.620Z"
+  },
+  {
+   "id": "CH-1796024263322",
+   "state": "pending approval",
+   "agents": [
+    "WS",
+    "GD"
+   ],
+   "task": "Mount and integrate the full team into the Stage Main Chat Room and DM panel: ensure all agents are present with direct DM capabilities in t",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-30T07:39:14.817Z"
+  },
+  {
+   "id": "CH-1796024556995",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "Proceed",
+   "project": "Stage UI",
+   "revision": 0,
+   "since": "2026-11-30T07:44:53.852Z"
+  },
+  {
+   "id": "CH-1796024611947",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "ZB",
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "Approve and push all today taks to live",
+   "project": "Stage UI",
+   "revision": 0,
+   "since": "2026-11-30T07:54:02.989Z"
+  },
+  {
+   "id": "CH-1796023562653",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "BN",
+    "WS",
+    "GD"
+   ],
+   "task": "Resume and continue the pipeline across the team: Bolbol's verified list of completed deliverables and stage work needs to be pushed live by",
+   "project": "Stage UI",
+   "revision": 0,
+   "since": "2026-11-30T08:01:54.433Z"
+  },
+  {
+   "id": "CH-1796045976955",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "BN",
+    "WS"
+   ],
+   "task": "proceed now [Room style, from 39] Answer as yourself. First line: one or two short, human sentences to 39 (no greetings, no technical words)",
+   "project": "Stage UI / UNMADE",
+   "revision": 0,
+   "since": "2026-11-30T13:51:07.008Z"
+  },
+  {
+   "id": "CH-1796046193593",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "BN",
+    "WS"
+   ],
+   "task": "Implement UNMADE 20-material PBR registry, holographic character shaders in place, and fix Pitch Studio camera and environment loading issue",
+   "project": null,
+   "revision": 0,
+   "since": "2026-11-30T14:20:48.865Z"
+  },
+  {
+   "id": "CH-1796070717602",
+   "state": "pending approval",
+   "agents": [
+    "BN",
+    "WS"
+   ],
+   "task": "Fix the HAMZA chat widget failing to open on stage. Done criteria: - HAMZA chat widget opens reliably on screen - Chat messages display with",
+   "project": "Stage UI",
+   "revision": 0,
+   "since": "2026-11-30T20:43:55.473Z"
+  },
+  {
+   "id": "CH-1796082275558",
+   "state": "pending approval",
+   "agents": [
+    "ZB",
+    "BN",
+    "WS"
+   ],
+   "task": "blockerS ?",
+   "project": "Blockers status",
+   "revision": 0,
+   "since": "2026-11-30T23:47:08.046Z"
+  },
+  {
+   "id": "CH-1796087948848",
+   "state": "pending approval",
+   "agents": [
+    "ZB",
+    "PP",
+    "WS"
+   ],
+   "task": "Approval list waiting on me for pitch studio [Room style, from 39] Answer as yourself. First line: one or two short, human sentences to 39 (",
+   "project": "Pitch Studio",
+   "revision": 0,
+   "since": "2026-12-01T01:21:36.176Z"
+  },
+  {
+   "id": "CH-1796087898851",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "FK",
+    "RS",
+    "KT",
+    "HR"
+   ],
+   "task": "Uh, we need now to start work on the master branding of Hamza, the core branding, the logo, uh, the, the, the wordmark, the-- all the brand ",
+   "project": "HAMZA Master Branding",
+   "revision": 0,
+   "since": "2026-12-01T01:24:25.877Z"
+  },
+  {
+   "id": "CH-1796087920549",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "FK",
+    "MN",
+    "RS",
+    "BN"
+   ],
+   "task": "@karsa HAMZA | CREW DESIGN REQUEST EL BATRON — Spatial Talent Experience Priority: P0 Department: Creative Direction, Spatial Design, UI/UX,",
+   "project": "El Batron Spatial Talent Experience",
+   "revision": 0,
+   "since": "2026-12-01T01:27:43.591Z"
+  },
+  {
+   "id": "CH-1796088264647",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "FK",
+    "KT",
+    "RS"
+   ],
+   "task": "@maktob we locked it at Hamza - ههمزة the arabic ء [Room style, from 39] Answer as yourself. First line: one or two short, human sentences t",
+   "project": "HAMZA Name Lock",
+   "revision": 0,
+   "since": "2026-12-01T01:27:51.530Z"
+  },
+  {
+   "id": "CH-1796088427766",
+   "state": "pending approval",
+   "agents": [
+    "BL",
+    "FK",
+    "KT",
+    "RS"
+   ],
+   "task": "its Hamz همزة only [Room style, from 39] Answer as yourself. First line: one or two short, human sentences to 39 (no greetings, no technical",
+   "project": null,
+   "revision": 0,
+   "since": "2026-12-01T01:30:21.299Z"
+  },
+  {
+   "id": "CH-1796088406549",
+   "state": "pending approval",
+   "agents": [
+    "AM",
+    "BL",
+    "FK",
+    "MZ",
+    "ZB",
+    "DI",
+    "DP",
+    "KT",
+    "CA",
+    "WD",
+    "PD",
+    "PH",
+    "AD",
+    "PO",
+    "EG",
+    "PR",
+    "LG",
+    "RS",
+    "MN"
+   ],
+   "task": "Hamza. Stop all re-dispatch of the UNMADE U1–U10 chain. Close every open duplicate of U1–U10 dated before today; keep only the Dec 1 run. Fr",
+   "project": "UNMADE",
+   "revision": 0,
+   "since": "2026-12-01T01:34:28.085Z"
+  },
+  {
+   "id": "CH-1796090218049",
+   "state": "pending approval",
+   "agents": [
+    "ZB",
+    "BN",
+    "WS"
+   ],
+   "task": "@karsa what os blocking you ? [Room style, from 39] Answer as yourself. First line: one or two short, human sentences to 39 (no greetings, n",
+   "project": "Karsa status",
+   "revision": 0,
+   "since": "2026-12-01T01:59:23.787Z"
+  },
+  {
+   "id": "CH-1796090746119",
+   "state": "pending approval",
+   "agents": [
+    "ZB",
+    "RS"
+   ],
+   "task": "@rasma you work is approved [Room style, from 39] Answer as yourself. First line: one or two short, human sentences to 39 (no greetings, no ",
+   "project": null,
+   "revision": 0,
+   "since": "2026-12-01T02:07:10.975Z"
+  }
+ ],
+ "items": [
+  {
+   "id": "Q-01",
+   "title": "Shark Tank paddle name and logo file",
+   "owner": "Karsa / AM",
+   "state": "blocked",
+   "kind": "input",
+   "broken": false,
+   "judge": "Pick the name: HAMZA or Nojara. Supply the logo file. Blocks U2, U3, U6."
+  },
+  {
+   "id": "Q-02",
+   "title": "UNMADE concept route, Taj City, alternatives v1",
+   "owner": "Fikra (FK)",
+   "state": "pending approval",
+   "kind": "spoken_approve",
+   "broken": false,
+   "judge": "Which one route? 'approving all' names none. Concept gate stays closed."
+  },
+  {
+   "id": "Q-03",
+   "title": "UNMADE route sheet: pick one of three routes",
+   "owner": "Karsa / Fikra",
+   "state": "pending approval",
+   "kind": "spoken_approve",
+   "broken": false,
+   "judge": "Three routes, same claim counts (3 verified, 4 single-source, 1 unsupported, 0 contradicted). Choose one."
+  },
+  {
+   "id": "Q-04",
+   "title": "Deadline and USD cap for one draft shot",
+   "owner": "Mizan / Hesab / Karsa",
+   "state": "blocked",
+   "kind": "input",
+   "broken": false,
+   "judge": "Give a deadline and a budget cap with currency. Mizan cannot compute without them."
+  },
+  {
+   "id": "Q-05",
+   "title": "UNMADE rooms: keep the room or rework it",
+   "owner": "Bolbol / Mizan / Grandy",
+   "state": "blocked",
+   "kind": "spoken_approve",
+   "broken": true,
+   "judge": "Keep or rework the spatial geometry."
+  },
+  {
+   "id": "Q-06",
+   "title": "Shark Tank Route 1 pack: Spend Gate G3 yes",
+   "owner": "Producer (PR) / Karsa crew",
+   "state": "blocked",
+   "kind": "spoken_approve",
+   "broken": false,
+   "judge": "The production plan and spend gate. Cap and quotes are missing, so there is no price to say yes to yet."
+  },
+  {
+   "id": "Q-07",
+   "title": "Aswan bird's-eye frame, run in Maadi",
+   "owner": "El Generator (EG)",
+   "state": "pending approval",
+   "kind": "spoken_approve",
+   "broken": true,
+   "judge": "A paid generation: the price must be shown, then Tarek says yes."
+  },
+  {
+   "id": "Q-08",
+   "title": "Go live: HAMZA identity board and brand package",
+   "owner": "Rasma (RS), then Banna (BN)",
+   "state": "pending approval",
+   "kind": "spoken_approve",
+   "broken": false,
+   "judge": "Files are approved. Going live needs Tarek's spoken approve with read-back. Needs Tarek's eyes: the board, at desktop and phone width."
+  },
+  {
+   "id": "Q-09",
+   "title": "Hot-patch module channel: release the hold",
+   "owner": "Banna (BN)",
+   "state": "blocked",
+   "kind": "spoken_approve",
+   "broken": true,
+   "judge": "Release the hold and restart the brain. Not proven in a browser."
+  },
+  {
+   "id": "Q-10",
+   "title": "Deploy for everyone (flag B6)",
+   "owner": "Banna (BN)",
+   "state": "pending approval",
+   "kind": "spoken_approve",
+   "broken": false,
+   "judge": "Marked approved under 'approving all' but never deployed. Going live needs a spoken approve."
+  },
+  {
+   "id": "Q-11",
+   "title": "Pitch Studio: publish Drop 1",
+   "owner": "PP, card display by Wasla",
+   "state": "pending approval",
+   "kind": "spoken_approve",
+   "broken": true,
+   "judge": "Publishing Drop 1. Only on Tarek's word."
+  },
+  {
+   "id": "Q-12",
+   "title": "SEVEN pitch content package: brand assets",
+   "owner": "Bolbol, Fikra, Maktob, Rasma",
+   "state": "blocked",
+   "kind": "input",
+   "broken": false,
+   "judge": "Supply SEVEN brand assets (logo, identity). Nothing was captured."
+  },
+  {
+   "id": "Q-13",
+   "title": "Pitch Studio: beats as edit cuts and shot lengths",
+   "owner": "PP",
+   "state": "pending approval",
+   "kind": "like",
+   "broken": false,
+   "judge": "Does the cut rhythm and preset look feel right. Needs Tarek's eyes: desktop and phone width. Not run or served."
+  },
+  {
+   "id": "Q-14",
+   "title": "Pitch Studio: energy tethers and ten gesture modules",
+   "owner": "Banna; plan by PP",
+   "state": "pending approval",
+   "kind": "like",
+   "broken": false,
+   "judge": "Do the 3D tubes, material and glow look right. Not run by anyone. No iPad test, no verified public link."
+  },
+  {
+   "id": "Q-15",
+   "title": "Two more Pitch Studio looks, titles not recorded",
+   "owner": "PP",
+   "state": "unknown",
+   "kind": "like",
+   "broken": true,
+   "judge": "Cannot say. My 01:19 note counted four looks; only two are traceable on disk."
+  },
+  {
+   "id": "Q-16",
+   "title": "Core avatars and unified chat look",
+   "owner": "Rasma (RS), then Wasla (WS)",
+   "state": "in progress",
+   "kind": "like",
+   "broken": false,
+   "judge": "Real avatars restored, clear text contrast, one chat look. CSS not yet copied into the stage."
+  },
+  {
+   "id": "Q-17",
+   "title": "Backstage review card and Decision Card guard",
+   "owner": "Wasla (WS)",
+   "state": "in progress",
+   "kind": "like",
+   "broken": false,
+   "judge": "Does each card show its picture, title and client. Approve and Send back stay disabled until the card verifies. Live stage render not tested."
+  },
+  {
+   "id": "Q-18",
+   "title": "Stage main chat, PM group chats, DM panel",
+   "owner": "Wasla (WS)",
+   "state": "in progress",
+   "kind": "like",
+   "broken": true,
+   "judge": "Chat rooms next to the avatar, DM with every agent."
+  },
+  {
+   "id": "Q-19",
+   "title": "HAMZA design system handoff (tokens, CSS)",
+   "owner": "Wasla (WS)",
+   "state": "pending approval",
+   "kind": "like",
+   "broken": false,
+   "judge": "Colours, fonts and layout language against the identity Tarek approved on 30 Nov. Nothing rendered."
+  },
+  {
+   "id": "Q-20",
+   "title": "UNMADE materials and hologram, and the HAMZA chat widget fix, on the live stage",
+   "owner": "Banna (BN), Wasla (WS)",
+   "state": "pending approval",
+   "kind": "like",
+   "broken": true,
+   "judge": "Does UNMADE feel less flat. Does the chat widget open reliably. Tested headless only, no real device."
+  },
+  {
+   "id": "Q-21",
+   "title": "Email tools email_owner and email_important",
+   "owner": "Banna (BN)",
+   "state": "sent back",
+   "kind": "input",
+   "broken": false,
+   "judge": "Nothing to judge yet. Mail is an external contact, so it needs Tarek before any send."
+  }
+ ],
+ "agents": [
+  {
+   "code": "GD",
+   "name": "Grandy",
+   "title": "Independent Auditor",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "BL",
+   "name": "Bolbol",
+   "title": "Research & Intelligence",
+   "state": "working"
+  },
+  {
+   "code": "EG",
+   "name": "El Generator",
+   "title": "Generative Production",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "MN",
+   "name": "Mansy",
+   "title": "Brand Guardian",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "DR",
+   "name": "Driver",
+   "title": "Information & Asset Operations",
+   "state": "idle"
+  },
+  {
+   "code": "FK",
+   "name": "Fikra",
+   "title": "Creative Director (Vision Lock)",
+   "state": "working"
+  },
+  {
+   "code": "KT",
+   "name": "Maktob",
+   "title": "Copywriter & Narrative EN/AR",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "BN",
+   "name": "Banna",
+   "title": "Technical Director",
+   "state": "working"
+  },
+  {
+   "code": "ZB",
+   "name": "Zebda",
+   "title": "Decision & Records",
+   "state": "working"
+  },
+  {
+   "code": "KR",
+   "name": "Karsa",
+   "title": "Managing Director",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "MU",
+   "name": "Musa",
+   "title": "Visual Research & Media",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "RS",
+   "name": "Rasma",
+   "title": "Art Director & Visual QA",
+   "state": "working"
+  },
+  {
+   "code": "SM",
+   "name": "Samna",
+   "title": "Music & Talent (El Batron)",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "DW",
+   "name": "DAWWAR",
+   "title": "Commercial Economics",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "HR",
+   "name": "Haraka",
+   "title": "Motion Director",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "WS",
+   "name": "Wasla",
+   "title": "Experience & Front-End",
+   "state": "working"
+  },
+  {
+   "code": "AM",
+   "name": "Sardy",
+   "title": "Account & Communications",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "HS",
+   "name": "Hesab",
+   "title": "Finance & Production Accounting",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "BI",
+   "name": "Billion",
+   "title": "Investment & Capital",
+   "state": "idle"
+  },
+  {
+   "code": "MZ",
+   "name": "Mizan",
+   "title": "Feasibility & Constraint Solver",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "DI",
+   "name": "Director",
+   "title": "Director",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "DP",
+   "name": "Director's Producer",
+   "title": "Director's Producer",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "PR",
+   "name": "Producer",
+   "title": "Producer",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "AD",
+   "name": "Assistant Director",
+   "title": "Assistant Director",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "PH",
+   "name": "DOP",
+   "title": "DOP",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "PD",
+   "name": "Production Designer",
+   "title": "Production Designer",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "CA",
+   "name": "Casting Director",
+   "title": "Casting Director",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "WD",
+   "name": "Wardrobe Stylist",
+   "title": "Wardrobe Stylist",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "CH",
+   "name": "Character Designer",
+   "title": "Character Designer",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "PO",
+   "name": "Post Producer",
+   "title": "Post Producer",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "EX",
+   "name": "Experiences Executive",
+   "title": "Experiences Executive",
+   "state": "idle"
+  },
+  {
+   "code": "SO",
+   "name": "Social",
+   "title": "Social",
+   "state": "idle"
+  },
+  {
+   "code": "LG",
+   "name": "Legal",
+   "title": "Legal",
+   "state": "waiting on 39"
+  },
+  {
+   "code": "PP",
+   "name": "PP",
+   "title": "MediaPipe, LiDAR & Spatial Creative Director",
+   "state": "waiting on 39"
+  }
+ ],
+ "runtime": {
+  "seq": 0,
+  "clients": 0,
+  "panels": 0
+ },
+ "stage_state": {
+  "available": false,
+  "why": "the brain keeps stage_state in memory and has no HTTP route for it; it needs one read-only line in brain.mjs (stage code, restart) or a stage-side publish"
+ },
+ "rule": "Read-only. Nothing in this feed approves, sends or publishes. Only Tarek approves."
+}

@@ -44,17 +44,21 @@ HAMZA_ENV(function (ctx) {
   }
 
   // ---------- the building (12 m x 16 m, 8 m to the roof) ----------
-  var H = 8, COLS_X = [-5, -3, -1, 1, 3, 5], COLS_Z = [-7, -5, -3, -1, 1, 3, 5, 7];
-  put('sand', new T.PlaneGeometry(14, 18, 14, 18), 0, 0, 0, -Math.PI / 2, 0, 0);
-  COLS_X.forEach(function (x) { COLS_Z.forEach(function (z) { if (Math.abs(x) === 1 && (z === 1 || z === -1)) return; box('concrete', 0.55, H, 0.55, x, H / 2, z); }); });   // the forest
+  var STP = [[-4, 6], [2, 4], [0, 3.1], [-4, -4], [4, -4], [0, -6.7]];
+  function ST_CLEAR(x, z) { return STP.some(function (p) { return Math.abs(p[0] - x) < 1.1 && Math.abs(p[1] - z) < 1.1; }); }   // a column never stands on a station slab
+  var H = 8, COLS_X = [-6.6, -3.3, 3.3, 6.6], COLS_Z = [-8.4, -4.2, 0, 4.2, 8.4];   // 28 Nov 2026 Rev 1: every column pitch x1.2 (2.75 to 3.3 m across, 3.5 to 4.2 m along); the shell grows with it: walls at 7.9 m, back wall at -10.1 m
+  var WALLX = 7.9, BACKZ = -10.1;   // 28 Nov 2026: spacing widened from 2 m to 2.75 m / 3.5 m, the open aisles of the Ghaba silo
+  put('sand', new T.PlaneGeometry(18, 22, 18, 22), 0, 0, 0, -Math.PI / 2, 0, 0);   // 28 Nov 2026: floor larger than the walls
+  box('sand', 18, 0.6, 22, 0, -0.31, 0);   // and a solid slab under it, so no gap shows from any angle
+  COLS_X.forEach(function (x) { COLS_Z.forEach(function (z) { if (Math.abs(x) < 3 && z >= -0.4 && z <= 3.6) return; if (ST_CLEAR(x, z)) return; box('concrete', 0.55, H, 0.55, x, H / 2, z); }); });   // the forest
   box('concrete', 2.4, H - 0.6, 2.4, 0, (H - 0.6) / 2, 1.2);   // the great pier
   // deep beams under the front roof, and the X crossing over the pier
-  COLS_Z.filter(function (z) { return z >= 0; }).forEach(function (z) { box('concrete', 12, 0.6, 0.4, 0, H - 0.6, z); });
-  COLS_X.forEach(function (x) { box('concrete', 0.4, 0.6, 8, x, H - 0.6, 4); });
+  COLS_Z.filter(function (z) { return z >= 0; }).forEach(function (z) { box('concrete', 16, 0.6, 0.4, 0, H - 0.6, z); });
+  COLS_X.forEach(function (x) { box('concrete', 0.4, 0.6, 8.4, x, H - 0.6, 4.2); });
   [[1, 1], [1, -1]].forEach(function (s) { box('concrete', 10, 0.75, 0.55, 0, H - 0.7, 1.2, Math.atan2(s[1] * 6, s[0] * 7.2)); });
   // the broken front roof: 2 m tiles with openings (one in front of the pier, which the camera rises through)
   var OPEN = { '1,3': 1, '-3,1': 1, '3,5': 1, '-5,7': 1, '5,1': 1, '-1,7': 1 };
-  for (var tx = -5; tx <= 5; tx += 2) for (var tz = 1; tz <= 7; tz += 2) { if (OPEN[tx + ',' + tz]) continue; box('concrete', 2, 0.4, 2, tx, H + 0.2, tz); }
+  for (var tx = -7; tx <= 7; tx += 2) for (var tz = 1; tz <= 9; tz += 2) { if (OPEN[tx + ',' + tz]) continue; box('concrete', 2, 0.4, 2, tx, H + 0.2, tz); }
   // chipped edge of the slab at the opening the camera passes
   for (var ch = 0; ch < 7; ch++) box('concrete', 0.28, 0.25 + (ch % 3) * 0.12, 0.3, 0.1 + ch * 0.28, H + 0.45, 2.05);
   // the back roof: a steel grid, open to the sky, solid only in places
@@ -62,8 +66,8 @@ HAMZA_ENV(function (ctx) {
   for (var gx = -6; gx <= 6; gx += 2) box('steel', 0.14, 0.3, 8, gx, H + 0.05, -4);
   [[-4, -6.5], [2, -2.5], [4, -7], [-2, -4.5]].forEach(function (pl) { box('concrete', 2, 0.3, 1, pl[0], H + 0.25, pl[1]); });
   // walls: ruined bays, tall dark slots
-  [-6.6, 6.6].forEach(function (wx) { for (var wz = -7; wz <= 7; wz += 2) if ((wz + 7) % 4 === 0) box('concrete', 0.35, H, 1.6, wx, H / 2, wz); });
-  for (var bx = -5; bx <= 5; bx += 2) box('concrete', 1.5, H, 0.35, bx, H / 2, -8.4);
+  [-WALLX, WALLX].forEach(function (wx) { for (var wz = -7; wz <= 7; wz += 2) if ((wz + 7) % 4 === 0) box('concrete', 0.35, H, 1.6, wx, H / 2, wz); });
+  for (var bx = -7; bx <= 7; bx += 2) box('concrete', 1.5, H, 0.35, bx, H / 2, BACKZ);
   // the crown: a round deck on the roof, an 18-arch steel window ring, silo caps, the hatch
   var CC = new T.Vector3(0, H + 0.4, -0.4), CR = 3.2, HATCH = new T.Vector3(0.4, H + 0.4, -2.5);
   var deckShape = new T.Shape(); deckShape.absarc(0, 0, CR + 0.15, 0, Math.PI * 2, false);
@@ -91,15 +95,15 @@ HAMZA_ENV(function (ctx) {
     vertexShader: 'varying vec3 vC; varying vec3 vP; varying vec3 vN; varying float vD; void main(){ vC = color; vP = position; vN = normal; vec4 mv = modelViewMatrix * vec4(position, 1.0); vD = -mv.z; gl_Position = projectionMatrix * mv; }',
     fragmentShader: 'uniform vec3 uFog; uniform float uFar; uniform sampler2D uTex; uniform float uHas; varying vec3 vC; varying vec3 vP; varying vec3 vN; varying float vD;' + NOISE +
       'void main(){ vec3 n = abs(normalize(vN)); vec2 q = n.y > 0.6 ? vP.xz : (n.x > n.z ? vP.zy : vP.xy);' +
-      ' float grain = fbm(q * 3.1); float stain = fbm(vec2((vP.x + vP.z) * 1.7, vP.y * 0.32)); float chip = smoothstep(0.62, 0.7, fbm(q * 9.0));' +
+      ' float grain = fbm(q * 3.1); float stain = fbm(vec2((vP.x + vP.z) * 1.7, vP.y * 0.32)); float chip = 0.0;' +   /* 28 Nov 2026: no pitted dots (a // here would swallow the whole one-line shader) */
       ' vec3 c = vC * (0.7 + 0.55 * grain) * (0.78 + 0.4 * stain) * (1.0 - 0.18 * chip);' +
-      ' if (uHas > 0.5) { vec3 tx = texture2D(uTex, q * 0.23).rgb; c *= mix(1.0, dot(tx, vec3(0.299, 0.587, 0.114)) * 1.75, 0.8); }' +
+      ' if (false) { vec3 tx = texture2D(uTex, q * 0.23).rgb; c *= mix(1.0, dot(tx, vec3(0.299, 0.587, 0.114)) * 1.75, 0.8); }' +
       ' if (n.y < 0.6) c *= 0.5 + 0.5 * smoothstep(0.0, 1.4, vP.y);' +
       ' c = mix(c, uFog, smoothstep(3.0, uFar, vD) * (vP.y > 8.3 ? 0.25 : 0.8));' +
       ' gl_FragColor = vec4(c, 1.0); }' }));
   Object.keys(parts).forEach(function (k) { if (parts[k].length) root.add(new T.Mesh(merge(parts[k]), matV)); });
   // real CC0 concrete from Poly Haven when scripts/get-textures.mjs has fetched it; until then the procedural grain carries it
-  var concTex = null; try { new T.TextureLoader().load('vendor/env/tex/concrete.jpg', function (tx) { if (disposed) { tx.dispose(); return; } concTex = tx; tx.wrapS = tx.wrapT = T.RepeatWrapping; matV.uniforms.uTex.value = tx; matV.uniforms.uHas.value = 1; }, undefined, function () {}); } catch (et) {}
+  var concTex = null; try { new T.TextureLoader().load('vendor/env/tex/concrete.jpg', function (tx) { if (disposed) { tx.dispose(); return; } concTex = tx; tx.wrapS = tx.wrapT = T.RepeatWrapping; /* 28 Nov 2026: concrete.jpg carries a pattern of ring marks (tactile paving); not applied to the walls */ tx.dispose(); }, undefined, function () {}); } catch (et) {}
 
   // ---------- sky and Cairo, only near the building ----------
   var outside = new T.Group(); root.add(outside);
@@ -146,7 +150,7 @@ HAMZA_ENV(function (ctx) {
     { t: 'Growth + deals', d: 'Collabs, labels', p: new T.Vector3(4, 0, -4) },
     { t: 'Regional stage', d: 'Phase 1', p: new T.Vector3(0, 0, -6.7) }
   ];
-  var COL = { done: CYAN, working: CYAN, asking: AMBER, stopped: RED, next: ICE }, cards = [];
+  var COL = { done: CYAN, working: CYAN, asking: AMBER, stopped: ICE, blocked: RED, next: ICE }, cards = [];
   ST.forEach(function (s, i) {
     var slab = new T.Mesh(own(new T.BoxGeometry(1.3, 0.08, 1.3)), own(new T.MeshBasicMaterial({ color: 0x3a3631 }))); slab.position.copy(s.p).setY(s.p.y + 0.04); root.add(slab);
     var edgeM = own(new T.LineBasicMaterial({ color: ICE, transparent: true, opacity: 0.5 })), edge = new T.LineSegments(own(new T.EdgesGeometry(own(new T.BoxGeometry(1.3, 0.08, 1.3)))), edgeM);
@@ -179,7 +183,7 @@ HAMZA_ENV(function (ctx) {
     g.userData.dispose = function () { m.geometry.dispose(); m.material.dispose(); if (tex && !tex._hzCached) tex.dispose(); cm.geometry.dispose(); cm.material.dispose(); ct.dispose(); };
     return g; }
   function imgTex(url) { if (texCache[url]) return texCache[url]; var t = texLoader.load(url); t._hzCached = true; t.minFilter = T.LinearFilter; texCache[url] = t; return t; }
-  var WORD = { done: 'Done', working: 'Working', asking: 'Needs Tarek', stopped: 'Stopped', next: 'Next' }, wallT = 9;
+  var WORD = { done: 'Done', working: 'Working', asking: 'Needs Tarek', stopped: 'Stopped', blocked: 'Blocked', next: 'Next' }, wallT = 9;
   function fillWalls() {
     var cp = ctx.checkpoint && ctx.checkpoint(), plan = walls.map(function () { return []; });
     if (cp && cp.steps) {
@@ -222,8 +226,10 @@ HAMZA_ENV(function (ctx) {
   var camCurve = new T.CatmullRomCurve3(KEYS.map(function (k) { return k[1]; })), lookCurve = new T.CatmullRomCurve3(KEYS.map(function (k) { return k[2]; }));
   var FILM = KEYS[KEYS.length - 1][0], fp = new T.Vector3(), fl = new T.Vector3();
   function lensFov(mm) { return 2 * Math.atan(24 / (2 * mm)) * 180 / Math.PI; }
+  var hapLast = -1;   // v1.cine (Banna, 29 Nov 2026): one haptic per key the take crosses, the scene pulse on the last; re-arms on replay
+  function hapBeat(t) { try { if (t < hapLast) hapLast = -1; var H = window.HamzaHaptics; if (H) for (var h = 2; h < KEYS.length; h += 3) if (KEYS[h][0] > hapLast && KEYS[h][0] <= t) (h >= KEYS.length - 2 ? H.scene : H.tap).call(H); hapLast = t; } catch (e) {} }
   function filmAt(t) {
-    t = Math.max(0, Math.min(FILM, t)); var i = 0; while (i < KEYS.length - 2 && t > KEYS[i + 1][0]) i++;
+    t = Math.max(0, Math.min(FILM, t)); hapBeat(t); var i = 0; while (i < KEYS.length - 2 && t > KEYS[i + 1][0]) i++;
     var a = KEYS[i], b = KEYS[i + 1], s = (t - a[0]) / Math.max(0.001, b[0] - a[0]);
     if (i === 0) s = s * s * (3 - 2 * s) * 0.5 + s * 0.5;   // ease out of the first frame
     var u = (i + s) / (KEYS.length - 1);
@@ -236,6 +242,17 @@ HAMZA_ENV(function (ctx) {
   function stateOf(i) { return ctx.stepState(i + 1); }
   return {
     film: { duration: FILM, at: filmAt },
+    // Rev 1: camera collision. The stage calls this each frame with the camera's world position; it returns a position pushed out of every column, the great pier and the shell walls (0.5 m margin).
+    collide: function (wp) {
+      var l = root.worldToLocal(wp.clone()), M = 0.5, hc = 0.275 + M, moved = false;
+      if (l.y > H + 0.2 || l.y < -0.3) return null;
+      function push(cx, cz, hx, hz) { var dx = l.x - cx, dz = l.z - cz;
+        if (Math.abs(dx) < hx && Math.abs(dz) < hz) { moved = true; if (hx - Math.abs(dx) < hz - Math.abs(dz)) l.x = cx + (dx < 0 ? -hx : hx); else l.z = cz + (dz < 0 ? -hz : hz); } }
+      COLS_X.forEach(function (x) { COLS_Z.forEach(function (z) { if (Math.abs(x) < 3 && z >= -0.4 && z <= 3.6) return; if (ST_CLEAR(x, z)) return; push(x, z, hc, hc); }); });
+      push(0, 1.2, 1.2 + M, 1.2 + M);
+      var wl = WALLX - 0.175 - M; if (l.z > BACKZ - 3 && l.z < 10 && Math.abs(l.x) > wl && Math.abs(l.x) < WALLX + 0.4) { l.x = (l.x < 0 ? -1 : 1) * wl; moved = true; }
+      return moved ? root.localToWorld(l) : null;
+    },
     grade: { warm: 0.75, contrast: 1.2, sat: 0.9, lift: -0.02, grain: 0.06, vig: 1.3, bloom: 0.6 },
     focusY: 4,
     update: function (dt, t) {

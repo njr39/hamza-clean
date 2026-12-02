@@ -4,8 +4,8 @@
    opts: model (NASA model name), modelSize (default 3.4), steps (array of {title, detail}; default ctx.env.workflow),
    radius (default 3.6), floor (true). Palette is the HAMZA stage palette only. */
 (function () {
-  var COL = { done: "#5ee1ff", working: "#5ee1ff", asking: "#ffb454", stopped: "#ff7d86", next: "#b4ddff" };
-  var WORD = { done: "DONE", working: "WORKING", asking: "NEEDS TAREK", stopped: "STOPPED", next: "NEXT" };
+  var COL = { done: "#5ee1ff", working: "#5ee1ff", asking: "#ffb454", stopped: "#b4ddff", blocked: "#ff7d86", next: "#b4ddff" };
+  var WORD = { done: "DONE", working: "WORKING", asking: "NEEDS TAREK", stopped: "STOPPED", blocked: "BLOCKED", next: "NEXT" };
   window.HAMZA_TEMPLATES = window.HAMZA_TEMPLATES || {};
   window.HAMZA_TEMPLATES.room = function (ctx, o) {
     var T = ctx.THREE, root = new T.Group(), R = o.radius || 3.6, kill = [];

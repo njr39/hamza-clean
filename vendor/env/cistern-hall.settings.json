@@ -1,0 +1,132 @@
+{
+ "id": "cistern-hall",
+ "readsLive": true,
+ "note": "Settings for The Cistern (Banna, 2 Dec 2026). Draft until 39 presses Lock.",
+ "objects": [
+  {
+   "id": "text.title",
+   "type": "text",
+   "label": "Card title",
+   "default": "THE CISTERN",
+   "value": "THE CISTERN"
+  },
+  {
+   "id": "text.detail",
+   "type": "text",
+   "label": "Card detail",
+   "default": "A concrete hall of pillars and shafts of light. One figure in the beam.",
+   "value": "A concrete hall of pillars and shafts of light. One figure in the beam."
+  },
+  {
+   "id": "colour.light",
+   "type": "colour",
+   "label": "Shaft light colour",
+   "default": "#CFE6F5",
+   "value": "#CFE6F5"
+  },
+  {
+   "id": "colour.concrete",
+   "type": "colour",
+   "label": "Concrete tint",
+   "default": "#6F7780",
+   "value": "#6F7780"
+  },
+  {
+   "id": "colour.accent",
+   "type": "colour",
+   "label": "Figure accent",
+   "default": "#C23B3B",
+   "value": "#C23B3B"
+  },
+  {
+   "id": "number.shaftIntensity",
+   "type": "number",
+   "label": "Shaft strength",
+   "default": 1.3,
+   "value": 1.3,
+   "min": 0,
+   "max": 2
+  },
+  {
+   "id": "number.dust",
+   "type": "number",
+   "label": "Dust amount",
+   "default": 0.7,
+   "value": 0.7,
+   "min": 0,
+   "max": 1.5
+  },
+  {
+   "id": "number.grain",
+   "type": "number",
+   "label": "Film grain",
+   "default": 0.06,
+   "value": 0.06,
+   "min": 0,
+   "max": 0.2
+  },
+  {
+   "id": "number.rigSpeed",
+   "type": "number",
+   "label": "Camera rig speed",
+   "default": 1,
+   "value": 1,
+   "min": 0.2,
+   "max": 2.5
+  },
+  {
+   "id": "number.scale",
+   "type": "number",
+   "label": "Hall size",
+   "default": 1,
+   "value": 1,
+   "min": 0.5,
+   "max": 1.5
+  },
+  {
+   "id": "toggle.figure",
+   "type": "toggle",
+   "label": "Show the figure",
+   "default": true,
+   "value": true
+  }
+ ],
+ "roomTabs": {
+  "note": "Room widget tabs (BN, 2 Dec 2026, Batch L). slot = the widget's existing tab key. Edit enabled/label/order; pushed live by the world event, no reload.",
+  "lead": "Rasma (proposed, awaiting 39)",
+  "tabs": [
+   {
+    "id": "chat",
+    "kind": "group-chat",
+    "slot": "chat",
+    "label": "Group chat",
+    "order": 1,
+    "enabled": true
+   },
+   {
+    "id": "crew",
+    "kind": "crew",
+    "slot": "persona",
+    "label": "Crew",
+    "order": 2,
+    "enabled": true
+   },
+   {
+    "id": "status",
+    "kind": "status",
+    "slot": "output",
+    "label": "Status",
+    "order": 3,
+    "enabled": true
+   },
+   {
+    "id": "files",
+    "kind": "files",
+    "slot": "files",
+    "label": "Files",
+    "order": 4,
+    "enabled": true
+   }
+  ]
+ }
+}
