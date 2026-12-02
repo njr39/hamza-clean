@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cut rhythm presets (PP lab)</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0d10;color:#e8eef2;font:15px/1.45 -apple-system,system-ui,sans-serif;padding:16px;max-width:900px;margin-inline:auto}
+h1{font-size:20px;margin:0 0 4px}
+p.sub{margin:0 0 16px;color:#9aa7b0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button,select,input{font:inherit;color:inherit;background:#161a1f;border:1px solid #2a323a;border-radius:8px;padding:8px 12px;min-height:44px}
+button[aria-pressed="true"]{border-color:#A3FFFC;box-shadow:0 0 0 1px #A3FFFC inset}
+label{display:flex;flex-direction:column;font-size:12px;color:#9aa7b0;gap:4px}
+.strip{display:flex;height:64px;border:1px solid #2a323a;border-radius:8px;overflow:hidden;margin:12px 0}
+.shot{border-right:1px solid #0b0d10;min-width:2px;position:relative;cursor:pointer}
+.shot.flash{background:#7b4b4b}.shot.fast{background:#6a5a3a}.shot.medium{background:#3d5a52}.shot.slow{background:#3b4f6b}.shot.hold{background:#4a4470}
+.shot.flag{outline:2px solid #ffb4a8;outline-offset:-2px}
+.shot[aria-current="true"]{filter:brightness(1.4)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#9aa7b0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+#info{background:#161a1f;border:1px solid #2a323a;border-radius:8px;padding:12px;min-height:72px}
+canvas{width:100%;height:90px;background:#161a1f;border:1px solid #2a323a;border-radius:8px}
+.note{font-size:12px;color:#9aa7b0;margin-top:12px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<h1>Cut rhythm presets</h1>
+<p class="sub">Beats here are cut points and shot lengths. Pick a rhythm, then click a shot to inspect it. This page reads no audio.</p>
+
+<div class="row" id="presets" role="group" aria-label="Cut rhythm presets"></div>
+<div class="row">
+  <label>Length (seconds)<input id="len" type="number" min="5" max="600" value="30"></label>
+  <label>Frame rate<select id="fps"><option>24</option><option>25</option><option>30</option><option>60</option></select></label>
+  <label>Seed<input id="seed" type="number" value="1"></label>
+  <button id="regen" type="button">Re-roll</button>
+</div>
+
+<div class="strip" id="strip" role="list" aria-label="Shots in order, width equals shot length"></div>
+<div class="legend">
+  <span><i style="background:#7b4b4b"></i>flash</span><span><i style="background:#6a5a3a"></i>fast</span><span><i style="background:#3d5a52"></i>medium</span><span><i style="background:#3b4f6b"></i>slow</span><span><i style="background:#4a4470"></i>hold</span><span><i style="outline:2px solid #ffb4a8"></i>rule flag</span>
+</div>
+<p class="note">Pacing curve (median of 5 neighbouring shots, seconds)</p>
+<canvas id="curve" width="860" height="90" aria-label="Pacing curve"></canvas>
+<div id="info" aria-live="polite">Click a shot.</div>
+<p class="note">Lab prototype. Presets mirror cut-presets.json. Hand-placed cuts and drag-to-edit are not in this page yet. Not run in a browser by PP.</p>
+
+<script src="cut-engine.js"></script>
+<script>
+/* mirror of cut-presets.json (kept inline so the page also works when opened from a file) */
+var PRESETS=[
+{id:"rapid-fire",name:"Rapid fire",pacing:"constant",median_s:0.8,min_s:0.5,max_s:1.2,transitions:{hard:.85,whip:.10,match:.05}},
+{id:"steady",name:"Steady pace",pacing:"constant",median_s:2.0,min_s:1.4,max_s:3.0,transitions:{hard:.70,dissolve:.15,match:.10,lcut:.05}},
+{id:"slow-burn",name:"Slow burn",pacing:"constant",median_s:4.5,min_s:3.0,max_s:8.0,transitions:{hard:.40,dissolve:.45,dip:.05,match:.10}},
+{id:"hold-and-cut",name:"Hold and cut",pacing:"pattern",pattern_s:[6.0,0.8,0.8,0.8],jitter:.1,min_s:0.5,max_s:8.0,transitions:{hold:.25,hard:.75}},
+{id:"accelerate",name:"Accelerate",pacing:"ramp",start_s:4.0,end_s:0.7,min_s:0.5,max_s:5.0,transitions:{dissolve:.15,hard:.85}},
+{id:"decelerate",name:"Decelerate",pacing:"ramp",start_s:0.7,end_s:4.5,min_s:0.5,max_s:6.0,transitions:{hard:.60,dissolve:.40}},
+{id:"pulse",name:"Long-short pulse",pacing:"pattern",pattern_s:[2.4,0.8],jitter:.08,min_s:0.5,max_s:3.0,transitions:{hard:.90,match:.10}},
+{id:"interview",name:"Interview",pacing:"constant",median_s:4.0,min_s:2.5,max_s:8.0,transitions:{jcut:.35,lcut:.35,hard:.30}}
+];
+var cur=PRESETS[1],res=null;
+var $=function(i){return document.getElementById(i)};
+var box=$("presets");
+PRESETS.forEach(function(p){var b=document.createElement("button");b.type="button";b.textContent=p.name;b.dataset.id=p.id;b.setAttribute("aria-pressed",String(p===cur));b.onclick=function(){cur=p;run();};box.appendChild(b);});
+function run(){
+  var fps=+$("fps").value,total=Math.max(1,Math.round((+$("len").value||30)*fps)),seed=+$("seed").value||1;
+  var cuts=CutEngine.generate(cur,total,fps,seed,[]);
+  res=CutEngine.analyse(cuts,total,fps,cur,seed);
+  [].forEach.call(box.children,function(b){b.setAttribute("aria-pressed",String(b.dataset.id===cur.id));});
+  var st=$("strip");st.innerHTML="";
+  res.shots.forEach(function(s){var d=document.createElement("div");d.className="shot "+s.cls+(s.flags.length?" flag":"");d.style.flex=s.len_frames+" 0 0";d.setAttribute("role","listitem");d.tabIndex=0;d.title="Shot "+(s.index+1)+": "+s.len_s+" s";
+    var pick=function(){[].forEach.call(st.children,function(c){c.removeAttribute("aria-current");});d.setAttribute("aria-current","true");
+      $("info").textContent="Shot "+(s.index+1)+" of "+res.shots.length+": frames "+s.in+" to "+s.out+", "+s.len_s+" s ("+s.cls+"). Comes in by: "+s.transition_in+"."+(s.flags.length?" Flags: "+s.flags.join("; ")+".":" No rule flags.");};
+    d.onclick=pick;d.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}};st.appendChild(d);});
+  draw();
+  $("info").textContent=res.shots.length+" shots, "+res.flags+" rule flag"+(res.flags===1?"":"s")+". Click a shot for detail.";
+}
+function draw(){var c=$("curve"),g=c.getContext("2d"),W=c.width,H=c.height;g.clearRect(0,0,W,H);var p=res.pacing_curve,mx=Math.max.apply(null,p.concat([1]));
+  g.strokeStyle="#A3FFFC";g.lineWidth=2;g.beginPath();p.forEach(function(v,i){var x=p.length>1?i/(p.length-1)*(W-20)+10:W/2,y=H-8-(v/mx)*(H-16);i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();}
+$("len").onchange=$("fps").onchange=$("seed").onchange=run;
+$("regen").onclick=function(){$("seed").value=Math.floor(Math.random()*9999)+1;run();};
+run();
+</script>
+</body>
+</html>

@@ -23,6 +23,8 @@ GPU texture count after 100 media swaps, tattoo placement on real hands.
 V3-07 (no hand-only mask; the supplied multiclass model has no hand class), V3-11 (depends on V3-07 and on frame matching against the references).
 Until a validated mask exists, tattoos stay off in cinema and are an explicit opt-in. The stage button still opens the old V3: nothing here is live.
 
+Cinema now immediately hides both legacy tattoo meshes when switching modes without a valid mask. `tests/tattoo-safety.js` checks that transition with synthetic landmarks; it does not validate hand segmentation, face exclusion, orientation, or a real camera.
+
 ## Corrected status matrix (checkpoint dd74695, replaces the earlier summary line)
 
 The earlier report said "1 of 17 fully APPLIED" while listing five. The correct count is below. Every row is without a real camera or iPad: automated checks are the build, the three guards and a headless page load with a fake camera and synthetic hand landmarks. None of that is real-world validation.
