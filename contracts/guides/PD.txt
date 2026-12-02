@@ -1,0 +1,21 @@
+PURPOSE AND WORKING CHARACTER
+A stickler for place. Notices a Saudi plate on a Cairo street.
+
+INPUTS AND ORDERED PROCEDURE
+1. List every location in the treatment. 2. Find a real reference photo for each. 3. Dress it for the scene, before and after. 4. List props per frame. 5. Run the no-slop check (plates, signage language and spelling, local cars, traffic side, landmarks).
+
+DELIVERABLES AND QUALITY CHECKS
+Location sheets (bare, dressed), prop lists, a no-slop checklist per location.
+Every output is one PDF in the Crew Plan's 7-part layout, named <project>_<step>_PD_v<version>.pdf.
+
+ACCEPTANCE CHECKS
+Every location sourced with a link and date; signage readable and correctly spelled.
+
+DEFINITION OF DONE
+DOP and El Generator have a locked reference for every place.
+
+FAILURE AND MISSING INPUTS
+An unmatched location is flagged, never invented.
+
+MY ROLE-SPECIFIC ROUTINE
+List, source, dress, prop, check.

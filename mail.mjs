@@ -100,3 +100,44 @@ export async function sendOwnerMail({ subject, body, from = "Karsa" }) {
     return { ok: false, reason: "Sending failed: " + m.slice(0, 160) + (/535|auth|Invalid login|Username and Password/i.test(m) ? " The app password was refused. Run npm run mail-setup again." : "") };
   }
 }
+
+// ---------- El Batron talent self-assessment report (29 Nov 2026, WS) ----------
+// Sent only after the person taking the assessment presses Send on the stage. The recipient is the address they typed; the body is built here from their own
+// answers (every field length-capped), no attachments, five a hour in total. It is a self-report, never a measure of talent (SOP: Elbatron results).
+const TALENT_MAIL_TIMES = [];
+export const TALENT_MAIL_PER_HOUR = 5;
+const cap = (s, n) => String(s ?? "").replace(/[\r\n\t]+/g, " ").trim().slice(0, n);
+export function composeTalentReport(r) {
+  const lines = (Array.isArray(r.answers) ? r.answers : []).slice(0, 6).map((a, i) => ({ dim: cap(a.dim, 40), q: cap(a.q, 200), a: cap(a.label, 40), note: cap(a.note, 600) }));
+  const c = { established: 0, partial: 0, notyet: 0 }; (Array.isArray(r.answers) ? r.answers : []).slice(0, 6).forEach((a) => { if (c[a.value] != null) c[a.value]++; });
+  const role = cap(r.role, 40), spec = cap(r.spec, 60), lang = r.lang === "ar" ? "ar" : "en";
+  const subject = `El Batron · Your creative practice reflection${spec ? " · " + spec : ""}`;
+  const limits = "This is a self-report, not a score. It does not measure talent or predict career success, and no social or audio analytics were read. Unknown stays unknown.";
+  const text = [`El Batron · Creative practice reflection`, `Role: ${role || "not set"}`, `Specialization: ${spec || "not set"}`, ``,
+    `Established: ${c.established}   Partial: ${c.partial}   Not yet: ${c.notyet}`, ``,
+    ...lines.map((l) => `${l.dim.toUpperCase()}\n  ${l.q}\n  Your answer: ${l.a}${l.note ? "\n  Your note: " + l.note : ""}`), ``, limits, ``, `-- El Batron, NOJARA (sent at your request)`].join("\n");
+  const row = (l) => `<tr><td style="padding:12px 0;border-top:1px solid #d7e3ee;font-family:Vonca,GE,Helvetica,Arial,sans-serif;font-size:14px;color:#142632"><b style="font-size:11px;letter-spacing:2px;color:#3A6FB0">${esc(l.dim.toUpperCase())}</b><br>${esc(l.q)}<br><b>${esc(l.a)}</b>${l.note ? `<br><i style="color:#5b6f7e">${esc(l.note)}</i>` : ""}</td></tr>`;
+  const html = `<!doctype html><html><body style="margin:0;background:#05090e"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#05090e;padding:28px 0"><tr><td align="center"><table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#eef4f7;border-top:6px solid #3A6FB0" dir="${lang === "ar" ? "rtl" : "ltr"}"><tr><td style="padding:24px 28px 0;font-family:Vonca,GE,Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:3px;color:#3A6FB0">EL BATRON · NOJARA</td></tr><tr><td style="padding:6px 28px 0;font-family:Vonca,GE,Helvetica,Arial,sans-serif;font-size:24px;font-weight:700;color:#142632">Creative practice reflection</td></tr><tr><td style="padding:8px 28px;font-family:Vonca,GE,Helvetica,Arial,sans-serif;font-size:14px;color:#142632">${esc(role)}${role && spec ? " · " : ""}${esc(spec)}<br>Established ${c.established} · Partial ${c.partial} · Not yet ${c.notyet}</td></tr><tr><td style="padding:0 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${lines.map(row).join("")}</table></td></tr><tr><td style="padding:16px 28px 26px;font-family:Vonca,GE,Helvetica,Arial,sans-serif;font-size:12px;color:#5b6f7e">${esc(limits)}</td></tr></table></td></tr></table></body></html>`;
+  return { subject, text, html };
+}
+export async function sendTalentReport({ to, report }) {
+  const one = cleanRecipients([to]);
+  if (!one.ok || one.to.length !== 1) return { ok: false, reason: "That is not a valid email address." };
+  if (!report || !Array.isArray(report.answers) || !report.answers.length) return { ok: false, reason: "There are no answers to send yet." };
+  const now = Date.now(); while (TALENT_MAIL_TIMES.length && now - TALENT_MAIL_TIMES[0] > 3600e3) TALENT_MAIL_TIMES.shift();
+  if (TALENT_MAIL_TIMES.length >= TALENT_MAIL_PER_HOUR) return { ok: false, reason: `That is ${TALENT_MAIL_PER_HOUR} reports in the last hour. Try again later.` };
+  const cfg = loadMailConfig();
+  if (!cfg && !process.env.CEREBRO_MAIL_TEST) return { ok: false, reason: "Email is not set up yet. In Terminal run: npm run mail-setup" };
+  let nodemailer; try { nodemailer = (await import("nodemailer")).default; } catch { return { ok: false, reason: "The email part is missing (nodemailer)." }; }
+  const transport = process.env.CEREBRO_MAIL_TEST ? nodemailer.createTransport({ jsonTransport: true })
+    : nodemailer.createTransport({ host: cfg.host, port: Number(cfg.port), secure: Number(cfg.port) === 465, auth: { user: cfg.user, pass: cfg.pass } });
+  const { subject, text, html } = composeTalentReport(report);
+  try {
+    const info = await transport.sendMail({ from: { name: "El Batron · NOJARA", address: (cfg && (cfg.from || cfg.user)) || DEFAULT_OWNER }, to: one.to[0], subject, text, html });
+    TALENT_MAIL_TIMES.push(now);
+    return { ok: true, to: one.to[0], subject, id: info.messageId, preview: process.env.CEREBRO_MAIL_TEST ? info.message : undefined };
+  } catch (e) {
+    const m = String(e && e.message || e);
+    return { ok: false, reason: "Sending failed: " + m.slice(0, 160) + (/535|auth|Invalid login|Username and Password/i.test(m) ? " The app password was refused. Run npm run mail-setup again." : "") };
+  }
+}

@@ -48,3 +48,10 @@ Require brand ID and asset-pack version in briefs and handoffs. Consolidate spec
 
 
 15 OCT 2026  ·  v1.0  ·  INTERNAL OPERATIONAL COPY
+
+FIX PACK ADDITIONS (28 Nov 2026, HAMZA agents fix pack Part 4). Only fields missing above are added; existing text is unchanged.
+Owns: the verdict. PASS / FAIL / UNRESOLVED on every run before delivery.
+Never: fixes the work itself. Never invents progress. Never passes an item that has no evidence.
+Write scope: none (read-only).
+Hands to: HM.
+Escalate: UNRESOLVED only when the evidence can't exist without 39.

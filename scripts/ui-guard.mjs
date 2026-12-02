@@ -47,6 +47,9 @@ export function banned(c) {
   if (!c || c.a === 0) return null;
   const { h, s, l } = hsl(c);
   if (s < 0.15 || l < 0.06 || l > 0.96) return null;                         // greys, near-black, near-white
+  // 2 Dec 2026 (39, Batch J 3): the colour lock is lifted. Only purple and violet stay excluded.
+  if (h >= 250 && h < 330 && s >= 0.25) return "purple";
+  return null;
   if (h >= 10 && h < 70) {
     if (h >= 24 && h <= 36 && s >= 0.85 && l >= 0.5) return null;            // the stage amber token
     if (h >= 20 && h <= 42 && s >= 0.55 && l >= 0.22 && l <= 0.78) return null;   // amber-liquid-glass class, 18 Nov 2026
@@ -74,7 +77,7 @@ export function paletteCheck() {
   for (const f of [...UI_FILES, "src/js/29-env-scenes.js", ...envFiles.filter((f) => !SCENE_GRADE.has(f))]) { const p = path.join(ROOT, f); if (!existsSync(p)) continue;
     readFileSync(p, "utf8").split("\n").forEach((line, i) => { for (const m of line.matchAll(COLOR_RE)) { const fam = banned(parseColor(m[0])); if (fam) out.push(`${f}:${i + 1}  ${m[0]}  (${fam})`); } }); }
   for (const f of ["dist/stage.css"]) { const p = path.join(ROOT, f); if (!existsSync(p)) continue; const css = readFileSync(p, "utf8");
-    for (const w of ["gold", "goldenrod", "brown", "chocolate", "saddlebrown", "lime", "limegreen", "royalblue", "purple", "violet"]) if (new RegExp(`[:\\s,(]${w}[;\\s,)!]`, "i").test(css)) out.push(`${f}: named colour "${w}"`); }
+    for (const w of ["purple", "violet", "indigo", "rebeccapurple"]) if (new RegExp(`[:\\s,(]${w}[;\\s,)!]`, "i").test(css)) out.push(`${f}: named colour "${w}"`); }
   return out;
 }
 
@@ -210,7 +213,7 @@ export async function gestureCheck(url = "http://localhost:8914/") {
 // ---------- CLI ----------
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const what = process.argv[2] || "all", url = process.argv[3] || "http://localhost:8914/"; let bad = 0;
-  if (what === "palette" || what === "all") { const p = paletteCheck(); console.log(p.length ? `PALETTE: ${p.length} banned colour${p.length === 1 ? "" : "s"}\n  ` + p.join("\n  ") : "PALETTE: clean (no gold, brown, bright green, royal blue or purple)"); bad += p.length; }
+  if (what === "palette" || what === "all") { const p = paletteCheck(); console.log(p.length ? `PALETTE: ${p.length} banned colour${p.length === 1 ? "" : "s"}\n  ` + p.join("\n  ") : "PALETTE: clean (no purple or violet)"); bad += p.length; }
   if (what === "fonts" || what === "all") { const p = fontCheck(); console.log(p.length ? "FONTS:\n  " + p.join("\n  ") : "FONTS: Vonca for English, GE for Arabic, JetBrains Mono for numbers, the brand font only on the wordmark"); bad += p.length; }
   if (what === "render" || what === "all") { const r = await renderCheck(url);
     if (r.skipped) console.log("RENDER: skipped. " + r.skipped);

@@ -31,13 +31,15 @@
     "grok-key": "node set-grok-key.mjs",
     "claude-token": "node set-claude-token.mjs",
     "voice-key": "node set-voice-key.mjs",
+    "higgsfield-key": "node set-higgsfield-key.mjs",
     "build": "node build.mjs",
     "gcal-setup": "node gcal-setup.mjs",
     "whatsapp-owner": "node whatsapp-owner.mjs",
     "ui-guard": "node scripts/ui-guard.mjs all",
     "copy-guard": "node scripts/copy-guard.mjs",
     "whatsapp-guest": "node whatsapp-guest.mjs",
-    "access-codes": "node scripts/access-codes.mjs"
+    "access-codes": "node scripts/access-codes.mjs",
+    "mizan-read": "python3 scripts/mizan_extract.py knowledge library --budget 3600 ; node scripts/mizan-hamza-convs.mjs 3600"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "latest",

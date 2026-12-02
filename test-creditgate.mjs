@@ -1,0 +1,16 @@
+import { creditGate } from "./creditgate.mjs";
+let bad = 0; const ok = (n, c) => { console.log((c ? "PASS " : "FAIL ") + n); if (!c) bad++; };
+const mk = (n, c = 0.125, m = "higgsfield-ai/soul/v2/standard") => Array.from({ length: n }, (_, i) => ({ shot_id: "S" + i, model: m, credits: c }));
+let g = creditGate({ plan: mk(25), balances: { higgsfield: 1500, lovart: 20000 } });
+ok("25 stills on 1500 credits fits, auto-pass", g.pass && /before 1500, planned 6.25, after 1493.75/.test(g.line));
+g = creditGate({ plan: mk(25), balances: { higgsfield: 50, lovart: 0 } });
+ok("over cap goes to 39 with a cheapest fitting plan", !g.pass && g.cheapest && g.cheapest.drop.length > 0 && g.cheapest.keep.length === 20);
+g = creditGate({ plan: mk(3), balances: { higgsfield: null } });
+ok("unread balance goes to 39", !g.pass && g.why.some((w) => /balance can't be read/.test(w)));
+g = creditGate({ plan: mk(2, null), balances: { higgsfield: 1500 } });
+ok("missing price goes to 39", !g.pass && g.why.some((w) => /no price/.test(w)));
+g = creditGate({ plan: mk(2), balances: { higgsfield: 1500 }, failed: [{ shot_id: "S1", fails: 2 }] });
+ok("shot failed twice goes to 39", !g.pass && g.why.some((w) => /failed twice/.test(w)));
+g = creditGate({ plan: [], balances: { higgsfield: 1500 } });
+ok("empty plan does not pass", !g.pass);
+process.exit(bad ? 1 : 0);
