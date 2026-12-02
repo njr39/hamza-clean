@@ -2,7 +2,7 @@
 // constraint and the cost in JavaScript, hashes the result and writes an audit receipt. It never fabricates a solution: whatever the
 // worker could not prove is returned as INFEASIBLE / UNKNOWN / SOLVER_UNAVAILABLE / CANCELLED with has_solution=false.
 import { spawn } from "node:child_process";
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { randomBytes } from "node:crypto";
@@ -87,7 +87,8 @@ export function recheck(req, allocations) {
 }
 
 export function createSolverService(opts = {}) {
-  const python = opts.python || process.env.MIZAN_PYTHON || "python3";
+  const VENV_PY = join(HERE, "..", ".mizan-venv", "bin", "python3");   // 2 Dec 2026: the worker runs with -I (no user site-packages), so OR-Tools lives in this venv
+  const python = opts.python || process.env.MIZAN_PYTHON || (existsSync(VENV_PY) ? VENV_PY : "python3");
   const worker = opts.worker || join(HERE, "worker.py");
   const maxConcurrent = opts.maxConcurrent || Number(process.env.MIZAN_MAX_WORKERS || 2);
   const maxQueue = opts.maxQueue ?? Number(process.env.MIZAN_MAX_QUEUE || 8);

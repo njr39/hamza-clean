@@ -1,0 +1,10 @@
+{"updated":"2026-12-01 04:00 Cairo","source":"ZB-1796090256742 and BN-1796090307931","summary":"Karsa is not stuck. Dispatch works. He is waiting on four answers from Tarek.",
+"jobs":[
+{"job":"UNMADE chain","state":"waiting","next":"Send the deadline and the budget cap."},
+{"job":"UNMADE route sheet (1 Dec)","state":"waiting","next":"Pick one of the three routes."},
+{"job":"Shark Tank paddle","state":"waiting","next":"Send the paddle name and the logo file."},
+{"job":"Route 1 plan (29 Nov)","state":"waiting","next":"Price check, then say approve or وافق."},
+{"job":"Pitch Studio Drop 1","state":"waiting","next":"Say approve out loud to publish. Nothing is live yet."},
+{"job":"Crew dispatch","state":"running","next":"None. 8 dispatches logged on 1 Dec, 0 errors found."},
+{"job":"Old duplicate UNMADE U1 to U10 runs","state":"running","next":"Karsa closes them and keeps only the 1 Dec run."}
+]}

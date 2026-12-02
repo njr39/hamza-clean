@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Approvals and workflow OS (WS Rev 1)</title>
+<style>
+:root{--surface:rgba(20,38,50,.88);--stage:#05090e;--line:rgba(180,221,255,.22);--line2:rgba(180,221,255,.14);--in:rgba(180,221,255,.06);--text:#eef4f7;--dim:#9fb3c2;--cyan:#5ee1ff;--ice:#b4ddff;--cobalt:#3a6fb0;--amber:#ffb454;--red:#ff7d86}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(1200px 700px at 70% -10%,#0c1a28,var(--stage));color:var(--text);font:15px/1.45 Inter,system-ui,sans-serif;min-height:100vh}
+[dir=rtl] body,.ar{font-family:Cairo,Inter,sans-serif}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.18em;font-size:13px}.brand small{color:var(--dim);letter-spacing:.06em;font-weight:500;margin-inline-start:8px}
+button{font:inherit;color:var(--text);background:var(--in);border:1px solid var(--line2);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+button:focus-visible,.card:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button.on{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset}
+button:disabled{opacity:.4;cursor:not-allowed}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+main{max-width:1320px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.glass{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(20px) saturate(145%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(180,221,255,.08),0 24px 60px rgba(0,0,0,.58);padding:16px}
+h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:rgba(20,38,50,.94);border:1px solid var(--line2);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:transform .3s,border-color .3s,opacity .3s;animation:in .5s both}
+.card.sel{border-color:var(--cyan);transform:translateY(-2px)}
+.card.liked{opacity:.55}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+.pic{aspect-ratio:16/10;background:#0a1620;display:flex;align-items:center;justify-content:center;position:relative;color:var(--dim);font-size:13px;text-align:center;padding:10px}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic.none{background:repeating-linear-gradient(135deg,#0a1620 0 10px,#0d1c29 10px 20px)}
+.body{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.t{font-weight:600}.j{color:var(--dim);font-size:13px}
+.chip{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid var(--line)}
+.s-pending{color:var(--cyan);border-color:var(--cyan)}.s-progress{color:var(--ice);border-color:var(--cobalt)}.s-blocked{color:var(--red);border-color:var(--red)}.s-hold{color:var(--amber);border-color:var(--amber)}.s-done{color:#fff;border-color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.say{border:1px dashed var(--cyan);border-radius:12px;padding:8px;font-size:13px}
+.list{display:none;border-top:1px solid var(--line2);padding-top:8px}.list.on{display:block}
+.list label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:13px}
+.mic{width:44px;height:44px;border-radius:50%;border:2px solid var(--cyan);display:inline-block;vertical-align:middle;margin-inline-end:8px}
+.mic.live{animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(94,225,255,.5)}100%{box-shadow:0 0 0 16px rgba(94,225,255,0)}}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kpi{background:var(--in);border:1px solid var(--line2);border-radius:14px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:26px;font-family:"JetBrains Mono",monospace}
+.lane{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.track{height:12px;border-radius:99px;background:var(--in);overflow:hidden;display:flex}
+.track i{display:block;height:100%;transition:width .6s}
+.flow{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.node{padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-size:12px;background:var(--in)}
+.node.cur{border-color:var(--cyan);box-shadow:0 0 14px rgba(94,225,255,.35)}
+.arrow{color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;text-align:start;border-bottom:1px solid var(--line2);vertical-align:top}th{color:var(--dim);font-weight:500}
+#status{font-size:12px;color:var(--dim)}
+.toast{position:fixed;bottom:16px;inset-inline:16px;max-width:560px;margin-inline:auto;z-index:9}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><div class="brand">HAMZA x NOJARA<small>Approvals and workflow OS</small></div>
+<div class="bar"><button id="fAll" class="on">All open</button><button id="fSpoken">Say it out loud</button><button id="fInput">Answers only you have</button><button id="fLike">Judge by eye</button>
+<button id="vc" aria-pressed="false">Voice: off</button><button id="ar">AR / EN</button></div></header>
+<main>
+<section class="glass" aria-label="Approval list"><h2>Approval list <span id="status"></span></h2><div class="cards" id="cards"></div></section>
+<section class="glass" aria-label="Workflow dashboard"><h2>Workflow OS</h2>
+<div class="kpis" id="kpis"></div><h2>By state</h2><div id="bystate"></div><h2 style="margin-top:14px">By owner</h2><div id="byowner"></div>
+<h2 style="margin-top:14px">Pipeline</h2><div class="flow" id="flow"></div>
+<h2 style="margin-top:14px">Next move per job</h2><table id="next"></table></section>
+</main>
+<div class="glass toast" id="toast" hidden role="status"></div>
+<script>
+(function(){
+"use strict";
+var Q=null,filter="all",sel=0,lang="en",KEY="wsaos.v1",FEED="/vendor/approval-os/queue.json";
+var CHECK=[["colour","Rasma"],["font","Rasma"],["layout","Wasla"],["mood","Fikra"],["too busy","Rasma"],["too empty","Rasma"],["not us","Fikra"],["words","Maktob"]];
+var STEPS=["Register","Direction","Create","Assemble","Decide"];
+function $(i){return document.getElementById(i)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(_){return{}}}
+function save(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(_){}}
+function sKey(s){s=String(s||"");return /pending/.test(s)?"pending":/progress/.test(s)?"progress":/block/.test(s)?"blocked":/sent|hold/.test(s)?"hold":/done|approved/.test(s)?"done":"pending"}
+function sLabel(k){return{pending:"Pending approval",progress:"In progress",blocked:"Blocked",hold:"Sent back",done:"Completed"}[k]}
+function items(){var d=load();return(Q&&Q.items||[]).map(function(it){var o=Object.assign({},it),l=d[it.id];o._k=l?l.k:sKey(it.state);o._l=l||null;return o})}
+function picOf(it){var f=it.picture||it.image||"";return/\.(png|jpe?g|webp|svg|gif)$/i.test(f)?("/"+f.replace(/^\/+/,"")):""}
+function fileUrl(it){return it.file?"/"+String(it.file).replace(/^\/+/,"").replace(/\.\./g,""):""}
+function toast(m){var t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){t.hidden=true},6000)}
+function ev(n,d){try{window.dispatchEvent(new CustomEvent(n,{detail:d}));parent!==window&&parent.postMessage({type:n,detail:d},location.origin)}catch(_){}}
+/* ---------- decisions: Like and Dislike need a real tap; spoken items need the spoken word ---------- */
+function rec(id,k,extra){var d=load();d[id]=Object.assign({k:k,at:new Date().toISOString(),local:true},extra||{});save(d);render();ev("wsaos:decision",{id:id,state:k})}
+function like(it,e){if(!e||!e.isTrusted)return;if(it.kind!=="like"){toast("A like never approves money, a route, spend, going live or an answer. Say approve out loud.");return}
+ if(it.broken||it.content_visible===false){toast("Nothing to see yet. This card cannot be liked.");return}rec(it.id,"done",{note:"liked (creative only)"})}
+function speakReadback(txt){try{if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(txt);u.lang=lang==="ar"?"ar-EG":"en-US";speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(_){}}
+var pend=null,rc=null;
+function readback(it){return"You are about to approve: "+it.title+". Say approve to confirm, or cancel."}
+function arm(it){if(it.broken||it.content_visible===false){toast("Nothing to see yet. A broken card cannot be approved.");return}
+ pend=it.id;render();var rb=readback(it);toast("Read-back: "+rb);speakReadback(rb);ev("wsaos:readback",{id:it.id,text:rb});startVoice()}
+function heard(txt){var s=String(txt||"").toLowerCase();if(!pend)return;
+ if(/\b(cancel|no|stop)\b/.test(s)||/لا|الغاء|إلغاء/.test(s)){pend=null;render();toast("Cancelled. Nothing recorded.");return}
+ if(/\bapprove(d)?\b/.test(s)||/وافق|موافق/.test(s)){var id=pend;pend=null;rec(id,"done",{note:"spoken approve heard, local draft only, not yet confirmed by the brain",spoken:true});toast("Heard approve. Recorded locally as a draft. Not live until the brain confirms.")}}
+function startVoice(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){toast("No microphone listening in this browser. Type approve in the box on the card.");return}
+ if(rc)return;try{rc=new R();rc.lang=lang==="ar"?"ar-EG":"en-US";rc.continuous=true;rc.interimResults=false;
+ rc.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++)heard(e.results[i][0].transcript)};rc.onend=function(){rc=null;if($("vc").getAttribute("aria-pressed")==="true"||pend)try{startVoice()}catch(_){}};rc.start();$("vc").textContent="Voice: listening";$("vc").setAttribute("aria-pressed","true")}catch(_){rc=null}}
+function stopVoice(){var r=rc;rc=null;$("vc").setAttribute("aria-pressed","false");$("vc").textContent="Voice: off";try{r&&r.stop()}catch(_){}}
+/* ---------- render ---------- */
+function shown(){var a=items();return a.filter(function(it){return filter==="all"?it._k!=="done":filter==="spoken"?it.kind==="spoken_approve"&&it._k!=="done":filter==="input"?it.kind==="input"&&it._k!=="done":it.kind==="like"&&it._k!=="done"})}
+function card(it,i){
+ var c=el("article","card"+(i===sel?" sel":"")+(it._k==="done"?" liked":""));c.tabIndex=0;c.dataset.id=it.id;
+ var p=el("div","pic"),src=picOf(it),broken=it.broken||it.content_visible===false;
+ if(src&&!broken){var im=new Image();im.alt=it.title;im.src=src;im.onerror=function(){im.remove();p.classList.add("none");p.append(el("span","","Nothing to see yet"))};p.append(im)}else{p.classList.add("none");p.append(el("span","",broken?"Nothing to see yet":"File only, no picture attached"))}
+ c.append(p);var b=el("div","body");
+ b.append(el("div","t",it.title));
+ var ch=el("span","chip s-"+it._k,sLabel(it._k));b.append(ch);
+ b.append(el("div","j","Judge: "+(it.judge||"")));b.append(el("div","j mono",it.id+" · owner "+(it.owner||"")));
+ if(it.kind==="spoken_approve"){b.append(el("div","say","Spoken approve only. Likes cannot approve this."))}
+ if(pend===it.id){var s=el("div","say");var m=el("span","mic live");s.append(m,document.createTextNode(readback(it)));var inp=el("input");inp.placeholder='type "approve" or وافق';inp.style.cssText="margin-top:8px;width:100%;min-height:44px;background:var(--in);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px";
+  inp.onkeydown=function(e){if(e.key==="Enter"&&e.isTrusted)heard(inp.value)};s.append(inp);b.append(s)}
+ var r=el("div","row");
+ var lk=el("button","","Like");lk.disabled=it.kind!=="like"||broken||it._k==="done";lk.onclick=function(e){like(it,e)};
+ var dl=el("button","","Dislike");dl.disabled=broken||it._k==="done";
+ var ap=el("button","",pend===it.id?"Cancel":"Approve by voice");ap.hidden=it.kind!=="spoken_approve";ap.disabled=broken;ap.onclick=function(e){if(!e.isTrusted)return;if(pend===it.id){pend=null;render()}else arm(it)};
+ var op=el("button","","Open file");var u=fileUrl(it);op.disabled=!u;op.onclick=function(){if(!u)return;try{var B=parent!==window&&parent.HZGLASS_BRIDGE;var f=String(it.file||"");if(B&&B.openFile&&B.openFile({name:f.split("/").filter(Boolean).pop()||f,path:"/"+f.replace(/^\/+/,"")}))return}catch(_){}window.open(u,"_blank","noopener")};
+ r.append(lk,dl,ap,op);b.append(r);
+ var l=el("div","list");CHECK.forEach(function(x){var lb=el("label");var cb=el("input");cb.type="checkbox";cb.dataset.o=x[1];lb.append(cb,document.createTextNode(x[0]+" , revisit: "+x[1]));l.append(lb)});
+ var send=el("button","","Send back with these");send.onclick=function(e){if(!e.isTrusted)return;var t=[].slice.call(l.querySelectorAll("input:checked")).map(function(z){return z.parentNode.textContent});rec(it.id,"hold",{checklist:t});toast("Sent back. Owners: "+(t.length?t.join("; "):"none ticked"))};l.append(send);
+ dl.onclick=function(){l.classList.toggle("on")};b.append(l);c.append(b);
+ c.onclick=function(e){if(e.target.tagName!=="BUTTON"&&e.target.tagName!=="INPUT"){sel=i;paint()}};return c}
+function paint(){[].forEach.call($("cards").children,function(c,i){c.classList.toggle("sel",i===sel)});var c=$("cards").children[sel];c&&c.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
+function bars(host,rows,colorOf){host.textContent="";var mx=Math.max.apply(null,rows.map(function(r){return r[1]}).concat([1]));rows.forEach(function(r){var l=el("div","lane");l.append(el("span","",r[0]+" ("+r[1]+")"));var t=el("div","track");var i=el("i");i.style.width=(r[1]/mx*100)+"%";i.style.background=colorOf(r[0]);t.append(i);l.append(t);host.append(l)})}
+function dash(){var a=items(),open=a.filter(function(i){return i._k!=="done"});
+ var k=$("kpis");k.textContent="";[["Say it out loud",open.filter(function(i){return i.kind==="spoken_approve"}).length],["Answers only you have",open.filter(function(i){return i.kind==="input"}).length],["Judge by eye",open.filter(function(i){return i.kind==="like"}).length]].forEach(function(x){var d=el("div","kpi");d.append(el("b","",x[1]),el("span","j",x[0]));k.append(d)});
+ var st={};a.forEach(function(i){st[i._k]=(st[i._k]||0)+1});var col={pending:"#5ee1ff",progress:"#3a6fb0",blocked:"#ff7d86",hold:"#ffb454",done:"#eef4f7"};
+ bars($("bystate"),Object.keys(st).map(function(s){return[sLabel(s),st[s],s]}),function(l){for(var s in col)if(sLabel(s)===l)return col[s]});
+ var ow={};open.forEach(function(i){var o=String(i.owner||"unassigned").split("/")[0].trim();ow[o]=(ow[o]||0)+1});
+ bars($("byowner"),Object.keys(ow).sort(function(x,y){return ow[y]-ow[x]}).slice(0,8).map(function(o){return[o,ow[o]]}),function(){return"#b4ddff"});
+ var f=$("flow");f.textContent="";var cur=open.length?(open.some(function(i){return i.kind==="spoken_approve"})?4:3):4;STEPS.forEach(function(s,i){var n=el("div","node"+(i===cur?" cur":""),s);f.append(n);if(i<STEPS.length-1)f.append(el("span","arrow","→"))});
+ var t=$("next");t.textContent="";var h=el("tr");["Job","State","Owner","Next move"].forEach(function(x){h.append(el("th","",x))});t.append(h);
+ open.slice(0,10).forEach(function(i){var r=el("tr");var nm=i.kind==="spoken_approve"?"Tarek says approve with read-back":i.kind==="input"?"Tarek supplies the answer":"Tarek likes or sends back";if(i.broken)nm="Owner attaches a picture first";r.append(el("td","",i.title),el("td","",sLabel(i._k)),el("td","",String(i.owner||"")),el("td","",nm));t.append(r)})}
+function render(){var a=shown(),c=$("cards");c.textContent="";a.forEach(function(it,i){c.append(card(it,i))});if(sel>=a.length)sel=Math.max(0,a.length-1);dash();
+ var br=items().filter(function(i){return i.broken}).length;$("status").textContent=(Q?" · "+a.length+" shown · "+br+" broken cards":" · loading")+" · "+(Q&&Q.status||"")}
+function pull(){fetch(FEED,{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){var s=JSON.stringify(j);if(pull.s!==s){pull.s=s;Q=j;render()}}).catch(function(){if(!Q){$("status").textContent=" · could not load the queue"}})}
+function setF(f,b){filter=f;sel=0;["fAll","fSpoken","fInput","fLike"].forEach(function(x){$(x).classList.toggle("on",x===b)});render()}
+$("fAll").onclick=function(){setF("all","fAll")};$("fSpoken").onclick=function(){setF("spoken","fSpoken")};$("fInput").onclick=function(){setF("input","fInput")};$("fLike").onclick=function(){setF("like","fLike")};
+$("vc").onclick=function(){$("vc").getAttribute("aria-pressed")==="true"?stopVoice():startVoice()};
+$("ar").onclick=function(){lang=lang==="en"?"ar":"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr"};
+/* ---------- gesture layer: navigation and open only. Never a verdict, never an approve. ---------- */
+function nav(d){var n=$("cards").children.length;if(!n)return;sel=(sel+d+n)%n;paint()}
+document.addEventListener("keydown",function(e){if(/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==="ArrowRight"||e.key==="ArrowDown")nav(1);else if(e.key==="ArrowLeft"||e.key==="ArrowUp")nav(-1);else if(e.key==="Enter"){var c=$("cards").children[sel];c&&c.querySelectorAll("button")[3].click()}});
+function gest(g){g=String(g||"").toLowerCase();if(/swipe.*(right|next)|next/.test(g))nav(1);else if(/swipe.*(left|prev)|prev/.test(g))nav(-1);else if(/point|pinch|tap|open/.test(g)){var c=$("cards").children[sel];c&&c.querySelectorAll("button")[3].click()}}
+window.addEventListener("hz-gesture",function(e){gest(e.detail&&(e.detail.name||e.detail.gesture||e.detail))});
+window.addEventListener("message",function(e){if(e.origin!==location.origin||!e.data)return;if(e.data.type==="hz-gesture")gest(e.data.name||e.data.detail);if(e.data.type==="hz-voice")heard(e.data.text)});
+window.WSAOS={heard:heard,gesture:gest,items:items,state:function(){return{filter:filter,pending:pend,shown:shown().length}}};
+pull();setInterval(pull,5000);
+})();
+</script></body></html>

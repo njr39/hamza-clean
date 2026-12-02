@@ -1,0 +1,7 @@
+three (vendor/three.min.js) r128, MIT, used by vendor/glasschat/glasschat.js for the glass ShaderMaterial layer, tested on three r128: yes (headless Chromium, software GL). No new library added.
+
+cine-rig (vendor/lib/cine/cine-rig.js) v1, own code (MIT-style, Nojara), 29 Nov 2026: shared camera film + parallax depth rig for env scenes, no deps; tested on three r128: syntax and headless run only, see workspace/BN_cine.
+
+mediapipe-tasks-vision (vendor/mediapipe/vision_bundle.mjs) 0.10.21, Apache-2.0, 29 Nov 2026: ten Pitch Studio V4 modules in vendor/pitch-v4/mp/ (gesture, pose, face, segmenters, holistic, face detector, object detector); models in vendor/models/mp/ downloaded from storage.googleapis.com/mediapipe-models (Apache-2.0); tested on three r128: n/a (not a three library), loads and runs in headless Chrome with a fake camera, not on a real GPU or camera.
+
+pitch-v4 energy tethers (vendor/pitch-v4/energy-tethers.js) v1, own code, 29 Nov 2026: 3D energy tethers (MeshPhysicalMaterial + onBeforeCompile GLSL, spring chain) replacing the tattoos; tested on three r128: yes (headless Chrome, software GL, shader compiled, GL error 0).
