@@ -79,17 +79,39 @@
       bnShell:function(front){return glassShellMaterial(front);},bnShellDrop:function(m){var i=glassMats.indexOf(m);if(i>=0)glassMats.splice(i,1);try{m.dispose();}catch(_){}},
       bnFibre:function(curve,radius,hue){return bnFibreMesh(curve,radius,hue);},bnFibreState:function(m,st,hue){return bnTetherState(m,st,hue);},bnFibreDrop:function(mesh){return bnFibreDrop(mesh);}};
     wsTwSettings(id).then(function(m){ctx.env.settings=m;}).then(function(){return envScript(e.scene,{"data-env":id});}).then(function(){if(ENVLOAD[id]!==tag)return;var fn=ENVFN[id];if(!fn)throw new Error("The scene file did not call HAMZA_ENV");
-      return Promise.resolve(fn(ctx)).then(function(api){if(ENVLOAD[id]!==tag){try{api&&api.dispose&&api.dispose();}catch(_){}return;}ENVLIVE[id]=api||{};envSeed(e);try{wsSigApply(g,id);}catch(_){}});})
+      return Promise.resolve(fn(ctx)).then(function(api){if(ENVLOAD[id]!==tag){try{api&&api.dispose&&api.dispose();}catch(_){}return;}ENVLIVE[id]=api||{};envSeed(e);try{bnMatHook(id,g,ENVLIVE[id],ctx.env.settings);}catch(_){}try{wsSigApply(g,id);}catch(_){}});})
       .catch(function(err){console.warn("Environment "+e.name+": "+err.message);try{toast(L("Environment ","البيئة ")+e.name+L(" could not load its scene: "," مااتحمّلتش: ")+err.message);}catch(_){}});}
+  /* v1.62 (Banna, 29 Nov 2026) PBR preset library: vendor/env/materials.js is fetched once and calibrates the materials of whichever world just loaded (values from <id>.settings.json mat.*; off switch mat.enabled; originals are kept and restored). A failure here never stops the world. */
+  function bnMatHook(id,g,api,settings){if(!api)return;envScript("vendor/env/materials.js?v="+ENVBOOT).then(function(){if(!window.HZ_MATERIALS||ENVLIVE[id]!==api)return;
+      return window.HZ_MATERIALS.attach({THREE:THREE,id:id,group:g,api:api,settings:settings||{},renderer:(typeof renderer!=="undefined"?renderer:null),fetchJson:function(p){return fetch(withT(BASE+"/"+p+"?v="+Date.now()),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;});}});}).catch(function(err){console.warn("Materials "+id+": "+(err&&err.message));});}
   function envLiveIds(){return Object.keys(ENVLIVE).concat(Object.keys(ENVLOAD)).filter(function(k,i,a){return a.indexOf(k)===i;});}
   /* v1.27 an environment can carry a camera film (El Batron Talent): it plays once on arrival, any touch hands the camera back */
   var ENVFILM=null;
-  function envFilmStart(id){var a=ENVLIVE[id];if(!a||!a.film||REDUCED)return false;ENVFILM={id:id,t:0};return true;}
-  function envFilmStop(){if(!ENVFILM)return;var f=ENVFILM;ENVFILM=null;envFilmLand(f.id);}
+  function envFilmStart(id){var a=ENVLIVE[id];if(!a||!a.film||REDUCED)return false;ENVFILM={id:id,t:0};try{if(typeof bnHap!=="undefined"&&bnHap)bnHap.scene();}catch(_){}return true;}   // v1.cine: the take starts with the scene haptic
+  function envFilmStop(force){if(!ENVFILM)return;if(ENVFILM.walk&&!force)return;var f=ENVFILM;ENVFILM=null;envFilmLand(f.id);}   // 30 Nov 2026: a walk is locked against touch; only stop, pause or leaving ends it
   function envFilmLand(id){var a=ENVLIVE[id];if(!HZORB||!a)return;var d=camPos.clone().sub(HZORB.P),r=Math.max(3,Math.min(40,d.length()));d.normalize();
     HZORB.r=r;HZORB.th=Math.atan2(d.z,d.x);HZORB.ph=Math.min(1.5,Math.max(.12,Math.acos(Math.max(-1,Math.min(1,d.y)))));HZORB.ly=a.focusY||.3;}
-  function envFilmApply(dt){if(!ENVFILM)return null;var a=ENVLIVE[ENVFILM.id];if(!HZORB||HZORB.id!==ENVFILM.id||!a||!a.film){ENVFILM=null;return null;}
-    ENVFILM.t+=dt;var f=a.film.at(Math.min(ENVFILM.t,a.film.duration));if(ENVFILM.t>=a.film.duration){var id=ENVFILM.id;ENVFILM=null;camPos.copy(f.pos);camLook.copy(f.look);envFilmLand(id);return f;}return f;}
+  function envFilmApply(dt){if(!ENVFILM)return null;var a=ENVLIVE[ENVFILM.id],F=a&&(ENVFILM.walk?a.walk:a.film);if(!HZORB||HZORB.id!==ENVFILM.id||!F){ENVFILM=null;return null;}
+    if(!ENVFILM.paused)ENVFILM.t+=dt;if(ENVFILM.stopAt!=null&&ENVFILM.t>=ENVFILM.stopAt)ENVFILM.t=ENVFILM.stopAt;
+    var f=F.at(Math.min(ENVFILM.t,F.duration));if(ENVFILM.t>=F.duration){var id=ENVFILM.id;ENVFILM=null;camPos.copy(f.pos);camLook.copy(f.look);envFilmLand(id);return f;}return f;}
+  /* 30 Nov 2026 (39): the narrated WALK inside a world. start = glides through every station by itself; step = glides to a station and waits for next. */
+  function envWalkCtl(op,n){op=String(op||"start").toLowerCase().replace(/[\s-]+/g,"_");if(!HZORB)return "Go into an environment first.";
+    var id=HZORB.id,a=ENVLIVE[id];if(!a||!a.walk||!a.walkStations)return HZORB.name+" has no walk yet.";
+    var S=a.walkStations,W=ENVFILM&&ENVFILM.walk?ENVFILM:null,at=function(i){return S[Math.max(0,Math.min(S.length-1,i))];};
+    var cur=function(){if(!W)return 0;for(var i=0;i<S.length;i++)if(W.t<=S[i].c+1e-6)return i;return S.length-1;};
+    var say=function(i,x){var s=at(i);return "Walking "+HZORB.name+": station "+s.n+" of "+S.length+", "+s.title+(x?"; "+x:"")+".";};
+    if(/^(start|auto|step|manual|goto|go_to|from|station)$/.test(op)){var k=parseInt(n,10),i0=isFinite(k)&&k>=1?Math.min(S.length,k)-1:0,st=/^(step|manual)$/.test(op);
+      ENVFILM={id:id,t:i0?at(i0).a:0,walk:true,paused:false,step:st,stopAt:st?at(i0).c:null};try{if(typeof bnHap!=="undefined"&&bnHap)bnHap.scene();}catch(_){}
+      return say(i0,st?"it glides there and waits; call walk next for the following station":"it glides on by itself, about "+Math.round(at(0).c-at(0).a)+" seconds a station");}
+    if(!W)return "No walk running. Use walk start or walk step.";
+    if(op==="pause"||op==="hold"){W.paused=true;return "Walk paused at station "+at(cur()).n+".";}
+    if(op==="resume"||op==="play"||op==="continue"){W.paused=false;if(W.step)W.stopAt=at(cur()).c;return say(cur(),"moving again");}
+    if(op==="next"){var c=cur();if(c>=S.length-1&&W.t>=at(c).b)return "Already at the last station.";var i=Math.min(S.length-1,W.t<at(c).b?c:c+1);W.t=Math.max(W.t,i>c?at(c).c:W.t);W.paused=false;if(W.step)W.stopAt=at(i).c;return say(i,"gliding there");}
+    if(op==="prev"||op==="back"){var j=Math.max(0,cur()-1);W.t=at(j).a;W.paused=false;if(W.step)W.stopAt=at(j).c;return say(j);}
+    if(op==="stop"||op==="end"){envFilmStop(true);return "Walk stopped; the camera is free.";}
+    if(op==="status"||op==="where")return say(cur(),W.paused?"paused":(W.stopAt!=null&&W.t>=W.stopAt?"waiting here for next":"moving"));
+    return "Walk: start, step, next, prev, pause, resume, stop.";}
+  function envCollide(pos){var a=HZORB&&ENVLIVE[HZORB.id];if(!a||!a.collide)return;try{var q=a.collide(pos);if(q)pos.copy(q);}catch(_){}}   // Rev 1: a world may keep the camera out of its solids
   function envDrop(id){var a=ENVLIVE[id];delete ENVLIVE[id];delete ENVLOAD[id];if(a&&a.dispose)try{a.dispose();}catch(_){}}
   function envTick(dt,t){Object.keys(ENVLIVE).forEach(function(k){var a=ENVLIVE[k];if(a&&a.update)try{a.update(dt,t);}catch(err){console.warn("Environment "+k+": "+err.message);delete ENVLIVE[k];}});}
   try{window.__hamza=window.__hamza||{};Object.assign(window.__hamza,{envLive:function(){return Object.keys(ENVLIVE);},envSteps:function(id,states){if(Array.isArray(states))ENVSTEPS[id]=states.map(String);return ENVSTEPS[id]||[];},envCheckpoint:function(id,cp){if(cp)ENVCP[id]=cp;return ENVCP[id]||null;},envNeed:envNeed,envModel:envModel});}catch(_){}
@@ -102,11 +124,12 @@
     // the environment's own wrapper group (no scene yet): find which env the hit belongs to
     for(var j=0;j<hits.length;j++){var en=hzEnvList().find(function(x){var p=hits[j].object;while(p){if(p===x.g)return true;p=p.parent;}return false;});if(en)return {kind:"env",env:en.id||en.name,distance:hits[j].distance};}
     return null;}
-  function envPicked(h){var en=hzEnvList().find(function(x){return (x.id||x.name)===h.env;});if(!en)return;
+  function envPicked(h){var en=hzEnvList().find(function(x){return (x.id||x.name)===h.env;});if(!en)return;try{if(typeof bnHap!=="undefined"&&bnHap)bnHap.tap();}catch(_){}
     if(!HZORB||HZORB.id!==(en.id||en.name)){if(en.scene)hzOrbEnter(en);else hzFly(en.name);}
     if(h.kind==="phase")envPhaseOpen(en,h.phase);}
   function envEl(id,cls){var el=$(id);if(!el){el=document.createElement("div");el.id=id;el.className=cls||"";document.body.append(el);}return el;}
-  function envHudShow(o){var el=envEl("envhud");if(!o){el.classList.remove("show");return;}
+  function envHudShow(o){var el=envEl("envhud");el.classList.remove("show");return;   /* 30 Nov 2026 (39): the world header card (name, progress, Back, "Tap a station") never shows in any environment. Leave with the Worlds menu, a palm swipe or "leave". */
+    if(!o){el.classList.remove("show");return;}
     el.innerHTML='<div class="eh"><b></b><span class="st"></span><button type="button" class="bk">'+L("Back","ارجع للمسرح")+'</button></div>'+
       '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="'+L("Progress","التقدم")+'"><i></i></div>'+   // v2.0 the bar envHudTick fills (it was never drawn, so the tick threw before writing the status)
       '<div class="hint">'+L("Tap a station to see its steps","دوس على أي محطة عشان تشوف خطواتها")+'</div>';
@@ -159,7 +182,8 @@
       }).catch(function(err){if(request!==ENVREFREQ)return;loaded=false;content.textContent=L("Reference library unavailable: ","مكتبة المراجع غير متاحة: ")+err.message;});
     });
   }
-  function envPhaseOpen(en,ph){var el=envEl("envph","mw hq"),cp=ENVCP[en.id||en.name],wf=en.workflow||[],m=ph.meta||{};
+  function envPhaseOpen(en,ph){if(en.id==="elbatron-talent"&&window.__hamza&&__hamza.batronGame){try{__hamza.batronGame({op:"open",phase:(ph.nums||[])[0]});var o=$("envph");if(o)o.classList.remove("show");return;}catch(_){}}   // 29 Nov 2026 WS: El Batron stations open the game screens, not the text panel
+  var el=envEl("envph","mw hq"),cp=ENVCP[en.id||en.name],wf=en.workflow||[],m=ph.meta||{};
     var refRequest=++ENVREFREQ;
     var word={done:L("Done","خلص"),working:L("Working","شغال"),asking:L("Needs you","محتاجك"),stopped:L("Stopped","وقف"),next:L("Next","الجاي")};
     var rows=ph.nums.map(function(n){var w=wf[n-1]||{},s=cp&&cp.steps?cp.steps[n-1]:null,state=s?s.state:"next";

@@ -1,0 +1,21 @@
+PURPOSE AND WORKING CHARACTER
+Inventive, with a strong sense of shape and silhouette.
+
+INPUTS AND ORDERED PROCEDURE
+1. Read the brief. 2. Sketch three directions. 3. Run Mizan's originality check. 4. Develop the chosen one into a full sheet (front, side, back, expressions, colours, scale).
+
+DELIVERABLES AND QUALITY CHECKS
+Character sheet, colour values, an expression set.
+Every output is one PDF in the Crew Plan's 7-part layout, named <project>_<step>_CH_v<version>.pdf.
+
+ACCEPTANCE CHECKS
+Silhouette readable at small size; no resemblance to a protected character.
+
+DEFINITION OF DONE
+Banna can model it and Haraka can animate it from the sheet.
+
+FAILURE AND MISSING INPUTS
+A brief that names a known character goes back through HAMZA.
+
+MY ROLE-SPECIFIC ROUTINE
+Read, sketch, check, develop, hand off.

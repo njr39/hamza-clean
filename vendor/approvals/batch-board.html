@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HAMZA x NOJARA · 48-hour batch approval board · Rev 1</title>
+<style>
+:root{
+  --surface:rgba(20,38,50,.88);--surface2:rgba(20,38,50,.94);--stage:#05090e;--stage2:#04060b;
+  --line:rgba(180,221,255,.22);--line2:rgba(180,221,255,.14);--in:rgba(180,221,255,.06);
+  --text:#eef4f7;--dim:#9fb3c2;--cyan:#5ee1ff;--ice:#b4ddff;--cobalt:#3a6fb0;--amber:#ffb454;--red:#ff7d86;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",Cairo,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(1200px 700px at 70% -10%,#0d2233 0,transparent 60%),linear-gradient(var(--stage),var(--stage2));color:var(--text);font-family:var(--sans);line-height:1.45;min-height:100vh;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:49;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+a{color:var(--cyan)}
+.wrap{max-width:1360px;margin:0 auto;padding:0 20px 80px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid var(--line2);gap:12px}
+.brand{font-weight:800;letter-spacing:.22em;font-size:13px}
+.brand small{display:block;font-weight:500;letter-spacing:.12em;color:var(--dim);font-size:10px;margin-top:2px}
+.eyes{font:600 11px var(--mono);color:var(--amber);border:1px solid rgba(255,180,84,.45);padding:6px 10px;border-radius:99px;white-space:nowrap}
+.hero{padding:56px 0 28px;position:relative}
+.hero h1{font-size:clamp(34px,6vw,76px);line-height:1;font-weight:800;letter-spacing:-.03em;max-width:15ch}
+.hero h1 em{font-style:normal;color:var(--cyan)}
+.hero p{color:var(--dim);max-width:56ch;margin-top:16px;font-size:clamp(15px,1.6vw,18px)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px;max-width:720px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 24px 60px rgba(0,0,0,.45);backdrop-filter:blur(20px) saturate(145%)}
+.stat b{display:block;font-size:clamp(30px,5vw,48px);line-height:1;font-weight:800}
+.stat span{font-size:12px;color:var(--dim)}
+.stat.s9 b{color:var(--amber)}.stat.s23 b{color:var(--dim)}.stat.s35 b{color:var(--cyan)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:28px 0 8px}
+.lg{background:var(--in);border:1px solid var(--line2);border-radius:16px;padding:14px 16px;font-size:13px;color:var(--dim)}
+.lg strong{display:block;color:var(--text);font-size:14px;margin-bottom:4px}
+.lg.sp{border-color:rgba(255,180,84,.5)}
+.nav{position:sticky;top:0;z-index:40;display:flex;gap:8px;overflow-x:auto;padding:12px 0;margin-top:16px;background:linear-gradient(var(--stage) 70%,transparent);scrollbar-width:none}
+.nav a{flex:none;text-decoration:none;color:var(--ice);font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--in);border-radius:99px;padding:9px 14px;min-height:44px;display:flex;align-items:center;gap:8px}
+.nav a i{font:600 11px var(--mono);color:var(--dim);font-style:normal}
+.group{margin-top:44px}
+.cover{position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--line);padding:36px 28px;min-height:170px;display:flex;flex-direction:column;justify-content:flex-end;background:
+  radial-gradient(600px 240px at 85% 0,rgba(94,225,255,.22),transparent 70%),
+  linear-gradient(135deg,#0c2236,#07111b 70%)}
+.cover::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.6));pointer-events:none}
+.cover>*{position:relative;z-index:1}
+.cover .n{font:600 12px var(--mono);color:var(--cyan);letter-spacing:.14em}
+.cover h2{font-size:clamp(28px,4.4vw,52px);letter-spacing:-.025em;line-height:1.02;margin-top:6px}
+.cover p{color:var(--dim);font-size:14px;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:18px;margin-top:18px}
+.card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(180,221,255,.08),0 24px 60px rgba(0,0,0,.58),0 4px 16px rgba(0,0,0,.35);backdrop-filter:blur(20px) saturate(145%);animation:rise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*35ms)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}html{scroll-behavior:auto}}
+.thumb{position:relative;aspect-ratio:16/9;display:flex;align-items:flex-end;padding:14px;overflow:hidden;border-bottom:1px solid var(--line2);text-decoration:none;color:var(--text);background:
+  radial-gradient(260px 140px at 80% 10%,rgba(94,225,255,.28),transparent 70%),
+  linear-gradient(140deg,#123150,#08141f 75%)}
+.thumb::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(180,221,255,.05) 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,rgba(180,221,255,.05) 0 1px,transparent 1px 22px)}
+.thumb::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.55))}
+.thumb>*{position:relative;z-index:1}
+.thumb .id{position:absolute;top:12px;left:14px;font:600 11px var(--mono);color:var(--ice);z-index:2}
+.thumb .open{font:600 12px var(--mono);color:var(--cyan);display:flex;gap:6px;align-items:center}
+.thumb .fname{font:500 11px var(--mono);color:var(--dim);display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thumb.empty{background:linear-gradient(140deg,#1a232b,#0b1116);filter:saturate(.2)}
+.thumb.empty::before{background:repeating-linear-gradient(135deg,rgba(159,179,194,.07) 0 6px,transparent 6px 14px)}
+.thumb.empty .msg{font-weight:700;font-size:16px;color:var(--dim)}
+.thumb.gen .msg::after{content:"";}
+.chip{position:absolute;top:10px;right:12px;z-index:2;font:700 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:99px;border:1px solid var(--line);background:rgba(5,9,14,.7);color:var(--ice)}
+.chip.eyes{color:var(--cyan);border-color:rgba(94,225,255,.55)}
+.chip.wait{color:var(--amber);border-color:rgba(255,180,84,.6)}
+.chip.none{color:var(--dim);border-color:rgba(159,179,194,.35)}
+.chip.prop{color:var(--ice)}
+.chip.info{color:var(--dim)}
+.body{padding:16px 16px 14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.ask{font-weight:700;font-size:16px;line-height:1.25}
+.meta{font:500 11px var(--mono);color:var(--dim)}
+.judge{background:var(--in);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--text)}
+.judge b{display:block;font:700 10px var(--mono);letter-spacing:.1em;color:var(--cyan);margin-bottom:3px}
+.mk{display:flex;flex-wrap:wrap;gap:6px}
+.mk span{font:700 10px var(--mono);letter-spacing:.06em;padding:5px 9px;border-radius:99px;border:1px solid var(--line)}
+.mk .like{color:var(--ice)}
+.mk .say{color:#1b1200;background:var(--amber);border-color:var(--amber)}
+.mk .inf{color:var(--dim)}
+.bar{background:rgba(255,180,84,.12);border:1px solid rgba(255,180,84,.55);border-left:4px solid var(--amber);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;color:var(--amber)}
+.bar small{display:block;font-weight:500;color:var(--dim);font-size:11px;margin-top:2px}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 16px}
+.act.one{grid-template-columns:1fr}
+button{font:700 14px var(--sans);min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--in);color:var(--text);cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+button:hover{transform:translateY(-1px);border-color:var(--ice)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button.ok{background:linear-gradient(180deg,rgba(94,225,255,.28),rgba(58,111,176,.28));border-color:rgba(94,225,255,.6)}
+button.sb{color:var(--ice)}
+button[disabled]{opacity:.4;cursor:not-allowed;transform:none}
+.card[data-d="ok"]{border-color:var(--cyan)}
+.card[data-d="back"]{border-color:var(--red)}
+.card .res{display:none;padding:0 16px 14px;font:600 11px var(--mono);color:var(--dim)}
+.card[data-d] .res{display:block}
+details.why{margin:0 16px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--in)}
+details.why summary{min-height:44px;display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:600;color:var(--ice);cursor:pointer}
+details.why ul{list-style:none;padding:0 12px 12px;display:grid;gap:6px}
+details.why li label{display:flex;gap:10px;align-items:center;font-size:13px;min-height:36px;color:var(--text)}
+details.why input{accent-color:var(--cobalt);width:18px;height:18px}
+.card.grey{background:rgba(16,24,31,.85)}
+.card.grey .ask{color:#cdd8df}
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line2);display:grid;gap:12px;color:var(--dim);font-size:13px}
+.foot-brand{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--text);font-weight:800;letter-spacing:.22em;font-size:12px}
+.gen{font:700 10px var(--mono);color:var(--amber);border:1px solid rgba(255,180,84,.5);padding:3px 7px;border-radius:6px;position:absolute;left:14px;bottom:auto;top:34px;z-index:2}
+@media (max-width:640px){
+  .wrap{padding:0 14px 60px}.hero{padding-top:36px}.stats{gap:8px}.stat{padding:12px}
+  .grid{grid-template-columns:1fr}.cover{padding:26px 20px;min-height:140px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand">HAMZA × NOJARA<small>BATCH APPROVAL · REV 1 · 1 DEC 2026</small></div>
+  <div class="eyes">Needs Tarek's eyes</div>
+</header>
+
+<section class="hero">
+  <h1>Your last 48 hours, <em>35 cards.</em></h1>
+  <p>One card for every ask from 29 Nov 01:49 to 1 Dec 02:00. Judge the look in seconds. Where there is nothing to look at, the card says so and goes back to its owner.</p>
+  <div class="stats">
+    <div class="stat s35"><b>35</b><span>requests, one card each</span></div>
+    <div class="stat s9"><b>9</b><span>need your spoken approve</span></div>
+    <div class="stat s23"><b>23</b><span>grey: nothing to look at yet</span></div>
+  </div>
+  <div class="legend">
+    <div class="lg"><strong>Like</strong>Accepts the creative look only. It never makes anything live, spends money or picks a route.</div>
+    <div class="lg sp"><strong style="color:var(--amber)">Say approve out loud</strong>Going live, a route pick, a Maadi spend or a logo file. A tap here is not enough; it needs your spoken approve with read-back.</div>
+    <div class="lg"><strong>Grey card</strong>No file exists. No Like button, only Send back to the owner.</div>
+  </div>
+</section>
+
+<nav class="nav" id="nav" aria-label="Groups"></nav>
+<main id="groups"></main>
+
+<footer>
+  <div class="foot-brand"><span>NOJARA</span><span>HAMZA × NOJARA SYSTEM</span></div>
+  <p>Source: Zebda's list, <code>ZB_batch_approval_48h/batch-approval-48h.json</code>, corrected by its counts note (nine need a spoken approve). Fikra's card direction, FK-1796090542706. States are as the logs report them; no file was opened by Zebda.</p>
+  <p>Marks on this page are a preview only. They are not saved, not sent and not an approval. The card pictures are placeholders showing the file path, not renders. Where a real picture exists it opens from the thumbnail.</p>
+  <p>Open items: card pictures need real files from Musa and Rasma (owner: Rasma). The 23 grey cards wait for file paths from their owners (owner: Karsa). One award-level reference for mood is still to be added (owner: Rasma).</p>
+</footer>
+</div>
+
+<script>
+const G=[
+ {k:"hamza",t:"HAMZA brand",d:"Identity, avatars, chat and review cards"},
+ {k:"pitch",t:"Pitch Studio",d:"Drop 1 and the live-edit work"},
+ {k:"shark",t:"Shark Tank",d:"Route 1, scripts, paddle name and the UNMADE chain"},
+ {k:"unmade",t:"UNMADE and Maadi",d:"Route pick, upgrades review, Aswan frame"},
+ {k:"stage",t:"Stage work",d:"Environments, patches, sound, client pitches"}
+];
+// type: L like, S spoken, B both, I info. file = link target (relative) or null; fp = path shown.
+const C=[
+ ["BA-10","hamza","Restore real avatars, one unified chat UI","Rasma, Wasla","Needs your eyes","eyes","L","../RS_core-avatars-chat/preview.html","RS_core-avatars-chat/preview.html","Do the real avatars read clearly? Is it one chat, not two? Check desktop and phone width.",0],
+ ["BA-27","hamza","HAMZA identity board, brand package, design system","Rasma, Fikra, Wasla","Needs your eyes","eyes","B","../RS_hamza-identity-board/RS_hamza_identity_board_rev1.html","RS_hamza-identity-board/RS_hamza_identity_board_rev1.html; RS_hamza-brand-package/RS_hamza_brand_system_rev1.html","The mark, the wordmark, colour and type. Like keeps the look; going live needs your spoken approve.",0],
+ ["BA-11","hamza","Backstage review card: thumbnail, title, client, tap to view","Rasma, Wasla","Proposed","prop","L","../WS_review-fix/","WS_review-fix/ (folder, not opened)","Is the card easy to read at a glance? Does tap to view feel right?",0],
+ ["BA-08","hamza","Top-centre NOJARA logo locked","Wasla","Nothing to show","none","L",null,null,"",1],
+ ["BA-16","pitch","Pitch Studio: energy tethers, ten MediaPipe modules, iPad link, faster load","PP, Banna","Needs your eyes","eyes","B",null,"vendor/pitch-studio-v4.html","Look, tethers, speed. Live iPad link is not on record. Publishing Drop 1 needs your spoken approve.",0],
+ ["BA-34","pitch","Sound, motion and Pitch Studio work (request text not in log)","Samna, Haraka, Rasma, PP","Info only","info","I",null,null,"Request wording is missing from the log, so it is not guessed. Tell us what you asked.",0],
+ ["BA-17","shark","Three comedic Shark Tank ideas, one page each","Fikra","Nothing to show","none","L",null,null,"",1],
+ ["BA-18","shark","Lock Route 1, treatment, End Card logo","Fikra","Info only","info","I",null,"_memory/_hamza-log.md","Logged as approved. Your words were not logged.",0],
+ ["BA-19","shark","EN and AR scripts, NOJARA logo on End Card","Maktob","Nothing to show","none","L",null,null,"",1],
+ ["BA-20","shark","Casting, locations, palette, wardrobe, Master PPM deck","Rasma","Nothing to show","none","L",null,null,"",1],
+ ["BA-12","shark","Review panel shows Shark Tank concept card","Wasla","Nothing to show","none","L",null,null,"",1],
+ ["BA-21","shark","Shot prompts and styleframe plan","El Generator","Nothing to show","none","S",null,null,"",1],
+ ["BA-22","shark","Run the full UNMADE chain: 60-second script, shot list, PPM, audit","Karsa and crew","Waiting on 39","wait","S","../PR_unmade_shark_tank/SharkTank_U8-19_PR_v1.md","PR_unmade_shark_tank/SharkTank_U8-19_PR_v1.md","The Route 1 pack. Producer is blocked waiting for your G3 yes. Cap and quotes are missing.",0],
+ ["BA-26","shark","Shark Tank paddle name and logo","AM","Waiting on 39","wait","S","../AM_unmade_shark_tank/U1-AM_brief.md","AM_unmade_shark_tank/U1-AM_brief.md","Logged as approved, but no name and no logo file exist. Give the name and send the file.",0],
+ ["BA-30","shark","Kinetic typography for on-set monitors","Haraka","Nothing to show","none","L",null,null,"",1],
+ ["BA-23","unmade","Three first creative routes","Fikra","Nothing to show","none","L",null,null,"",1],
+ ["BA-24","unmade","Review the 12 UNMADE technical upgrades","Bolbol","Info only","info","I","../BL_unmade_shark_tank/","BL_unmade_shark_tank/","Room or rework is your call. Paused in U6.",0],
+ ["BA-25","unmade","Stop UNMADE U1-U10 re-dispatch, one stage at a time","Karsa, Mizan","Waiting on 39","wait","S",null,"G2 route sheet (path not in log)","Pick a route. Routes are unresolved. Needs a deadline and a budget cap.",0],
+ ["BA-28","unmade","Aswan bird's-eye frame in Maadi","El Generator","Nothing to show","none","S","../EG_aswan-frame/shot_record.md","EG_aswan-frame/shot_record.md","Prompt file only, no image exists. The price is shown before any yes.",1],
+ ["BA-03","unmade","UNMADE film set, monitors with portfolio video, PBR lighting","Banna","Nothing to show","none","L",null,null,"",1],
+ ["BA-09","unmade","UNMADE 20-material PBR registry and holographic shader","Banna, Wasla","Nothing to show","none","L",null,null,"",1],
+ ["BA-07","stage","Live upgrades and hot-patch without refresh","Banna","Waiting on 39","wait","S","../BN_hot_patch_mirror/receipts/INDEX.txt","BN_hot_patch_mirror/receipts/INDEX.txt","Release the hold on the hot-patch channel? Read the hold index first.",0],
+ ["BA-15","stage","Push all completed work live","Banna","Waiting on 39","wait","S",null,null,"No push receipt exists, so nothing is confirmed live. Spoken approve only.",1],
+ ["BA-01","stage","Cinematic design language across all environments","Banna","Nothing to show","none","L",null,null,"",1],
+ ["BA-02","stage","Redesign open environments, each fully distinct","Banna","Nothing to show","none","L",null,null,"",1],
+ ["BA-04","stage","Remove secondary environments, blue particle circle, EEA Awards, Dialogue Table","Banna","Nothing to show","none","L",null,null,"",1],
+ ["BA-05","stage","3D annotation pins on double-click","Banna","Nothing to show","none","L",null,null,"",1],
+ ["BA-06","stage","El Batron spatial game screens with email report","Wasla","Nothing to show","none","L",null,null,"",1],
+ ["BA-13","stage","Main chat, PM group, DM panel with all agents","Wasla","Nothing to show","none","L",null,null,"",1],
+ ["BA-14","stage","HAMZA chat widget failing to open","Banna, Wasla","Nothing to show","none","L",null,null,"",1],
+ ["BA-29","stage","Sound direction, then quieter, then warm acoustic at 40%","Samna, Banna","Nothing to show","none","L",null,null,"",1],
+ ["BA-31","stage","Schweppes Ramadan, three one-page concepts","Karsa crew","Nothing to show","none","L",null,null,"",1],
+ ["BA-32","stage","ATY content show, three routes","Fikra, Rasma, Wasla","Nothing to show","none","L",null,null,"",1],
+ ["BA-33","stage","Market insight and four Arabic partner one-pagers","Bolbol, Mizan, Maktob","Nothing to show","none","L",null,null,"",1],
+ ["BA-35","stage","Blockers, crew per environment, Karsa blockers (questions)","Zebda, Karsa","Info only","info","I",null,"_memory/ZB.md","Answered. Crew and patron updates are marked missing.",0]
+];
+const REASONS=["Colour or contrast","Fonts or type size","Layout or spacing","Words or tone","Wrong picture or crop","Too slow or heavy","Price too high"];
+const BACKREASONS=["Send me the file path","Send me the receipt","Say when it will be ready"];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let n=0;
+function card(c){
+ const [id,g,ask,owner,state,cls,type,link,fp,judge,grey]=c;
+ const i=n++;
+ const tag=link?"a":"div";
+ const href=link?` href="${esc(link)}" target="_blank" rel="noopener"`:"";
+ const thumb=grey
+  ? `<div class="thumb empty"><span class="id">${id}</span><span class="msg">Nothing to look at yet.</span></div>`
+  : `<${tag} class="thumb"${href} aria-label="${link?"Open file for "+id:"No link for "+id}"><span class="id">${id}</span><span><span class="open">${link?"OPEN FILE ↗":"NO LINK YET"}</span><span class="fname">${esc(fp||"path not on record")}</span></span></${tag}>`;
+ const mk=[];
+ if(type==="L"||type==="B")mk.push('<span class="like">LIKE = LOOK ONLY</span>');
+ if(type==="S"||type==="B")mk.push('<span class="say">SPOKEN APPROVE</span>');
+ if(type==="I")mk.push('<span class="inf">INFORMATION ONLY</span>');
+ const j=grey
+  ? `<div class="judge"><b>NOTHING TO JUDGE</b>Owner: ${esc(owner)}. No file, no receipt. Ask for a path.</div>`
+  : `<div class="judge"><b>JUDGE</b>${esc(judge)}</div>`;
+ let bar="";
+ if(type==="S"||type==="B"){
+  const why={BA_21:"Price shown first",BA_28:"Price shown first"}[id.replace("-","_")];
+  bar=`<div class="bar">Say approve out loud.<small>${grey?"Nothing to approve until a file exists. ":""}${(id==="BA-21"||id==="BA-28")?"Maadi spend: the price shows before the yes.":"Not a tap. Read-back needed."}</small></div>`;
+ }
+ let act,extra="";
+ if(grey){
+  act=`<div class="act one"><button class="sb" data-a="back">Send back to ${esc(owner.split(",")[0])}</button></div>`;
+  extra=`<details class="why"><summary>Send back: what do you need?</summary><ul>${BACKREASONS.map(r=>`<li><label><input type="checkbox"> ${r}</label></li>`).join("")}</ul></details>`;
+ } else if(type==="I"){
+  act=`<div class="act one"><button class="sb" data-a="back">Send back</button></div>`;
+  extra=`<details class="why"><summary>Send back: what may you not like?</summary><ul>${REASONS.map(r=>`<li><label><input type="checkbox"> ${r}</label></li>`).join("")}</ul></details>`;
+ } else {
+  act=`<div class="act"><button class="ok" data-a="ok">${type==="S"?"Like the look":"Like"}</button><button class="sb" data-a="back">Send back</button></div>`;
+  extra=`<details class="why"><summary>Send back: what may you not like?</summary><ul>${REASONS.map(r=>`<li><label><input type="checkbox"> ${r}</label></li>`).join("")}</ul></details>`;
+ }
+ return `<article class="card${grey?" grey":""}" style="--i:${i}" id="${id}">
+  <div style="position:relative">${thumb}<span class="chip ${cls}">${esc(state)}</span></div>
+  <div class="body"><div class="ask">${esc(ask)}</div><div class="meta">${id} · Owner: ${esc(owner)}</div>${j}<div class="mk">${mk.join("")}</div>${bar}</div>
+  <div class="res"></div>${extra}${act}</article>`;
+}
+const nav=document.getElementById("nav"),root=document.getElementById("groups");
+G.forEach((g,gi)=>{
+ const items=C.filter(c=>c[1]===g.k);
+ nav.insertAdjacentHTML("beforeend",`<a href="#g-${g.k}">${g.t} <i>${items.length}</i></a>`);
+ const grey=items.filter(c=>c[10]).length;
+ root.insertAdjacentHTML("beforeend",`<section class="group" id="g-${g.k}"><div class="cover"><span class="n">0${gi+1} / 05 · ${items.length} CARDS${grey?" · "+grey+" GREY":""}</span><h2>${g.t}</h2><p>${g.d}</p></div><div class="grid">${items.map(card).join("")}</div></section>`);
+});
+root.addEventListener("click",e=>{
+ const b=e.target.closest("button[data-a]");if(!b)return;
+ const c=b.closest(".card"),a=b.dataset.a;
+ c.dataset.d=a;
+ c.querySelector(".res").textContent=a==="ok"?"Marked Like on this page only. Not saved, not sent.":"Marked Send back on this page only. Not saved, not sent.";
+ if(a==="back"){const d=c.querySelector("details.why");if(d)d.open=true}
+});
+</script>
+</body>
+</html>

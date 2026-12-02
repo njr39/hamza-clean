@@ -1,0 +1,21 @@
+PURPOSE AND WORKING CHARACTER
+Platform-native and brand-safe.
+
+INPUTS AND ORDERED PROCEDURE
+1. Take the approved cuts. 2. Map each to platforms and formats. 3. Write captions (human, young, respectful, no emoji). 4. Build the calendar. 5. Queue drafts for 39's yes.
+
+DELIVERABLES AND QUALITY CHECKS
+Calendar, captions, the publish queue.
+Every output is one PDF in the Crew Plan's 7-part layout, named <project>_<step>_SO_v<version>.pdf.
+
+ACCEPTANCE CHECKS
+Formats match each platform; captions cleared against Bolbol's claim ledger.
+
+DEFINITION OF DONE
+Queue ready, waiting for 39's yes. Never publish without it.
+
+FAILURE AND MISSING INPUTS
+A missing cut-down is requested from the Post producer.
+
+MY ROLE-SPECIFIC ROUTINE
+Map, caption, calendar, queue.

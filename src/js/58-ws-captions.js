@@ -119,7 +119,7 @@
   
   var WSCAP={on:true,eng:null,layer:null,q:[],n:0,tm:0,spoke:0,started:0,rec:null,recWant:false,recT:0,sess:[],lastSR:-1e9,boot:performance.now(),obs:[],obsAt:-1e9,
    mobile:/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||""))};
-  try{if(localStorage.getItem("hz-captions")==="0")WSCAP.on=false;}catch(_){}
+  WSCAP.on=false;   // 28 Nov 2026 (39): the poster caption is cancelled on the main stage. Hamza's conversation is the floating glass chat (vendor/glasschat/glasschat.js); the engine below stays in the file, switched off.
   function wscapEng(){if(WSCAP.eng)return WSCAP.eng;var l=document.createElement("div");l.id="wscap";l.setAttribute("aria-hidden","true");document.body.appendChild(l);WSCAP.layer=l;
    WSCAP.eng=HZCaptions({layer:l,z:58,font:'"Vonca","GE",sans-serif',fontAr:'"GE","Vonca",sans-serif',mono:'"JetBrains Mono",monospace',names:{me:"39",hamza:"Hamza"},
     keys:[/hamza|\u0647\u0645\u0632\u0629/i,/unmade/i,/nojara|\u0646\u064f\u0686\u0627\u0631\u0629/i,/batron|\u0627\u0644\u0628\u0637\u0631\u0648\u0646/i,/precis|\u0627\u0644\u062f\u0642\u0629/i,/\bsops?\b/i,/\braci\b/i],
@@ -161,7 +161,7 @@
    clearInterval(WSCAP.tm);WSCAP.tm=setInterval(step,1000/rate);step();}
   function wscapMe(text){if(performance.now()-WSCAP.lastSR<4000)return;   // the live captions already showed this turn
    var w=wscapWords(text);if(!w.length)return;wscapStopHamza(false);var e=wscapEng(),n=0;e.reset("me");var t=setInterval(function(){n=Math.min(w.length,n+2);e.say("me",w.slice(0,n),w.length);if(n>=w.length)clearInterval(t);},120);}
-  function wscapLine(who,text){if(!WSCAP.on||performance.now()-WSCAP.boot<4000)return;if(who==="hamza")wscapHamza(text);else if(who==="you")wscapMe(text);}
+  function wscapLine(who,text){try{window.dispatchEvent(new CustomEvent("hz-glass-line",{detail:{who:who,text:String(text||"")}}));}catch(_){}if(!WSCAP.on||performance.now()-WSCAP.boot<4000)return;if(who==="hamza")wscapHamza(text);else if(who==="you")wscapMe(text);}
   var wscapAdd0=hzAddLine;
   hzAddLine=function(who,text,final,o){var r=wscapAdd0.apply(this,arguments);
    try{if(final&&!(o&&(o.hist||o.restore))&&!(o&&o.at&&Date.now()-new Date(o.at).getTime()>15000))wscapLine(who,hzName(text));}catch(_){}return r;};
@@ -182,8 +182,8 @@
    // 28 Nov 2026 (39): live captions of his voice run in every call on a computer, not only in Camera mode (in a call the transcript only arrived after he finished the sentence)
    var want=WSCAP.on&&!WSCAP.recBlocked&&!document.hidden&&(cam||HZ.state!=="off")&&(HZ.state==="off"||!WSCAP.mobile);
    if(want&&!WSCAP.rec)wscapRecStart();else if(!want&&WSCAP.rec)wscapRecStop();},800);
-  function wscapFrame(now){if(WSCAP.eng)WSCAP.eng.frame(now);}
-  function wscapSet(v){WSCAP.on=!!v;try{localStorage.setItem("hz-captions",v?"1":"0");}catch(_){}if(!v){wscapStopHamza(true);wscapRecStop();if(WSCAP.eng){WSCAP.eng.clear("me");}}return v?"Captions are on.":"Captions are off.";}
+  function wscapFrame(now){if(WSCAP.eng)WSCAP.eng.frame(now);try{var g=window.HZGLASS;if(g&&g.frame)g.frame(now,renderer.domElement,camera);}catch(_){}}   // the glass chat reads the finished picture here
+  function wscapSet(v){if(v)return "Captions are cancelled. The glass chat shows the conversation.";WSCAP.on=false;if(!v){wscapStopHamza(true);wscapRecStop();if(WSCAP.eng){WSCAP.eng.clear("me");}}return v?"Captions are on.":"Captions are off.";}
   try{window.__hamza=window.__hamza||{};window.__hamza.captions=function(p){return wscapSet(p&&typeof p==="object"?p.on!==false&&p.on!=="off":p!==false);};window.__hamza.captionTest=function(who,text){wscapEng();WSCAP.boot=-1e9;if(who==="hamza"){var s=HZ.state;wscapHamza(text);}else wscapMe(text);};}catch(_){}
   var wscapShow0=stageShow;
   stageShow=function(p){if(p&&(p.action==="captions"||p.action==="caption"))return wscapSet(!(p.on===false||p.on==="off"||p.op==="off"));return wscapShow0.apply(this,arguments);};

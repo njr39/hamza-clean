@@ -1,0 +1,40 @@
+/* HAMZA tokens, rev1, PROPOSED. Mirrors hamza.tokens.json. Names follow the locked --hz-* convention. */
+:root{
+  /* primitive colour */
+  --hz-stage:#05090e; --hz-deep:#04060b; --hz-glass-base:20,38,50;
+  --hz-text:#eef4f7; --hz-dim:#9fb3c2; --hz-ice:#b4ddff; --hz-cyan:#5ee1ff;
+  --hz-cobalt:#3a6fb0; --hz-amber:#ffb454; --hz-red:#ff7d86;
+  /* semantic surface */
+  --hz-surface-ambient:rgba(var(--hz-glass-base),.30);
+  --hz-surface-reading:rgba(var(--hz-glass-base),.78);
+  --hz-surface-critical:rgba(var(--hz-glass-base),.94);
+  --hz-line:rgba(180,221,255,.22); --hz-line2:rgba(180,221,255,.14); --hz-in:rgba(180,221,255,.06);
+  /* status */
+  --hz-ok:var(--hz-cyan); --hz-wait:var(--hz-amber); --hz-block:var(--hz-red); --hz-stale:var(--hz-dim);
+  /* type */
+  --hz-font:Inter,"Helvetica Neue",Arial,sans-serif;
+  --hz-font-ar:Cairo,"Noto Sans Arabic",sans-serif;
+  --hz-font-mono:"JetBrains Mono",ui-monospace,monospace;
+  --hz-fs-display:36px; --hz-fs-h1:26px; --hz-fs-panel:20px; --hz-fs-card:18px; --hz-fs-body:16px; --hz-fs-caption:13px; --hz-fs-meta:12px; --hz-fs-ar:17px;
+  /* shape + depth */
+  --hz-r-chip:99px; --hz-r-control:12px; --hz-r-card:22px; --hz-r-sheet:26px;
+  --hz-blur-ambient:16px; --hz-blur-reading:22px; --hz-blur-critical:20px;
+  --hz-slab:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(180,221,255,.08),0 24px 60px rgba(0,0,0,.58),0 4px 16px rgba(0,0,0,.35);
+  --hz-sphere-glow:0 0 120px rgba(94,225,255,.45);
+  /* space (4px base) */
+  --hz-s1:4px; --hz-s2:8px; --hz-s3:12px; --hz-s4:16px; --hz-s5:24px; --hz-s6:32px; --hz-s7:48px; --hz-s8:72px; --hz-s9:96px;
+  /* motion */
+  --hz-t-fast:140ms; --hz-t-base:260ms; --hz-t-slow:520ms; --hz-t-camera:1200ms;
+  --hz-ease-out:cubic-bezier(.16,1,.3,1); --hz-ease-inout:cubic-bezier(.65,0,.35,1);
+  --hz-tap:44px;
+}
+@media (prefers-reduced-motion:reduce){:root{--hz-t-fast:0ms;--hz-t-base:0ms;--hz-t-slow:0ms;--hz-t-camera:0ms}}
+.hz-glass{background:var(--hz-surface-reading);backdrop-filter:blur(var(--hz-blur-reading)) saturate(145%);border:1px solid var(--hz-line);border-radius:var(--hz-r-card);box-shadow:var(--hz-slab);color:var(--hz-text)}
+.hz-glass--ambient{background:var(--hz-surface-ambient);backdrop-filter:blur(var(--hz-blur-ambient))}
+.hz-glass--critical{background:var(--hz-surface-critical);backdrop-filter:blur(var(--hz-blur-critical))}
+.hz-chip{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 12px;border:1px solid var(--hz-line);border-radius:var(--hz-r-chip);font:500 var(--hz-fs-meta)/1 var(--hz-font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--hz-text)}
+.hz-chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c,var(--hz-ok))}
+.hz-chip[data-s=wait]{--c:var(--hz-wait)}.hz-chip[data-s=block]{--c:var(--hz-block)}.hz-chip[data-s=stale]{--c:var(--hz-stale)}
+.hz-btn{min-height:var(--hz-tap);padding:0 22px;border-radius:var(--hz-r-chip);font:600 15px var(--hz-font);border:1px solid var(--hz-line);background:var(--hz-in);color:var(--hz-text)}
+.hz-btn--primary{background:var(--hz-cyan);color:var(--hz-stage);border-color:transparent}
+[dir=rtl]{font-family:var(--hz-font-ar);font-size:var(--hz-fs-ar);line-height:1.7}

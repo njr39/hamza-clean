@@ -22,19 +22,27 @@ import { makeMediaCache } from "./mediacache.mjs";
 import { DELIVERABLES_ROOT } from "./deliverables.mjs";
 import { makeAgentVoice } from "./agent-voice.mjs";   // 24 Nov 2026 talking avatars: each agent speaks its replies in its own voice
 import { buildDeck, buildStepPdf, COMPOSER_PROMPT } from "./deck.mjs";
+import { ppmSheetIn, buildPpmDeck } from "./ppm-deck.mjs";   // 29 Nov 2026, 39: the master PPM is locked (46 slides, 9 acts); desktop + mobile-first from one fill sheet
 import { demoFile } from "./demo-pdf.mjs";
+import { reportFile } from "./agent-report.mjs";
 import { resolveOutputs, publishFiles, makeLiveDocs, KNOWLEDGE_DIR } from "./outputs.mjs";
-import { recipientsFromBrief, cleanRecipients, sendDeckMail, sendOwnerMail } from "./mail.mjs";
+import { recipientsFromBrief, cleanRecipients, sendDeckMail, sendOwnerMail, sendTalentReport } from "./mail.mjs";
 import { makeKarsaOps, KARSA_OPS, KARSA_OPS_NAMES, opsAccess } from "./karsa-ops.mjs";   // Karsa in the chat: stage + environments like Hamza, and email to Tarek only
-import { makeHamza, loadWorld } from "./hamza.mjs";
+import { makeHamza, loadWorld, isStatusQuestion, isSystemQuestion } from "./hamza.mjs";
+import { runCreditGate } from "./creditgate.mjs";   // 2 Dec 2026 (39, Batch F): automatic credit gate
+import { assembleFilm, deptImages } from "./assemble.mjs";   // 2 Dec 2026 (39, Batch G/H): ffmpeg assembly as a brain step, department images
+import { applyAudit } from "./audit-policy.mjs";   // 30 Nov 2026 (39): Grandy audits project management for businesses only
 import { makeDispatcher, DISPATCH_TOOL } from "./dispatch.mjs";   // 21 Nov 2026 Karsa direct dispatch
 import { flags as mizanFlags, mizanAccess, resolveAgentKey } from "./mizan/core.mjs";   // MIZAN (candidate): owner-only decision-intelligence agent, every flag defaults OFF
 import { createSolverService } from "./mizan/solver.mjs";
 import { buildMizanServer, mizanCanUse, guardClaims, MZ_ALLOWED } from "./mizan/tools.mjs";
 import { makeScout } from "./scout.mjs";
+import { HF_SERVER, hfCanUse, buildHiggsfieldServer, hfSnapshotPlan, hfRecordGo, hfState, HF_GATE_STEP, HF_GEN_STEP, HF_CAP_MAX, hfRunDir, hfRunRemaining, hfRemainingShots, hfGenerate } from "./higgsfield.mjs";   // 29 Nov 2026 (BN): El Generator's one gated generation tool, UNMADE only
 import { makeRegister } from "./register.mjs";
 import { makeChannels, OWNER_FILE } from "./channels.mjs";
 import { makeGcal } from "./gcal.mjs";
+import { createRtHub } from "./rt-hub.mjs";   // 28 Nov 2026 (BN): HAMZA-CORE-RUNTIME-001 control channel
+const RTHUB = createRtHub();
 import { makeCodeBook, matchCode, trustDevice, deviceTrusted, OWNER_ROUTE, DEVICE_MS, DEVICES_FILE } from "./access.mjs";
 
 // v2.0 (22 Nov 2026) the agents run on Grok (xAI) through grok-agent.mjs. Key: `npm run grok-key` (saved in .cerebro-grok-key).
@@ -264,7 +272,7 @@ function partnerOf(req) {
   return route;
 }
 // THE partner allowlist: everything a partner session may ask for. Anything not listed here is refused with 403, in one place (top of handle, and the WebSocket doors).
-const PARTNER_MAY = new Set(["GET /api/public/channels", "GET /api/public/roster", "GET /api/public/examples", "POST /api/public/plan", "GET /api/public/route",
+const PARTNER_MAY = new Set(["GET /api/public/channels", "GET /api/public/world", "GET /api/public/roster", "GET /api/public/examples", "POST /api/public/plan", "GET /api/public/route",
   "GET /api/whoami", "POST /api/access", "POST /api/access/leave", "GET /auth"]);   // the last four: knowing who you are, changing code, leaving, and the owner's own key
 const OWNER_ONLY_PAGES = new Set(["/room.html"]);
 const ROOM_SIGNIN = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Hamza Room</title>
@@ -414,6 +422,7 @@ async function publicApi(req, res, url, route) {
     return jsonOut(res, 200, { route: route || OWNER_ROUTE, name: String(info.name || route || OWNER_ROUTE).slice(0, 60), welcome: String(info.welcome || "Welcome to HAMZA.").slice(0, 200), label: EXAMPLE_LABEL, voice: guideAgent(), open: route === "guest" }); }
   // 28 Nov 2026 (39): visitors see every media panel too (NOJARA, The Founder, UNMADE Examples, Insights, Channel 2412). Read only: the list of
   // portfolio files and the files themselves (/media/, /api/mcache/). Nothing else of the owner's stage opens.
+  if (what === "world") { const w = loadWorld(); return jsonOut(res, 200, { world: { ...w, environments: (w.environments || []).map((e) => ({ id: e.id, name: e.name, palette: e.palette, shape: e.shape, purpose: e.purpose, chroma: e.chroma, scene: e.scene, workflow: e.workflow, linked: e.linked })) } }); }   // 28 Nov 2026 (39): visitors see every environment (read only)
   if (what === "channels") return jsonOut(res, 200, { channels: MCACHE ? MCACHE.enrich(listChannels(PORTFOLIO)) : listChannels(PORTFOLIO) });
   if (what === "roster") return jsonOut(res, 200, { label: EXAMPLE_LABEL, agents: roster.agents.filter((a) => a.code !== "MZ").map((a) => ({ code: a.code, name: a.name, aka: a.aka || [], role: a.role, delivers: String(a.contract || "").split(/(?<=\.)\s/)[0] })) });
   if (what === "examples") return jsonOut(res, 200, { label: EXAMPLE_LABEL, steps: exampleFiles() });
@@ -446,7 +455,8 @@ function staticResponse(url) {
   if (!real.startsWith(HERE + "/vendor/") && !STATIC_FILES.has("/" + real.slice(HERE.length + 1))) return { status: 403, headers: {}, body: "Not allowed" };
   const type = STATIC_TYPES[pathExt(real)];
   if (!type || !statSync(real).isFile()) return { status: 403, headers: {}, body: "Not allowed" };
-  return { status: 200, headers: { "Content-Type": type, "Cache-Control": "no-cache", "Accept-Ranges": "bytes" }, file: real };
+  const ext = pathExt(real), big = /^\/vendor\/(models|lib|mediapipe)\//.test(rel) || rel.startsWith("/assets/fonts/");   // 30 Nov 2026 (BN): libraries, models and fonts change rarely: kept a day, revalidated (ETag) after that; pages and scene code stay no-cache but get an ETag, so a revisit is a 304
+  return { status: 200, headers: { "Content-Type": type, "Cache-Control": big && ext !== ".json" ? "public, max-age=86400, stale-while-revalidate=604800" : "no-cache", "Accept-Ranges": "bytes" }, file: real };
 }
 function handle(req, res) {
   { const u = (req.url || "").split("?")[0];
@@ -455,7 +465,9 @@ function handle(req, res) {
     // so every Hamza tool call (stage_state, give_task, status...) was refused with 403 "Not available on a partner session".
     if (u.startsWith("/hamza/")) return HAMZA ? HAMZA.handler(req, res, u.slice(7).replace(/[^a-z_]/g, "")) : (res.writeHead(503), res.end());
     // 27 Nov 2026 (39): idea PDFs Hamza sends on WhatsApp. Public by unguessable link only; nothing else under /d/ is served.
-    if (u.startsWith("/d/") && (req.method === "GET" || req.method === "HEAD")) { const f = demoFile(u);
+    if (u.startsWith("/d/") && (req.method === "GET" || req.method === "HEAD")) { const rp = reportFile(u);   // 30 Nov 2026 (39): agent report image + its preview page
+      if (rp) { res.writeHead(200, { "Content-Type": rp.type, "Cache-Control": "private, max-age=86400", "X-Robots-Tag": "noindex" }); return req.method === "HEAD" ? res.end() : res.end(readFileSync(rp.file)); }
+      const f = demoFile(u);
       if (!f) { res.writeHead(404, { "Content-Type": "text/plain" }); return res.end("Not found"); }
       res.writeHead(200, { "Content-Type": "application/pdf", "Content-Disposition": "inline; filename=\"HAMZA-idea.pdf\"", "Cache-Control": "private, max-age=86400", "X-Robots-Tag": "noindex" });
       return req.method === "HEAD" ? res.end() : res.end(readFileSync(f)); } }
@@ -471,7 +483,7 @@ function handle(req, res) {
     res.setHeader("Content-Security-Policy", `frame-ancestors ${FRAME_ANCESTORS}`);
     res.setHeader("Referrer-Policy", "no-referrer"); res.setHeader("X-Content-Type-Options", "nosniff");
   } else res.setHeader("Content-Security-Policy", "frame-ancestors 'self'");
-  const POSTS = req.method === "POST" && (url === "/api/access" || url === "/api/access/leave" || url === "/api/public/plan" || url === "/api/stt" || url === "/api/tts" || url === "/api/onboarding/lock" || url === "/api/room/upload");
+  const POSTS = req.method === "POST" && (url === "/api/access" || url === "/api/access/leave" || url === "/api/public/plan" || url === "/api/stt" || url === "/api/tts" || url === "/api/onboarding/lock" || url === "/api/room/upload" || url === "/api/rt/publish");
   if (req.method !== "GET" && req.method !== "HEAD" && !POSTS) { res.writeHead(405); return res.end(); }
   if (OWNER_ONLY_PAGES.has(url) && !authed(req)) { res.writeHead(401, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }); return res.end("Private. Open it from your own Hamza session."); }   // 27 Nov 2026 (39): the room is 39's alone
   if (!originOk(req)) { res.writeHead(403); return res.end("Not allowed from another site"); }
@@ -495,6 +507,10 @@ function handle(req, res) {
   }
   const PUBLIC_MEDIA = req.method === "GET" || req.method === "HEAD" ? (url.startsWith("/media/") || url.startsWith("/api/mcache/")) && doorOpen() : false;   // 28 Nov 2026 (39): portfolio media for visitors
   if ((url.startsWith("/media/") || url.startsWith("/api/") || url.startsWith("/deck/")) && !authed(req) && !PUBLIC_MEDIA) { res.writeHead(401); return res.end("Access code needed"); }
+  if (url === "/api/rt/publish" || url === "/api/rt/state") {   // 28 Nov 2026 (BN): runtime events in. Owner session only: this sits behind the /api/ gate above, and is not on the partner allowlist.
+    if (url === "/api/rt/state") return jsonOut(res, 200, { ...RTHUB.state(), clients: RTHUB.clients(), acks: RTHUB.acks().slice(-50) });
+    return void (async () => { const body = await readBody(req, 65536); if (!body) return jsonOut(res, 400, { error: "bad body" }); const r = RTHUB.publish(body); return jsonOut(res, r.ok ? 200 : 422, r); })();
+  }
   if (url === "/api/onboarding/lock") {   // Wasla 27 Nov 2026: 39's Lock on the onboarding tweaks panel. Owner session only (partners never reach here: not on the allowlist). Changes values of ids already in the file; adds nothing.
     if (req.method !== "POST") { res.writeHead(405); return res.end(); }
     return void (async () => {
@@ -505,6 +521,26 @@ function handle(req, res) {
       for (const [k, v] of Object.entries(body.values)) {
         const o = byId.get(k); if (!o) { bad.push(k); continue; }
         const ty = typeof o.default; if (ty === "number" ? typeof v !== "number" || !isFinite(v) : ty === "boolean" ? typeof v !== "boolean" : typeof v !== "string" || v.length > 400) { bad.push(k); continue; }
+        if (o.type === "colour" && !/^#[0-9a-fA-F]{6}$/.test(v)) { bad.push(k); continue; }
+        o.value = v; n++;
+      }
+      if (!n) return jsonOut(res, 422, { error: "nothing valid to save", rejected: bad });
+      j.status = "locked by 39 " + new Date().toISOString();
+      try { copyFileSync(F, F + ".prev"); writeFileSync(F, JSON.stringify(j, null, 1) + "\n"); } catch (e) { return jsonOut(res, 500, { error: "write failed" }); }
+      jsonOut(res, 200, { ok: true, saved: n, rejected: bad });
+    })().catch(() => { try { res.writeHead(500); res.end(); } catch {} });
+  }
+  if (url === "/api/env/settings/lock") {   // Wasla 2 Dec 2026: 39's Lock on any world's tweaks panel. Owner session only (behind the /api/ gate; not on the partner allowlist). Changes values of ids already in vendor/env/<id>.settings.json; adds nothing; keeps a .prev copy.
+    if (req.method !== "POST") { res.writeHead(405); return res.end(); }
+    return void (async () => {
+      const body = await readBody(req, 32768);
+      if (!body || typeof body.values !== "object" || !body.values || !/^[a-z0-9-]{2,60}$/.test(String(body.id || ""))) return jsonOut(res, 400, { error: "bad body" });
+      const F = pathResolve("vendor/env/" + body.id + ".settings.json");
+      let j; try { j = JSON.parse(readFileSync(F, "utf8")); } catch { return jsonOut(res, 404, { error: "no settings file for that world" }); }
+      const byId = new Map((j.objects || []).map((o) => [o.id, o])); let n = 0; const bad = [];
+      for (const [k, v] of Object.entries(body.values)) {
+        const o = byId.get(k); if (!o) { bad.push(k); continue; }
+        const ty = typeof o.default; if (ty === "number" ? typeof v !== "number" || !isFinite(v) || (o.min != null && v < o.min) || (o.max != null && v > o.max) : ty === "boolean" ? typeof v !== "boolean" : typeof v !== "string" || v.length > 400) { bad.push(k); continue; }
         if (o.type === "colour" && !/^#[0-9a-fA-F]{6}$/.test(v)) { bad.push(k); continue; }
         o.value = v; n++;
       }
@@ -549,6 +585,13 @@ function handle(req, res) {
         const key = st.file + ":" + statSync(st.file).mtimeMs, hit = MP_GZ.get(key), send = (buf) => { res.writeHead(200, { ...st.headers, "Content-Encoding": "gzip", "Vary": "Accept-Encoding", "Content-Length": buf.length, "X-Raw-Length": statSync(st.file).size }); res.end(req.method === "GET" ? buf : undefined); };
         if (hit) return send(hit);
         return zlibGzip(readFileSync(st.file), { level: 6 }, (err, buf) => { if (err) { res.writeHead(500); return res.end(); } MP_GZ.set(key, buf); send(buf); }); } }
+    if (st.file && !st.headers["ETag"]) { const sx = statSync(st.file); st.headers = { ...st.headers, "ETag": 'W/"' + sx.size.toString(36) + "-" + Math.floor(sx.mtimeMs).toString(36) + '"', "Last-Modified": sx.mtime.toUTCString() };
+      if (req.headers["if-none-match"] === st.headers["ETag"]) { res.writeHead(304, { ETag: st.headers["ETag"], "Cache-Control": st.headers["Cache-Control"] }); return res.end(); }
+      // gzip text and wasm for any static file the first time it is asked for (made once, kept in memory): the 3.2 MB pitch page and three.js shrink to a third
+      if (!req.headers.range && sx.size > 2048 && sx.size < 12e6 && /\.(html|js|mjs|css|json|wasm|svg|txt|obj|mtl)$/i.test(st.file) && /\bgzip\b/.test(String(req.headers["accept-encoding"] || "")) && !st.headers["Content-Encoding"]) {
+        const key = st.file + ":" + sx.mtimeMs, hit = MP_GZ.get(key), send = (buf) => { res.writeHead(200, { ...st.headers, "Content-Encoding": "gzip", "Vary": "Accept-Encoding", "Content-Length": buf.length }); res.end(req.method === "GET" ? buf : undefined); };
+        if (hit) return send(hit);
+        return zlibGzip(readFileSync(st.file), { level: 6 }, (err, buf) => { if (err) { res.writeHead(500); return res.end(); } MP_GZ.set(key, buf); send(buf); }); } }
     if (st.file) { const size = statSync(st.file).size, rg = req.headers.range && String(req.headers.range).match(/bytes=(\d*)-(\d*)/);
       if (rg && (rg[1] || rg[2])) { let a = rg[1] ? +rg[1] : size - +rg[2], b = rg[1] && rg[2] ? +rg[2] : size - 1; a = Math.max(0, a); b = Math.min(size - 1, b);
         if (a > b) { res.writeHead(416, { "Content-Range": `bytes */${size}` }); return res.end(); }
@@ -556,6 +599,21 @@ function handle(req, res) {
       res.writeHead(200, { ...st.headers, "Content-Length": size }); return req.method === "GET" ? createReadStream(st.file).pipe(res) : res.end(); }
     res.writeHead(st.status, st.headers); return res.end(st.body || ""); }
   if (url === "/api/world") { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(loadWorld())); }
+  // 2 Dec 2026 (39, Pitch Studio Phase 1): the environment registry, built on every request from world.json plus the scene files in vendor/env,
+  // so a new environment lands by itself. Metadata only (never file contents). Visitors get only the live worlds; drafts and templates are owner-only.
+  if (url === "/api/env-registry") {
+    const out = [], seen = new Set(), dir = pathResolve("vendor/env"), mt = (f) => { try { return new Date(statSync(f).mtimeMs).toISOString(); } catch { return null; } };
+    const steps = (id) => { try { const j = JSON.parse(readFileSync(pathResolve(dir, id + ".workflow.json"), "utf8")); return (j.steps || j.workflow || []).length; } catch { return 0; } };
+    const NOT_WORLDS = new Set(["materials"]);
+    for (const e of (loadWorld().environments || [])) { if (!e || !e.id || seen.has(e.id)) continue; seen.add(e.id);
+      out.push({ id: e.id, name: e.name || e.id, palette: e.palette || "ice", entry: existsSync(pathResolve(dir, e.id + ".js")) ? `vendor/env/${e.id}.js` : null, status: "live", staged: true, steps: steps(e.id), updated: mt(pathResolve(dir, e.id + ".js")) || e.created || null }); }
+    let files = []; try { files = readdirSync(dir); } catch {}
+    for (const f of files) { const m = f.match(/^([a-z0-9-]{2,48})\.js$/); if (!m || seen.has(m[1]) || NOT_WORLDS.has(m[1])) continue; seen.add(m[1]);
+      out.push({ id: m[1], name: m[1].split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" "), palette: "ice", entry: `vendor/env/${f}`, status: "draft", staged: false, steps: steps(m[1]), updated: mt(pathResolve(dir, f)) }); }
+    try { for (const f of readdirSync(pathResolve(dir, "_templates"))) { const m = f.match(/^([a-z0-9-]+)\.js$/); if (m) out.push({ id: "template-" + m[1], name: "Template: " + m[1], palette: "ice", entry: `vendor/env/_templates/${f}`, status: "template", staged: false, steps: 0, updated: mt(pathResolve(dir, "_templates", f)) }); } } catch {}
+    const owner = authed(req), list = owner ? out : out.filter((e) => e.status === "live");
+    res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify({ updated: new Date().toISOString(), owner, environments: list }));
+  }
   if (url === "/api/voice") {
     // Hamza's voice button on the stage. The ElevenLabs key stays on this Mac; the page only gets a one-time link that expires in minutes.
     const key = existsSync(VOICE_KEY_FILE) ? readFileSync(VOICE_KEY_FILE, "utf8").trim() : (process.env.ELEVENLABS_API_KEY || "");
@@ -616,6 +674,10 @@ function handle(req, res) {
       } catch (e) { console.log("STT: " + e.message); send(502, { error: "Transcription failed: " + e.message }); }
     });
     return;
+  }
+  if (url === "/api/pp/status" && req.method === "GET") {   // WS 29 Nov 2026: PP status card, read-only view of runs/PP-backlog.json
+    try { const raw = readFileSync(pathResolve(HERE, "runs", "PP-backlog.json"), "utf8"); const j = JSON.parse(raw); res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify({ backlog: j, mtime: statSync(pathResolve(HERE, "runs", "PP-backlog.json")).mtimeMs })); }
+    catch { res.writeHead(404, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ error: "no backlog" })); }
   }
   if (url.startsWith("/api/reg/")) return regApi(req, res, url.slice(9));
   if (url.startsWith("/dfile/") || url.startsWith("/wfile/")) return fileResponse(req, res, url);
@@ -785,7 +847,7 @@ let STAGE_STATE = { at: null, panels: [], selected: {} };   // what Tarek has op
 // v1.21 each agent also follows its NOJARA_HQ_26 operating guide (role-specific sections, contracts/guides/<CODE>.txt)
 const guideFor = (agent) => { try { const f = pathResolve(CONTRACT_DIR, "guides", `${agent.code}.txt`); return existsSync(f) ? readFileSync(f, "utf8") : ""; } catch { return ""; } };
 // research, design and motion agents get the web; design and motion agents also write real files
-const WEB_AGENTS = new Set(["BL", "DW", "AM", "SM", "HS", "BI", "FK", "KT", "MN", "EG", "MU", "RS", "HR", "WS", "BN", "KR", "GD", "ZB", "DR"]);   // v1.4 Tarek, 21 Nov 2026: Driver's role widened past Drive-only to general reference/web fetching
+const WEB_AGENTS = new Set(["DI", "DP", "PR", "AD", "PH", "PD", "CA", "WD", "CH", "PO", "EX", "SO", "LG", "BL", "DW", "AM", "SM", "HS", "BI", "FK", "KT", "MN", "EG", "MU", "RS", "HR", "WS", "BN", "KR", "GD", "ZB", "DR"]);   // v1.4 Tarek, 21 Nov 2026: Driver's role widened past Drive-only to general reference/web fetching
 const MAKER_AGENTS = new Set(["RS", "HR", "MU", "EG"]);
 // research agents and the checks that stop an empty research chain from reaching Tarek as a polished PDF
 const RESEARCH_CODES = new Set(["BL", "DW", "AM", "BI", "MN", "SM", "HS"]);
@@ -812,6 +874,91 @@ YOUR OUTPUT BECOMES A PDF (v1.26). The brain lays your answer out as a 9:16 PDF 
 TAREK ONLY DECIDES WHAT HE CAN SEE (v1.26, applies to every agent). Every stop is a visual checkpoint on the stage: the team in order, each step's first page as a picture, where the work is. So:
 - Your first line is what Tarek sees on your page in the checkpoint: make it the result itself (what you found, made or decided), never "I received" or "here is".
 - If you must stop for Tarek (HOLD), the first line names the one thing you need in under 25 words, and the line after says which file or page he should look at to decide. Never ask him to approve or answer something that is only described: make the draft, the frame, the board or the table first, then ask.`
+// 29 Nov 2026 (39): UNMADE Operating Pack v1.0 is the standard. Every step of an UNMADE run gets the house rules, the agent's
+// UNMADE contract, the pipeline (with 39's house rules) and the templates, read fresh from contracts/ on each step.
+// 29 Nov 2026 (BN): El Generator's generations. hfNotify puts each file into the run's output list (and the stage); hfGoMsg is 39's "go" after the draft.
+function hfNotify(e) {
+  try { if (e.file && e.chainId) (filesByChain.get(e.chainId) || filesByChain.set(e.chainId, new Set()).get(e.chainId)).add(e.file);
+    console.log(`[higgsfield] ${e.type} ${e.chainId}${e.rel ? " " + e.rel : ""}${e.why ? " :: " + e.why : ""}${e.estimated_cost_usd != null ? " est $" + e.estimated_cost_usd : ""}`);
+    const t = trail.get(e.chainId); if (t && e.type === "gen_output") writeIndex(t.dir, { task: t.task, chainId: e.chainId, revision: t.revision, status: "running", steps: t.steps, files: [...(filesByChain.get(e.chainId) || [])] }); } catch {}
+  send(e.type === "gen_output" ? { ...e, file: undefined, url: "/wfile/" + e.rel, label: "AI-generated" } : e);
+}
+// 1 Dec 2026 (fix 4): Go used to only write GO-<run>.json; nothing ran the other shots. Now Go records the go, then the brain runs El Generator's
+// gated tool for every approved shot that has no final yet (same gates, cap and cost log), keeps the run held at step 20 until they are done,
+// and only then lets the chain go on to assembly. A refusal or a block stops it, says why, and Go can be pressed again.
+const GEN_RUNNING = new Set();
+async function hfGoRun(chainId, h) {
+  const dirs = { chainId, workRoot: WORK_ROOT, receipts: pathResolve("receipts") };
+  if (GEN_RUNNING.has(chainId)) return send({ type: "error", chainId, message: "The rest of the shots for this run are already being generated." });
+  const r = hfRecordGo(dirs);
+  if (!r.ok) { console.log(`[higgsfield] go ${chainId}: ${r.why}`); return send({ type: "error", chainId, message: "No go recorded: " + r.why }); }
+  console.log(`[higgsfield] go ${chainId}: recorded, generating the remaining approved shots`);
+  GEN_RUNNING.add(chainId);
+  send({ type: "gen_go", chainId, state: hfState(dirs) });
+  send({ type: "working", agent: "El Generator", code: "EG", step: "generate", peek: "Go given: generating the rest of the approved shots" });
+  let res; try { res = await hfRunRemaining({ ...dirs, env: "UNMADE", notify: hfNotify }); } catch (e) { res = { ok: false, why: String((e && e.message) || e).slice(0, 160), done: [], failed: null }; } finally { GEN_RUNNING.delete(chainId); }
+  send({ type: "gen_go", chainId, state: hfState(dirs) });
+  if (!res.ok) { console.log(`[higgsfield] go ${chainId}: stopped at ${res.failed || "?"}: ${res.why}`); return send({ type: "error", chainId, message: `Generation stopped${res.failed ? " at shot " + res.failed : ""}: ${res.why}. ${res.done.length} shot${res.done.length === 1 ? "" : "s"} done. Press Go to continue, or send it back.` }); }
+  console.log(`[higgsfield] go ${chainId}: ${res.done.length} shot(s) generated`);
+  // 2 Dec 2026 (39, Batch G/H): the brain's own steps after generation: department images per room, then the ffmpeg assembly from PO's cut list (+ Samna's music if present)
+  try { const rd2 = hfRunDir(WORK_ROOT, chainId); const di = deptImages({ chainId, runDir: rd2 }); if (di.departments.length) send({ type: "dept_images", chainId, departments: di.departments });
+    const fc = assembleFilm({ chainId, runDir: rd2 }); console.log(`[assemble] ${chainId}: ${fc.status}${fc.why ? " (" + fc.why + ")" : ""}`); send({ type: "film_card", chainId, card: fc }); } catch (e) { console.log("[assemble] " + e.message); }
+  if (!h || !held.has(chainId)) return;   // an older run with no step-20 hold: the shots are made, there is no chain to carry on
+  held.delete(chainId); saveHolds();
+  writeFileSync(`receipts/APPROVAL-${chainId}-step${h.gateStep}.json`, JSON.stringify({ chain_id: chainId, decision: "approved", gate: h.gateTitle, step: h.gateStep, by: "Tarek", at: new Date().toISOString(), approved_receipt: h.lastReceipt, revision: h.revision, via: "go" }, null, 2));
+  send({ type: "approved", chainId, receipt: h.lastReceipt, revision: h.revision, gate: true, atStep: h.gateStep, mailTo: [] });
+  checkpoint(chainId, { kind: "working" });
+  return runChain({ agents: h.agents, task: h.task, assign: h.assign, project: h.project, gates: h.gates, env: h.env, chainId, startAt: h.resumeAt, prior: h.prior, revision: h.revision, dir: h.dir });
+}
+function hfGoMsg(msg) {
+  const chainId = String(msg.chainId || "");
+  if (!/^CH-\d+$/.test(chainId)) return send({ type: "error", message: "Go needs a run id" });
+  const h = held.get(chainId);
+  return hfGoRun(chainId, h && h.gateStep === HF_GEN_STEP && String(h.env || "").toUpperCase() === "UNMADE" ? h : null);
+}
+// 29 Nov 2026, 39's order: "this should be locked as the master outputs, same exact format, mobile first and desktop, two clean versions".
+// Every UNMADE step gets the PPM lock; a step whose task asks for a PPM / treatment / master deck also gets the full fill sheet.
+const isUnmadeRun = (env, task, project) => String(env || "").toUpperCase() === "UNMADE" || (/\bunmade\b/i.test(String(project || "") + " " + String(task || "")) && !isStageFix(task));
+const PPM_CREW = {   // 29 Nov 2026 (39: "the crew must use the ppm"): who fills which slides of the master PPM inside an UNMADE run
+  DI: "slides 01 to 12 (ACT 01 and ACT 02: cover, opportunity, the project, story in one minute, movements, beats) and 42 to 46 (ACT 09 and the colophon)",
+  DP: "slides 34 to 41 (ACT 07 control and ACT 08 delivery: locked world, face, props, wardrobe, pipeline, deliverables, schedule)",
+  PD: "slides 13 to 19 (ACT 03: source to scene, reconstruction, tone, the world, materials, the key set, the hero prop)",
+  CA: "slide 22 (faces) and the face slots of slides 20 and 35", WD: "slides 21 and 37 (wardrobe)", CH: "slides 20 and 23 (one identity, two sides)",
+  PH: "slides 24 to 26 (camera, camera arc, light)", PO: "slides 27 and 28 (sound and the edit)", AD: "slides 29 to 33 (the shooting board)",
+  EG: "every image slot (s..i..): PENDING with the frame description before generation, the generated file after it. At U8 you MERGE every crew sheet into ONE full sheet (all 397 slots)",
+  RS: "visual QA of the built PPM: fix any slot that breaks the master's length or tone, and send the corrected lines",
+};
+const UNMADE_CREW_CODES = ["DI", "DP", "PR", "AD", "PH", "PD", "CA", "WD", "CH", "PO", "EX", "SO", "LG"];
+function ppmLayer(env, task, project, code) {
+  const unm = isUnmadeRun(env, task, project), mine = unm && PPM_CREW[code];
+  const wants = !!mine || /\bPPM\b|treatment|master deck|director'?s? deck/i.test(String(task || ""));
+  if (!wants && !isUnmadeRun(env, task, project)) return "";
+  const rd = (f) => { try { return readFileSync(f, "utf8"); } catch { return ""; } };
+  const rules = rd("contracts/unmade/ppm/_ppm-rules.md"); if (!rules) return "";
+  return `\n\n${rules}` + (mine ? `\n\nYOUR PART OF THE PPM IN THIS UNMADE RUN: ${mine}. End your output with a PPM FILL SHEET block (the two marker lines) holding ONLY your slots, filled from your own work and the work before you. The brain merges every crew sheet, later lines winning, into the one master PPM (desktop and mobile).` : "") +
+    (wants ? `\n\nTHE FILL SHEET (contracts/unmade/ppm/PPM-FILL-SHEET.txt, every slot in order; copy it, fill the values, keep every line):\n${rd("contracts/unmade/ppm/PPM-FILL-SHEET.txt")}` : "");
+}
+// 29 Nov 2026 (39: "agents have to hand over to them, make sure no agent stops the work"). Inside an UNMADE run the only stops are the
+// two approval gates (U6 route, U8 Spend Gate). Nothing else stops the run: a gap becomes a labelled placeholder and an open item.
+function unmadeFlow(env, task, project, code, i, agents, names) {
+  if (!isUnmadeRun(env, task, project) || String(env || "").toUpperCase() !== "UNMADE") return "";
+  const next = i < agents.length - 1 ? `${names[i + 1]} (${agents[i + 1]})` : "Tarek";
+  const crew = UNMADE_CREW_CODES.includes(code);
+  return `\n\nUNMADE RUN, NO STOPS (39, 29 Nov 2026):\n- You never stop this run. Never write HOLD. The only stops are the two approval gates the workflow already has (U6 route choice, U8 Spend Gate).\n- A missing logo, file, fact or approval is never a reason to stop. Use the approved value if it exists, otherwise a clearly labelled placeholder (e.g. "PENDING: NOJARA end-card logo, owner Fikra"). Put each gap under OPEN ITEMS with an owner, and finish your step.\n- Hand over: end with "HANDOVER TO ${next}" and exactly what they need from you.` +
+    (crew ? `\n- You are the UNMADE crew. You own this stage of the work: decide and deliver, do not send it back to the house team.` : `\n- From U7 the UNMADE crew (Director, Director's Producer, Casting, Wardrobe, Production Designer, DOP, Assistant Director, Post Producer, Producer, Legal) owns the production work. Do your step and hand over to them; do not do their jobs.`);
+}
+function unmadeLayer(env, code) {
+  if (String(env || "").toUpperCase() !== "UNMADE") return "";
+  const rd = (f) => { try { return readFileSync(f, "utf8"); } catch { return ""; } };
+  const pre = rd("contracts/_preamble.txt"), mine = rd(`contracts/unmade/${code}.md`) || rd(`contracts/unmade/roles/${code}.md`), pipe = rd("contracts/unmade/_pipeline.md"), tpl = rd("contracts/unmade/_templates.md"), map = rd("contracts/unmade/_engine-map.md"), crew = rd("contracts/unmade/UNMADE-Crew-Plan.md");
+  console.log(`UNMADE step ${code}: loaded ${[pre && "_preamble.txt", mine && `unmade/${code}.md`, pipe && "unmade/_pipeline.md", tpl && "unmade/_templates.md"].filter(Boolean).join(", ")}`);
+  return `\n\nUNMADE OPERATING PACK v1.0 (39 chose it as the standard on 29 Nov 2026). This run is UNMADE. Follow everything below in full; it wins over any older UNMADE instruction.\n\nRULING, 30 Nov 2026 (39): Grandy (GD) is removed from UNMADE on the main stage. No agent gives a PASS or FAIL verdict. At G2 Zebda (ZB) writes a decision sheet (each route with Bolbol\'s claim statuses and Mizan\'s result, no verdict) and 39 picks the route. At G4a Zebda writes the delivery record (each acceptance line with its evidence path, or marked missing) and 39 decides. Wherever a line still says Grandy, GD or audit, read it this way. HAMZA\'s call overrides any agent\'s in the run; only 39 overrides HAMZA. The route choice, the Spend Gate and delivery still wait for 39\'s approve.` +
+    (pre ? `\n\nHOUSE RULES:\n${pre}` : "") +
+    `\n\nYOUR UNMADE CONTRACT:\n${mine || "(no UNMADE contract for your code: work under your normal contract and the pipeline below)"}` +
+    (pipe ? `\n\nTHE PIPELINE AND THE GATES (pack section 3, as given):\n${pipe}` : "") + (map ? `\n\nTHE STEPS ON THE STAGE:\n${map}` : "") + (crew ? `\n\n39'S UNMADE CREW PLAN (his document, as given; it binds alongside the pack: house rules, reference order, PDF handoff, roles):\n${crew}` : "") + (tpl ? `\n\nTEMPLATES:\n${tpl}` : "") +
+    (code === "EG" ? `\n\nGENERATION TOOL (29 Nov 2026, 39\'s order). Run id: ${CURRENT_CHAIN.id}. At step 18 save render-plan.json to generations/${CURRENT_CHAIN.id}/render-plan.json in your workspace as {"cap_usd": null, "cap_note": "set by 39 at the Spend Gate", "shots":[{"shot_id","still_prompt","model","draft_model","settings":{"resolution","aspect_ratio"},"estimated_cost_usd","draft_estimated_cost_usd","estimated_credits","dept"}]}. Prices are in CREDITS only (no money wording): write estimated_credits from the live price or receipts/CREDIT-PRICES.json, else null. Tag department images with dept "WD" (looks), "PD" (sets) or "CA" (faces, labelled generated); every image counts inside the 10% credit cap. Write cap_usd as null, always: you do not know the cap and you never state, guess or claim one. 39 sets the cap at the Spend Gate, when he approves, and the brain writes it into the plan then. Write real shots only (a prompt, a model and a settings block each); if an earlier step is blocked and there is nothing to shoot, write "shots": [] and say BLOCKED in your step: an empty plan cannot be approved. Models are limited to the documented image endpoints z-image/turbo, higgsfield-ai/soul/v2/standard and recraft/v4.1/text-to-image; quote the live estimate, otherwise write estimated_cost_usd as null, never an invented price. At step 20 you have one tool, mcp__higgsfield__higgsfield_generate(shot_id). It refuses unless this run is UNMADE, 39 approved step 19 (with his cap), the shot is in the approved render-plan.json and the spend stays under the cap. At step 20 make ONE call: one cheap draft of the first shot. Then STOP and tell 39 to press Go on the stage. After his Go the brain generates the other approved shots itself, so you do not call the tool again. Report the result in one line. If the tool says BLOCKED or Refused, say that one line, mark the step BLOCKED and never claim a generation that did not happen.` : "") +
+    `\n\nEnd your output with the RECEIPT block from the templates.`;
+}
 const instructionsFor = (agent) => {
   const full = loadContract(agent), guide = guideFor(agent);
   return `You are ${agent.name} (${agent.code}), ${agent.role}, in NOJARA HQ.\n` +
@@ -883,7 +1030,10 @@ function buildCheck(agent, snap) {
         return `\n\nSTAGE CHANGE ROLLED BACK: ${what} failed, so every file was put back as it was. ${why}`; }
     }
   }
-  if ([...changed, ...removed].some((f) => rel(f).startsWith("vendor/env") || rel(f) === "world.json")) send({ type: "world", world: loadWorld() });   // env_hot_swap: the stage rebuilds the worlds in place, no reload (MASTER_SPATIAL_CONTRACT rule 3)   // v1.26 an environment's scene or workflow changed: Tarek sees it at once
+  // 30 Nov 2026 (BN, Rev 2): files under vendor/env/hot/ are JavaScript modules swapped in place by the page (hot_patch): no reload, no world rebuild.
+  const isHot = (f) => rel(f).startsWith("vendor/env/hot/"), hotFiles = [...changed, ...removed].filter(isHot).map(rel), nonHot = [...changed, ...removed].filter((f) => !isHot(f));
+  if (hotFiles.length) send({ type: "hot_patch", agent: agent.name, code: agent.code, files: hotFiles, v: Date.now() });
+  if (nonHot.some((f) => rel(f).startsWith("vendor/env") || rel(f) === "world.json")) send({ type: "world", world: loadWorld() });   // env_hot_swap: the stage rebuilds the worlds in place, no reload (MASTER_SPATIAL_CONTRACT rule 3)   // v1.26 an environment's scene or workflow changed: Tarek sees it at once
   send({ type: stageChanged ? "stage_updated" : "workflow_updated", agent: agent.name, code: agent.code, files: [...changed, ...removed].map(rel), backup: snap.dir });
   // v1.5 Tarek, 21 Nov 2026: the build is live on every open screen without a manual refresh. A change only to src/css is swapped in
   // place (no reload, no flicker); anything else needs the page bundle again, which the page reloads by itself -- never during a call.
@@ -956,7 +1106,7 @@ const DISPATCH_JSON_SCHEMA = { type: "object", required: ["jobs"], properties: {
 function karsaServer(state) {
   const z = zodLib;
   return createSdkMcpServer({ name: "karsa", version: "1.0.0", tools: [sdkTool(DISPATCH_TOOL,
-    "Start work for other agents right now. Call this once, right after you plan, with every job in the order they should work. Grandy is appended automatically to audit. Use agent codes such as BN, WS, RS, BL.",
+    "Start work for other agents right now. Call this once, right after you plan, with every job in the order they should work. There is no audit step on the main stage. Use agent codes such as BN, WS, RS, BL.",
     !z ? DISPATCH_JSON_SCHEMA :
     { jobs: z.array(z.object({ agent: z.string().describe("agent code or name, e.g. BN"), task: z.string().describe("the exact assignment for that agent"), done_criteria: z.array(z.string()).optional(), locked_elements: z.array(z.string()).optional() })).min(1).max(5), brief: z.string().optional(), project: z.string().optional() },
     async (args) => { const out = karsaDispatch(args, state, "KR"); return { content: [{ type: "text", text: JSON.stringify(out) }], isError: !!out.error }; })] });
@@ -985,6 +1135,10 @@ async function think(agent, task, dispatchState = null) {
   if (STUB && agent.code === "KR" && String(task).includes(PLAN_MARK))
     return "BL: Check the evidence and claims for this brief\nFK: Write the concept and tone\nKT: Write the copy from the concept\nEG: Write the shot records";
   if (STUB && /\[\[ask\]\]/.test(task) && !/Tarek answered your question/.test(task)) return `HOLD: choose A or B before I go on.\nA keeps the amber. B uses the locked palette.`;   // test hook: a stub agent that stops to ask
+  if (STUB && process.env.CEREBRO_HF_TEST === "1" && agent.code === "EG" && /U9 Generation/i.test(String(task)) && CURRENT_CHAIN.id) {   // test hook: the step-20 draft through the real gated tool, with the network stubbed
+    const dirs = { chainId: CURRENT_CHAIN.id, workRoot: WORK_ROOT, receipts: pathResolve("receipts") }, first = (hfRemainingShots(dirs) || [])[0];
+    const r = first ? await hfGenerate({ shot_id: first }, { ...dirs, env: CURRENT_CHAIN.env, notify: hfNotify, pollStartMs: 1 }) : { line: "BLOCKED: no locked render plan. Nothing was generated for this step." };
+    return `[STUB] ${agent.name}: ${r.line}`; }
   if (STUB) return `[STUB] ${agent.name} received: ${task}`;
   let text = "", finalText = "", toolUses = 0;
   const baseTools = agent.tools?.length ? agent.tools : (MAKER_AGENTS.has(agent.code) ? ["Read", "Write", "Edit", "Glob", "Grep"] : []);
@@ -998,6 +1152,7 @@ async function think(agent, task, dispatchState = null) {
   const tools = isMZ ? [] : [...fileTools, ...web];   // MZ: never any built-in tool; the Drive-library file-tool fallback above cannot reach him
   const mzRun = isMZ ? { tenant: "owner", receipts: [] } : null;
   const mzAccess = () => mizanAccess({ enabled: mizanFlags().enabled, noGate: noGateOpen(), scope: "owner" });
+  const hfCtx = agent.code === "EG" && !!createSdkMcpServer && !!sdkTool && String(CURRENT_CHAIN.env || "").toUpperCase() === "UNMADE" && CURRENT_CHAIN.id ? { chainId: CURRENT_CHAIN.id, env: CURRENT_CHAIN.env, workRoot: WORK_ROOT, receipts: pathResolve("receipts"), notify: hfNotify } : null;   // El Generator gets higgsfield_generate only inside an UNMADE run; every gate is checked again on each call
 
   const hasBash = tools.includes("Bash");
   const karsaTool = agent.code === "KR" && !!createSdkMcpServer && !!dispatchState;
@@ -1022,6 +1177,7 @@ async function think(agent, task, dispatchState = null) {
     prompt: task,
     options: {
       systemPrompt: instructionsFor(agent) + "\n\n" + reach + libraryPrompt(LIB) + LIVE.promptFor(agent.code) + (BUILDERS.has(agent.code) ? BUILD_RULES : "") + memoryPrompt + hamzaPrompt + (isMZ ? MZ_RULES : ""),
+      ...(hfCtx ? { mcpServers: { [HF_SERVER]: buildHiggsfieldServer({ createSdkMcpServer, sdkTool, zod: zodLib, getCtx: () => hfCtx }) } } : {}),
       ...(karsaTool ? { mcpServers: { karsa: karsaServer(dispatchState), ...(karsaOps ? { karsaops: karsaOpsServer(dispatchState) } : {}) } } : {}),
       ...(isMZ && createSdkMcpServer ? { mcpServers: { mizan: buildMizanServer({ createSdkMcpServer, sdkTool, svc: MIZAN, run: mzRun, zod: zodLib, access: mzAccess }) } } : {}),
       tools, settingSources: [], cwd: WORK_ROOT, maxTurns: tools.length ? (HIGH_TURN_AGENTS.has(agent.code) ? 100 : 40) : 6,
@@ -1031,6 +1187,7 @@ async function think(agent, task, dispatchState = null) {
           send({ type: "working", agent: agent.name, code: agent.code, step: "compute", peek: `Computing: ${toolName.replace(/^mcp__mizan__/, "")}` });
           return { behavior: "allow", updatedInput: input };
         }
+        if (hfCtx && hfCanUse(toolName)) { send({ type: "working", agent: agent.name, code: agent.code, step: "generate", peek: "Checking the Spend Gate, then generating one shot" }); return { behavior: "allow", updatedInput: input }; }
         if (karsaOps && toolName.startsWith(KARSA_OPS_PREFIX) && KARSA_OPS_NAMES.includes(toolName.slice(KARSA_OPS_PREFIX.length))) return { behavior: "allow", updatedInput: input };
         if (karsaTool && toolName === KARSA_TOOL_NAME) { send({ type: "working", agent: agent.name, code: agent.code, step: "dispatch", peek: `Dispatching: ${(Array.isArray(input?.jobs) ? input.jobs.map((j) => j.agent).join(", ") : "")}` }); return { behavior: "allow", updatedInput: input }; }
         if (toolName === "WebSearch" || toolName === "WebFetch") {
@@ -1171,10 +1328,12 @@ function loadHolds() {
   for (const h of Array.isArray(list) ? list : []) if (h && h.id && Array.isArray(h.agents) && h.task && !held.has(h.id))
     held.set(h.id, { agents: h.agents, task: h.task, assign: h.assign, lastReceipt: h.lastReceipt, revision: h.revision || 0, project: h.project, at: h.at, deck: h.deck && h.deck.deck ? h.deck : null, deckPromise: null, restored: true,
       ...(h.resumeAt != null && Array.isArray(h.prior) ? { env: h.env, gates: h.gates, resumeAt: h.resumeAt, gateStep: h.gateStep, gateTitle: h.gateTitle, dir: h.dir, prior: h.prior } : {}) });
+  // 2 Dec 2026 (39, Batch I 2): on UNMADE runs step 25 (U10 Delivery record) belongs to Zebda, never Grandy
+  for (const [, h] of held) if (String(h.env || "").toUpperCase() === "UNMADE" && Array.isArray(h.agents) && h.agents[24] === "GD") { h.agents[24] = "ZB"; if (Array.isArray(h.prior)) h.prior.forEach((d) => { if (d && d.code === "GD" && h.agents.indexOf("ZB") === 24) d.code = "ZB"; }); }
   return held.size;
 }
 { const n = loadHolds(); if (n) { for (const [id, h] of held) try { REG && REG.ensureHold(id, h); } catch {} console.log(`Approvals on hold: ${n} restored from before the restart (deliverables/_ledger/holds.json).`); } }
-const CURRENT_CHAIN = { id: null };
+const CURRENT_CHAIN = { id: null, env: null };
 const trail = new Map(); // chainId -> { dir, steps, files, task, revision }
 // v1.26 CHECKPOINTS. Tarek never approves or answers what he cannot see. Every chain keeps one checkpoint: the agents in order
 // (done, working, asking, next), each finished step's own page as a thumbnail with its PDF, where it stands now, and exactly what
@@ -1192,6 +1351,7 @@ function checkpoint(chainId, gate = null) {
     if (done && g.kind === "question" && g.step === i + 1) state = "asking";
     if (done && g.kind === "approval" && g.resumeAt != null && g.step === i + 1) state = "asking";
     if (done && g.kind === "stopped" && i === t.steps.length - 1) state = "stopped";
+    if (g.kind === "blocked" && i === t.steps.length) state = "blocked";   // 2 Dec 2026 Batch C 2: red is only for blocked
     return { n: i + 1, code: a.code, name: a.name, state, headline: done ? firstLine(stepOutputs.get(done.receipt_id)).slice(0, 140) : "",
       pdf: dfileUrl(as.pdf), thumb: dfileUrl(as.thumb) }; });
   const last = [...plan].reverse().find((a) => a.code !== "GD") || plan[plan.length - 1] || {};
@@ -1251,7 +1411,7 @@ async function runChain(opts) {
 }
 async function runChainInner({ agents, task, note = null, revisionOf = null, revision = 0, assign = null, project = null, gates = null, env = null, chainId: keepId = null, startAt = 0, prior = null, dir = null, freshId = null }) {
   // v1.27 an environment workflow (UNMADE) runs its own fixed steps, up to 12, and stops at its approval gates on the way
-  const maxLen = env ? 12 : MAX_CHAIN;
+  const maxLen = env ? 30 : MAX_CHAIN;   // 29 Nov 2026: the UNMADE workflow is 25 steps (was 12, which refused it)
   if (!Array.isArray(agents) || agents.length < 2 || agents.length > maxLen)
     return send({ type: "error", message: `A chain needs 2 to ${maxLen} agents` });
   const unknown = agents.filter((c) => !roster.agents.some((a) => a.code === c));
@@ -1287,9 +1447,11 @@ async function runChainInner({ agents, task, note = null, revisionOf = null, rev
       ? first + mine
       : `Original request from Tarek:\n${task}${mine}\n\n` + (earlier ? `Earlier steps (for context):\n${earlier}\n\n` : "") +
         `Input from ${names[i - 1]} (${agents[i - 1]}), whose receipt is ${last.receipt_id}:\n${String(input).slice(0, 9000)}\n\nDo only your own role's part, using all of the work above. Do not redo another agent's work.` + redo) +
-      (agents[i] === "GD" ? "" : STAGE_RULES(task) + CLIENT_FACTS);
-    CURRENT_CHAIN.id = chainId;
+      (agents[i] === "GD" ? "" : (String(env || "").toUpperCase() === "UNMADE" ? "" : STAGE_RULES(task)) + CLIENT_FACTS) + unmadeLayer(isUnmadeRun(env, task, project) ? "UNMADE" : env, agents[i]) + ppmLayer(env, task, project, agents[i]) + unmadeFlow(env, task, project, agents[i], i, agents, names);
+    CURRENT_CHAIN.id = chainId; CURRENT_CHAIN.env = env;
     last = await runTask({ agentCode: agents[i], task: prompt, receiver: nextName, chainId, step: i + 1 });
+    // 29 Nov 2026 (39: no agent stops the work): inside an UNMADE run a step that comes back empty is tried again once before the run stops
+    if (!last && !STUB && String(env || "").toUpperCase() === "UNMADE") { send({ type: "working", agent: names[i], code: agents[i], step: "retry", peek: `${names[i]} is trying the step again.` }); last = await runTask({ agentCode: agents[i], task: prompt, receiver: nextName, chainId, step: i + 1 }); }
     // v1.22 a research step that comes back without sources gets one more try, told exactly what was missing
     if (last && !STUB && RESEARCH_CODES.has(agents[i]) && WEB_AGENTS.has(agents[i]) && looksLikeResearch(task) && freshUrls(last.output, task).length < 2) {
       send({ type: "working", agent: names[i], code: agents[i], peek: "No sources in that answer. Trying again with the web." });
@@ -1308,7 +1470,7 @@ async function runChainInner({ agents, task, note = null, revisionOf = null, rev
       checkpoint(chainId, { kind: "working" });
       send({ type: "deliverable", chainId, folder: t.dir, file, agent: last.sender });
     }
-    if (!last) { const t = trail.get(chainId); if (t) writeIndex(t.dir, { task, chainId, revision, status: `stopped at step ${i + 1}`, steps: t.steps, files: [...(filesByChain.get(chainId) || [])] }); return send({ type: "chain_stopped", chainId, atStep: i + 1, reason: "step failed, no further agents were run" }); }
+    if (!last) { const t = trail.get(chainId); if (t) writeIndex(t.dir, { task, chainId, revision, status: `stopped at step ${i + 1}`, steps: t.steps, files: [...(filesByChain.get(chainId) || [])] }); try { checkpoint(chainId, { kind: "blocked", reason: "step failed" }); } catch {} return send({ type: "chain_stopped", chainId, atStep: i + 1, reason: "step failed, no further agents were run" }); }
     input = last.output; done.push({ name: names[i], code: agents[i], receipt: last.receipt_id, output: last.output });
     runningStep(chainId, i + 1, done, trail.get(chainId));   // v1.6 a restart now resumes from here
     // v1.27 an approval gate in the environment's workflow: this exact version waits for Tarek before the next step starts
@@ -1319,13 +1481,18 @@ async function runChainInner({ agents, task, note = null, revisionOf = null, rev
         env, gates: [...gateAt], resumeAt: i + 1, gateStep: i + 1, gateTitle: stepTitle, dir: t ? t.dir : null,
         prior: done.map((d, k) => ({ ...d, output: String(d.output).slice(0, 12000), file: files[k] || null })) });
       saveHolds();
+      if (String(env || "").toUpperCase() === "UNMADE" && i + 1 === HF_GATE_STEP) setTimeout(() => { try { creditAutoGate(chainId); } catch (e) { console.log("[credit gate] " + e.message); } }, 50);
       if (t) writeIndex(t.dir, { task, chainId, revision, status: `gate: ${stepTitle} waits for Tarek's approval`, steps: t.steps, files: [...(filesByChain.get(chainId) || [])] });
       checkpoint(chainId, { kind: "approval", step: i + 1, gate: stepTitle, resumeAt: i + 1 });
       return send({ type: "hold", chainId, awaiting: "Tarek", lastReceipt: last.receipt_id, revision, gate: true, atStep: i + 1, gateTitle: stepTitle,
-        message: `${stepTitle} is ready. Nothing after it starts until Tarek approves this exact version.` });
+        message: String(env || "").toUpperCase() === "UNMADE" && i + 1 === HF_GEN_STEP ? `The first draft is ready. Nothing else is generated and nothing after it starts until Tarek says Go.` : `${stepTitle} is ready. Nothing after it starts until Tarek approves this exact version.` });
     }
     // a hard hold before the last step stops here: one question to Tarek, the rest of the team waits
-    if (!STUB && i < agents.length - 1 && agents[i] !== "GD" && isHardHold(last.output)) {
+    if (!STUB && i < agents.length - 1 && agents[i] !== "GD" && isHardHold(last.output) && String(env || "").toUpperCase() === "UNMADE") {
+      // 29 Nov 2026 (39: no agent stops the work): inside an UNMADE run a HOLD is only a question for Tarek; the next agent carries on
+      try { askTarek({ agent: roster.agents.find((a) => a.code === agents[i]) || { code: agents[i], name: names[i] }, task: assign && assign[i] ? assign[i] : task, output: last.output, receipt: last.receipt_id, chainId, brief: task, project: project || null }); } catch {}
+      send({ type: "working", agent: names[i], code: agents[i], step: "note", peek: `${names[i]} left you a question; the team carries on.` });
+    } else if (!STUB && i < agents.length - 1 && agents[i] !== "GD" && isHardHold(last.output)) {
       const t = trail.get(chainId); if (t) writeIndex(t.dir, { task, chainId, revision, status: `waiting on Tarek: ${names[i]} needs an answer`, steps: t.steps, files: [...(filesByChain.get(chainId) || [])] });
       checkpoint(chainId, { kind: "question", step: i + 1, agent: names[i], question: firstLines(last.output, 3) });
       askTarek({ agent: roster.agents.find((a) => a.code === agents[i]) || { code: agents[i], name: names[i] }, task: assign && assign[i] ? assign[i] : task, output: last.output, receipt: last.receipt_id, chainId, brief: task, project: project || null });
@@ -1335,10 +1502,10 @@ async function runChainInner({ agents, task, note = null, revisionOf = null, rev
   }
   // v1.22 evidence gate: research with no sources does not become a deck
   { const t = trail.get(chainId), outs = t ? t.steps.map((st) => stepOutputs.get(st.receipt_id) || "").join("\n") : "";
-    if (!STUB && t && looksLikeResearch(task) && freshUrls(outs, task).length < 2) {
+    if (!STUB && t && String(env || "").toUpperCase() !== "UNMADE" && looksLikeResearch(task) && freshUrls(outs, task).length < 2) {
       writeIndex(t.dir, { task, chainId, revision, status: "blocked: the research came back without sources", steps: t.steps, files: [...(filesByChain.get(chainId) || [])] });
       checkpoint(chainId, { kind: "stopped", reason: "The research came back without sources, so nothing was sent for approval." });
-      return send({ type: "chain_stopped", chainId, atStep: agents.length, reason: "no_sources",
+      return send({ type: "chain_stopped", chainId, atStep: agents.length, reason: "no_sources", missing: "Web sources for the research (fewer than 2 fresh source links in the agents' answers).", blocked_next: true, blocked_steps: "The PDF, the approval card and everything after the research.", next: "Check the brain has web access, then send the job again.",
         message: "The research came back without any sources, so no PDF was made. The agents' notes are in the project folder. Check that the brain was restarted (agents need the web), then send it again." });
     } }
   // The deck is designed in the background; Approve is available at once and waits for the deck only if it must email it.
@@ -1346,7 +1513,8 @@ async function runChainInner({ agents, task, note = null, revisionOf = null, rev
   { const t = trail.get(chainId);
     if (t) {
       const steps = t.steps.map((s) => ({ sender: s.sender, output: (stepOutputs.get(s.receipt_id) || "") }));
-      h0.deckPromise = buildDeck({ dir: t.dir, chainId, task, steps, compose: STUB ? null : (o) => composeDeck(task, steps, o) })
+      const ppmSheet = ppmSheetIn(steps);   // a PPM FILL SHEET in any step: the deck is 39's master PPM, not the generic composer deck
+      h0.deckPromise = (ppmSheet ? buildPpmDeck({ dir: t.dir, sheet: ppmSheet }) : buildDeck({ dir: t.dir, chainId, task, steps, compose: STUB ? null : (o) => composeDeck(task, steps, o) }))
         .then((d) => { h0.deck = d; if (held.has(chainId)) saveHolds(); send({ type: "deck_ready", chainId, deck: deckInfo(d) }); fileToDrive(chainId, t, [d.pdfFile || d.htmlFile], task, project, "the client deck"); t.deck = d; checkpoint(chainId); return d; })
         .catch((e) => { send({ type: "deck_failed", chainId, message: "Deck could not be built: " + String(e).slice(0, 160) }); return null; });
     } }
@@ -1360,7 +1528,8 @@ async function runChainInner({ agents, task, note = null, revisionOf = null, rev
 
 const stepOutputs = new Map();
 const deckUrl = (abs) => abs ? "/deck/" + encodeURIComponent(abs.split("/").slice(-2, -1)[0]) + "/" + encodeURIComponent(abs.split("/").pop()) : null;
-const deckInfo = (d) => d ? { title: d.deck.title, client: d.deck.client, pages: d.pages, pdf: deckUrl(d.pdfFile), html: deckUrl(d.htmlFile), note: d.pdfNote, source: d.source } : null;
+const deckInfo = (d) => d ? { title: d.deck.title, client: d.deck.client, pages: d.pages, pdf: deckUrl(d.pdfFile), html: deckUrl(d.htmlFile), note: d.note || d.pdfNote, source: d.source,
+  mobile: d.mobileFile ? deckUrl(d.mobileFile) : null, mobilePdf: d.mobilePdfFile ? deckUrl(d.mobilePdfFile) : null } : null;   // 29 Nov 2026: the master PPM also has its mobile-first version
 async function composeDeck(task, steps, { images = [] } = {}) {
   const material = steps.map((s, i) => `STEP ${i + 1}, ${s.sender}:\n${String(s.output).slice(0, 9000)}`).join("\n\n").slice(0, 32000);
   let text = "";
@@ -1379,10 +1548,10 @@ async function mailDeck(chainId, h, to) {
   send(r.ok ? { type: "mail_sent", chainId, to, subject: r.subject } : { type: "mail_failed", chainId, to, message: r.reason });
 }
 
-function decide({ chainId, decision, note, mailTo }) {
+function decide({ chainId, decision, note, mailTo, cap_usd }) {
   const h = held.get(chainId);
   if (!h) return send({ type: "error", message: `No chain on hold with id ${chainId}` });
-  if (h.resumeAt != null && (decision === "approve" || decision === "send_back")) return decideGate(chainId, h, decision, note);
+  if (h.resumeAt != null && (decision === "approve" || decision === "send_back")) return decideGate(chainId, h, decision, note, cap_usd);
   if (decision === "approve") {
     const mail = cleanRecipients(mailTo || []);
     if (!mail.ok) return send({ type: "error", message: mail.tooMany ? "Ten email addresses at most" : "Not a valid email: " + mail.bad.join(", ") });
@@ -1415,12 +1584,50 @@ function decide({ chainId, decision, note, mailTo }) {
   send({ type: "error", message: "Decision must be approve or send_back" });
 }
 
+
+// 2 Dec 2026 (39, Batch F): the Spend Gate is automatic on credits. Fits the 10% cap on every account -> it passes by itself and logs one line
+// (credits before, planned, after). It comes to 39 only when: over the cap (with the cheapest plan that fits), a balance or price can't be read, or a shot failed twice.
+// Step 19 stays the point where the plan is locked: the pass goes through decideGate, so hfSnapshotPlan still hashes the plan.
+function creditAutoGate(chainId) {
+  const h = held.get(chainId); if (!h || h.gateStep !== HF_GATE_STEP || String(h.env || "").toUpperCase() !== "UNMADE") return null;
+  const dirs = hfRunDir(WORK_ROOT, chainId), failed = (() => { try { const c = JSON.parse(readFileSync(pathResolve(dirs, "cost-log.json"), "utf8")); const n = {}; c.filter((e) => e.status && e.status !== "completed").forEach((e) => { n[e.shot_id] = (n[e.shot_id] || 0) + 1; }); return Object.entries(n).map(([shot_id, fails]) => ({ shot_id, fails })); } catch { return []; } })();
+  const g = runCreditGate({ chainId, planFile: pathResolve(dirs, "render-plan.json"), receipts: pathResolve("receipts"), failed });
+  if (!g.pass) {
+    console.log(`[credit gate] ${chainId}: goes to 39: ${g.why.join("; ")}`);
+    send({ type: "credit_gate", chainId, state: "needs_39", why: g.why, accounts: g.accounts, cheapest: g.cheapest });
+    hamzaLine({ who: "hamza", text: `Spend Gate needs you: ${g.why.join("; ")}.` + (g.cheapest ? ` Cheapest plan that fits keeps ${g.cheapest.keep.length} shots and drops ${g.cheapest.drop.join(", ") || "none"}.` : ""), id: `CG${Date.now().toString(36)}` });
+    return g;
+  }
+  console.log("[credit gate] " + chainId + ": " + g.line);
+  appendHamzaLog(g.line);
+  send({ type: "credit_gate", chainId, state: "passed", line: g.line, accounts: g.accounts });
+  const hf = g.accounts.find((a) => a.account === "higgsfield"), cap = Math.min(HF_CAP_MAX, hf ? hf.cap : HF_CAP_MAX);   // cap field in the plan is a credit number here
+  decideGate(chainId, h, "approve", null, cap);
+  return g;
+}
 // v1.27 a gate inside an environment workflow: Approve locks the step and the run carries on; Send back redoes only that step
-function decideGate(chainId, h, decision, note) {
+function decideGate(chainId, h, decision, note, capUsd) {
   if (decision === "send_back") {
     if (!note || !String(note).trim()) return send({ type: "error", message: "Send back needs a note" });
     if (h.revision >= 3) return send({ type: "error", message: "Three revisions already; approve, or start a new chain" });
   }
+  const unmade = String(h.env || "").toUpperCase() === "UNMADE";
+  // 1 Dec 2026 (fixes 1 and 2): the Spend Gate. 39's cap is checked and written into the plan, and the plan is locked, BEFORE anything is approved.
+  // If that fails there is no approval receipt, no "approved" event and no resume: the hold stays, and the stage is told exactly why.
+  if (decision === "approve" && unmade && h.gateStep === HF_GATE_STEP) {
+    const sp = hfSnapshotPlan({ chainId, workRoot: WORK_ROOT, receipts: pathResolve("receipts"), cap: capUsd });
+    if (!sp.ok) {
+      rmSync(`receipts/APPROVAL-${chainId}-step${h.gateStep}.json`, { force: true });
+      console.log(`[higgsfield] step ${HF_GATE_STEP} NOT approved on ${chainId}: ${sp.why}`);
+      send({ type: "error", chainId, message: `Can't approve: ${sp.why}.` });
+      if (!/no shots/.test(sp.why)) { let n = 0, est = null; try { const pl = JSON.parse(readFileSync(pathResolve(hfRunDir(WORK_ROOT, chainId), "render-plan.json"), "utf8")); const sh = Array.isArray(pl.shots) ? pl.shots : []; n = sh.length; const e = sh.map((x) => Number(x.estimated_cost_usd)); if (e.length && e.every(Number.isFinite)) est = Math.round(e.reduce((a, b) => a + b, 0) * 100) / 100; } catch {}
+        send({ type: "cap_needed", chainId, why: sp.why, max: HF_CAP_MAX, shots: n, est_total_usd: est }); }
+      return;
+    }
+  }
+  // 1 Dec 2026 (fix 4): the step-20 gate. Approve here is 39's Go: it needs the first draft, generates the rest, and only then the run goes on.
+  if (decision === "approve" && unmade && h.gateStep === HF_GEN_STEP) return hfGoRun(chainId, h);
+  if (decision === "send_back" && unmade && h.gateStep === HF_GEN_STEP && GEN_RUNNING.has(chainId)) return send({ type: "error", chainId, message: "Shots are being generated right now. Wait for them to finish, then send it back." });
   held.delete(chainId); saveHolds();
   const at = new Date().toISOString();
   if (decision === "approve") {
@@ -1436,6 +1643,28 @@ function decideGate(chainId, h, decision, note) {
 }
 
 // v1.26 when the brief belongs to an environment with its own workflow, Karsa plans along it
+// 29 Nov 2026: the steps before a "continue from" stage, carried in. The last one holds the brief and the project's latest approved work
+// (newest first, from the deliverables folders whose project matches the environment), so the next agent builds on it.
+function workflowCarry({ env, project, task, codes, startAt }) {
+  const want = String(project || env.name || "").toLowerCase(), found = [];
+  try {
+    const dirs = readdirSync(DELIVERABLES_ROOT).filter((d) => /^\d{4}-\d{2}-\d{2}-/.test(d))
+      .map((d) => ({ d, t: (() => { try { return statSync(pathResolve(DELIVERABLES_ROOT, d, "checkpoint.json")).mtimeMs; } catch { return 0; } })() }))
+      .filter((x) => x.t).sort((a, b) => b.t - a.t).slice(0, 80);
+    for (const { d } of dirs) {
+      let cp = null; try { cp = JSON.parse(readFileSync(pathResolve(DELIVERABLES_ROOT, d, "checkpoint.json"), "utf8")); } catch { continue; }
+      if (String(cp.project || "").toLowerCase() !== want || !cp.gate || !/approv/.test(String(cp.gate.kind || ""))) continue;
+      for (const f of readdirSync(pathResolve(DELIVERABLES_ROOT, d)).filter((f) => /^\d\d-.+\.txt$/.test(f) && !/Grandy/i.test(f)))
+        found.push(`### ${d} / ${f}\n` + readFileSync(pathResolve(DELIVERABLES_ROOT, d, f), "utf8").slice(0, 6000));
+      if (found.length >= 8) break;
+    }
+  } catch {}
+  const names = codes.map((c) => (roster.agents.find((a) => a.code === c) || {}).name || c);
+  const carry = `CARRIED OVER: steps 1 to ${startAt} of the ${env.name} workflow were done before this run and approved by Tarek. This run starts at step ${startAt + 1}.\n\nTHE BRIEF:\n${task}\n\n` +
+    (found.length ? `THE APPROVED WORK SO FAR (newest first; build on it, do not redo it):\n\n${found.join("\n\n").slice(0, 36000)}` : `No approved ${env.name} work was found in the deliverables folders. Say so in your first line and work from the brief.`);
+  return codes.slice(0, startAt).map((c, i) => ({ name: names[i], code: c, receipt: `CARRY-${i + 1}`, file: null,
+    output: i === startAt - 1 ? carry : "Done before this run (carried over). The approved work is in the last carried-over step." }));
+}
 function envFor(project, task) {
   const hay = `${project || ""} ${String(task || "").slice(0, 400)}`.toLowerCase();
   return loadWorld().environments.find((e) => e.workflow && e.workflow.length && (hay.includes(String(e.name).toLowerCase()) || hay.includes(String(e.id).toLowerCase()))) || null;
@@ -1447,12 +1676,21 @@ function envWorkflowNote(project, task) {
   return (orch ? ` ${orch.name} (${orch.code}) orchestrates ${env.name} and owns its outputs: put ${orch.code} FIRST in your plan, to brief the team and set the look and the generation plan, and make every other step hand its work back to him. ${env.orchestratorNote || ""}` : "") +
     ` This brief belongs to the ${env.name} environment, which has its own workflow approved by Tarek. Follow its steps in this order and give each step to the agent it names (map each role to the closest agent on the team): ${env.workflow.map((s, i) => `${i + 1}. ${s.title}${s.agent ? ` (${s.agent})` : ""}${s.detail ? `: ${s.detail}` : ""}`).join("; ")}.`;
 }
+// 1 Dec 2026 (39: "why is Karsa not dispatching"): a stage, environment or UI fix ("remove the red sphere around UNMADE") is a build job, not a campaign.
+// It never runs an environment's fixed campaign workflow (intake, research, routes, feasibility, decision sheet); Karsa plans it straight to Banna (3D, environments, code)
+// and Wasla (screens, panels, widgets). Campaign words (client, campaign, treatment, storyboard, shoot, commercial, PPM) keep the workflow.
+const STAGE_FIX_RX = /\b(remove|delete|hide|unhide|show|fix|bug|broken|glitch|overlap|move|resize|recolou?r|colou?r|sphere|mesh|hull|shell|widget|panel|button|chat|layout|camera|lighting|render|shader|stage|scene|merge|nav ?bar|dock|ui|ux)\b/i;
+const CAMPAIGN_RX = /\b(campaign|client|treatment|storyboard|moodboard|shoot|commercial|ppm|brief intake|casting|script|tvc|film for)\b/i;
+function isStageFix(task) { const t = String(task || ""); return STAGE_FIX_RX.test(t) && !CAMPAIGN_RX.test(t); }
 async function runBrief(opts) {
   const id = `BRQ-${Date.now()}`; runningPut(id, { kind: "brief", task: opts.task, project: opts.project || null, client: opts.client || null, attempts: opts._attempt || 0 });
   try { return await runBriefInner({ ...opts, onChain: () => runningDrop(id) }); } finally { runningDrop(id); }
 }
 async function runBriefInner({ task, project = null, client = null, onChain = null }) {
   if (!task || !String(task).trim()) return send({ type: "error", message: "Empty task" });
+  // 1 Dec 2026 (fix 5): "what is stopping Karsa?", "waiting on me?", "status" are answered by Hamza, never run as a chain, even inside an UNMADE project
+  if (isStatusQuestion(task) || isSystemQuestion(task)) { const say = isSystemQuestion(task) && HAMZA && HAMZA.whyStopped ? HAMZA.whyStopped() + " " + (HAMZA.status ? HAMZA.status() : "") : (HAMZA && HAMZA.status ? HAMZA.status() : "I have no status to report yet."); console.log(`Brief answered as a status question, no chain: ${String(task).replace(/\s+/g, " ").slice(0, 120)}`);
+    hamzaLine({ who: "hamza", text: say, id: `ST${Date.now().toString(36)}` }); return send({ type: "brief_answered", task: String(task).slice(0, 300), say }); }
   const karsa = roster.agents.find((a) => a.code === "KR");
   if (!karsa) return send({ type: "error", message: "No agent KR" });
   const briefId = `BR-${Date.now()}`;
@@ -1461,16 +1699,27 @@ async function runBriefInner({ task, project = null, client = null, onChain = nu
   // same order, same gates, so the stations, the progress bar and the approvals always agree. No free planning.
   // 21 Nov 2026: a brief that itself names two or more worker agents (e.g. "Banna builds, Wasla does UI/UX, Rasma does the visual pass") is a multi-agent
   // build brief, not a campaign: Karsa plans it and dispatches it directly, instead of being pushed into the project's fixed campaign workflow.
-  const named = roster.agents.filter((a) => !NO_PLAN.has(a.code) && new RegExp(`\\b${a.name}\\b`, "i").test(String(task))).length, direct = named >= 2;
+  const named = roster.agents.filter((a) => !NO_PLAN.has(a.code) && new RegExp(`\\b${a.name}\\b`, "i").test(String(task))).length, stageFix = isStageFix(task), direct = named >= 2 || stageFix;
   { const env = direct ? null : envFor(project, task), wf = env && env.workflow;
-    if (wf && wf.length >= 2 && wf.length <= 12 && wf.every((s) => s.code && roster.agents.some((a) => a.code === s.code))) {
+    if (wf && wf.length >= 2 && wf.length <= 30 && wf.every((s) => s.code && roster.agents.some((a) => a.code === s.code))) {
       const codes = wf.map((s) => s.code), assign = wf.map((s) => `${s.title}: ${s.detail || ""}`.trim()),
         gates = wf.map((s, i) => s.gate === "approval" ? i : -1).filter((i) => i >= 0);
+      // 1 Dec 2026 (fix 4): UNMADE holds the run after U9 Generation's first draft, so assembly never starts before 39's Go and the rest of the shots
+      { const gi = String(env.name).toUpperCase() === "UNMADE" ? wf.findIndex((s) => s.code === "EG" && /^U9\b[^\n]*generation/i.test(String(s.title || ""))) : -1;
+        if (gi === HF_GEN_STEP - 1 && !gates.includes(gi)) gates.push(gi); gates.sort((a, b) => a - b); }
       send({ type: "brief_plan", briefId, agents: codes, assign, env: env.name, fixed: true });
-      onChain?.(); return runChain({ agents: codes, task, assign, project: project || env.name, gates, env: env.name });
+      // 29 Nov 2026 (39: "the unmade agents are not wired"): a brief that says "continue from U7" (or "from step 9") runs the same
+      // workflow from that stage, with the project's approved work carried in, so the crew (Director, DOP, Casting...) does the next stages
+      // instead of starting over at intake. Step numbers stay absolute, so the gates and the Spend Gate keep their places.
+      const fm = String(task).match(/\b(?:continue|resume|start|pick up|carry on|go on)\b[^\n]{0,60}?\bfrom\s+(?:stage\s+|step\s+)?(U\d{1,2}|\d{1,2})\b/i);
+      let startAt = 0;
+      if (fm) { const tok = fm[1].toUpperCase(); startAt = tok.startsWith("U") ? wf.findIndex((s) => new RegExp(`^${tok}\\b`).test(String(s.title || ""))) : Number(tok) - 1; if (!(startAt > 0 && startAt < wf.length)) startAt = 0; }
+      const prior = startAt > 0 ? workflowCarry({ env, project: project || env.name, task, codes, startAt }) : null;
+      if (startAt > 0) send({ type: "brief_plan", briefId, agents: codes, assign, env: env.name, fixed: true, fromStep: startAt + 1 });
+      onChain?.(); return runChain({ agents: codes, task, assign, project: project || env.name, gates, env: env.name, ...(startAt > 0 ? { startAt, prior } : {}) });
     } }
   const menu = roster.agents.filter((a) => !NO_PLAN.has(a.code)).map((a) => `${a.code} (${a.name}): ${a.role}`).join("\n");
-  const planPrompt = `Tarek's brief:\n${task}\n\nPlan the work under your contract. Choose 1 to 5 agents from this list, in the order they should work, each with the exact assignment for that agent:\n${menu}\n\nGrandy audits automatically at the end, and Driver is not used.` +
+  const planPrompt = `Tarek's brief:\n${task}\n\nPlan the work under your contract. Choose 1 to 5 agents from this list, in the order they should work, each with the exact assignment for that agent:\n${menu}\n\n` + "Questions about the house itself (why Karsa stopped, what is stopping X, who is responsible for Y) are never planned to Bolbol: Hamza or Zebda answer them; Bolbol only does outside research. " + (stageFix ? "This is a STAGE FIX, not a campaign: send it to Banna (BN) for 3D, environments and code, and add Wasla (WS) only if screens, panels or widgets change. Do not add research, creative routes, feasibility or a decision sheet. Maximum two agents.\n\n" : "") + `There is no audit step on the main stage: do not plan one. Driver is not used.` +
     (isProduction(task) ? "" : ` This is IDEAS stage work: do not tell agents to hold for a logo, identity, approved copy or a price list; those are open items, not stops. Put the research agent first and the creative agents after it.`) +
     (direct ? "" : envWorkflowNote(project, task)) +
     (KARSA_DISPATCH_ON ? ` Then call the dispatch tool ${KARSA_TOOL_NAME} once with these same jobs so the agents start at once.` : "") +
@@ -1489,6 +1738,7 @@ async function runBriefInner({ task, project = null, client = null, onChain = nu
   if (!codes.length) return send({ type: "brief_stopped", briefId, reason: "Karsa's plan had no valid agent lines; nothing was run" });
   codes.push("GD");
   assign.push("Audit the chain's work against what done looks like and the locked elements. Pass it or send it back with a written note.");
+  { const ch = applyAudit({ agents: codes, assign, project, task }); if (!ch.audit) { codes.length = 0; codes.push(...ch.agents); assign.length = 0; assign.push(...ch.assign); appendHamzaLog(`No audit step on this brief: ${ch.why}.`); } }
   send({ type: "brief_plan", briefId, agents: codes, assign });
   onChain?.(); return runChain({ agents: codes, task, assign, project });
 }
@@ -1603,10 +1853,18 @@ function onConnection(socket) {
     let msg;
     try { msg = JSON.parse(data.toString()); }
     catch { return send({ type: "error", message: "Bad message" }); }
+    if (RTHUB.onMessage(socket, msg)) return;   // runtime control channel (rt.*)
+    if (msg.type === "talent_report") return (async () => { const r = await sendTalentReport({ to: msg.to, report: msg.report }); send({ type: "talent_mail", reqId: String(msg.reqId || "").slice(0, 40), ok: r.ok, to: r.to, message: r.ok ? "Sent." : r.reason }); })();   // 29 Nov 2026 WS: El Batron report, only on the person's own Send click
+    if (msg.type === "gen_go") return hfGoMsg(msg);
     if (msg.type === "hamza_line") return hamzaLine(msg);
     if (msg.type === "reg") return regFromStage(msg);
     if (msg.type === "stage_state") { let snap = null; try { if (msg.snap && typeof msg.snap === "object" && JSON.stringify(msg.snap).length < 60000) snap = msg.snap; } catch {}   // v1.5 the 3D snapshot (44-stage-telemetry.js)
       STAGE_STATE = { at: new Date().toISOString(), panels: Array.isArray(msg.panels) ? msg.panels.slice(0, 30) : [], selected: msg.selected || {}, snap }; return; }
+    if (msg.type === "cam_log") {   // 29 Nov 2026: the stage's camera report (17-hands.js), one line per event, for the iPad camera fix
+      try { mkdirSync("runs", { recursive: true }); const f = "runs/camlog.txt", line = `${new Date().toISOString()} ${JSON.stringify(msg).slice(0, 3000)}\n`;
+        try { if (statSync(f).size > 2e6) writeFileSync(f, readFileSync(f, "utf8").slice(-1e6)); } catch {}
+        appendFileSync(f, line); } catch {}
+      return; }
     if (msg.type === "hamza_text") return hamzaText(msg);
     if (msg.type === "hamza_conv") return CH.markStage(String(msg.id || ""));
     if (msg.type === "whatsapp_allow") { CH.allow(String(msg.number || "")); return; }
@@ -1628,9 +1886,16 @@ function onConnection(socket) {
 SCOUT = makeScout({ query, send, STUB, runTask, intake: intakeApi, deliverablesRoot: DELIVERABLES_ROOT });
 HAMZA = makeHamza({ onEnvironmentLive: (env, plan) => {   // v1.26 an approved environment gets built at once by Banna, live on Tarek's stage
     if (!roster.agents.some((a) => a.code === "BN")) return;
+    // 2 Dec 2026 (Batch C 4, 39): no build until Rasma has supplied material and look references for this environment. The gate is a file, vendor/env/<id>.references.json,
+    // written by Rasma: {"by":"RS","items":[{"surface":"floor","name":"...","url_or_file":"..."}, ...]} with at least 3 surfaces. Without it Banna does not start and the stage is told why.
+    { const rid = String(env.id || "").replace(/[^a-z0-9-]/gi, ""); let refs = null; try { refs = JSON.parse(readFileSync(pathResolve("vendor/env", rid + ".references.json"), "utf8")); } catch {}
+      const items = refs && Array.isArray(refs.items) ? refs.items.filter((x) => x && x.surface && (x.url_or_file || x.url || x.file)) : [];
+      if (items.length < 3) { const msg = `${env.name} is not built yet: Rasma has not supplied material references (need at least 3 surfaces, saved as vendor/env/${rid}.references.json). Next steps are blocked until she does.`;
+        try { appendHamzaLog(`BLOCKED, no build: ${msg}`); } catch {} send({ type: "chain_stopped", chainId: `ENV-${rid}`, atStep: 0, reason: "no_references", message: msg, missing: "Rasma's material and look references for this environment.", blocked_next: true, blocked_steps: "Banna's build of the world.", next: "Ask Rasma for the references, then approve the build again." }); return; } }
     const task = `Build the world for the new environment "${env.name}" (id ${env.id}), approved by Tarek just now.\nWhat it is for: ${env.purpose || "(not given)"}${plan ? `\nAgreed plan: ${plan}` : ""}\n\n` +
       `Write vendor/env/${env.id}.js (the scene) and vendor/env/${env.id}.workflow.json (its workflow steps, each with the agent who does it), following BUILDING AN ENVIRONMENT. ` +
       `It does not have to be a sphere: choose the world that fits the purpose (a room, a floor, a line, a pad, a city block, a timeline). Start from vendor/env/_templates/room.js if it fits. ` +
+      `MATERIALS AND LOOK (39, 2 Dec 2026): every surface takes its own material from vendor/env/materials.library.json through HZ_MATERIALS (one material per surface, never a shared default), built from Rasma\'s references in vendor/env/${env.id}.references.json. A real lighting rig (key, fill, rim, HDR environment), no glare blowouts, no blocky placeholder shapes, and it must look clearly different from The Cistern (cistern-hall). ` +
       `Use a NASA model or the shared libraries where they help. If the workflow is not clear from the purpose, write your best version and mark each guessed step "(proposed)" so Tarek can change it.`;
     runTask({ agentCode: "BN", task, receiver: "Hamza", chainId: `ENV-${env.id}-${Date.now()}`, step: 1 }).catch(() => {});
   }, scout: SCOUT, roster, runTask, runBrief, runRollCall, runChain, decide, held, send, STUB, contractDir: CONTRACT_DIR, recipientsFromBrief, deliverablesRoot: DELIVERABLES_ROOT, intake: intakeApi,
@@ -1668,6 +1933,10 @@ function resumeRunning() {
   }
 }
 if (!STUB || process.env.CEREBRO_RESUME === "1") setTimeout(() => { try { resumeRunning(); } catch (err) { console.error(err); } }, 6000);
+// 30 Nov 2026 (39): Mizan's first pass. A minute after start, Cerebro pulls Tarek's conversations with Hamza (only his own) into
+// mizan/corpus/hamza-conversations. Resumable and read-only; it skips what it already has. Not in stub mode.
+if (!STUB) setTimeout(() => { try { const c = spawnProc(process.execPath, ["scripts/mizan-hamza-convs.mjs", "1200"], { stdio: ["ignore", "pipe", "pipe"] });
+  let out = ""; c.stdout.on("data", (d) => { out += d; }); c.on("close", () => { try { appendFileSync("runs/mizan-read.log", new Date().toISOString() + " " + out.trim().slice(-300) + "\n"); } catch {} }); } catch {} }, 60000);
 server.listen(PORT, HOST, () => {
   console.log(`Hamza brain listening on ws://localhost:${PORT}${STUB ? " (STUB mode)" : ""}  /  open the stage at http://localhost:${PORT}  /  portfolio: ${PORTFOLIO || "folder in portfolio.txt not found"}`);
   if (SHARE) {

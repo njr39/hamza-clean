@@ -3,10 +3,14 @@
      Function declarations only (hoisted), so 16-world.js can call them before this file's turn in the join order.
      Palette note: Tarek's live prompt asks for gold, emerald, violet and magenta. The locked palette bans them; per the Founder Velocity Rule they are built and
      flagged on the Decision Card (scripts/ui-guard.mjs runs flag-only). To revert any world, delete its row here. */
-  function wsSigTable(){return {   // 25 Nov 2026 the rows for the five removed worlds are gone (Elgenerator, Film Studio, Wonderlab, Young and Human; Arc Showcase had none)
-    "sphere":{name:"SPHERE Core",core:"#F59E0B",rim:"#FDE68A",fog:"#141008",style:1,alt:"#FDE68A",tether:"dual-core beam, gate pulse"},
-    "unmade":{name:"UNMADE",core:"#FF5A36",rim:"#FF9E80",fog:"#160B08",style:2,alt:"#FF9E80",tether:"segmented SOP dashes"},
-    "eea-awards-sphere":{name:"EEA Awards",core:"#EAB308",rim:"#FEF08A",fog:"#12110C",style:7,alt:"#F8FAFC",tether:"crystalline filament",plat:"#F8FAFC"}
+  function wsSigTable(){return {   // 2 Dec 2026 (Tarek, Banna): one row per world, colour + tether style + weight (w) + halo (hw, hg). Rule: contracts/guides/ENV_IDENTITY_RULE.md. w = route radius, hw = halo radius, hg = halo gain.
+    "sphere":{name:"SPHERE Core",core:"#F59E0B",rim:"#FDE68A",fog:"#141008",style:1,alt:"#FDE68A",tether:"dual-core beam, gate pulse",w:.06,hw:.2,hg:.6},
+    "unmade":{name:"UNMADE",core:"#FF6B57",rim:"#FFB3A6",fog:"#160B08",style:2,alt:"#FFB3A6",tether:"segmented SOP dashes, thick, warm halo",w:.085,hw:.26,hg:.75},
+    "camera-crane":{name:"Camera Crane",core:"#3FD8FF",rim:"#C9F4FF",fog:"#06141B",style:5,alt:"#E6FBFF",tether:"twin-cable helix, thin, tight halo",w:.045,hw:.14,hg:.45},
+    "campaign-os":{name:"Campaign OS",core:"#1FC8B0",rim:"#A8F2E6",fog:"#061511",style:3,alt:"#A8F2E6",tether:"gate data packets, hairline dashes",w:.055,hw:.18,hg:.5},
+    "showclock":{name:"Show Clock",core:"#E6F6FF",rim:"#FFFFFF",fog:"#0A0E14",style:6,alt:"#FFFFFF",tether:"beaded beat wave, wide soft halo",w:.07,hw:.3,hg:.7},
+    "yah-boy":{name:"Yah Boy",core:"#FF9FB2",rim:"#FFD6DE",fog:"#160A0E",style:4,alt:"#FFD6DE",tether:"soft hue-shifting rope, widest",w:.095,hw:.28,hg:.65},
+    "cistern-hall":{name:"The Cistern",core:"#8E9DB3",rim:"#F8FAFC",fog:"#0C0F14",style:7,alt:"#F8FAFC",tether:"crystalline filament, hairline, no halo",w:.04,hw:.1,hg:.3}
   };}
   function wsSigOf(id){id=String(id||"");if(id==="eea-awards")id="eea-awards-sphere";if(id==="elbatron-talent"||id==="el-batron"||id==="elbatron")return null;var t=wsSigTable();return t[id]||null;}
   function wsSigPal(e){var s=e&&wsSigOf(e.id||e.name);return s?[s.core,s.rim]:null;}

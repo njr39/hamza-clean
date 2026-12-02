@@ -1,0 +1,11 @@
+/* 2 Dec 2026 WS (job env-identity, step 4b): colour only. Reticles, the tether filament, the selected card edge and the world pill glow follow the active world's colour.
+   Source: --ws-env-core / --ws-env-rim set by wsSigHud (src/js/52-ws-chroma.js). Scoped to a real world: the Core (sphere) and El Batron Talent have no override,
+   so they keep the locked cyan/ice they had. Body text is never recoloured; only borders, glows and the small reticle caption use the rim (all 9:1 or better on the glass). */
+body[data-ws-env]:not([data-ws-env="sphere"]) #wsecT .tt{stroke:var(--ws-env-core);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--ws-env-core) 60%,transparent))}
+body[data-ws-env]:not([data-ws-env="sphere"]) #wsecT .td{fill:var(--ws-env-rim);filter:drop-shadow(0 0 6px var(--ws-env-rim))}
+body[data-ws-env]:not([data-ws-env="sphere"]) #wsecR i{border-color:var(--ws-env-rim);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--ws-env-core) 70%,transparent))}
+body[data-ws-env]:not([data-ws-env="sphere"]) #wsecR span{color:var(--ws-env-rim)}
+body[data-ws-env]:not([data-ws-env="sphere"]) #wstwR i,body[data-ws-env]:not([data-ws-env="sphere"]) #wobR i{border-color:var(--ws-env-rim);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--ws-env-core) 70%,transparent))}
+body[data-ws-env]:not([data-ws-env="sphere"]) .wsec-card.sel{border-color:color-mix(in srgb,var(--ws-env-core) 60%,transparent)}
+body[data-ws-env]:not([data-ws-env="sphere"]) .wsec-card .wf li.cur{border-color:color-mix(in srgb,var(--ws-env-core) 40%,transparent);background:color-mix(in srgb,var(--ws-env-core) 9%,transparent)}
+body[data-ws-env]:not([data-ws-env="sphere"]) .wsec-card .ct button:hover,body[data-ws-env]:not([data-ws-env="sphere"]) .wsec-card .ct button:focus-visible{border-color:var(--ws-env-rim);outline-color:var(--ws-env-rim)}

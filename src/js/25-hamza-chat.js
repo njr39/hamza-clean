@@ -26,6 +26,9 @@
         onError:function(m){toast("Hamza: "+(m&&m.message||m||L("connection problem","مشكلة في الاتصال")));}});})
       .then(function(c){HZT.conv=c;try{var cid=c.getId&&c.getId();if(cid)send({type:"hamza_conv",id:cid});}catch(_){}HZT.state="on";hzChatLabel();hzChatIdle();return c;})
       .catch(function(e){HZT.conv=null;HZT.ready=null;HZT.state="off";hzChatLabel();throw e;});
+    /* 30 Nov BN: the text session may never hang. After 15 s it fails, the message is saved for Hamza and the chat is free to retry. */
+    var hzRun=HZT.ready;HZT.ready=Promise.race([hzRun,new Promise(function(_,rej){setTimeout(function(){if(HZT.state==="connecting"){HZT.conv=null;HZT.ready=null;HZT.state="off";hzChatLabel();rej(new Error(L("no answer from Hamza in 15 s","همزة ما ردش في 15 ثانية")));}},15000);})]);
+    HZT.ready.catch(function(){});
     return HZT.ready;}
 
   /* ---------- clear stage commands, English and Egyptian Arabic ---------- */
@@ -61,15 +64,28 @@
     if(HZ.conv){try{if(fileCtx)HZ.conv.sendContextualUpdate(fileCtx);}catch(x){}
       try{HZ.conv.sendUserMessage(t||("I attached "+a.name+". Have a look."));}catch(x){toast(L("Hamza did not take the text. Say it instead.","همزة ما استلمش النص. قوله بصوتك."));}return;}
     // 3. a text chat with Hamza: he answers here and runs the stage
-    ORB.think=true;
-    hzChatStart().then(function(c){try{if(fileCtx)c.sendContextualUpdate(fileCtx);}catch(x){}
+    ORB.think=true;var wsLd=wsHzLoading(true);
+    hzChatStart().then(function(c){wsHzLoading(false,wsLd);try{if(fileCtx)c.sendContextualUpdate(fileCtx);}catch(x){}
         c.sendUserMessage(t||("I attached "+a.name+". Have a look."));hzChatIdle();})
-      .catch(function(e){ORB.think=false;if(!a&&ws&&ws.readyState===1)send({type:"hamza_text",text:t,attachment:null});
-        hzAct(L("Hamza is not reachable right now (","همزة مش متاح دلوقتي (")+String(e&&e.message||e).slice(0,90)+L("). It is saved for him; he sees it when you call.","). اتحفظت له، هيشوفها لما تكلّمه."));});}
+      .catch(function(e){wsHzLoading(false,wsLd);ORB.think=false;if(!a&&ws&&ws.readyState===1)send({type:"hamza_text",text:t,attachment:null});
+        wsHzRetry(L("Hamza is not reachable right now (","همزة مش متاح دلوقتي (")+String(e&&e.message||e).slice(0,90)+L("). It is saved for him.","). اتحفظت له."),function(){hzSubmit(t,a);});});}
+  /* 30 Nov WS: visible loading and retry state in the widget, so a slow or failed connection is never silent */
+  function wsHzLoading(on,el){var tx=$("hztx");if(!tx)return null;
+    if(!on){if(el&&el.parentNode)el.remove();return null;}
+    var d=document.createElement("div");d.className="act wsld";d.setAttribute("role","status");d.setAttribute("aria-live","polite");
+    var i=document.createElement("i");i.className="wsdots";i.setAttribute("aria-hidden","true");var sp=document.createElement("span");sp.textContent=L("Connecting to Hamza...","بيتصل بهمزة...");
+    d.append(i,sp);tx.append(d);try{hzScroll();}catch(e){}return d;}
+  function wsHzRetry(msg,fn){var tx=$("hztx");if(!tx)return;
+    var d=document.createElement("div");d.className="act wsrt";d.setAttribute("role","alert");
+    var s=document.createElement("span");s.textContent=msg+" ";var b=document.createElement("button");b.type="button";b.className="wsretry";b.textContent=L("Retry","جرّب تاني");
+    b.onclick=function(){d.remove();try{fn();}catch(e){}};d.append(s,b);tx.append(d);try{hzScroll();}catch(e){}}
 
   /* ---------- the Hamza button in the dock ---------- */
   (function(){var b=$("hzopen");if(!b)return;
-    b.onclick=function(e){e.stopPropagation();userInput();hzToggle();};
+    b.onclick=function(e){e.stopPropagation();userInput();   /* 30 Nov WS: first tap opens the widget at once; the Call button inside it starts the call. A live call still ends from here. */
+      if(HZ.conv||HZ.state==="connecting"){hzToggle();return;}
+      var w=$("hzw");hzShow(!(w&&w.classList.contains("show")));
+      if(w&&w.classList.contains("show"))try{var ti=$("hzin")||w.querySelector("textarea,input[type=text]");if(ti&&!hzIsSheet())ti.focus({preventScroll:true});}catch(_){}};
     $("hzx").onclick=function(){hzShow(false);};
     hzChatLabel();})();
   addEventListener("beforeunload",function(){try{hzChatEnd();}catch(e){}});

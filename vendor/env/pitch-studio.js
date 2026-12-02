@@ -202,8 +202,8 @@ HAMZA_ENV(function (ctx) {
       nodes.forEach(function (n, i) {
         n.g.position.copy(n.p);
         n.wire.material.uniforms.uEndOffset.value.copy(n.p).sub(n.built);   // tip lock: the Core end stays, the node end follows
-        var st = 'idle'; try { var s = ctx.stepState(i + 1); st = n.held ? 'working' : s === 'working' ? 'working' : s === 'asking' ? 'asking' : s === 'stopped' ? 'stopped' : s === 'done' ? 'done' : 'idle'; } catch (e4) {}
-        if (st !== n.st) { if (n.st && !n.held) n.v.addScaledVector(n.dir, 1.4); n.st = st; ctx.bnFibreState(n.wire.material, st, st === 'asking' ? AMBER : st === 'stopped' ? RED : COL_NODE.getHex()); }
+        var st = 'idle'; try { var s = ctx.stepState(i + 1); st = n.held ? 'working' : s === 'working' ? 'working' : s === 'asking' ? 'asking' : s === 'blocked' ? 'blocked' : s === 'done' ? 'done' : 'idle'; } catch (e4) {}
+        if (st !== n.st) { if (n.st && !n.held) n.v.addScaledVector(n.dir, 1.4); n.st = st; ctx.bnFibreState(n.wire.material, st, st === 'asking' ? AMBER : st === 'blocked' ? RED : COL_NODE.getHex()); }
         n.heat += ((n.held || st === 'working' ? 1 : 0) - n.heat) * Math.min(1, dt * 10); n.glow.material.opacity = 0.22 + n.heat * 0.3;
         if (!REDUCED) n.cr.rotation.z += dt * 0.25;
       });

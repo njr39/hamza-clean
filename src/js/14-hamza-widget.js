@@ -69,7 +69,9 @@
     l.forEach(function(x){hzAddLine(x.who,x.text,true,{id:x.id,at:x.at,restore:true,hist:true});});hzStorePut(l);var t=$("hztx");t.scrollTop=t.scrollHeight;}catch(e){}})();
   // v1.25 Hamza's widget: opened from the Hamza button in the dock. On a phone or iPad portrait it is a sheet, one sheet at a time.
   function hzIsSheet(){return innerWidth<=640||(innerWidth<=1100&&innerHeight>innerWidth);}
-  function hzShow(on){if(on&&HZ.state!=="off")return;var w=$("hzw");w.classList.toggle("show",!!on);document.body.classList.toggle("hzopen",!!on);
+  function hzShow(on){if(on&&HZ.conv)return;   /* 30 Nov BN: only a live call hides the widget; a stuck "connecting" no longer blocks it */
+   var w=$("hzw");w.classList.toggle("show",!!on);document.body.classList.toggle("hzopen",!!on);
+    if(on&&hzIsSheet()){try{closeCard();}catch(e){}}   /* 30 Nov WS: an open agent card used to hide the widget on a phone */
     if(on&&innerWidth<=768){
       try{var eh=$("envph");if(eh)eh.classList.remove("show");}catch(e){}
       try{var ehud=$("envhud");if(ehud)ehud.classList.remove("show");}catch(e){}
@@ -96,7 +98,7 @@
   function hzMuteApply(){   // v1.50 push the mute state to the live call; safe to call any time, repeatedly
     var c=HZ.conv;if(!c)return;
     try{c.setMicMuted(hzMuted);}catch(e){try{toast(L("Could not change the mic. Try again.","مقدرتش أغيّر المايك. جرّب تاني."));}catch(_){}}}
-  function hzMute(v){hzMuted=v===undefined?!hzMuted:!!v;try{hzOrb();}catch(e){}hzMuteApply();
+  function hzMute(v){var _o=hzMuted;hzMuted=v===undefined?!hzMuted:!!v;if(_o!==hzMuted)try{bnSmFire(hzMuted?"mute":"unmute");}catch(_){}try{hzOrb();}catch(e){}hzMuteApply();
     hzLabel();}
   // v1.5 Tarek, 21 Nov 2026: no Mute pill in the header any more. During a call the composer's mic (next to the paperclip) IS the
   // mute switch: a cyan ring while the mic is live, dimmed with a slash while muted. Outside a call it is dictation, as before.
@@ -135,14 +137,38 @@
     for(var c in BN_AR){if(BN_AR[c].split(",").some(function(w){return bnNorm(w)===n;})){if(c==="HZ")return "HZ";if(agents.some(function(x){return x.code===c;}))return c;}}
     return null;}
   function findCode(q){q=String(q||"").trim().toLowerCase();if(!q)return null;var a=agents.find(function(x){return x.code.toLowerCase()===q||x.name.toLowerCase()===q||x.name.toLowerCase().indexOf(q)===0;});if(a)return a.code;var k=bnMentionKey(q);return k&&k!=="HZ"?k:null;}
+  /* 28 Nov 2026 BN: "close" now unmounts every overlay, not only the agent card, dock and HQ panels. Each step is isolated so one failure cannot leave the rest on screen.
+     Camera, palette, 3D canvas and the Hamza voice/chat connection are untouched. Returns the count of surfaces still visible (should be 0). */
+  function bnCloseAll(){
+    function T(f){try{f();}catch(_){}}
+    T(function(){closeCard();});T(function(){if(mode==="tour")stopTour();});T(function(){goFree();});
+    T(function(){var d=$("dock");if(d)d.classList.add("off");});
+    T(mwFsClose);
+    T(function(){var lb=$("lightbox");if(lb)lb.classList.remove("show");var m=$("lbmedia");if(m)m.innerHTML="";});
+    T(function(){refsOpen(false);});T(function(){rvClose();});
+    T(function(){Object.keys(HQ.st).forEach(function(k){if(HQ.st[k].open)hqClose(k);});});
+    T(function(){Object.keys(MW).forEach(function(k){if(MWFS.id===k)mwFsClose();mwShow(k,false);MW[k].sheetOpen=false;});mwLayout();});
+    T(function(){hzShow(false);});
+    T(function(){envPhaseClose();});T(function(){envHudShow(null);});T(function(){WSEC.sel=null;});
+    T(function(){wsTwClose();});T(function(){wobClose();});T(function(){wsucOp("close");});
+    T(function(){if(WSH.on){wsChatClose();wsK(false);WSH.bmin=true;wsBRender(true);}});
+    T(function(){if(window.WsMobile&&window.WsMobile.isOpen())window.WsMobile.close();});
+    T(function(){bnmClose();});
+    T(function(){var m=$("more");if(m)m.classList.remove("open");var q=$("hqlaunch");if(q)q.classList.remove("open");var t=$("top");if(t)t.classList.remove("menu","expanded");document.body.classList.remove("showlog","carding","hqsheet","rvon","refson");});
+    T(function(){hzHand(null,"");});
+    return "Closed. The stage is clear.";}
   function stageShow(p){p=p||{};var act=String(p.action||""),code=findCode(p.agent);try{orbBump("move",2800,act.replace(/_/g," "));}catch(_){}
     if(act==="set_scene"||act==="scene"||act==="switch_scene"||p.scene)return (window.HamzaScene&&HamzaScene.say)?HamzaScene.say(p.scene||p.id||p.name||p.target||p.item):"The scene switcher is not loaded.";   // v1.47
     if(act==="usage_card"||act==="usage")return window.__hamza.usageCard(p);
     if(act==="tweaks"||act==="tweak")return window.__hamza.tweaks(p);
     if(act==="onboarding"||act==="story")return window.__hamza.onboarding(p);   // v1.63 (Wasla): voice reach for the onboarding story (next, back, pause, skip, edit, set a draft; never Lock)
+    if(act==="batron_game"||act==="talent_game")return window.__hamza.batronGame(p);   // 29 Nov 2026 (Wasla): voice reach for the El Batron assessment game
+    if(act==="hex_avatar"||act==="avatar_tweak")return window.__hamza.hexAvatar(p);   // 29 Nov 2026 (Wasla): voice reach for the hexagon avatar tweaks (draft only, never Lock)
+    if(act==="pins"||act==="annotation"){try{return window.__hamza.pins();}catch(_){return "no pins";}}   // 29 Nov 2026 (Wasla): voice reach for the annotation pins (read only; a double-pinch drops one)
+    if(act==="pp_card"||act==="pp_status")return window.__hamza.ppCard(p);   // 29 Nov 2026 (Wasla): voice reach for the PP status card
     if(act==="env_ui"||act==="world_card")return wsecVoice(p);   // v1.51 (Wasla): voice reach for the world cards
     if(act==="focus_agent"){if(!code)return "No agent called "+p.agent;focus(code);hzHand(code,"showing "+nodes[code].agent.name);return "Showing "+nodes[code].agent.name+" on the stage.";}
-    if(act==="close"){closeCard();goFree();$("dock").classList.add("off");try{mwFsClose();}catch(_){}try{Object.keys(HQ.st).forEach(function(k){hqClose(k);});}catch(_){}hzHand(null,"");return "Closed. The stage is clear.";}
+    if(act==="close"){return bnCloseAll();}
     if(act==="widget"||act==="panel")return hamzaWidget(p.widget||p.panel,p.op,p.item);
     if(act==="open_portfolio"||act==="open_work"||act==="open_projects")return hamzaWidget("projects","show",p.item);
     if(act==="open_insights")return hamzaWidget("insights","show");

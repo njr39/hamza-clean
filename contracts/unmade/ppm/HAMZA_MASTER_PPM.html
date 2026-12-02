@@ -1,0 +1,3203 @@
+<!DOCTYPE html><html lang="en" data-lvt-canonical="1"><head>
+<!--
+  ╔══════════════════════════════════════════════════════════════════════╗
+  ║  GHĀLIYA AL-BAQMIYAH — PPM PRESENTATION DECK                        ║
+  ║  NOJARA Studios × NASAH Film Production · Developed for Darah        ║
+  ║  PASS 1 of N · Slides 01–09 built · Structure ready for 10–46       ║
+  ╠══════════════════════════════════════════════════════════════════════╣
+  ║  Canvas: 1920×1080 per slide, 16:9, fixed artboards                 ║
+  ║  Design: NOJARA editorial system — Jaapokki Subtract display,        ║
+  ║           Space Mono metadata, Archivo body, Noto Kufi Arabic        ║
+  ╠══════════════════════════════════════════════════════════════════════╣
+  ║  PALETTE                                                             ║
+  ║  --red      #D12128   accent / section markers                       ║
+  ║  --petrol   #01344F   deep editorial dark field                      ║
+  ║  --paper    #F2F2F1   light physical-stock field                     ║
+  ║  --black    #1D1D1B   matte cinematic dark / body on light           ║
+  ║  --warm     #FAE3AC   sparing warm highlight                         ║
+  ║  --grey     #CFCDC7   rules / metadata / secondary on light          ║
+  ║  --hair-dk  rgba(242,242,241,.18)  hairline on dark fields           ║
+  ╠══════════════════════════════════════════════════════════════════════╣
+  ║  ASSET REGISTRY (slides 1–9)                                         ║
+  ║  HERO_COVER        20U18nMLjP2sG4FG.png  CINEMATIC RECONSTRUCTION   ║
+  ║  HERO_ESTABLISH    diuPDCV2KiBtm9C1.png  CINEMATIC RECONSTRUCTION   ║
+  ║  HERO_RALLY        G1VijL2JdF1NVjgP.png  CINEMATIC RECONSTRUCTION   ║
+  ║  HERO_CINE_A       y1auENRX9BA8O0pL.png  CINEMATIC RECONSTRUCTION   ║
+  ║  ART_MATERIAL      2fHoOm8rrR7EPx7E.png  CINEMATIC RECONSTRUCTION   ║
+  ║  PROP_SWORD        DgvsALezyBCnNT0K.png  CINEMATIC RECONSTRUCTION   ║
+  ║  LOC_CMD_DRESSED   FiQj4toEZG9Db86C.png  CINEMATIC RECONSTRUCTION   ║
+  ║  LOC_MAP_TABLE     74abe23tMo8s7clP.png  CINEMATIC RECONSTRUCTION   ║
+  ║  PROP_MAP          qUsnXc2WUdLBCtXn.png  CINEMATIC RECONSTRUCTION   ║
+  ║  CINE_DAWN         BfI7FEwtp4Jn2eUe.png  CINEMATIC RECONSTRUCTION   ║
+  ║  CINE_THREAT_LENS  r6C1u1yKfCkduvY0.png  CINEMATIC RECONSTRUCTION   ║
+  ║  CINE_HANDHELD     vi2tm4ijrJ4624LG.png  CINEMATIC RECONSTRUCTION   ║
+  ║  OV_DAWN           v00FEpi0a54wKCuL.png  CINEMATIC RECONSTRUCTION   ║
+  ║  HIST_TURABA_LAND  1ctEDnOpXDErTeC1.png  SOURCE / REFERENCE         ║
+  ║  GH_FRONT          d2nyqhwIy0E9kV7n.png  CINEMATIC RECONSTRUCTION   ║
+  ║  STRAT_MAP_CINE    WiSESOTlwsL1kLIX.png  CINEMATIC RECONSTRUCTION   ║
+  ╠══════════════════════════════════════════════════════════════════════╣
+  ║  ASSUMPTIONS (brief silent on these)                                 ║
+  ║  · Grain overlay: SVG feTurbulence at opacity 0.032 (restrained)    ║
+  ║  · Hairline weight: 1px throughout                                   ║
+  ║  · Scrim gradient: linear-gradient bottom-up, 0→0.72 black          ║
+  ║  · Logo chip padding: 10px 16px (matte, no radius, no shadow)       ║
+  ║  · Slide number chrome: bottom-left 64px from edge                  ║
+  ║  · Act tag chrome: top-left 64px from edge                          ║
+  ║  · Contact strip right-edge width: 260px                            ║
+  ║  · Bottom image strip height: 220px                                  ║
+  ╚══════════════════════════════════════════════════════════════════════╝
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920">
+<title>GHĀLIYA AL-BAQMIYAH — PPM · NOJARA × NASAH · DARAH</title>
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&amp;family=Archivo:wght@400;500;700&amp;family=Noto+Kufi+Arabic:wght@400;700&amp;display=swap" rel="stylesheet">
+
+<style>
+/* ─── JAAPOKKI SUBTRACT ──────────────────────────────────────────── */
+@font-face {
+  font-family: 'Jaapokki Subtract';
+  src: url('https://a.lovart.ai/artifacts/user/jUOlxqs4k16mjQnU.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ─── RESET ──────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ─── CSS VARIABLES ──────────────────────────────────────────────── */
+:root {
+  --red:      #D12128;
+  --petrol:   #01344F;
+  --paper:    #F2F2F1;
+  --black:    #1D1D1B;
+  --warm:     #FAE3AC;
+  --grey:     #CFCDC7;
+  --hair-dk:  rgba(242,242,241,.18);
+  --hair-lt:  rgba(29,29,27,.22);
+
+  --f-display: 'Jaapokki Subtract', 'Arial Black', sans-serif;
+  --f-mono:    'Space Mono', monospace;
+  --f-body:    'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --f-arabic:  'Noto Kufi Arabic', 'Geeza Pro', serif;
+}
+
+/* ─── PAGE SHELL ─────────────────────────────────────────────────── */
+html { background: #101214; }
+body {
+  background: #101214;
+  margin: 0;
+  padding: 40px 0;
+  /* slides stack vertically */
+}
+
+/* ─── SLIDE ARTBOARD ─────────────────────────────────────────────── */
+.slide {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  margin: 0 auto 3px;
+  display: block;
+  /* paper grain via pseudo */
+}
+
+/* Grain overlay — applied to every slide via a child .grain div */
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 201;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23g)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 400px 400px;
+  opacity: 0.032;
+  mix-blend-mode: overlay;
+}
+
+/* ─── FIELD COLORS ───────────────────────────────────────────────── */
+.field-black   { background: var(--black); }
+.field-petrol  { background: var(--petrol); }
+.field-paper   { background: var(--paper); }
+.field-red     { background: var(--red); }
+
+/* ─── FULL-BLEED IMAGE ───────────────────────────────────────────── */
+.img-fullbleed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  z-index: 0;
+}
+
+/* ─── SCRIMS ─────────────────────────────────────────────────────── */
+.scrim-bottom {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to top,
+    rgba(0,0,0,.82) 0%,
+    rgba(0,0,0,.55) 30%,
+    rgba(0,0,0,.18) 60%,
+    transparent 100%);
+}
+.scrim-left {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to right,
+    rgba(0,0,0,.75) 0%,
+    rgba(0,0,0,.45) 40%,
+    transparent 75%);
+}
+.scrim-full {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(0,0,0,.42);
+}
+
+/* ─── CHROME — SLIDE NUMBER & ACT TAG ───────────────────────────── */
+.chrome {
+  position: absolute;
+  z-index: 220;
+  pointer-events: none;
+}
+.slide-num {
+  bottom: 40px;
+  left: 64px;
+  font-family: var(--f-mono);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.act-tag {
+  top: 40px;
+  left: 64px;
+  font-family: var(--f-mono);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  opacity: .72;
+}
+.on-dark  { color: var(--paper); }
+.on-light { color: var(--black); }
+
+/* ─── HAIRLINES ──────────────────────────────────────────────────── */
+.hair {
+  position: absolute;
+  z-index: 215;
+}
+.hair-h { height: 1px; left: 0; right: 0; }
+.hair-v { width: 1px;  top: 0; bottom: 0; }
+.hair-dk { background: var(--hair-dk); }
+.hair-lt { background: var(--hair-lt); }
+.hair-red { background: var(--red); }
+
+/* ─── CONTENT LAYER ──────────────────────────────────────────────── */
+.content {
+  position: absolute;
+  z-index: 215;
+}
+
+/* ─── DISPLAY TYPE ───────────────────────────────────────────────── */
+.display {
+  font-family: var(--f-display);
+  font-weight: normal;
+  line-height: .88;
+  letter-spacing: -.01em;
+  text-transform: uppercase;
+}
+.display-hero  { font-size: 220px; }
+.display-xl    { font-size: 180px; }
+.display-lg    { font-size: 140px; }
+.display-md    { font-size: 96px; }
+.display-sm    { font-size: 72px; }
+
+/* ─── MONO TYPE ──────────────────────────────────────────────────── */
+.mono {
+  font-family: var(--f-mono);
+  font-weight: 400;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.mono-lg  { font-size: 22px; }
+.mono-md  { font-size: 18px; }
+.mono-sm  { font-size: 15px; }
+.mono-xs  { font-size: 13px; }
+
+/* ─── BODY TYPE ──────────────────────────────────────────────────── */
+.body-copy {
+  font-family: var(--f-body);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.55;
+}
+.body-copy-sm {
+  font-family: var(--f-body);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.5;
+}
+
+/* ─── ARABIC ─────────────────────────────────────────────────────── */
+.arabic {
+  font-family: var(--f-arabic);
+  direction: rtl;
+  unicode-bidi: embed;
+}
+
+/* ─── CREDIT LABEL ───────────────────────────────────────────────── */
+.credit {
+  font-family: var(--f-mono);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  opacity: .65;
+}
+
+/* ─── IMAGE FRAME (hard crop) ────────────────────────────────────── */
+.img-frame {
+  position: relative;
+  overflow: hidden;
+}
+.img-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* ─── LOGO CHIP ──────────────────────────────────────────────────── */
+.logo-chip {
+  background: #fff;
+  padding: 10px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.logo-chip img {
+  display: block;
+  object-fit: contain;
+}
+
+/* ─── LOGO BAR (cover / colophon) ────────────────────────────────── */
+.logo-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 100px;
+  z-index: 215;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0 64px;
+  border-top: 1px solid var(--hair-dk);
+}
+.logo-bar-divider {
+  width: 1px;
+  height: 48px;
+  background: var(--hair-dk);
+  margin: 0 32px;
+  flex-shrink: 0;
+}
+
+/* ─── KEYBOARD NAV ───────────────────────────────────────────────── */
+/* handled by JS below */
+
+/* ─── PRINT ──────────────────────────────────────────────────────── */
+@media print {
+  html, body { background: white; padding: 0; margin: 0; }
+  .slide {
+    page-break-after: always;
+    break-after: page;
+    margin: 0;
+    width: 100vw;
+    height: 56.25vw;
+  }
+  @page { size: landscape; margin: 0; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SLIDE-SPECIFIC STYLES
+═══════════════════════════════════════════════════════════════════ */
+
+/* ── S01 COVER ───────────────────────────────────────────────────── */
+#s01 .title-block {
+  left: 56px;
+  bottom: 108px;
+  z-index: 215;
+}
+#s01 .title-line-1 {
+  font-size: 210px;
+  line-height: .84;
+  color: var(--paper);
+  margin-left: -6px; /* optical bleed */
+}
+#s01 .title-line-2 {
+  font-size: 210px;
+  line-height: .84;
+  color: var(--paper);
+  margin-left: -6px;
+}
+#s01 .arabic-sub {
+  font-size: 28px;
+  color: var(--paper);
+  opacity: .72;
+  margin-top: 18px;
+  letter-spacing: .04em;
+}
+#s01 .treatment-line {
+  font-size: 18px;
+  color: var(--paper);
+  opacity: .65;
+  letter-spacing: .18em;
+  margin-top: 14px;
+}
+#s01 .credit-cover {
+  position: absolute;
+  bottom: 108px;
+  right: 64px;
+  z-index: 215;
+  color: var(--paper);
+}
+
+/* ── S02 MANIFESTO PAPER ─────────────────────────────────────────── */
+#s02 .big-statement {
+  position: absolute;
+  left: 64px;
+  top: 120px;
+  width: 1400px;
+  z-index: 215;
+  color: var(--black);
+}
+#s02 .big-statement .line1 { font-size: 148px; line-height: .88; }
+#s02 .big-statement .line2 { font-size: 148px; line-height: .88; }
+#s02 .big-statement .line3 { font-size: 148px; line-height: .88; }
+#s02 .sub-line {
+  position: absolute;
+  left: 64px;
+  bottom: 160px;
+  z-index: 215;
+  color: var(--black);
+  max-width: 860px;
+}
+#s02 .red-rule {
+  position: absolute;
+  left: 64px;
+  bottom: 148px;
+  width: 80px;
+  height: 3px;
+  background: var(--red);
+  z-index: 215;
+}
+
+/* ── S03 PETROLEUM MANIFESTO ─────────────────────────────────────── */
+#s03 .big-statement {
+  position: absolute;
+  left: 64px;
+  top: 100px;
+  width: 1400px;
+  z-index: 215;
+  color: var(--paper);
+}
+#s03 .big-statement .line1 { font-size: 148px; line-height: .88; }
+#s03 .big-statement .line2 { font-size: 148px; line-height: .88; }
+#s03 .strip {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 220px;
+  z-index: 215;
+  display: flex;
+  border-top: 1px solid var(--hair-dk);
+}
+#s03 .strip-frame {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  border-right: 1px solid var(--hair-dk);
+}
+#s03 .strip-frame:last-child { border-right: none; }
+#s03 .strip-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+#s03 .strip-credit {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  z-index: 5;
+  color: var(--paper);
+}
+
+/* ── S04 PAPER MANIFESTO + CONTACT STRIP ────────────────────────── */
+#s04 .big-statement {
+  position: absolute;
+  left: 64px;
+  top: 100px;
+  width: 1560px;
+  z-index: 215;
+  color: var(--black);
+}
+#s04 .big-statement .line1 { font-size: 148px; line-height: .88; }
+#s04 .big-statement .line2 { font-size: 148px; line-height: .88; }
+#s04 .sub-line {
+  position: absolute;
+  left: 64px;
+  bottom: 80px;
+  z-index: 215;
+  color: var(--black);
+  max-width: 900px;
+}
+#s04 .contact-strip {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 260px;
+  height: 1080px;
+  z-index: 215;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--hair-lt);
+}
+#s04 .contact-frame {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--hair-lt);
+}
+#s04 .contact-frame:last-child { border-bottom: none; }
+#s04 .contact-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+#s04 .contact-credit {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  z-index: 5;
+  color: var(--black);
+}
+
+/* ── S05 BLACK MANIFESTO + 4-IMAGE ROW ───────────────────────────── */
+#s05 .big-statement {
+  position: absolute;
+  left: 64px;
+  top: 80px;
+  width: 1400px;
+  z-index: 215;
+  color: var(--paper);
+}
+#s05 .big-statement .line1 { font-size: 148px; line-height: .88; }
+#s05 .big-statement .line2 { font-size: 148px; line-height: .88; }
+#s05 .img-row {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 260px;
+  z-index: 215;
+  display: flex;
+  border-top: 1px solid var(--hair-dk);
+}
+#s05 .row-frame {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  border-right: 1px solid var(--hair-dk);
+}
+#s05 .row-frame:last-child { border-right: none; }
+#s05 .row-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+#s05 .row-label {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  z-index: 5;
+  color: var(--paper);
+}
+#s05 .row-credit {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  z-index: 5;
+  color: var(--paper);
+}
+
+/* ── S06 TURABA 1813 ─────────────────────────────────────────────── */
+#s06 .hero-img {
+  position: absolute;
+  left: 0; top: 0;
+  width: 1920px;
+  height: 1080px;
+  object-fit: cover;
+  z-index: 0;
+}
+#s06 .title-block {
+  position: absolute;
+  left: 64px;
+  bottom: 120px;
+  z-index: 215;
+}
+#s06 .t-turaba {
+  font-size: 180px;
+  line-height: .86;
+  color: var(--paper);
+  margin-left: -4px;
+}
+#s06 .t-year {
+  font-size: 180px;
+  line-height: .86;
+  color: var(--paper);
+  margin-left: -4px;
+}
+#s06 .arabic-place {
+  font-size: 26px;
+  color: var(--warm);
+  margin-top: 16px;
+  opacity: .9;
+}
+#s06 .copy-block {
+  position: absolute;
+  right: 64px;
+  bottom: 120px;
+  width: 560px;
+  z-index: 215;
+  color: var(--paper);
+}
+#s06 .credit-s06 {
+  position: absolute;
+  bottom: 44px;
+  left: 64px;
+  z-index: 215;
+  color: var(--paper);
+}
+
+/* ── S07 MAKE HISTORY VISIBLE ────────────────────────────────────── */
+#s07 .title-top {
+  position: absolute;
+  left: 64px;
+  top: 64px;
+  z-index: 215;
+  color: var(--black);
+}
+#s07 .split-container {
+  position: absolute;
+  left: 0; top: 0;
+  width: 1920px;
+  height: 1080px;
+  display: flex;
+  z-index: 5;
+}
+#s07 .split-panel {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+#s07 .split-divider {
+  width: 1px;
+  background: var(--hair-lt);
+  flex-shrink: 0;
+  z-index: 10;
+}
+#s07 .panel-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+#s07 .panel-label {
+  position: absolute;
+  bottom: 80px;
+  left: 32px;
+  z-index: 8;
+  color: var(--paper);
+}
+#s07 .panel-caption {
+  position: absolute;
+  bottom: 56px;
+  left: 32px;
+  z-index: 8;
+  color: var(--paper);
+}
+#s07 .panel-credit {
+  position: absolute;
+  bottom: 32px;
+  left: 32px;
+  z-index: 8;
+  color: var(--paper);
+}
+/* scrim on each panel — stronger bottom gradient for label legibility */
+#s07 .panel-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(to top,
+    rgba(0,0,0,.88) 0%,
+    rgba(0,0,0,.70) 20%,
+    rgba(0,0,0,.30) 45%,
+    transparent 70%);
+}
+/* title overlay — sits above the split panels on the PAPER field */
+#s07 .title-overlay {
+  position: absolute;
+  top: 64px;
+  left: 64px;
+  z-index: 220;
+  color: var(--black);
+  /* dark text on paper field — legible without scrim */
+}
+
+/* ── S08 THE TOWN MOVES ───────────────────────────────────────────── */
+#s08 .title-block {
+  position: absolute;
+  left: 56px;
+  bottom: 110px;
+  z-index: 215;
+  width: 1400px;
+}
+#s08 .t-line1 {
+  font-size: 148px;
+  line-height: .86;
+  color: var(--paper);
+  margin-left: -4px;
+}
+#s08 .t-line2 {
+  font-size: 148px;
+  line-height: .86;
+  color: var(--paper);
+  margin-left: -4px;
+}
+#s08 .arabic-sub {
+  font-size: 26px;
+  color: var(--warm);
+  margin-top: 14px;
+  opacity: .85;
+}
+#s08 .credit-s08 {
+  position: absolute;
+  bottom: 44px;
+  left: 64px;
+  z-index: 215;
+  color: var(--paper);
+}
+
+/* ── S09 PRESENCE BEFORE IMPACT ──────────────────────────────────── */
+#s09 .portrait-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 768px;
+  height: 1080px;
+  overflow: hidden;
+  z-index: 5;
+  border-left: 1px solid var(--hair-lt);
+}
+#s09 .portrait-panel img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+#s09 .text-panel {
+  position: absolute;
+  left: 64px;
+  top: 0;
+  width: 1080px;
+  height: 1080px;
+  z-index: 215;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+#s09 .manifesto-title {
+  font-size: 130px;
+  line-height: .88;
+  color: var(--black);
+  margin-left: -4px;
+  max-width: 960px;
+}
+#s09 .sub-line {
+  margin-top: 40px;
+  color: var(--black);
+  max-width: 640px;
+}
+#s09 .credit-s09 {
+  position: absolute;
+  bottom: 44px;
+  right: 64px;
+  z-index: 215;
+  color: var(--black);
+}
+/* ─── PRODUCTION MARK (corner lockup, all slides) ──────────────────── */
+.prod-mark {
+  position: absolute;
+  bottom: 40px;
+  right: 64px;
+  z-index: 220;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  pointer-events: none;
+}
+.prod-mark img {
+  display: block;
+  object-fit: contain;
+  height: 26px;
+  width: auto;
+  flex-shrink: 0;
+}
+.prod-mark .pm-div {
+  width: 1px;
+  height: 20px;
+  flex-shrink: 0;
+  margin: 0 14px;
+}
+/* dark-field variant */
+.prod-mark.pm-dark .pm-div { background: rgba(242,242,241,.28); }
+/* light-field variant */
+.prod-mark.pm-light .pm-div { background: #CFCDC7; }
+
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 01 / 46 — GHĀLIYA AL-BAQMIYAH — COVER
+     Field: BLACK · Layout: COVER_HERO full-bleed + scrim + type
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-black" id="s01" data-lvt-eid="f9b18a3598">
+
+  <!-- Grain overlay -->
+  <div class="grain" data-lvt-eid="6e32ab5166"></div>
+
+  <!-- Full-bleed hero image -->
+  <img class="img-fullbleed" src="https://a.lovart.ai/artifacts/agent/20U18nMLjP2sG4FG.png" alt="Ghaliya Al-Baqmiyah hero cover frame" data-lvt-eid="070d078ed1">
+
+  <!-- Scrims for legibility -->
+  <div class="scrim-bottom" data-lvt-eid="67924f3ff1"></div>
+  <div class="scrim-left" data-lvt-eid="175b434fd7"></div>
+
+  <!-- Title block — bleeds left edge -->
+  <div class="content title-block" id="s01-title" data-lvt-eid="077747aa54">
+    <div class="display title-line-1" data-lvt-eid="97d4bd0c03">GHĀLIYA</div>
+    <div class="display title-line-2" data-lvt-eid="5633958601">AL-BAQMIYAH</div>
+    <div class="arabic arabic-sub" data-lvt-eid="6ffa69f4f0">غالية البقمية</div>
+    <div class="mono mono-md treatment-line" data-lvt-eid="3ff64ffee3">A FILM TREATMENT · NOJARA × NASAH · DARAH</div>
+  </div>
+
+  <!-- Credit bottom-right -->
+  <div class="chrome credit credit-cover on-dark" data-lvt-eid="ccf37278f2">CINEMATIC RECONSTRUCTION</div>
+
+  <!-- Logo bar -->
+  <!-- Logo bar — PASS 5: transparent logos direct on dark field, no chips -->
+  <div class="logo-bar">
+    <img src="https://a.lovart.ai/artifacts/user/FbJUclucU16DuwOX.png" alt="NOJARA Studios" style="height:44px;object-fit:contain;display:block;">
+    <div class="logo-bar-divider"></div>
+    <img src="https://a.lovart.ai/artifacts/user/rpHn7BXoR8Ho6mCi.png" alt="NASAH Film Production" style="height:40px;object-fit:contain;display:block;">
+    <div class="logo-bar-divider"></div>
+    <img src="https://a.lovart.ai/artifacts/user/GgWeFgmOMrChk58p.png" alt="Darah — King Abdulaziz Foundation" style="height:40px;object-fit:contain;display:block;">
+  </div>
+
+  <!-- Chrome -->
+  <div class="chrome act-tag on-dark" data-lvt-eid="5659adcc1a">ACT 01 — THE PRODUCTION OPPORTUNITY</div>
+  <div class="chrome slide-num on-dark" style="bottom:108px;" data-lvt-eid="3330c703f1">01 / 46</div>
+
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 02 / 46 — SOME STORIES ARE DIFFICULT TO PRODUCE FOR A REASON.
+     Field: PAPER · Layout: TYPOGRAPHIC_MANIFESTO, no image
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-paper" id="s02" data-lvt-eid="2f868d10aa">
+
+  <!-- Grain overlay -->
+  <div class="grain" data-lvt-eid="2a6187598e"></div>
+
+  <!-- Oversized asymmetric statement -->
+  <div class="big-statement" id="s02-stmt" data-lvt-eid="bf114aafd0">
+    <div class="display line1 on-light" data-lvt-eid="b226c2c102">SOME STORIES</div>
+    <div class="display line2 on-light" data-lvt-eid="893d49fec7">ARE DIFFICULT</div>
+    <div class="display line3 on-light" data-lvt-eid="b946324729">TO PRODUCE.</div>
+  </div>
+
+  <!-- Red hairline accent -->
+  <div class="red-rule" data-lvt-eid="c0fa83254b"></div>
+
+  <!-- Sub-line -->
+  <div class="sub-line body-copy on-light" data-lvt-eid="c84ced47f3">
+    The further a story sits from the present, the harder it is to put on screen.
+  </div>
+
+  <!-- Chrome -->
+  <div class="chrome act-tag on-light" data-lvt-eid="95ba85d638">ACT 01 — THE PRODUCTION OPPORTUNITY</div>
+  <div class="chrome slide-num on-light" data-lvt-eid="4eb80f68fa">02 / 46</div>
+
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 03 / 46 — MORE IS POSSIBLE. CONTROL IS HARDER.
+     Field: PETROLEUM · Layout: TYPOGRAPHIC_MANIFESTO + bottom strip
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-petrol" id="s03" data-lvt-eid="3d5e6951f1">
+
+  <!-- Grain overlay -->
+  <div class="grain" data-lvt-eid="760865fcfd"></div>
+
+  <!-- Dominant type -->
+  <div class="big-statement" id="s03-stmt" data-lvt-eid="0a2ae1b45b">
+    <div class="display line1 on-dark" data-lvt-eid="42af7d8330">MORE IS</div>
+    <div class="display line2 on-dark" data-lvt-eid="2fb100d190">POSSIBLE.</div>
+    <div class="display line1 on-dark" style="margin-top:8px;" data-lvt-eid="3b7a64f0ee">CONTROL IS</div>
+    <div class="display line2 on-dark" data-lvt-eid="b25892c7db">HARDER.</div>
+  </div>
+
+  <!-- Bottom strip of 3 frames -->
+  <div class="strip" data-lvt-eid="58ee374f78">
+    <div class="strip-frame" data-lvt-eid="b27464bd57">
+      <img src="https://a.lovart.ai/artifacts/agent/BfI7FEwtp4Jn2eUe.png" alt="Cinematic dawn frame" data-lvt-eid="8542469ddc">
+      <div class="scrim-bottom" style="z-index:2;" data-lvt-eid="58f2207f87"></div>
+      <div class="strip-credit credit on-dark" style="z-index:3;" data-lvt-eid="f788c87b4b">CINEMATIC RECONSTRUCTION</div>
+    </div>
+    <div class="strip-frame" data-lvt-eid="99df84c040">
+      <img src="https://a.lovart.ai/artifacts/agent/r6C1u1yKfCkduvY0.png" alt="Telephoto threat lens frame" data-lvt-eid="f063efa399">
+      <div class="scrim-bottom" style="z-index:2;" data-lvt-eid="a047d05308"></div>
+      <div class="strip-credit credit on-dark" style="z-index:3;" data-lvt-eid="936d60f94f">CINEMATIC RECONSTRUCTION</div>
+    </div>
+    <div class="strip-frame" data-lvt-eid="6ca3fde474">
+      <img src="https://a.lovart.ai/artifacts/agent/vi2tm4ijrJ4624LG.png" alt="Handheld battle frame" data-lvt-eid="d8a806d95e">
+      <div class="scrim-bottom" style="z-index:2;" data-lvt-eid="38448d5d21"></div>
+      <div class="strip-credit credit on-dark" style="z-index:3;" data-lvt-eid="2596fc5bd2">CINEMATIC RECONSTRUCTION</div>
+    </div>
+  </div>
+
+  <!-- Chrome -->
+  <div class="chrome act-tag on-dark" data-lvt-eid="72d5758f13">ACT 01 — THE PRODUCTION OPPORTUNITY</div>
+  <div class="chrome slide-num on-dark" data-lvt-eid="a3a6770e26">03 / 46</div>
+
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 04 / 46 — BUILT FOR COMPLEX PRODUCTION.
+     Field: PAPER · Layout: TYPOGRAPHIC_MANIFESTO + right contact strip
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-paper" id="s04" data-lvt-eid="356b9b422d">
+
+  <!-- Grain overlay -->
+  <div class="grain" data-lvt-eid="c540881e9d"></div>
+
+  <!-- Dominant type (left, clear of right strip) -->
+  <div class="big-statement" id="s04-stmt" data-lvt-eid="52f92110e5">
+    <div class="display line1 on-light" data-lvt-eid="0f2ed90c6b">BUILT FOR</div>
+    <div class="display line2 on-light" data-lvt-eid="5287fba549">COMPLEX</div>
+    <div class="display line1 on-light" data-lvt-eid="5a9c29a7e3">PRODUCTION.</div>
+  </div>
+
+  <!-- Sub-line -->
+  <div class="sub-line body-copy on-light" data-lvt-eid="df3cea03df">
+    Generative filmmaking is one capability inside a larger filmmaking system.
+  </div>
+
+  <!-- Right-edge vertical contact strip -->
+  <div class="contact-strip" data-lvt-eid="f0f47feb44">
+    <div class="contact-frame" data-lvt-eid="3de43ae191">
+      <img src="https://a.lovart.ai/artifacts/agent/FiQj4toEZG9Db86C.png" alt="Dressed command room" data-lvt-eid="c7fd0839a8">
+      <div class="contact-credit credit on-dark" style="z-index:5;" data-lvt-eid="770776e011">CINEMATIC RECONSTRUCTION</div>
+      <div class="scrim-bottom" style="z-index:3;" data-lvt-eid="03dc8ee18b"></div>
+    </div>
+    <div class="contact-frame" data-lvt-eid="63eacaba6e">
+      <img src="https://a.lovart.ai/artifacts/agent/74abe23tMo8s7clP.png" alt="Command table and map" data-lvt-eid="ee466e2c87">
+      <div class="contact-credit credit on-dark" style="z-index:5;" data-lvt-eid="205bbe7563">CINEMATIC RECONSTRUCTION</div>
+      <div class="scrim-bottom" style="z-index:3;" data-lvt-eid="40f06b86db"></div>
+    </div>
+    <div class="contact-frame" data-lvt-eid="a206b21153">
+      <img src="https://a.lovart.ai/artifacts/agent/qUsnXc2WUdLBCtXn.png" alt="Hand-drawn command map" data-lvt-eid="616c6cc0ce">
+      <div class="contact-credit credit on-dark" style="z-index:5;" data-lvt-eid="244ecff5b4">CINEMATIC RECONSTRUCTION</div>
+      <div class="scrim-bottom" style="z-index:3;" data-lvt-eid="c36c49207e"></div>
+    </div>
+  </div>
+
+  <!-- Chrome -->
+  <div class="chrome act-tag on-light" data-lvt-eid="7316c630e5">ACT 01 — THE PRODUCTION OPPORTUNITY</div>
+  <div class="chrome slide-num on-light" data-lvt-eid="f7bda4388d">04 / 46</div>
+
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 05 / 46 — THE IDEA DECIDES THE TOOL.
+     Field: BLACK · Layout: TYPOGRAPHIC_MANIFESTO + lower-third 4-image row
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-black" id="s05" data-lvt-eid="5c17fcc648">
+
+  <!-- Grain overlay -->
+  <div class="grain" data-lvt-eid="3955c437ee"></div>
+
+  <!-- Dominant type -->
+  <div class="big-statement" id="s05-stmt" data-lvt-eid="fbacd293c9">
+    <div class="display line1 on-dark" data-lvt-eid="8a115152b2">THE IDEA</div>
+    <div class="display line2 on-dark" data-lvt-eid="dc69aa6323">DECIDES</div>
+    <div class="display line1 on-dark" data-lvt-eid="28ff8431bf">THE TOOL.</div>
+  </div>
+
+  <!-- Lower-third 4-image row -->
+  <div class="img-row" data-lvt-eid="513d8f2a0c">
+    <div class="row-frame" data-lvt-eid="5f4a240051">
+      <img src="https://a.lovart.ai/artifacts/agent/WiSESOTlwsL1kLIX.png" alt="Source to scene — map table overlooking valley" data-lvt-eid="85617bc3fc">
+      <div class="scrim-bottom" style="z-index:2;" data-lvt-eid="0f502d988d"></div>
+      <div class="row-label mono mono-xs on-dark" style="z-index:5;" data-lvt-eid="16a93f022c">SOURCE TO SCENE</div>
+      <div class="row-credit credit on-dark" style="z-index:5;" data-lvt-eid="b08908de1a">CINEMATIC RECONSTRUCTION</div>
+    </div>
+    <div class="row-frame" data-lvt-eid="c7c1224a8a">
+      <img src="https://a.lovart.ai/artifacts/agent/y1auENRX9BA8O0pL.png" alt="Cinematic frame A" data-lvt-eid="af8af9150a">
+      <div class="scrim-bottom" style="z-index:2;" data-lvt-eid="bac398fd29"></div>
+      <div class="row-label mono mono-xs on-dark" style="z-index:5;" data-lvt-eid="039003f167">CINEMATIC FRAME</div>
+      <div class="row-credit credit on-dark" style="z-index:5;" data-lvt-eid="9163e149b0">CINEMATIC RECONSTRUCTION</div>
+    </div>
+    <div class="row-frame" data-lvt-eid="4f19808905">
+      <img src="https://a.lovart.ai/artifacts/agent/2fHoOm8rrR7EPx7E.png" alt="Material world study board" data-lvt-eid="0544ccd320">
+      <div class="scrim-bottom" style="z-index:2;" data-lvt-eid="79397868c8"></div>
+      <div class="row-label mono mono-xs on-dark" style="z-index:5;" data-lvt-eid="fc8507ff63">MATERIAL WORLD</div>
+      <div class="row-credit credit on-dark" style="z-index:5;" data-lvt-eid="a4201a8418">CINEMATIC RECONSTRUCTION</div>
+    </div>
+    <div class="row-frame" data-lvt-eid="6ee549df4c">
+      <img src="https://a.lovart.ai/artifacts/agent/DgvsALezyBCnNT0K.png" alt="Ghaliya period sword prop study" data-lvt-eid="0750736983">
+      <div class="scrim-bottom" style="z-index:2;" data-lvt-eid="51b16149c6"></div>
+      <div class="row-label mono mono-xs on-dark" style="z-index:5;" data-lvt-eid="24f91ef96e">PROP STUDY</div>
+      <div class="row-credit credit on-dark" style="z-index:5;" data-lvt-eid="1eafa6d6c2">CINEMATIC RECONSTRUCTION</div>
+    </div>
+  </div>
+
+  <!-- Chrome -->
+  <div class="chrome act-tag on-dark" data-lvt-eid="b3c223bfb2">ACT 01 — THE PRODUCTION OPPORTUNITY</div>
+  <div class="chrome slide-num on-dark" data-lvt-eid="33abcabf2f">05 / 46</div>
+
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 06 / 46 — TURABA. 1813.
+     Field: PETROLEUM · Layout: EDITORIAL_IMAGE_AND_COPY
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-petrol" id="s06" data-lvt-eid="e8fe1adeef">
+
+  <!-- Grain overlay -->
+  <div class="grain" data-lvt-eid="9ecc3bec98"></div>
+
+  <!-- Full-bleed hero image -->
+  <img class="hero-img" src="https://a.lovart.ai/artifacts/agent/v00FEpi0a54wKCuL.png" alt="Turaba dawn town with smoke" data-lvt-eid="f6515d7a05">
+
+  <!-- Scrims -->
+  <div class="scrim-bottom" data-lvt-eid="212e2992c6"></div>
+  <div class="scrim-left" data-lvt-eid="33c65e6ef0"></div>
+
+  <!-- Title block -->
+  <div class="title-block" data-lvt-eid="ca9ecec9a2">
+    <div class="display t-turaba" data-lvt-eid="d426b02f5d">TURABA.</div>
+    <div class="display t-year" data-lvt-eid="8d8f4bff22">1813.</div>
+    <div class="arabic arabic-place" data-lvt-eid="8ebf3367c3">ترابة ١٨١٣</div>
+  </div>
+
+  <!-- Copy block right -->
+  <div class="copy-block" data-lvt-eid="cf9b06d775">
+    <div class="body-copy" style="color:var(--paper);opacity:.9;" data-lvt-eid="27b2b06b0d">
+      A desert town in the western Arabian highlands. The year an Ottoman army marched on it — and one woman held the line.
+    </div>
+  </div>
+
+  <!-- Credit -->
+  <div class="credit credit-s06 on-dark" data-lvt-eid="6bbd04627d">CINEMATIC RECONSTRUCTION</div>
+
+  <!-- Chrome -->
+  <div class="chrome act-tag on-dark" data-lvt-eid="8aa0be7c68">ACT 02 — THE PROJECT</div>
+  <div class="chrome slide-num on-dark" data-lvt-eid="05bf5c7336">06 / 46</div>
+
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 07 / 46 — MAKE HISTORY VISIBLE.
+     Field: PAPER · Layout: EDITORIAL split pair SOURCE vs RECONSTRUCTION
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-paper" id="s07" data-lvt-eid="8a8ab40157">
+
+  <!-- Grain overlay -->
+  <div class="grain" data-lvt-eid="f7a74d18bf"></div>
+
+  <!-- Title overlay top-left -->
+  <div class="title-overlay" style="z-index:215;" data-lvt-eid="5c7c306c13">
+    <div class="display display-md on-light" style="line-height:.9;" data-lvt-eid="2ea76578dc">MAKE HISTORY</div>
+    <div class="display display-md on-light" style="line-height:.9;" data-lvt-eid="c2ad7628ae">VISIBLE.</div>
+  </div>
+
+  <!-- Split container — fills full board -->
+  <div class="split-container" data-lvt-eid="9607f95441">
+
+    <!-- LEFT: SOURCE / REFERENCE -->
+    <div class="split-panel" data-lvt-eid="92d34af7e5">
+      <img class="panel-img" src="https://a.lovart.ai/artifacts/agent/1ctEDnOpXDErTeC1.png" alt="Turaba landscape — historical reference" data-lvt-eid="be0501c6a2">
+      <div class="panel-scrim" data-lvt-eid="78b35e53bf"></div>
+      <div class="panel-label mono mono-md on-dark" style="z-index:8;" data-lvt-eid="cdf39f73b6">SOURCE / REFERENCE</div>
+      <div class="panel-caption body-copy-sm on-dark" style="z-index:8;bottom:56px;left:32px;position:absolute;" data-lvt-eid="a6b9c2379f">Archive record</div>
+      <div class="panel-credit credit on-dark" style="z-index:8;bottom:32px;left:32px;position:absolute;" data-lvt-eid="9be8f77d25">HISTORICAL REFERENCE PLATE</div>
+    </div>
+
+    <!-- Divider -->
+    <div class="split-divider" data-lvt-eid="e506ba62b4"></div>
+
+    <!-- RIGHT: CINEMATIC RECONSTRUCTION -->
+    <div class="split-panel" data-lvt-eid="94b9e22146">
+      <img class="panel-img" src="https://a.lovart.ai/artifacts/agent/diuPDCV2KiBtm9C1.png" alt="Turaba 1813 establishing — cinematic reconstruction" data-lvt-eid="d74ca42108">
+      <div class="panel-scrim" data-lvt-eid="bb661434c7"></div>
+      <div class="panel-label mono mono-md on-dark" style="z-index:8;" data-lvt-eid="f2c4b2dbef">CINEMATIC RECONSTRUCTION</div>
+      <div class="panel-caption body-copy-sm on-dark" style="z-index:8;bottom:56px;left:32px;position:absolute;" data-lvt-eid="3a9885ae24">Cinematic reconstruction</div>
+      <div class="panel-credit credit on-dark" style="z-index:8;bottom:32px;left:32px;position:absolute;" data-lvt-eid="9d2c3e4e97">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+  </div>
+
+  <!-- Chrome -->
+  <div class="chrome act-tag on-light" data-lvt-eid="9a44f1b820">ACT 02 — THE PROJECT</div>
+  <div class="chrome slide-num on-light" data-lvt-eid="a354113739">07 / 46</div>
+
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 08 / 46 — THE TOWN MOVES. SHE DOESN'T.
+     Field: BLACK · Layout: EDITORIAL full-bleed + colliding type
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-black" id="s08" data-lvt-eid="b69605c791">
+
+  <!-- Grain overlay -->
+  <div class="grain" data-lvt-eid="c164457f17"></div>
+
+  <!-- Full-bleed hero -->
+  <img class="img-fullbleed" src="https://a.lovart.ai/artifacts/agent/G1VijL2JdF1NVjgP.png" alt="Ghaliya central, defenders moving — Defense/Rally frame" data-lvt-eid="37e6ca20a6">
+
+  <!-- Scrims -->
+  <div class="scrim-bottom" data-lvt-eid="ab22c96d07"></div>
+  <div class="scrim-full" style="opacity:.25;" data-lvt-eid="a2b0b06bfc"></div>
+
+  <!-- Colliding title — lower half -->
+  <div class="title-block" id="s08-title" data-lvt-eid="42ff0c491a">
+    <div class="display t-line1" data-lvt-eid="f5e710a9a3">THE TOWN MOVES.</div>
+    <div class="display t-line2" data-lvt-eid="39714c7d55">SHE DOESN'T.</div>
+    <div class="arabic arabic-sub" data-lvt-eid="2aa4c1817e">المدينة تتحرك. وهي لا.</div>
+  </div>
+
+  <!-- Credit -->
+  <div class="credit credit-s08 on-dark" data-lvt-eid="51063839ce">CINEMATIC RECONSTRUCTION</div>
+
+  <!-- Chrome -->
+  <div class="chrome act-tag on-dark" data-lvt-eid="8d5fb3c7fd">ACT 02 — THE PROJECT</div>
+  <div class="chrome slide-num on-dark" data-lvt-eid="93e60f8af6">08 / 46</div>
+
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 09 / 46 — PRESENCE BEFORE IMPACT.
+     Field: PAPER · Layout: TYPOGRAPHIC_MANIFESTO + tall portrait right
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-paper" id="s09" data-lvt-eid="e66fdeeab0">
+
+  <!-- Grain overlay -->
+  <div class="grain" data-lvt-eid="3daafe09ee"></div>
+
+  <!-- Portrait panel — right 40% -->
+  <div class="portrait-panel" data-lvt-eid="4d561900d3">
+    <img src="https://a.lovart.ai/artifacts/agent/d2nyqhwIy0E9kV7n.png" alt="Ghaliya front identity portrait — cinematic reconstruction" data-lvt-eid="b21965df3c">
+  </div>
+
+  <!-- Text panel — left 60% -->
+  <div class="text-panel" data-lvt-eid="74ed0b55f6">
+    <div class="display manifesto-title on-light" data-lvt-eid="3d696f1a4f">PRESENCE<br data-lvt-eid="d437f4d2b3">BEFORE<br data-lvt-eid="e5a00ad89c">IMPACT.</div>
+    <div class="sub-line body-copy on-light" data-lvt-eid="63cf28e6dc">
+      She is felt before she is seen.
+    </div>
+  </div>
+
+  <!-- Hairline between panels -->
+  <div class="hair hair-v hair-lt" style="right:768px;z-index:15;" data-lvt-eid="74c89a2f79"></div>
+
+  <!-- Credit -->
+  <div class="credit credit-s09 on-light" data-lvt-eid="7a4cb1852f">CINEMATIC RECONSTRUCTION</div>
+
+  <!-- Chrome -->
+  <div class="chrome act-tag on-light" data-lvt-eid="7060cec684">ACT 02 — THE PROJECT</div>
+  <div class="chrome slide-num on-light" data-lvt-eid="d4c84e363a">09 / 46</div>
+
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 10 / 46 — THE STORY IN ONE MINUTE.
+     Field: PETROLEUM · Layout: 6-frame horizontal film strip
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-petrol" id="s10">
+  <div class="grain"></div>
+
+  <!-- Title -->
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:80px;line-height:.9;color:#F2F2F1;text-transform:uppercase;letter-spacing:-.01em;">THE STORY IN ONE MINUTE.</div>
+  </div>
+
+  <!-- 6-frame strip -->
+  <div style="position:absolute;left:0;right:0;bottom:0;height:680px;z-index:215;display:flex;border-top:1px solid rgba(242,242,241,.18);">
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/nHq1fK49WVd7C2kE.png" alt="Calm" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:36px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">CALM</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/Xb4mQSKh4T5TP1MG.png" alt="Threat" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:36px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">THREAT</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/IX7e2un8HR9zrQIY.png" alt="Command" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:36px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">COMMAND</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/F3AZtCKsmVDde29r.png" alt="Resolve" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:36px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">RESOLVE</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/axxm51Zpef2OJx4g.png" alt="Confrontation" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:36px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">CONFRONTATION</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/kUI95cTLBM5U5XkP.png" alt="Silence" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:36px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">SILENCE</div>
+    </div>
+
+  </div>
+
+  <!-- Credit -->
+  <div style="position:absolute;bottom:44px;right:64px;z-index:215;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.65;">CINEMATIC RECONSTRUCTION</div>
+
+  <div class="chrome act-tag on-dark">ACT 02 — THE PROJECT</div>
+  <div class="chrome slide-num on-dark">10 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 11 / 46 — THE FILM HAS THREE MOVEMENTS.
+     Field: PAPER · Layout: Three large panels I / II / III
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-paper" id="s11">
+  <div class="grain"></div>
+
+  <!-- Title top -->
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:72px;line-height:.9;color:#1D1D1B;text-transform:uppercase;letter-spacing:-.01em;">THE FILM HAS THREE MOVEMENTS.</div>
+  </div>
+
+  <!-- Three panels -->
+  <div style="position:absolute;left:0;right:0;top:180px;bottom:0;z-index:215;display:flex;">
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(29,29,27,.22);">
+      <img src="https://a.lovart.ai/artifacts/agent/V2oa0gpC6gGPVAMW.png" alt="Before Decision — town life" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.80) 0%,transparent 50%);z-index:2;"></div>
+      <div style="position:absolute;top:32px;left:32px;z-index:5;font-family:'Jaapokki Subtract',sans-serif;font-size:96px;color:#F2F2F1;text-transform:uppercase;">I</div>
+      <div style="position:absolute;bottom:56px;left:32px;z-index:5;font-family:'Space Mono',monospace;font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">BEFORE THE DECISION</div>
+      <div style="position:absolute;bottom:32px;left:32px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.65;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(29,29,27,.22);">
+      <img src="https://a.lovart.ai/artifacts/agent/IX7e2un8HR9zrQIY.png" alt="After Decision — command" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.80) 0%,transparent 50%);z-index:2;"></div>
+      <div style="position:absolute;top:32px;left:32px;z-index:5;font-family:'Jaapokki Subtract',sans-serif;font-size:96px;color:#F2F2F1;text-transform:uppercase;">II</div>
+      <div style="position:absolute;bottom:56px;left:32px;z-index:5;font-family:'Space Mono',monospace;font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">AFTER THE DECISION</div>
+      <div style="position:absolute;bottom:32px;left:32px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.65;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/kUI95cTLBM5U5XkP.png" alt="What Remains — silence" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.80) 0%,transparent 50%);z-index:2;"></div>
+      <div style="position:absolute;top:32px;left:32px;z-index:5;font-family:'Jaapokki Subtract',sans-serif;font-size:96px;color:#F2F2F1;text-transform:uppercase;">III</div>
+      <div style="position:absolute;bottom:56px;left:32px;z-index:5;font-family:'Space Mono',monospace;font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">WHAT REMAINS</div>
+      <div style="position:absolute;bottom:32px;left:32px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.65;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-light">ACT 02 — THE PROJECT</div>
+  <div class="chrome slide-num on-light">11 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 12 / 46 — SIX EMOTIONAL BEATS.
+     Field: BLACK · Layout: 2×3 contact sheet beat index
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-black" id="s12">
+  <div class="grain"></div>
+
+  <!-- Title left column -->
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:72px;line-height:.9;color:#F2F2F1;text-transform:uppercase;letter-spacing:-.01em;">SIX EMOTIONAL<br>BEATS.</div>
+  </div>
+
+  <!-- 2×3 grid: 3 cols × 2 rows -->
+  <div style="position:absolute;left:0;right:0;top:200px;bottom:0;z-index:215;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:0;">
+
+    <div style="position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);border-bottom:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/nHq1fK49WVd7C2kE.png" alt="Calm" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:16px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">01 · CALM</div>
+    </div>
+
+    <div style="position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);border-bottom:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/Xb4mQSKh4T5TP1MG.png" alt="Threat" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:16px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">02 · THREAT</div>
+    </div>
+
+    <div style="position:relative;overflow:hidden;border-bottom:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/IX7e2un8HR9zrQIY.png" alt="Command" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:16px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">03 · COMMAND</div>
+    </div>
+
+    <div style="position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/F3AZtCKsmVDde29r.png" alt="Resolve" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:16px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">04 · RESOLVE</div>
+    </div>
+
+    <div style="position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/axxm51Zpef2OJx4g.png" alt="Confrontation" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:16px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">05 · CONFRONTATION</div>
+    </div>
+
+    <div style="position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/kUI95cTLBM5U5XkP.png" alt="Silence" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:16px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">06 · SILENCE</div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-dark">ACT 02 — THE PROJECT</div>
+  <div class="chrome slide-num on-dark">12 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 13 / 46 — FROM SOURCE TO SCENE.
+     Field: PAPER · Layout: Split pair SOURCE vs RECONSTRUCTION
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-paper" id="s13">
+  <div class="grain"></div>
+
+  <!-- Title -->
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:80px;line-height:.9;color:#1D1D1B;text-transform:uppercase;letter-spacing:-.01em;">FROM SOURCE TO SCENE.</div>
+  </div>
+
+  <!-- Split pair -->
+  <div style="position:absolute;left:0;right:0;top:180px;bottom:0;z-index:215;display:flex;">
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(29,29,27,.22);">
+      <img src="https://a.lovart.ai/artifacts/agent/83FZOztUWnLcDERu.png" alt="Historical female costume — archive" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.82) 0%,rgba(0,0,0,.4) 35%,transparent 65%);z-index:2;"></div>
+      <div style="position:absolute;bottom:72px;left:32px;z-index:5;font-family:'Space Mono',monospace;font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">SOURCE / REFERENCE</div>
+      <div style="position:absolute;bottom:48px;left:32px;z-index:5;font-family:'Archivo',sans-serif;font-size:20px;color:#F2F2F1;opacity:.85;">Archive record — period dress &amp; adornment</div>
+      <div style="position:absolute;bottom:24px;left:32px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.65;">HISTORICAL REFERENCE PLATE</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/5jGGi6LyuV6jzgCd.png" alt="Ghaliya Look 01 — full front" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.82) 0%,rgba(0,0,0,.4) 35%,transparent 65%);z-index:2;"></div>
+      <div style="position:absolute;bottom:72px;left:32px;z-index:5;font-family:'Space Mono',monospace;font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">CINEMATIC RECONSTRUCTION</div>
+      <div style="position:absolute;bottom:48px;left:32px;z-index:5;font-family:'Archivo',sans-serif;font-size:20px;color:#F2F2F1;opacity:.85;">Ghaliya, Look 01</div>
+      <div style="position:absolute;bottom:24px;left:32px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.65;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-light">ACT 03 — FROM HISTORY TO A FILM WORLD</div>
+  <div class="chrome slide-num on-light">13 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 14 / 46 — RECONSTRUCTION. NOT FABRICATION.
+     Field: PAPER · Layout: Manifesto + proof pair bottom
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-paper" id="s14">
+  <div class="grain"></div>
+
+  <!-- Manifesto type -->
+  <div style="position:absolute;left:64px;top:64px;z-index:215;max-width:1200px;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:130px;line-height:.88;color:#1D1D1B;text-transform:uppercase;letter-spacing:-.01em;">RECONSTRUCTION.<br>NOT FABRICATION.</div>
+  </div>
+
+  <!-- Methodology line -->
+  <div style="position:absolute;left:64px;bottom:240px;z-index:215;max-width:1100px;">
+    <div style="font-family:'Space Mono',monospace;font-size:18px;letter-spacing:.1em;text-transform:uppercase;color:#1D1D1B;opacity:.72;line-height:1.6;">Every plate is built from a documented source — mudbrick, timber, wool, brass — then reconstructed for the frame.</div>
+  </div>
+
+  <!-- Proof pair bottom -->
+  <div style="position:absolute;left:0;right:0;bottom:0;height:200px;z-index:215;display:flex;border-top:1px solid rgba(29,29,27,.22);">
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(29,29,27,.22);">
+      <img src="https://a.lovart.ai/artifacts/agent/JyezRqcgXb5Vmq6F.png" alt="Najdi interior — archive" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:2;"></div>
+      <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#F2F2F1;">SOURCE / REFERENCE — NAJDI DOMESTIC INTERIOR</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/FiQj4toEZG9Db86C.png" alt="Command room dressed — reconstruction" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:2;"></div>
+      <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#F2F2F1;">CINEMATIC RECONSTRUCTION — COMMAND ROOM</div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-light">ACT 03 — FROM HISTORY TO A FILM WORLD</div>
+  <div class="chrome slide-num on-light">14 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 15 / 46 — SOLEMN. HUMAN. TACTILE. MONUMENTAL.
+     Field: PETROLEUM · Layout: Four panels, one word each
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-petrol" id="s15">
+  <div class="grain"></div>
+
+  <!-- Four equal panels -->
+  <div style="position:absolute;inset:0;z-index:215;display:flex;">
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/yS0POoxi33J7mGK6.png" alt="Solemn — aftermath" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:rgba(1,52,79,.45);z-index:2;"></div>
+      <div style="position:absolute;bottom:64px;left:24px;z-index:5;font-family:'Jaapokki Subtract',sans-serif;font-size:72px;color:#F2F2F1;text-transform:uppercase;line-height:.9;">SOLEMN.</div>
+      <div style="position:absolute;bottom:40px;left:24px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.65;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/V2oa0gpC6gGPVAMW.png" alt="Human — town life" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:rgba(1,52,79,.35);z-index:2;"></div>
+      <div style="position:absolute;bottom:64px;left:24px;z-index:5;font-family:'Jaapokki Subtract',sans-serif;font-size:72px;color:#F2F2F1;text-transform:uppercase;line-height:.9;">HUMAN.</div>
+      <div style="position:absolute;bottom:40px;left:24px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.65;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/2fHoOm8rrR7EPx7E.png" alt="Tactile — material study" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:rgba(1,52,79,.35);z-index:2;"></div>
+      <div style="position:absolute;bottom:64px;left:24px;z-index:5;font-family:'Jaapokki Subtract',sans-serif;font-size:72px;color:#F2F2F1;text-transform:uppercase;line-height:.9;">TACTILE.</div>
+      <div style="position:absolute;bottom:40px;left:24px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.65;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/diuPDCV2KiBtm9C1.png" alt="Monumental — establishing" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:rgba(1,52,79,.35);z-index:2;"></div>
+      <div style="position:absolute;bottom:64px;left:24px;z-index:5;font-family:'Jaapokki Subtract',sans-serif;font-size:60px;color:#F2F2F1;text-transform:uppercase;line-height:.9;">MONUMENTAL.</div>
+      <div style="position:absolute;bottom:40px;left:24px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.65;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-dark">ACT 03 — FROM HISTORY TO A FILM WORLD</div>
+  <div class="chrome slide-num on-dark">15 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 16 / 46 — TURABA IS A CHARACTER.
+     Field: PAPER · Layout: Large hero + 3-plate strip
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-paper" id="s16">
+  <div class="grain"></div>
+
+  <!-- Title -->
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:80px;line-height:.9;color:#1D1D1B;text-transform:uppercase;letter-spacing:-.01em;">TURABA IS A CHARACTER.</div>
+  </div>
+
+  <!-- Large hero ~60% height -->
+  <div style="position:absolute;left:64px;top:180px;right:64px;height:580px;z-index:215;overflow:hidden;">
+    <img src="https://a.lovart.ai/artifacts/agent/RZt84D1soQDrsaJH.png" alt="Turaba master aerial — no cast" style="width:100%;height:100%;object-fit:cover;display:block;">
+    <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;background:rgba(0,0,0,.55);padding:4px 8px;">TOWN — AERIAL MASTER · CINEMATIC RECONSTRUCTION</div>
+  </div>
+
+  <!-- 3-plate strip -->
+  <div style="position:absolute;left:64px;right:64px;bottom:40px;height:200px;z-index:215;display:flex;gap:8px;">
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/v4rrePJsKyAIiiYf.png" alt="Town gate" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;bottom:8px;left:10px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;background:rgba(0,0,0,.55);padding:3px 6px;">GATE</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/d2baMrctzy7JaAA9.png" alt="Turaba square" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;bottom:8px;left:10px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;background:rgba(0,0,0,.55);padding:3px 6px;">SQUARE</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/vbp639JcuGE5Jpa1.png" alt="Battlefield terrain" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;bottom:8px;left:10px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;background:rgba(0,0,0,.55);padding:3px 6px;">GEOGRAPHY</div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-light">ACT 03 — FROM HISTORY TO A FILM WORLD</div>
+  <div class="chrome slide-num on-light">16 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 17 / 46 — NOTHING FEELS PLACED FOR CAMERA.
+     Field: BLACK · Layout: Material contact sheet
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-black" id="s17">
+  <div class="grain"></div>
+
+  <!-- Title -->
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:72px;line-height:.9;color:#F2F2F1;text-transform:uppercase;letter-spacing:-.01em;">NOTHING FEELS PLACED FOR CAMERA.</div>
+  </div>
+
+  <!-- Material tags -->
+  <div style="position:absolute;left:64px;top:170px;z-index:215;">
+    <div style="font-family:'Space Mono',monospace;font-size:16px;letter-spacing:.16em;text-transform:uppercase;color:#F2F2F1;opacity:.65;">MUDBRICK · TIMBER · WOOL · LEATHER · IRON · POTTERY · FLAME</div>
+  </div>
+
+  <!-- Large ART_MATERIAL left + small crops right -->
+  <div style="position:absolute;left:64px;top:210px;right:64px;bottom:48px;z-index:215;display:flex;gap:8px;">
+
+    <!-- Large -->
+    <div style="flex:2;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/2fHoOm8rrR7EPx7E.png" alt="Material study board" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;bottom:12px;left:12px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.75;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <!-- Small crops column -->
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/QqdAmYXkFA4YlqZs.png" alt="Brass oil lamp" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;bottom:6px;left:8px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.75;">OIL LAMP</div>
+      </div>
+
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/qUsnXc2WUdLBCtXn.png" alt="Command map" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;bottom:6px;left:8px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.75;">MAP</div>
+      </div>
+
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/Mp9APNLr6J48HYl7.png" alt="Textile detail" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;bottom:6px;left:8px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.75;">TEXTILE</div>
+      </div>
+
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/S7dhL4cjyZGiVKd9.png" alt="Dressed street" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;bottom:6px;left:8px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.75;">STREET</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chrome act-tag on-dark">ACT 03 — FROM HISTORY TO A FILM WORLD</div>
+  <div class="chrome slide-num on-dark">17 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 18 / 46 — THE COMMAND ROOM IS WHERE THE FILM TURNS.
+     Field: PETROLEUM · Layout: Environmental master + working-table detail
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-petrol" id="s18">
+  <div class="grain"></div>
+
+  <!-- Title -->
+  <div style="position:absolute;left:64px;top:52px;z-index:215;max-width:1400px;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:80px;line-height:.9;color:#F2F2F1;text-transform:uppercase;letter-spacing:-.01em;">THE COMMAND ROOM IS WHERE THE FILM TURNS.</div>
+  </div>
+
+  <!-- Body line -->
+  <div style="position:absolute;left:64px;top:240px;z-index:215;">
+    <div style="font-family:'Archivo',sans-serif;font-size:26px;color:#F2F2F1;opacity:.85;font-weight:400;">Every decision passes across this table.</div>
+  </div>
+
+  <!-- Two plates -->
+  <div style="position:absolute;left:64px;top:310px;right:64px;bottom:48px;z-index:215;display:flex;gap:12px;">
+
+    <div style="flex:2;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/FiQj4toEZG9Db86C.png" alt="Command room dressed" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;bottom:12px;left:12px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.75;">COMMAND ROOM — ENVIRONMENTAL MASTER · CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/74abe23tMo8s7clP.png" alt="Map table detail" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;bottom:12px;left:12px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.75;">WORKING TABLE DETAIL · CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-dark">ACT 03 — FROM HISTORY TO A FILM WORLD</div>
+  <div class="chrome slide-num on-dark">18 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 19 / 46 — CARRIED. NEVER PERFORMED.
+     Field: PAPER · Layout: Prop sword large + detail crop
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-paper" id="s19">
+  <div class="grain"></div>
+
+  <!-- Title -->
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:96px;line-height:.9;color:#1D1D1B;text-transform:uppercase;letter-spacing:-.01em;">CARRIED.<br>NEVER PERFORMED.</div>
+  </div>
+
+  <!-- Spec note -->
+  <div style="position:absolute;left:64px;top:310px;z-index:215;">
+    <div style="font-family:'Space Mono',monospace;font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:#1D1D1B;opacity:.65;line-height:1.6;">Ghaliya's sword — hand-forged curved blade, hooked hilt, worn leather scabbard.</div>
+  </div>
+
+  <!-- Two sword plates -->
+  <div style="position:absolute;left:64px;top:390px;right:64px;bottom:48px;z-index:215;display:flex;gap:12px;">
+
+    <div style="flex:1.1;position:relative;overflow:hidden;border:1px solid rgba(29,29,27,.22);">
+      <img src="https://a.lovart.ai/artifacts/agent/DgvsALezyBCnNT0K.png" alt="Ghaliya sword full object" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;">
+      <div style="position:absolute;bottom:12px;left:12px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;background:rgba(0,0,0,.55);padding:4px 8px;">FULL OBJECT · CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="flex:.9;position:relative;overflow:hidden;border:1px solid rgba(29,29,27,.22);">
+      <img src="https://a.lovart.ai/artifacts/agent/DgvsALezyBCnNT0K.png" alt="Sword hilt and scabbard detail" style="width:100%;height:100%;object-fit:cover;object-position:center top;display:block;">
+      <div style="position:absolute;bottom:12px;left:12px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;background:rgba(0,0,0,.55);padding:4px 8px;">HILT &amp; SCABBARD DETAIL · CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-light">ACT 03 — FROM HISTORY TO A FILM WORLD</div>
+  <div class="chrome slide-num on-light">19 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 20 / 46 — ONE HERO. ONE IDENTITY.
+     Field: PAPER · Layout: 5-view identity contact sheet
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-paper" id="s20">
+  <div class="grain"></div>
+
+  <!-- Title -->
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:80px;line-height:.9;color:#1D1D1B;text-transform:uppercase;letter-spacing:-.01em;">ONE HERO. ONE IDENTITY.</div>
+  </div>
+
+  <!-- Identity lock note -->
+  <div style="position:absolute;right:64px;top:64px;z-index:215;">
+    <div style="font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#1D1D1B;opacity:.6;">IDENTITY LOCKED — DO NOT SUBSTITUTE</div>
+  </div>
+
+  <!-- 5-view strip -->
+  <div style="position:absolute;left:64px;top:180px;right:64px;bottom:48px;z-index:215;display:flex;gap:8px;">
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/d2nyqhwIy0E9kV7n.png" alt="Ghaliya front" style="width:100%;height:100%;object-fit:cover;object-position:center top;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7) 0%,transparent 50%);z-index:2;"></div>
+      <div style="position:absolute;bottom:12px;left:10px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#F2F2F1;">FRONT</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/qGOnVto3gB53cm8f.png" alt="Ghaliya three-quarter" style="width:100%;height:100%;object-fit:cover;object-position:center top;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7) 0%,transparent 50%);z-index:2;"></div>
+      <div style="position:absolute;bottom:12px;left:10px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#F2F2F1;">3/4</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/5jGGi6LyuV6jzgCd.png" alt="Ghaliya full body" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7) 0%,transparent 50%);z-index:2;"></div>
+      <div style="position:absolute;bottom:12px;left:10px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#F2F2F1;">FULL</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/iiyGog94ZR7krL0Q.png" alt="Ghaliya side profile" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7) 0%,transparent 50%);z-index:2;"></div>
+      <div style="position:absolute;bottom:12px;left:10px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#F2F2F1;">PROFILE</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/J7ifS5WAVR2ISQqH.png" alt="Ghaliya back" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7) 0%,transparent 50%);z-index:2;"></div>
+      <div style="position:absolute;bottom:12px;left:10px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#F2F2F1;">BACK</div>
+    </div>
+
+  </div>
+
+  <!-- Credit -->
+  <div style="position:absolute;bottom:12px;right:64px;z-index:215;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#1D1D1B;opacity:.55;">CINEMATIC RECONSTRUCTION</div>
+
+  <div class="chrome act-tag on-light">ACT 04 — CHARACTER</div>
+  <div class="chrome slide-num on-light">20 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 21 / 46 — GHĀLIYA LOOK 01.
+     Field: BLACK · Layout: Hero large + detail contact strip
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-black" id="s21">
+  <div class="grain"></div>
+
+  <!-- Title -->
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:80px;line-height:.9;color:#F2F2F1;text-transform:uppercase;letter-spacing:-.01em;">GHĀLIYA LOOK 01.</div>
+  </div>
+
+  <!-- Hero large left + detail strip right -->
+  <div style="position:absolute;left:64px;top:180px;right:64px;bottom:48px;z-index:215;display:flex;gap:10px;">
+
+    <!-- Hero -->
+    <div style="flex:1.4;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/5jGGi6LyuV6jzgCd.png" alt="Ghaliya full front wardrobe" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;">
+      <div style="position:absolute;bottom:12px;left:12px;z-index:5;font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#F2F2F1;">SILHOUETTE</div>
+    </div>
+
+    <!-- Detail strip -->
+    <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);gap:6px;">
+
+      <div style="position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/kO7NDlJwFq48yv91.png" alt="Medium" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;bottom:6px;left:6px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.8;">MEDIUM</div>
+      </div>
+
+      <div style="position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/Mp9APNLr6J48HYl7.png" alt="Textile" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;bottom:6px;left:6px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.8;">TEXTILE</div>
+      </div>
+
+      <div style="position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/NOnitfr84yHVL6mP.png" alt="Jewelry" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;bottom:6px;left:6px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.8;">JEWELRY</div>
+      </div>
+
+      <div style="position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/JaKiyqJk5HIbrcvR.png" alt="Belt" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;bottom:6px;left:6px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.8;">BELT</div>
+      </div>
+
+      <div style="position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/5tolMSHIoKDoLqUt.png" alt="Head covering" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;bottom:6px;left:6px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.8;">HEAD COVERING</div>
+      </div>
+
+      <div style="position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/wEzxDe7abE7yrRSu.png" alt="Footwear" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;bottom:6px;left:6px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.8;">FOOTWEAR</div>
+      </div>
+
+      <!-- Fill remaining 2 cells with W_3QTR and W_SIDE -->
+      <div style="position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/sVWdfWygZhDmFm8Y.png" alt="Three quarter" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;bottom:6px;left:6px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.8;">3/4 VIEW</div>
+      </div>
+
+      <div style="position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/iiyGog94ZR7krL0Q.png" alt="Side" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;bottom:6px;left:6px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.8;">SIDE</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Credit -->
+  <div style="position:absolute;bottom:12px;right:64px;z-index:215;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.55;">CINEMATIC RECONSTRUCTION</div>
+
+  <div class="chrome act-tag on-dark">ACT 04 — CHARACTER</div>
+  <div class="chrome slide-num on-dark">21 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 22 / 46 — FACES CARRY THE WORLD.
+     Field: PAPER · Layout: Four equal portrait panels
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-paper" id="s22">
+  <div class="grain"></div>
+
+  <!-- Title -->
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:80px;line-height:.9;color:#1D1D1B;text-transform:uppercase;letter-spacing:-.01em;">FACES CARRY THE WORLD.</div>
+  </div>
+
+  <!-- Four portrait panels -->
+  <div style="position:absolute;left:0;right:0;top:180px;bottom:0;z-index:215;display:flex;">
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(29,29,27,.22);">
+      <img src="https://a.lovart.ai/artifacts/agent/WOxpO0jjyiwleFcB.png" alt="Tribal elder" style="width:100%;height:100%;object-fit:cover;object-position:center top;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.78) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:40px;left:24px;z-index:5;font-family:'Space Mono',monospace;font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">TRIBAL ELDER</div>
+      <div style="position:absolute;bottom:16px;left:24px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.65;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(29,29,27,.22);">
+      <img src="https://a.lovart.ai/artifacts/agent/S53w0D85uXIAfWmH.png" alt="Lookout" style="width:100%;height:100%;object-fit:cover;object-position:center top;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.78) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:40px;left:24px;z-index:5;font-family:'Space Mono',monospace;font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">LOOKOUT</div>
+      <div style="position:absolute;bottom:16px;left:24px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.65;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(29,29,27,.22);">
+      <img src="https://a.lovart.ai/artifacts/agent/yVjHlbcf9P2oek7k.png" alt="Lead defender" style="width:100%;height:100%;object-fit:cover;object-position:center top;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.78) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:40px;left:24px;z-index:5;font-family:'Space Mono',monospace;font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">LEAD DEFENDER</div>
+      <div style="position:absolute;bottom:16px;left:24px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.65;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/nZKer63dNALHGFb5.png" alt="Civilian defender from cast groups" style="width:100%;height:100%;object-fit:cover;object-position:center top;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.78) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:40px;left:24px;z-index:5;font-family:'Space Mono',monospace;font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">CIVILIAN DEFENDER</div>
+      <div style="position:absolute;bottom:16px;left:24px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.65;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-light">ACT 04 — CHARACTER</div>
+  <div class="chrome slide-num on-light">22 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 23 / 46 — TWO SIDES. TWO RHYTHMS.
+     Field: PETROLEUM · Layout: Vertical split TURABA vs OTTOMAN
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-petrol" id="s23">
+  <div class="grain"></div>
+
+  <!-- Title top -->
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:80px;line-height:.9;color:#F2F2F1;text-transform:uppercase;letter-spacing:-.01em;">TWO SIDES. TWO RHYTHMS.</div>
+  </div>
+
+  <!-- Vertical split -->
+  <div style="position:absolute;left:0;right:0;top:180px;bottom:0;z-index:215;display:flex;">
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/qfE3rGuZv9Er299f.png" alt="Turaba defenders gathered" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.80) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:64px;left:32px;z-index:5;font-family:'Jaapokki Subtract',sans-serif;font-size:72px;color:#F2F2F1;text-transform:uppercase;line-height:.9;">TURABA</div>
+      <div style="position:absolute;bottom:36px;left:32px;z-index:5;font-family:'Space Mono',monospace;font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:#F2F2F1;opacity:.8;">Gathered. Grounded. Still.</div>
+      <div style="position:absolute;bottom:12px;left:32px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.55;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/14wf1J2a3Z3Buij4.png" alt="Ottoman column advancing" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.80) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:64px;left:32px;z-index:5;font-family:'Jaapokki Subtract',sans-serif;font-size:72px;color:#F2F2F1;text-transform:uppercase;line-height:.9;">OTTOMAN</div>
+      <div style="position:absolute;bottom:36px;left:32px;z-index:5;font-family:'Space Mono',monospace;font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:#F2F2F1;opacity:.8;">Advancing. Mechanical. Relentless.</div>
+      <div style="position:absolute;bottom:12px;left:32px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.55;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-dark">ACT 04 — CHARACTER</div>
+  <div class="chrome slide-num on-dark">23 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 24 / 46 — CAMERA BEFORE EFFECT.
+     Field: PAPER · Layout: 3 camera-choice frames + title + body
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-paper" id="s24">
+  <div class="grain"></div>
+
+  <!-- Title + body -->
+  <div style="position:absolute;left:64px;top:52px;z-index:215;max-width:1400px;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:88px;line-height:.9;color:#1D1D1B;text-transform:uppercase;letter-spacing:-.01em;">CAMERA BEFORE EFFECT.</div>
+  </div>
+  <div style="position:absolute;left:64px;top:190px;z-index:215;">
+    <div style="font-family:'Archivo',sans-serif;font-size:24px;color:#1D1D1B;opacity:.75;font-weight:400;">The shot is designed on set, not rescued in post.</div>
+  </div>
+
+  <!-- 3 frames -->
+  <div style="position:absolute;left:64px;top:250px;right:64px;bottom:48px;z-index:215;display:flex;gap:12px;">
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/vi2tm4ijrJ4624LG.png" alt="Handheld in crowd" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.82) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:40px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">LOW · HANDHELD · IN THE CROWD</div>
+      <div style="position:absolute;bottom:16px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/r6C1u1yKfCkduvY0.png" alt="Long lens compressed distance" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.82) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:40px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">LONG LENS · COMPRESSED DISTANCE</div>
+      <div style="position:absolute;bottom:16px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/JKel6lHSiDCAYz2z.png" alt="Locked composed frame" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.82) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:40px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">LOCKED · COMPOSED</div>
+      <div style="position:absolute;bottom:16px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-light">ACT 05 — CINEMATIC LANGUAGE</div>
+  <div class="chrome slide-num on-light">24 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 25 / 46 — THE CAMERA HAS AN ARC TOO.
+     Field: BLACK · Layout: 6-frame camera-arc contact sheet
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-black" id="s25">
+  <div class="grain"></div>
+
+  <!-- Title -->
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:80px;line-height:.9;color:#F2F2F1;text-transform:uppercase;letter-spacing:-.01em;">THE CAMERA HAS AN ARC TOO.</div>
+  </div>
+
+  <!-- 6-frame 2×3 grid -->
+  <div style="position:absolute;left:0;right:0;top:190px;bottom:0;z-index:215;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:0;">
+
+    <div style="position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);border-bottom:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/BfI7FEwtp4Jn2eUe.png" alt="Wide stable dawn" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.78) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:32px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">01 · WIDE_STABLE</div>
+      <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);border-bottom:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/r6C1u1yKfCkduvY0.png" alt="Telephoto threat" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.78) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:32px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">02 · TELEPHOTO_THREAT</div>
+      <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="position:relative;overflow:hidden;border-bottom:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/IX7e2un8HR9zrQIY.png" alt="Controlled command" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.78) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:32px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">03 · CONTROLLED_COMMAND</div>
+      <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/PTQf8Zu9tA4r12FJ.png" alt="Closer resolve" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.78) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:32px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">04 · CLOSER_RESOLVE</div>
+      <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/vi2tm4ijrJ4624LG.png" alt="Kinetic confrontation" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.78) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:32px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">05 · KINETIC_CONFRONTATION</div>
+      <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/yS0POoxi33J7mGK6.png" alt="Static silence" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.78) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:32px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">06 · STATIC_SILENCE</div>
+      <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-dark">ACT 05 — CINEMATIC LANGUAGE</div>
+  <div class="chrome slide-num on-dark">25 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 26 / 46 — LIGHT COMES FROM THE WORLD.
+     Field: PETROLEUM · Layout: 6-frame light-source grid
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-petrol" id="s26">
+  <div class="grain"></div>
+
+  <!-- Title -->
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:80px;line-height:.9;color:#F2F2F1;text-transform:uppercase;letter-spacing:-.01em;">LIGHT COMES FROM THE WORLD.</div>
+  </div>
+
+  <!-- 6-frame 2×3 grid -->
+  <div style="position:absolute;left:0;right:0;top:190px;bottom:0;z-index:215;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:0;">
+
+    <div style="position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);border-bottom:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/BfI7FEwtp4Jn2eUe.png" alt="Dawn" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:32px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">DAWN</div>
+      <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);border-bottom:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/BhnhRhtVwyLVAhlR.png" alt="Hard exterior" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:32px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">HARD_EXTERIOR</div>
+      <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="position:relative;overflow:hidden;border-bottom:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/7OZ81vzPg5LEnuIU.png" alt="Oil lamp interior" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:32px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">OIL_LAMP</div>
+      <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/c1RiGyPVoZ1k0zkf.png" alt="Practical flame smoke" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:32px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">PRACTICAL_FLAME</div>
+      <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/nKJ4gVX6rO2X8oc9.png" alt="Dust beam golden hour" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:32px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">DUST_BEAM</div>
+      <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/0WeGo50YuK1w9r5J.png" alt="Deep shadow interior" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:32px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">DEEP_SHADOW</div>
+      <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-dark">ACT 05 — CINEMATIC LANGUAGE</div>
+  <div class="chrome slide-num on-dark">26 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 27 / 46 — SOUND STARTS THE STORY BEFORE THE CAMERA DOES.
+     Field: PAPER · Layout: Dominant manifesto + quiet edge plate
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-paper" id="s27">
+  <div class="grain"></div>
+
+  <!-- Dominant manifesto type -->
+  <div style="position:absolute;left:64px;top:64px;z-index:215;max-width:1300px;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:110px;line-height:.88;color:#1D1D1B;text-transform:uppercase;letter-spacing:-.01em;">SOUND STARTS<br>THE STORY<br>BEFORE THE<br>CAMERA DOES.</div>
+  </div>
+
+  <!-- Sound design note -->
+  <div style="position:absolute;left:64px;bottom:120px;z-index:215;">
+    <div style="font-family:'Space Mono',monospace;font-size:18px;letter-spacing:.16em;text-transform:uppercase;color:#1D1D1B;opacity:.65;line-height:1.7;">WIND · THE CALL TO PRAYER · DISTANT DRUMS · HOOFBEATS · THEN SILENCE.</div>
+  </div>
+
+  <!-- Quiet edge plate right -->
+  <div style="position:absolute;right:64px;top:64px;width:380px;bottom:64px;z-index:215;overflow:hidden;">
+    <img src="https://a.lovart.ai/artifacts/agent/c1RiGyPVoZ1k0zkf.png" alt="Artillery smoke" style="width:100%;height:100%;object-fit:cover;display:block;">
+    <div style="position:absolute;inset:0;background:rgba(242,242,241,.12);z-index:2;"></div>
+    <div style="position:absolute;bottom:12px;left:12px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.7;">CINEMATIC RECONSTRUCTION</div>
+  </div>
+
+  <!-- Vertical hairline separating text from plate -->
+  <div style="position:absolute;right:460px;top:64px;bottom:64px;width:1px;background:rgba(29,29,27,.18);z-index:215;"></div>
+
+  <div class="chrome act-tag on-light">ACT 05 — CINEMATIC LANGUAGE</div>
+  <div class="chrome slide-num on-light">27 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 28 / 46 — THE EDIT CHANGES WITH THE THREAT.
+     Field: PETROLEUM · Layout: 6 chronological frames + pace markers
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-petrol" id="s28">
+  <div class="grain"></div>
+
+  <!-- Title -->
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:80px;line-height:.9;color:#F2F2F1;text-transform:uppercase;letter-spacing:-.01em;">THE EDIT CHANGES WITH THE THREAT.</div>
+  </div>
+
+  <!-- 6-frame strip -->
+  <div style="position:absolute;left:0;right:0;top:190px;bottom:0;z-index:215;display:flex;border-top:1px solid rgba(242,242,241,.18);">
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/nHq1fK49WVd7C2kE.png" alt="Calm" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.80) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:40px;left:14px;z-index:5;font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">CALM</div>
+      <div style="position:absolute;bottom:16px;left:14px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#FAE3AC;">LONG HOLD</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/Xb4mQSKh4T5TP1MG.png" alt="Threat" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.80) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:40px;left:14px;z-index:5;font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">THREAT</div>
+      <div style="position:absolute;bottom:16px;left:14px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#FAE3AC;">BUILD</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/IX7e2un8HR9zrQIY.png" alt="Command" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.80) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:40px;left:14px;z-index:5;font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">COMMAND</div>
+      <div style="position:absolute;bottom:16px;left:14px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#FAE3AC;">TIGHT</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/F3AZtCKsmVDde29r.png" alt="Resolve" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.80) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:40px;left:14px;z-index:5;font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">RESOLVE</div>
+      <div style="position:absolute;bottom:16px;left:14px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#FAE3AC;">CUT</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/axxm51Zpef2OJx4g.png" alt="Confrontation" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.80) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:40px;left:14px;z-index:5;font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">CONFRONTATION</div>
+      <div style="position:absolute;bottom:16px;left:14px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#FAE3AC;">FAST</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/kUI95cTLBM5U5XkP.png" alt="Silence" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.80) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:40px;left:14px;z-index:5;font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">SILENCE</div>
+      <div style="position:absolute;bottom:16px;left:14px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#FAE3AC;">STILL</div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-dark">ACT 05 — CINEMATIC LANGUAGE</div>
+  <div class="chrome slide-num on-dark">28 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 29 / 46 — SC01 TURABA WAKES / SC02 THE APPROACH
+     Field: BLACK · Layout: Shooting board — 2 scenes side by side
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-black" id="s29">
+  <div class="grain"></div>
+
+  <!-- Board header -->
+  <div style="position:absolute;left:64px;top:52px;right:64px;z-index:215;display:flex;align-items:baseline;gap:32px;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:56px;line-height:.9;color:#F2F2F1;text-transform:uppercase;letter-spacing:-.01em;">SHOOTING BOARD</div>
+    <div style="font-family:'Space Mono',monospace;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;opacity:.55;">ACT 06 · SCENES 01–02</div>
+  </div>
+  <div style="position:absolute;left:64px;top:130px;right:64px;height:1px;background:rgba(242,242,241,.25);z-index:215;"></div>
+
+  <!-- Two scenes -->
+  <div style="position:absolute;left:0;right:0;top:140px;bottom:0;z-index:215;display:flex;">
+
+    <!-- SC01 -->
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);display:flex;flex-direction:column;">
+      <!-- Frame -->
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/BfI7FEwtp4Jn2eUe.png" alt="SC01 Turaba wakes" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6) 0%,transparent 60%);z-index:2;"></div>
+        <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+      </div>
+      <!-- Metadata -->
+      <div style="flex:none;padding:16px 20px;border-top:1px solid rgba(242,242,241,.18);background:rgba(0,0,0,.4);">
+        <div style="font-family:'Space Mono',monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;margin-bottom:6px;">SC01 · TURABA WAKES</div>
+        <div style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.7;margin-bottom:4px;">EWS / AERIAL · SLOW CRANE</div>
+        <div style="font-family:'Archivo',sans-serif;font-size:16px;color:#F2F2F1;opacity:.75;">Dawn breaks over the mud-brick town; first smoke rises.</div>
+      </div>
+    </div>
+
+    <!-- SC02 -->
+    <div style="flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;">
+      <!-- Frame -->
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/r6C1u1yKfCkduvY0.png" alt="SC02 The approach" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6) 0%,transparent 60%);z-index:2;"></div>
+        <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+      </div>
+      <!-- Metadata -->
+      <div style="flex:none;padding:16px 20px;border-top:1px solid rgba(242,242,241,.18);background:rgba(0,0,0,.4);">
+        <div style="font-family:'Space Mono',monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;margin-bottom:6px;">SC02 · THE APPROACH</div>
+        <div style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.7;margin-bottom:4px;">WS · LOW TELEPHOTO</div>
+        <div style="font-family:'Archivo',sans-serif;font-size:16px;color:#F2F2F1;opacity:.75;">A column of dust and banners moves across the valley floor.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-dark">ACT 06 — THE SHOOTING BOARD</div>
+  <div class="chrome slide-num on-dark">29 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 30 / 46 — SC03 THE ALARM / SC04 THE COMMAND ROOM
+     Field: BLACK · Layout: Shooting board — 2 scenes
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-black" id="s30">
+  <div class="grain"></div>
+
+  <div style="position:absolute;left:64px;top:52px;right:64px;z-index:215;display:flex;align-items:baseline;gap:32px;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:56px;line-height:.9;color:#F2F2F1;text-transform:uppercase;letter-spacing:-.01em;">SHOOTING BOARD</div>
+    <div style="font-family:'Space Mono',monospace;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;opacity:.55;">ACT 06 · SCENES 03–04</div>
+  </div>
+  <div style="position:absolute;left:64px;top:130px;right:64px;height:1px;background:rgba(242,242,241,.25);z-index:215;"></div>
+
+  <div style="position:absolute;left:0;right:0;top:140px;bottom:0;z-index:215;display:flex;">
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);display:flex;flex-direction:column;">
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/V2oa0gpC6gGPVAMW.png" alt="SC03 The alarm" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6) 0%,transparent 60%);z-index:2;"></div>
+        <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+      </div>
+      <div style="flex:none;padding:16px 20px;border-top:1px solid rgba(242,242,241,.18);background:rgba(0,0,0,.4);">
+        <div style="font-family:'Space Mono',monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;margin-bottom:6px;">SC03 · THE ALARM</div>
+        <div style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.7;margin-bottom:4px;">MCU · HANDHELD</div>
+        <div style="font-family:'Archivo',sans-serif;font-size:16px;color:#F2F2F1;opacity:.75;">The lookout's cry turns the street; faces lift toward the ridge.</div>
+      </div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;">
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/FiQj4toEZG9Db86C.png" alt="SC04 The command room" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6) 0%,transparent 60%);z-index:2;"></div>
+        <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+      </div>
+      <div style="flex:none;padding:16px 20px;border-top:1px solid rgba(242,242,241,.18);background:rgba(0,0,0,.4);">
+        <div style="font-family:'Space Mono',monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;margin-bottom:6px;">SC04 · THE COMMAND ROOM</div>
+        <div style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.7;margin-bottom:4px;">MS · SLOW DOLLY</div>
+        <div style="font-family:'Archivo',sans-serif;font-size:16px;color:#F2F2F1;opacity:.75;">Ghaliya stands at the map; the room waits on her word.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-dark">ACT 06 — THE SHOOTING BOARD</div>
+  <div class="chrome slide-num on-dark">30 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 31 / 46 — SC05 THE DECISION / SC06 THE ORDER
+     Field: PETROLEUM · Layout: Shooting board — 2 scenes
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-petrol" id="s31">
+  <div class="grain"></div>
+
+  <div style="position:absolute;left:64px;top:52px;right:64px;z-index:215;display:flex;align-items:baseline;gap:32px;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:56px;line-height:.9;color:#F2F2F1;text-transform:uppercase;letter-spacing:-.01em;">SHOOTING BOARD</div>
+    <div style="font-family:'Space Mono',monospace;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;opacity:.55;">ACT 06 · SCENES 05–06</div>
+  </div>
+  <div style="position:absolute;left:64px;top:130px;right:64px;height:1px;background:rgba(242,242,241,.25);z-index:215;"></div>
+
+  <div style="position:absolute;left:0;right:0;top:140px;bottom:0;z-index:215;display:flex;">
+
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);display:flex;flex-direction:column;">
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/qGOnVto3gB53cm8f.png" alt="SC05 The decision" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6) 0%,transparent 60%);z-index:2;"></div>
+        <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+      </div>
+      <div style="flex:none;padding:16px 20px;border-top:1px solid rgba(242,242,241,.18);background:rgba(0,0,0,.4);">
+        <div style="font-family:'Space Mono',monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;margin-bottom:6px;">SC05 · THE DECISION</div>
+        <div style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.7;margin-bottom:4px;">CU</div>
+        <div style="font-family:'Archivo',sans-serif;font-size:16px;color:#F2F2F1;opacity:.75;">She reads the map, then the room; her mind is already made.</div>
+      </div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;">
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/IX7e2un8HR9zrQIY.png" alt="SC06 The order" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6) 0%,transparent 60%);z-index:2;"></div>
+        <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+      </div>
+      <div style="flex:none;padding:16px 20px;border-top:1px solid rgba(242,242,241,.18);background:rgba(0,0,0,.4);">
+        <div style="font-family:'Space Mono',monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;margin-bottom:6px;">SC06 · THE ORDER</div>
+        <div style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.7;margin-bottom:4px;">MS</div>
+        <div style="font-family:'Archivo',sans-serif;font-size:16px;color:#F2F2F1;opacity:.75;">Around the table, she gives the order — quiet, final.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-dark">ACT 06 — THE SHOOTING BOARD</div>
+  <div class="chrome slide-num on-dark">31 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 32 / 46 — SC07 PREPARATION / SC08 THE MUSTER
+     Field: BLACK · Layout: Shooting board — SC07 with insets + SC08
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-black" id="s32">
+  <div class="grain"></div>
+
+  <div style="position:absolute;left:64px;top:52px;right:64px;z-index:215;display:flex;align-items:baseline;gap:32px;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:56px;line-height:.9;color:#F2F2F1;text-transform:uppercase;letter-spacing:-.01em;">SHOOTING BOARD</div>
+    <div style="font-family:'Space Mono',monospace;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;opacity:.55;">ACT 06 · SCENES 07–08</div>
+  </div>
+  <div style="position:absolute;left:64px;top:130px;right:64px;height:1px;background:rgba(242,242,241,.25);z-index:215;"></div>
+
+  <div style="position:absolute;left:0;right:0;top:140px;bottom:0;z-index:215;display:flex;">
+
+    <!-- SC07 with insets -->
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);display:flex;flex-direction:column;">
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <!-- Main frame -->
+        <img src="https://a.lovart.ai/artifacts/agent/F3AZtCKsmVDde29r.png" alt="SC07 Preparation" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6) 0%,transparent 60%);z-index:2;"></div>
+        <!-- 3 inset crops top-right -->
+        <div style="position:absolute;top:12px;right:12px;z-index:5;display:flex;gap:6px;">
+          <div style="width:100px;height:70px;overflow:hidden;border:1px solid rgba(242,242,241,.4);">
+            <img src="https://a.lovart.ai/artifacts/agent/9XIEks2W4eE0cXfh.png" alt="Rifle" style="width:100%;height:100%;object-fit:cover;display:block;">
+          </div>
+          <div style="width:100px;height:70px;overflow:hidden;border:1px solid rgba(242,242,241,.4);">
+            <img src="https://a.lovart.ai/artifacts/agent/g3cbmF6kWi9ke1bE.png" alt="Powder" style="width:100%;height:100%;object-fit:cover;display:block;">
+          </div>
+          <div style="width:100px;height:70px;overflow:hidden;border:1px solid rgba(242,242,241,.4);">
+            <img src="https://a.lovart.ai/artifacts/agent/DgvsALezyBCnNT0K.png" alt="Sword" style="width:100%;height:100%;object-fit:cover;display:block;">
+          </div>
+        </div>
+        <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+      </div>
+      <div style="flex:none;padding:16px 20px;border-top:1px solid rgba(242,242,241,.18);background:rgba(0,0,0,.4);">
+        <div style="font-family:'Space Mono',monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;margin-bottom:6px;">SC07 · PREPARATION</div>
+        <div style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.7;margin-bottom:4px;">INSERTS</div>
+        <div style="font-family:'Archivo',sans-serif;font-size:16px;color:#F2F2F1;opacity:.75;">Hands check rifle, powder, blade; no word is wasted.</div>
+      </div>
+    </div>
+
+    <!-- SC08 -->
+    <div style="flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;">
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/qfE3rGuZv9Er299f.png" alt="SC08 The muster" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6) 0%,transparent 60%);z-index:2;"></div>
+        <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+      </div>
+      <div style="flex:none;padding:16px 20px;border-top:1px solid rgba(242,242,241,.18);background:rgba(0,0,0,.4);">
+        <div style="font-family:'Space Mono',monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;margin-bottom:6px;">SC08 · THE MUSTER</div>
+        <div style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.7;margin-bottom:4px;">MS TO WS</div>
+        <div style="font-family:'Archivo',sans-serif;font-size:16px;color:#F2F2F1;opacity:.75;">The town's men gather at the gate; she walks among them.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-dark">ACT 06 — THE SHOOTING BOARD</div>
+  <div class="chrome slide-num on-dark">32 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 33 / 46 — SC09 THE BATTLE / SC10 THE AFTERMATH
+     Field: BLACK · Layout: Shooting board — SC09 two stacked + SC10
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-black" id="s33">
+  <div class="grain"></div>
+
+  <div style="position:absolute;left:64px;top:52px;right:64px;z-index:215;display:flex;align-items:baseline;gap:32px;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:56px;line-height:.9;color:#F2F2F1;text-transform:uppercase;letter-spacing:-.01em;">SHOOTING BOARD</div>
+    <div style="font-family:'Space Mono',monospace;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;opacity:.55;">ACT 06 · SCENES 09–10</div>
+  </div>
+  <div style="position:absolute;left:64px;top:130px;right:64px;height:1px;background:rgba(242,242,241,.25);z-index:215;"></div>
+
+  <div style="position:absolute;left:0;right:0;top:140px;bottom:0;z-index:215;display:flex;">
+
+    <!-- SC09 — two stacked frames -->
+    <div style="flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(242,242,241,.18);display:flex;flex-direction:column;">
+      <!-- Two stacked frames -->
+      <div style="flex:1;display:flex;flex-direction:column;">
+        <div style="flex:1;position:relative;overflow:hidden;border-bottom:1px solid rgba(242,242,241,.18);">
+          <img src="https://a.lovart.ai/artifacts/agent/vi2tm4ijrJ4624LG.png" alt="SC09 Battle handheld" style="width:100%;height:100%;object-fit:cover;display:block;">
+          <div style="position:absolute;inset:0;background:rgba(0,0,0,.3);z-index:2;"></div>
+          <div style="position:absolute;bottom:8px;left:12px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+        </div>
+        <div style="flex:1;position:relative;overflow:hidden;">
+          <img src="https://a.lovart.ai/artifacts/agent/c1RiGyPVoZ1k0zkf.png" alt="SC09 Smoke" style="width:100%;height:100%;object-fit:cover;display:block;">
+          <div style="position:absolute;inset:0;background:rgba(0,0,0,.3);z-index:2;"></div>
+          <div style="position:absolute;bottom:8px;left:12px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+        </div>
+      </div>
+      <div style="flex:none;padding:16px 20px;border-top:1px solid rgba(242,242,241,.18);background:rgba(0,0,0,.4);">
+        <div style="font-family:'Space Mono',monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;margin-bottom:6px;">SC09 · THE BATTLE</div>
+        <div style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.7;margin-bottom:4px;">HANDHELD · KINETIC</div>
+        <div style="font-family:'Archivo',sans-serif;font-size:16px;color:#F2F2F1;opacity:.75;">Smoke, dust, muzzle flash; the line holds.</div>
+      </div>
+    </div>
+
+    <!-- SC10 -->
+    <div style="flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;">
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/yS0POoxi33J7mGK6.png" alt="SC10 Aftermath" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6) 0%,transparent 60%);z-index:2;"></div>
+        <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.6;">CINEMATIC RECONSTRUCTION</div>
+      </div>
+      <div style="flex:none;padding:16px 20px;border-top:1px solid rgba(242,242,241,.18);background:rgba(0,0,0,.4);">
+        <div style="font-family:'Space Mono',monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;margin-bottom:6px;">SC10 · THE AFTERMATH</div>
+        <div style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.7;margin-bottom:4px;">STATIC WS</div>
+        <div style="font-family:'Archivo',sans-serif;font-size:16px;color:#F2F2F1;opacity:.75;">Dusk settles over the field; what remains, remains still.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-dark">ACT 06 — THE SHOOTING BOARD</div>
+  <div class="chrome slide-num on-dark">33 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 34 / 46 — ONE LOCKED WORLD.
+     Field: PAPER · Layout: Location-continuity grid
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-paper" id="s34">
+  <div class="grain"></div>
+
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:88px;line-height:.9;color:#1D1D1B;text-transform:uppercase;letter-spacing:-.01em;">ONE LOCKED WORLD.</div>
+  </div>
+  <div style="position:absolute;left:64px;top:180px;z-index:215;">
+    <div style="font-family:'Space Mono',monospace;font-size:17px;letter-spacing:.12em;text-transform:uppercase;color:#1D1D1B;opacity:.65;">Every scene derives from a locked master plate — the town never reinvents itself.</div>
+  </div>
+
+  <!-- Large master + 3 small plates -->
+  <div style="position:absolute;left:64px;top:230px;right:64px;bottom:48px;z-index:215;display:flex;flex-direction:column;gap:10px;">
+
+    <!-- Large master -->
+    <div style="flex:2;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/RZt84D1soQDrsaJH.png" alt="Turaba master aerial" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.75;">LOC_MASTER · TURABA AERIAL · CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <!-- 3 small plates -->
+    <div style="flex:1;display:flex;gap:10px;">
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/v4rrePJsKyAIiiYf.png" alt="Town gate" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:2;"></div>
+        <div style="position:absolute;bottom:8px;left:10px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.8;">LOC_GATE · CINEMATIC RECONSTRUCTION</div>
+      </div>
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/fc8c3Xj498HEmM74.png" alt="Ghaliya house exterior" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:2;"></div>
+        <div style="position:absolute;bottom:8px;left:10px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.8;">LOC_HOUSE · CINEMATIC RECONSTRUCTION</div>
+      </div>
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/FiQj4toEZG9Db86C.png" alt="Command room dressed" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:2;"></div>
+        <div style="position:absolute;bottom:8px;left:10px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.8;">LOC_CMD · CINEMATIC RECONSTRUCTION</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-light">ACT 07 — WHAT MAKES THE PRODUCTION CONTROLLED</div>
+  <div class="chrome slide-num on-light">34 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 35 / 46 — ONE LOCKED FACE.
+     Field: PAPER · Layout: Identity control — source vs reconstruction
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-paper" id="s35">
+  <div class="grain"></div>
+
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:88px;line-height:.9;color:#1D1D1B;text-transform:uppercase;letter-spacing:-.01em;">ONE LOCKED FACE.</div>
+  </div>
+  <div style="position:absolute;left:64px;top:180px;z-index:215;">
+    <div style="font-family:'Space Mono',monospace;font-size:17px;letter-spacing:.12em;text-transform:uppercase;color:#1D1D1B;opacity:.65;">One face, held across every angle, every scene.</div>
+  </div>
+
+  <!-- Split: source left, reconstruction right -->
+  <div style="position:absolute;left:64px;top:230px;right:64px;bottom:48px;z-index:215;display:flex;gap:12px;">
+
+    <!-- Left: historical source -->
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/user/jH521B80INEjPIGS.jpeg" alt="Historical portrait — source" style="width:100%;height:100%;object-fit:cover;object-position:center top;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.80) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:48px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:#F2F2F1;">SOURCE / REFERENCE</div>
+      <div style="position:absolute;bottom:24px;left:16px;z-index:5;font-family:'Archivo',sans-serif;font-size:18px;color:#F2F2F1;opacity:.8;">Historical record</div>
+    </div>
+
+    <!-- Right: two stacked reconstructions -->
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/d2nyqhwIy0E9kV7n.png" alt="Ghaliya front" style="width:100%;height:100%;object-fit:cover;object-position:center top;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.70) 0%,transparent 55%);z-index:2;"></div>
+        <div style="position:absolute;bottom:12px;left:14px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#F2F2F1;">CINEMATIC RECONSTRUCTION · FRONT</div>
+      </div>
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/qGOnVto3gB53cm8f.png" alt="Ghaliya 3/4" style="width:100%;height:100%;object-fit:cover;object-position:center top;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.70) 0%,transparent 55%);z-index:2;"></div>
+        <div style="position:absolute;bottom:12px;left:14px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#F2F2F1;">CINEMATIC RECONSTRUCTION · 3/4</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-light">ACT 07 — WHAT MAKES THE PRODUCTION CONTROLLED</div>
+  <div class="chrome slide-num on-light">35 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 36 / 46 — A LIBRARY OF THINGS.
+     Field: BLACK · Layout: Prop contact sheet 7 hard crops
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-black" id="s36">
+  <div class="grain"></div>
+
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:88px;line-height:.9;color:#F2F2F1;text-transform:uppercase;letter-spacing:-.01em;">A LIBRARY OF THINGS.</div>
+  </div>
+
+  <!-- 7-prop grid: 4 top + 3 bottom -->
+  <div style="position:absolute;left:64px;top:190px;right:64px;bottom:48px;z-index:215;display:flex;flex-direction:column;gap:10px;">
+
+    <div style="flex:1;display:flex;gap:10px;">
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/DgvsALezyBCnNT0K.png" alt="Sword" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72) 0%,transparent 55%);z-index:2;"></div>
+        <div style="position:absolute;bottom:10px;left:12px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#F2F2F1;">SWORD</div>
+      </div>
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/9XIEks2W4eE0cXfh.png" alt="Rifle" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72) 0%,transparent 55%);z-index:2;"></div>
+        <div style="position:absolute;bottom:10px;left:12px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#F2F2F1;">RIFLE</div>
+      </div>
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/zOjr4RnOhcDsabMT.png" alt="Cannon" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72) 0%,transparent 55%);z-index:2;"></div>
+        <div style="position:absolute;bottom:10px;left:12px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#F2F2F1;">CANNON</div>
+      </div>
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/qUsnXc2WUdLBCtXn.png" alt="Field map" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72) 0%,transparent 55%);z-index:2;"></div>
+        <div style="position:absolute;bottom:10px;left:12px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#F2F2F1;">FIELD MAP</div>
+      </div>
+    </div>
+
+    <div style="flex:1;display:flex;gap:10px;">
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/QqdAmYXkFA4YlqZs.png" alt="Oil lamp" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72) 0%,transparent 55%);z-index:2;"></div>
+        <div style="position:absolute;bottom:10px;left:12px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#F2F2F1;">OIL LAMP</div>
+      </div>
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/g3cbmF6kWi9ke1bE.png" alt="Powder kit" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72) 0%,transparent 55%);z-index:2;"></div>
+        <div style="position:absolute;bottom:10px;left:12px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#F2F2F1;">POWDER KIT</div>
+      </div>
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/f3LoIQPVtZEPQtA7.png" alt="Ottoman banner" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72) 0%,transparent 55%);z-index:2;"></div>
+        <div style="position:absolute;bottom:10px;left:12px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#F2F2F1;">BANNER</div>
+      </div>
+      <!-- Empty spacer to keep 4-col grid balanced -->
+      <div style="flex:1;"></div>
+    </div>
+
+  </div>
+
+  <!-- Credit -->
+  <div style="position:absolute;bottom:12px;right:64px;z-index:215;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.55;">CINEMATIC RECONSTRUCTION</div>
+
+  <div class="chrome act-tag on-dark">ACT 07 — WHAT MAKES THE PRODUCTION CONTROLLED</div>
+  <div class="chrome slide-num on-dark">36 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 37 / 46 — WARDROBE AS CONTINUITY.
+     Field: PAPER · Layout: Wardrobe strip — hero + details
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-paper" id="s37">
+  <div class="grain"></div>
+
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:88px;line-height:.9;color:#1D1D1B;text-transform:uppercase;letter-spacing:-.01em;">WARDROBE AS CONTINUITY.</div>
+  </div>
+  <div style="position:absolute;left:64px;top:180px;z-index:215;">
+    <div style="font-family:'Space Mono',monospace;font-size:17px;letter-spacing:.12em;text-transform:uppercase;color:#1D1D1B;opacity:.65;">The same garment, the same coins, the same drape — frame after frame.</div>
+  </div>
+
+  <!-- Wardrobe strip: tall hero left + 4 detail crops right -->
+  <div style="position:absolute;left:64px;top:230px;right:64px;bottom:48px;z-index:215;display:flex;gap:10px;">
+
+    <!-- Tall hero -->
+    <div style="flex:1.2;position:relative;overflow:hidden;border:1px solid rgba(29,29,27,.18);">
+      <img src="https://a.lovart.ai/artifacts/agent/5jGGi6LyuV6jzgCd.png" alt="Ghaliya full front" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:12px;left:14px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#F2F2F1;">FULL SILHOUETTE · CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <!-- 4 detail crops in 2×2 -->
+    <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;">
+      <div style="position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/Mp9APNLr6J48HYl7.png" alt="Textile" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:2;"></div>
+        <div style="position:absolute;bottom:8px;left:8px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;">TEXTILE</div>
+      </div>
+      <div style="position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/NOnitfr84yHVL6mP.png" alt="Jewelry" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:2;"></div>
+        <div style="position:absolute;bottom:8px;left:8px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;">JEWELRY</div>
+      </div>
+      <div style="position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/JaKiyqJk5HIbrcvR.png" alt="Belt" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:2;"></div>
+        <div style="position:absolute;bottom:8px;left:8px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;">BELT</div>
+      </div>
+      <div style="position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/5tolMSHIoKDoLqUt.png" alt="Head covering" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:2;"></div>
+        <div style="position:absolute;bottom:8px;left:8px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;">HEAD COVERING</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-light">ACT 07 — WHAT MAKES THE PRODUCTION CONTROLLED</div>
+  <div class="chrome slide-num on-light">37 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 38 / 46 — THE REFERENCE → RECONSTRUCTION PIPELINE.
+     Field: PAPER · Layout: 3-stage editorial flow with hairline arrows
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-paper" id="s38">
+  <div class="grain"></div>
+
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:80px;line-height:.9;color:#1D1D1B;text-transform:uppercase;letter-spacing:-.01em;">THE REFERENCE → RECONSTRUCTION PIPELINE.</div>
+  </div>
+
+  <!-- 3-stage flow -->
+  <div style="position:absolute;left:64px;top:190px;right:64px;bottom:48px;z-index:215;display:flex;align-items:stretch;gap:0;">
+
+    <!-- STAGE 01: SOURCE -->
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px;padding-right:24px;">
+      <div style="font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#1D1D1B;opacity:.55;margin-bottom:4px;">01 · SOURCE</div>
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/ymqBrw7OXd6wgLBl.png" alt="Ottoman military — archive" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);z-index:2;"></div>
+        <div style="position:absolute;bottom:8px;left:10px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;">SOURCE / REFERENCE</div>
+      </div>
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/1ctEDnOpXDErTeC1.png" alt="Turaba landscape — archive" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);z-index:2;"></div>
+        <div style="position:absolute;bottom:8px;left:10px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;">SOURCE / REFERENCE</div>
+      </div>
+    </div>
+
+    <!-- Arrow 1 -->
+    <div style="display:flex;align-items:center;padding:0 12px;flex-shrink:0;">
+      <div style="font-family:'Space Mono',monospace;font-size:28px;color:#1D1D1B;opacity:.4;">→</div>
+    </div>
+
+    <!-- STAGE 02: PLATE -->
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px;padding:0 24px;">
+      <div style="font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#1D1D1B;opacity:.55;margin-bottom:4px;">02 · PLATE</div>
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/sIjl2PHSvpEsd02E.png" alt="Artillery position" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65) 0%,transparent 55%);z-index:2;"></div>
+        <div style="position:absolute;bottom:8px;left:10px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;">CINEMATIC RECONSTRUCTION</div>
+      </div>
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/A4v3EdJ6WD4PxiKZ.png" alt="Battle dressed" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65) 0%,transparent 55%);z-index:2;"></div>
+        <div style="position:absolute;bottom:8px;left:10px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;">CINEMATIC RECONSTRUCTION</div>
+      </div>
+    </div>
+
+    <!-- Arrow 2 -->
+    <div style="display:flex;align-items:center;padding:0 12px;flex-shrink:0;">
+      <div style="font-family:'Space Mono',monospace;font-size:28px;color:#1D1D1B;opacity:.4;">→</div>
+    </div>
+
+    <!-- STAGE 03: FRAME -->
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px;padding-left:24px;">
+      <div style="font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#1D1D1B;opacity:.55;margin-bottom:4px;">03 · FRAME</div>
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/c1RiGyPVoZ1k0zkf.png" alt="Smoke" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65) 0%,transparent 55%);z-index:2;"></div>
+        <div style="position:absolute;bottom:8px;left:10px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;">CINEMATIC RECONSTRUCTION</div>
+      </div>
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <img src="https://a.lovart.ai/artifacts/agent/vi2tm4ijrJ4624LG.png" alt="Handheld" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65) 0%,transparent 55%);z-index:2;"></div>
+        <div style="position:absolute;bottom:8px;left:10px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;">CINEMATIC RECONSTRUCTION</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-light">ACT 07 — WHAT MAKES THE PRODUCTION CONTROLLED</div>
+  <div class="chrome slide-num on-light">38 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 39 / 46 — CONTROL, NOT CHAOS.
+     Field: PETROLEUM · Layout: Manifesto + 4-frame strip + numbered list
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-petrol" id="s39">
+  <div class="grain"></div>
+
+  <!-- Title -->
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:96px;line-height:.9;color:#F2F2F1;text-transform:uppercase;letter-spacing:-.01em;">CONTROL,<br>NOT CHAOS.</div>
+  </div>
+
+  <!-- 4-frame contact strip -->
+  <div style="position:absolute;left:64px;top:310px;right:64px;height:260px;z-index:215;display:flex;gap:8px;">
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/WiSESOTlwsL1kLIX.png" alt="Source to cinema" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:2;"></div>
+      <div style="position:absolute;bottom:8px;left:10px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.7;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/FiQj4toEZG9Db86C.png" alt="Command room" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:2;"></div>
+      <div style="position:absolute;bottom:8px;left:10px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.7;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/IX7e2un8HR9zrQIY.png" alt="Command" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:2;"></div>
+      <div style="position:absolute;bottom:8px;left:10px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.7;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/vi2tm4ijrJ4624LG.png" alt="Handheld" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:2;"></div>
+      <div style="position:absolute;bottom:8px;left:10px;z-index:5;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.7;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+  </div>
+
+  <!-- Numbered editorial list -->
+  <div style="position:absolute;left:64px;top:600px;z-index:215;">
+    <div style="display:flex;flex-direction:column;gap:0;">
+      <div style="display:flex;align-items:baseline;gap:20px;padding:14px 0;border-top:1px solid rgba(242,242,241,.2);">
+        <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:36px;color:#F2F2F1;opacity:.55;min-width:48px;">01</div>
+        <div style="font-family:'Archivo',sans-serif;font-size:22px;color:#F2F2F1;font-weight:500;">LOCKED IDENTITY</div>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:20px;padding:14px 0;border-top:1px solid rgba(242,242,241,.2);">
+        <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:36px;color:#F2F2F1;opacity:.55;min-width:48px;">02</div>
+        <div style="font-family:'Archivo',sans-serif;font-size:22px;color:#F2F2F1;font-weight:500;">LOCKED WORLD</div>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:20px;padding:14px 0;border-top:1px solid rgba(242,242,241,.2);">
+        <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:36px;color:#F2F2F1;opacity:.55;min-width:48px;">03</div>
+        <div style="font-family:'Archivo',sans-serif;font-size:22px;color:#F2F2F1;font-weight:500;">LOCKED PROPS</div>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:20px;padding:14px 0;border-top:1px solid rgba(242,242,241,.2);border-bottom:1px solid rgba(242,242,241,.2);">
+        <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:36px;color:#F2F2F1;opacity:.55;min-width:48px;">04</div>
+        <div style="font-family:'Archivo',sans-serif;font-size:22px;color:#F2F2F1;font-weight:500;">SHOT-LEVEL BINDING</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chrome act-tag on-dark">ACT 07 — WHAT MAKES THE PRODUCTION CONTROLLED</div>
+  <div class="chrome slide-num on-dark">39 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 40 / 46 — DELIVERABLES.
+     Field: PAPER · Layout: Editorial index — hard rows with thumbnails
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-paper" id="s40">
+  <div class="grain"></div>
+
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:88px;line-height:.9;color:#1D1D1B;text-transform:uppercase;letter-spacing:-.01em;">DELIVERABLES.</div>
+  </div>
+
+  <!-- Editorial index rows -->
+  <div style="position:absolute;left:64px;top:190px;right:64px;bottom:48px;z-index:215;display:flex;flex-direction:column;">
+
+    <!-- Row template: hairline + thumbnail + label -->
+    <div style="flex:1;display:flex;align-items:center;gap:20px;border-top:1px solid rgba(29,29,27,.2);padding:0 0;">
+      <div style="width:120px;height:68px;overflow:hidden;flex-shrink:0;">
+        <img src="https://a.lovart.ai/artifacts/agent/20U18nMLjP2sG4FG.png" alt="Film treatment" style="width:100%;height:100%;object-fit:cover;display:block;">
+      </div>
+      <div style="flex:1;">
+        <div style="font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#1D1D1B;opacity:.55;">01</div>
+        <div style="font-family:'Archivo',sans-serif;font-size:22px;font-weight:700;color:#1D1D1B;">FILM TREATMENT</div>
+      </div>
+    </div>
+
+    <div style="flex:1;display:flex;align-items:center;gap:20px;border-top:1px solid rgba(29,29,27,.2);">
+      <div style="width:120px;height:68px;overflow:hidden;flex-shrink:0;">
+        <img src="https://a.lovart.ai/artifacts/agent/vi2tm4ijrJ4624LG.png" alt="Shooting board" style="width:100%;height:100%;object-fit:cover;display:block;">
+      </div>
+      <div style="flex:1;">
+        <div style="font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#1D1D1B;opacity:.55;">02</div>
+        <div style="font-family:'Archivo',sans-serif;font-size:22px;font-weight:700;color:#1D1D1B;">SHOOTING BOARD</div>
+      </div>
+    </div>
+
+    <div style="flex:1;display:flex;align-items:center;gap:20px;border-top:1px solid rgba(29,29,27,.2);">
+      <div style="width:120px;height:68px;overflow:hidden;flex-shrink:0;">
+        <img src="https://a.lovart.ai/artifacts/agent/5jGGi6LyuV6jzgCd.png" alt="Character bible" style="width:100%;height:100%;object-fit:cover;display:block;">
+      </div>
+      <div style="flex:1;">
+        <div style="font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#1D1D1B;opacity:.55;">03</div>
+        <div style="font-family:'Archivo',sans-serif;font-size:22px;font-weight:700;color:#1D1D1B;">CHARACTER &amp; WARDROBE BIBLE</div>
+      </div>
+    </div>
+
+    <div style="flex:1;display:flex;align-items:center;gap:20px;border-top:1px solid rgba(29,29,27,.2);">
+      <div style="width:120px;height:68px;overflow:hidden;flex-shrink:0;">
+        <img src="https://a.lovart.ai/artifacts/agent/RZt84D1soQDrsaJH.png" alt="Location bible" style="width:100%;height:100%;object-fit:cover;display:block;">
+      </div>
+      <div style="flex:1;">
+        <div style="font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#1D1D1B;opacity:.55;">04</div>
+        <div style="font-family:'Archivo',sans-serif;font-size:22px;font-weight:700;color:#1D1D1B;">LOCATION BIBLE</div>
+      </div>
+    </div>
+
+    <div style="flex:1;display:flex;align-items:center;gap:20px;border-top:1px solid rgba(29,29,27,.2);">
+      <div style="width:120px;height:68px;overflow:hidden;flex-shrink:0;">
+        <img src="https://a.lovart.ai/artifacts/agent/DgvsALezyBCnNT0K.png" alt="Prop bible" style="width:100%;height:100%;object-fit:cover;display:block;">
+      </div>
+      <div style="flex:1;">
+        <div style="font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#1D1D1B;opacity:.55;">05</div>
+        <div style="font-family:'Archivo',sans-serif;font-size:22px;font-weight:700;color:#1D1D1B;">PROP BIBLE</div>
+      </div>
+    </div>
+
+    <div style="flex:1;display:flex;align-items:center;gap:20px;border-top:1px solid rgba(29,29,27,.2);">
+      <div style="width:120px;height:68px;overflow:hidden;flex-shrink:0;">
+        <img src="https://a.lovart.ai/artifacts/agent/nKJ4gVX6rO2X8oc9.png" alt="Cinematography references" style="width:100%;height:100%;object-fit:cover;display:block;">
+      </div>
+      <div style="flex:1;">
+        <div style="font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#1D1D1B;opacity:.55;">06</div>
+        <div style="font-family:'Archivo',sans-serif;font-size:22px;font-weight:700;color:#1D1D1B;">CINEMATOGRAPHY &amp; LIGHTING REFERENCES</div>
+      </div>
+    </div>
+
+    <div style="flex:1;display:flex;align-items:center;gap:20px;border-top:1px solid rgba(29,29,27,.2);border-bottom:1px solid rgba(29,29,27,.2);">
+      <div style="width:120px;height:68px;overflow:hidden;flex-shrink:0;">
+        <img src="https://a.lovart.ai/artifacts/agent/yS0POoxi33J7mGK6.png" alt="Sound approach" style="width:100%;height:100%;object-fit:cover;display:block;">
+      </div>
+      <div style="flex:1;">
+        <div style="font-family:'Space Mono',monospace;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#1D1D1B;opacity:.55;">07</div>
+        <div style="font-family:'Archivo',sans-serif;font-size:22px;font-weight:700;color:#1D1D1B;">SOUND APPROACH</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-light">ACT 08 — DELIVERY</div>
+  <div class="chrome slide-num on-light">40 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 41 / 46 — SCHEDULE &amp; METHOD.
+     Field: PAPER · Layout: Vertical timeline + small plate
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-paper" id="s41">
+  <div class="grain"></div>
+
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:88px;line-height:.9;color:#1D1D1B;text-transform:uppercase;letter-spacing:-.01em;">SCHEDULE &amp; METHOD.</div>
+  </div>
+
+  <!-- Vertical timeline left -->
+  <div style="position:absolute;left:64px;top:190px;width:900px;bottom:48px;z-index:215;">
+    <!-- Hairline spine -->
+    <div style="position:absolute;left:28px;top:0;bottom:0;width:1px;background:rgba(29,29,27,.3);"></div>
+
+    <!-- Phase rows -->
+    <div style="display:flex;flex-direction:column;gap:0;padding-left:64px;">
+
+      <div style="display:flex;align-items:center;gap:24px;padding:18px 0;border-bottom:1px solid rgba(29,29,27,.12);">
+        <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:48px;color:#1D1D1B;opacity:.45;min-width:56px;">01</div>
+        <div>
+          <div style="font-family:'Space Mono',monospace;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:#1D1D1B;opacity:.55;">PHASE</div>
+          <div style="font-family:'Archivo',sans-serif;font-size:26px;font-weight:700;color:#1D1D1B;">SOURCE</div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:24px;padding:18px 0;border-bottom:1px solid rgba(29,29,27,.12);">
+        <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:48px;color:#1D1D1B;opacity:.45;min-width:56px;">02</div>
+        <div>
+          <div style="font-family:'Space Mono',monospace;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:#1D1D1B;opacity:.55;">PHASE</div>
+          <div style="font-family:'Archivo',sans-serif;font-size:26px;font-weight:700;color:#1D1D1B;">PLATES</div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:24px;padding:18px 0;border-bottom:1px solid rgba(29,29,27,.12);">
+        <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:48px;color:#1D1D1B;opacity:.45;min-width:56px;">03</div>
+        <div>
+          <div style="font-family:'Space Mono',monospace;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:#1D1D1B;opacity:.55;">PHASE</div>
+          <div style="font-family:'Archivo',sans-serif;font-size:26px;font-weight:700;color:#1D1D1B;">SHOOTING BOARD</div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:24px;padding:18px 0;border-bottom:1px solid rgba(29,29,27,.12);">
+        <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:48px;color:#1D1D1B;opacity:.45;min-width:56px;">04</div>
+        <div>
+          <div style="font-family:'Space Mono',monospace;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:#1D1D1B;opacity:.55;">PHASE</div>
+          <div style="font-family:'Archivo',sans-serif;font-size:26px;font-weight:700;color:#1D1D1B;">FRAMES</div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:24px;padding:18px 0;">
+        <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:48px;color:#1D1D1B;opacity:.45;min-width:56px;">05</div>
+        <div>
+          <div style="font-family:'Space Mono',monospace;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:#1D1D1B;opacity:.55;">PHASE</div>
+          <div style="font-family:'Archivo',sans-serif;font-size:26px;font-weight:700;color:#1D1D1B;">FINISHING</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Small plate right -->
+  <div style="position:absolute;right:64px;top:190px;width:700px;bottom:48px;z-index:215;overflow:hidden;">
+    <img src="https://a.lovart.ai/artifacts/agent/WiSESOTlwsL1kLIX.png" alt="Source to cinema" style="width:100%;height:100%;object-fit:cover;display:block;">
+    <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65) 0%,transparent 55%);z-index:2;"></div>
+    <div style="position:absolute;bottom:12px;left:16px;z-index:5;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.7;">CINEMATIC RECONSTRUCTION</div>
+  </div>
+
+  <!-- Vertical hairline dividing timeline from plate -->
+  <div style="position:absolute;left:988px;top:190px;bottom:48px;width:1px;background:rgba(29,29,27,.18);z-index:215;"></div>
+
+  <div class="chrome act-tag on-light">ACT 08 — DELIVERY</div>
+  <div class="chrome slide-num on-light">41 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 42 / 46 — A SYSTEM FOR HISTORY ITSELF.
+     Field: BLACK · Layout: Full-bleed + scrim + manifesto
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-black" id="s42">
+  <div class="grain"></div>
+
+  <img src="https://a.lovart.ai/artifacts/agent/diuPDCV2KiBtm9C1.png" alt="Turaba establishing" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:0;">
+  <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.88) 0%,rgba(0,0,0,.55) 40%,rgba(0,0,0,.25) 100%);z-index:1;"></div>
+
+  <div style="position:absolute;left:64px;bottom:180px;z-index:215;max-width:1400px;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:120px;line-height:.88;color:#F2F2F1;text-transform:uppercase;letter-spacing:-.01em;">A SYSTEM FOR<br>HISTORY ITSELF.</div>
+  </div>
+
+  <div style="position:absolute;left:64px;bottom:120px;z-index:215;">
+    <div style="font-family:'Noto Kufi Arabic',serif;font-size:28px;color:#FAE3AC;opacity:.85;direction:rtl;">التاريخ نظامٌ يُروى.</div>
+  </div>
+
+  <div style="position:absolute;bottom:44px;left:64px;z-index:215;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.55;">CINEMATIC RECONSTRUCTION</div>
+
+  <div class="chrome act-tag on-dark">ACT 09 — WHY THIS MATTERS BEYOND ONE FILM</div>
+  <div class="chrome slide-num on-dark">42 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 43 / 46 — MORE STORIES. SAME CONTROL.
+     Field: PAPER · Layout: Contact strip + title + mono line
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-paper" id="s43">
+  <div class="grain"></div>
+
+  <div style="position:absolute;left:64px;top:52px;z-index:215;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:96px;line-height:.9;color:#1D1D1B;text-transform:uppercase;letter-spacing:-.01em;">MORE STORIES.<br>SAME CONTROL.</div>
+  </div>
+
+  <div style="position:absolute;left:64px;top:290px;z-index:215;">
+    <div style="font-family:'Space Mono',monospace;font-size:17px;letter-spacing:.12em;text-transform:uppercase;color:#1D1D1B;opacity:.65;">The pipeline that built Turaba can build any world worth recovering.</div>
+  </div>
+
+  <!-- 5-frame contact strip -->
+  <div style="position:absolute;left:64px;top:360px;right:64px;bottom:48px;z-index:215;display:flex;gap:10px;">
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/RZt84D1soQDrsaJH.png" alt="Location master" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:10px;left:12px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.7;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/V2oa0gpC6gGPVAMW.png" alt="Town life" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:10px;left:12px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.7;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/nZKer63dNALHGFb5.png" alt="Cast groups" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:10px;left:12px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.7;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/nKJ4gVX6rO2X8oc9.png" alt="Golden hour" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:10px;left:12px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.7;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+    <div style="flex:1;position:relative;overflow:hidden;">
+      <img src="https://a.lovart.ai/artifacts/agent/yS0POoxi33J7mGK6.png" alt="Aftermath" style="width:100%;height:100%;object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7) 0%,transparent 55%);z-index:2;"></div>
+      <div style="position:absolute;bottom:10px;left:12px;z-index:5;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.7;">CINEMATIC RECONSTRUCTION</div>
+    </div>
+
+  </div>
+
+  <div class="chrome act-tag on-light">ACT 09 — WHY THIS MATTERS BEYOND ONE FILM</div>
+  <div class="chrome slide-num on-light">43 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 44 / 46 — THE TOWN MOVES. SHE DOESN’T. (bookend)
+     Field: PETROLEUM · Layout: Full-bleed + scrim + restated core idea
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-petrol" id="s44">
+  <div class="grain"></div>
+
+  <img src="https://a.lovart.ai/artifacts/agent/G1VijL2JdF1NVjgP.png" alt="Ghaliya rally" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:0;">
+  <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(1,52,79,.92) 0%,rgba(1,52,79,.55) 40%,rgba(0,0,0,.2) 100%);z-index:1;"></div>
+
+  <div style="position:absolute;left:56px;bottom:180px;z-index:215;max-width:1500px;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:148px;line-height:.86;color:#F2F2F1;text-transform:uppercase;letter-spacing:-.01em;margin-left:-4px;">THE TOWN MOVES.<br>SHE DOESN’T.</div>
+  </div>
+
+  <div style="position:absolute;left:64px;bottom:120px;z-index:215;">
+    <div style="font-family:'Noto Kufi Arabic',serif;font-size:28px;color:#FAE3AC;opacity:.85;direction:rtl;">المدينة تتحرك. وهي لا.</div>
+  </div>
+
+  <div style="position:absolute;bottom:44px;left:64px;z-index:215;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.55;">CINEMATIC RECONSTRUCTION</div>
+
+  <div class="chrome act-tag on-dark">ACT 09 — WHY THIS MATTERS BEYOND ONE FILM</div>
+  <div class="chrome slide-num on-dark">44 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 45 / 46 — HISTORY MADE VISIBLE.
+     Field: BLACK · Layout: Full-bleed + scrim + closing proposition
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-black" id="s45">
+  <div class="grain"></div>
+
+  <img src="https://a.lovart.ai/artifacts/agent/09OGrgVroX68zCw2.png" alt="Archive world" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:0;">
+  <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.90) 0%,rgba(0,0,0,.60) 40%,rgba(0,0,0,.30) 100%);z-index:1;"></div>
+
+  <div style="position:absolute;left:56px;bottom:200px;z-index:215;max-width:1600px;">
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:160px;line-height:.86;color:#F2F2F1;text-transform:uppercase;letter-spacing:-.01em;margin-left:-4px;">HISTORY MADE<br>VISIBLE.</div>
+  </div>
+
+  <div style="position:absolute;left:64px;bottom:140px;z-index:215;">
+    <div style="font-family:'Noto Kufi Arabic',serif;font-size:30px;color:#FAE3AC;opacity:.85;direction:rtl;">التاريخ مرئيًا</div>
+  </div>
+
+  <div style="position:absolute;left:64px;bottom:100px;z-index:215;">
+    <div style="font-family:'Space Mono',monospace;font-size:18px;letter-spacing:.18em;text-transform:uppercase;color:#F2F2F1;opacity:.65;">MAKE HISTORY VISIBLE.</div>
+  </div>
+
+  <div style="position:absolute;bottom:44px;left:64px;z-index:215;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#F2F2F1;opacity:.55;">CINEMATIC RECONSTRUCTION</div>
+
+  <div class="chrome act-tag on-dark">ACT 09 — WHY THIS MATTERS BEYOND ONE FILM</div>
+  <div class="chrome slide-num on-dark">45 / 46</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 46 / 46 — PARTNERSHIP / COLOPHON.
+     Field: PAPER · Layout: Centered editorial logo bar + colophon
+═══════════════════════════════════════════════════════════════════ -->
+<section class="slide field-paper" id="s46">
+  <div class="grain"></div>
+
+  <!-- Centered content -->
+  <div style="position:absolute;inset:0;z-index:215;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;">
+
+    <!-- Logo bar — PASS 5: direct on paper, no chips -->
+    <div style="display:flex;align-items:center;gap:0;margin-bottom:56px;">
+      <img src="https://a.lovart.ai/artifacts/user/aNZR3KcSNG1SI8ru.png" alt="NOJARA Studios" style="height:48px;object-fit:contain;display:block;">
+      <div style="width:1px;height:48px;background:#CFCDC7;margin:0 40px;"></div>
+      <img src="https://a.lovart.ai/artifacts/user/Mfr1pKwTsODHi6ZN.png" alt="NASAH Film Production" style="height:44px;object-fit:contain;display:block;">
+      <div style="width:1px;height:48px;background:#CFCDC7;margin:0 40px;"></div>
+      <img src="https://a.lovart.ai/artifacts/user/tbwEYHU5feH2meXJ.png" alt="Darah — King Abdulaziz Foundation" style="height:44px;object-fit:contain;display:block;">
+    </div>
+
+    <!-- Hairline -->
+    <div style="width:800px;height:1px;background:rgba(29,29,27,.2);margin-bottom:40px;"></div>
+
+    <!-- Project title -->
+    <div style="font-family:'Jaapokki Subtract',sans-serif;font-size:48px;color:#1D1D1B;text-transform:uppercase;letter-spacing:-.01em;text-align:center;margin-bottom:16px;">GHĀLIYA AL-BAQMIYAH · A FILM TREATMENT</div>
+
+    <!-- Colophon -->
+    <div style="font-family:'Space Mono',monospace;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:#1D1D1B;opacity:.6;text-align:center;line-height:1.8;max-width:1100px;">
+      NOJARA STUDIOS × NASAH FILM PRODUCTION · IN PARTNERSHIP WITH DARAH<br>
+      KING ABDULAZIZ FOUNDATION FOR RESEARCH AND ARCHIVES
+    </div>
+
+    <!-- Hairline -->
+    <div style="width:800px;height:1px;background:rgba(29,29,27,.2);margin-top:40px;margin-bottom:24px;"></div>
+
+    <!-- Disclaimer -->
+    <div style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#1D1D1B;opacity:.45;text-align:center;">CINEMATIC RECONSTRUCTIONS SHOWN ARE PRE-PRODUCTION VISUALIZATIONS.</div>
+
+  </div>
+
+  <!-- No act-tag on colophon slide; slide number only -->
+  <div class="chrome slide-num on-light">46 / 46</div>
+</section>
+
+
+<!-- ─── KEYBOARD NAVIGATION ──────────────────────────────────────── -->
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let current = 0;
+
+  function goTo(idx) {
+    if (idx < 0 || idx >= slides.length) return;
+    current = idx;
+    slides[current].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    switch (e.key) {
+      case 'ArrowDown':
+      case 'ArrowRight':
+      case ' ':
+      case 'PageDown':
+        e.preventDefault();
+        goTo(current + 1);
+        break;
+      case 'ArrowUp':
+      case 'ArrowLeft':
+      case 'PageUp':
+        e.preventDefault();
+        goTo(current - 1);
+        break;
+      case 'Home':
+        e.preventDefault();
+        goTo(0);
+        break;
+      case 'End':
+        e.preventDefault();
+        goTo(slides.length - 1);
+        break;
+    }
+  });
+
+  // Track which slide is in view via IntersectionObserver
+  const observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        current = slides.indexOf(entry.target);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  slides.forEach(function (s) { observer.observe(s); });
+})();
+</script>
+
+
+
+<!-- ─── PRODUCTION MARK INJECTION (all 46 slides) ──────────────────────────── -->
+<!-- Strategy: JS injects a .prod-mark div into every .slide at DOMContentLoaded.
+     Dark slides (field-black, field-petrol): NOJARA white + NASAH white + DARAH white.
+     Light slides (field-paper): NOJARA black + NASAH black + DARAH color.
+     Slide 1 (cover) and slide 46 (colophon) already carry a larger logo bar;
+     the corner mark is still injected but at the same 26px height as all others.
+     The cover slide-num is at bottom:108px (above the logo bar) so the corner
+     mark at bottom:40px sits in the scrimmed zone without collision.
+     Slide 46 is light/paper so it gets the black/color variant. -->
+<script>
+(function () {
+  var NOJARA_W  = 'https://a.lovart.ai/artifacts/user/FbJUclucU16DuwOX.png';
+  var NOJARA_B  = 'https://a.lovart.ai/artifacts/user/aNZR3KcSNG1SI8ru.png';
+  var NASAH_W   = 'https://a.lovart.ai/artifacts/user/rpHn7BXoR8Ho6mCi.png';
+  var NASAH_B   = 'https://a.lovart.ai/artifacts/user/Mfr1pKwTsODHi6ZN.png';
+  var DARAH_W   = 'https://a.lovart.ai/artifacts/user/GgWeFgmOMrChk58p.png';
+  var DARAH_C   = 'https://a.lovart.ai/artifacts/user/tbwEYHU5feH2meXJ.png';
+
+  function makeMark(isDark) {
+    var nojara = isDark ? NOJARA_W : NOJARA_B;
+    var nasah  = isDark ? NASAH_W  : NASAH_B;
+    var darah  = isDark ? DARAH_W  : DARAH_C;
+    var cls    = isDark ? 'prod-mark pm-dark' : 'prod-mark pm-light';
+
+    var div = document.createElement('div');
+    div.className = cls;
+    div.setAttribute('aria-hidden', 'true');
+
+    function img(src, alt) {
+      var el = document.createElement('img');
+      el.src = src;
+      el.alt = alt;
+      return el;
+    }
+    function divider() {
+      var el = document.createElement('div');
+      el.className = 'pm-div';
+      return el;
+    }
+
+    div.appendChild(img(nojara, 'NOJARA Studios'));
+    div.appendChild(divider());
+    div.appendChild(img(nasah,  'NASAH Film Production'));
+    div.appendChild(divider());
+    div.appendChild(img(darah,  'Darah — King Abdulaziz Foundation'));
+
+    return div;
+  }
+
+  document.querySelectorAll('.slide').forEach(function (slide) {
+    var isDark = slide.classList.contains('field-black') ||
+                 slide.classList.contains('field-petrol');
+    slide.appendChild(makeMark(isDark));
+  });
+})();
+</script>
+
+</body></html>

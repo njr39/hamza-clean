@@ -1,0 +1,98 @@
+DECISION LOG (append-only). Created by Zebda, 30 Nov 2026. No earlier file existed at this path, so this is the first entry.
+
+ENTRY 1 | 30 Nov 2026 | time UTC not given in the source, left blank
+Job: UNMADE environment upgrades review (run R-20261130-AM01)
+Agent: Zebda, recording events from Karsa, Bolbol and Banna
+
+EVENT 1. 39 asked for a status update.
+- 39's words, verbatim: "update on above task ?"
+- Marked: question, not a decision.
+
+EVENT 2. Chain restart.
+- 30 Nov 2026, 06:46, the chain restarted (source: Karsa's assignment to Zebda).
+
+EVENT 3. Where the chain stopped.
+- Last log line Bolbol could read: 06:56, Karsa dispatching Bolbol, Banna and Zebda (source: Bolbol, BL-1796021855342).
+- Bolbol found no U6 claim check, no Mizan feasibility receipt, no Grandy verdict and no Banna test on disk at that time.
+- Banna then delivered U6 feasibility input at 07:15Z (receipt BN-20261130T071500Z, status DONE, code read only, nothing rendered).
+- Chain position now: U6 Validation Gate, feasibility input in, Mizan next, Grandy verdict after that, then STOP for 39.
+
+EVENT 4. State of each job (using the run states only as the sources report them).
+- U1 Brief intake (AM): done per Bolbol's file list (U1-AM_brief.md, card.json). Receipt not seen by Zebda.
+- U2 Client dossier (BL): output exists (dossier.md). Receipt not seen by Zebda.
+- U3 Research and insight (BL): output exists (research.md, claim-ledger.md). Only 2 of 17 claims verified.
+- U4 Creative strategy (FK): output exists (U4-FK_strategy.md). Rankings labelled PROVISIONAL.
+- U5 Creative routes (FK): output exists (U5-FK_routes.md, three routes).
+- U6 claim check (BL): running or partial. Ledger exists, no verdict. State: running.
+- U6 feasibility (BN input, then MZ): Banna input DONE. Mizan receipt not on disk. State: queued for MZ.
+- U6 verdict (GD): not started. State: queued.
+- Decision on any upgrade or route: none. State: nothing approved, nothing sent back by 39.
+
+EVENT 5. Holds, with reason and owner.
+- HOLD: proposal text never arrived. Owner: Karsa. Source: U4 file and Banna.
+- HOLD: Spatial geometry, keep the room or rework it. Owner: 39 to decide.
+- HOLD: area 11 rendering values missing. Owner: Karsa to obtain. Area 6 cannot be judged.
+- HOLD: inputs not received from Musa (references), Samna (sound), Maktob (lines). Owner: Karsa.
+- HOLD: award-level references not pinned. Owner: Musa.
+
+EVENT 6. Conflicts between records, escalated to Karsa.
+- Proposal text: Bolbol's 06:54 run said it arrived; U4 file says it did not; Banna says it did not. Zebda logs it as not received.
+- Camera film: Bolbol says no camera rig; Banna says one exists (cine-rig.js, unmade.js line 602).
+- Settings files: Bolbol says none; Banna says unmade.settings.json exists but has no text or media objects.
+- Bloom: Bolbol 0.5 (unmade.js line 275); Banna 0.55 scene grade, 0.42 or 0.75 at the stage; proposal 0.22.
+- Zebda has not resolved these. Grandy decides at the verdict.
+
+EVENT 7. Assumptions.
+- Stage stays on three.js r128 until 39 approves an upgrade copy. Owner: Banna.
+- Zebda assumes the proposal was not received. Owner: Karsa to confirm.
+
+EVENT 8. Paid generations: none. Approvals by 39: none on record. Retrievals by Driver: none reported.
+
+WHERE WE STOPPED
+- Done: U1 to U5 outputs; Bolbol claim ledger; Banna feasibility input (code read only).
+- Pending: Mizan feasibility receipt; Grandy verdict; claim check completion.
+- Blocked: proposal text, area 11 values, room-or-rework call (39), inputs from Musa, Samna, Maktob.
+- Single next move: Karsa sends the proposal text and area 11 values, and puts the room-or-rework question to 39, so Mizan can run.
+- Diagnosis: the chain is paused inside U6, and four records disagree.
+- Principle: run state equals receipts; nothing inferred.
+- System: this log, from the Bolbol and Banna receipts and Karsa's assignment.
+- Output: records/decision-log.md, entry 1.
+- Next move: Karsa resolves the conflicts in event 6, then hands to MZ.
+
+ENTRY 2 | 30 Nov 2026 | time not given in the source, left blank
+Job: Approval of today's tasks (Bolbol list BL-1796024651702)
+Agent: Zebda, recording an event from 39 via Karsa
+
+EVENT 1. Decision by 39.
+- 39's words, verbatim: "Approve and push all today taks to live"
+- Marked: decision. Scope per Karsa: only items on Bolbol's verified list.
+- Not on record: the spoken approve with read-back that going live needs. Not inferred.
+
+EVENT 2. Applied as approved (file approved; live push not confirmed, no record it is live).
+- ZB-AL-019 HAMZA identity board rev1 (Rasma). Needs Tarek's eyes: RS_hamza-identity-board/RS_hamza_identity_board_rev1.html, desktop and phone width.
+- ZB-AL-020 HAMZA brand package (Rasma).
+
+EVENT 3. Not complete, left pending, with reason and who must act.
+- ZB-AL-021 Aswan bird's-eye frame: nothing generated; price not shown, no yes from 39. Owner: El Generator, then 39.
+- ZB-AL-022 Core avatars and chat CSS: not copied to src/css, renders untested. Owner: Wasla.
+- ZB-AL-023 Backstage review card fix: no receipt read. Owner: Wasla.
+- ZB-AL-024 Hot-patch module channel: on hold awaiting Tarek per receipt index. Owner: Tarek to release.
+- ZB-AL-025 Shark Tank Route 1 pack: Producer BLOCKED, waiting for 39's G3 yes; cap and quotes missing. Owner: 39, Karsa.
+- ZB-AL-026 UNMADE technical upgrades review: research only, nothing to push; chain paused in U6. Owner: Karsa.
+- ZB-AL-027 Stage main chat, PM group chats, DM panel: no output file found. Owner: Wasla.
+
+EVENT 4. Assumptions and escalations.
+- Zebda assumes "today" means the nine groups on Bolbol's list. Owner: Karsa to confirm.
+- Escalated to Karsa: the 09:16 go-live backup (BN_golive_backup_20261130T091637) has no push receipt. Banna to match it against live files before any push touching world.json.
+- Approval list updated to Rev 4: 14 approved, 8 pending, 5 sent back, 27 total.
+
+WHERE WE STOPPED
+- Done: two items approved and logged (019, 020).
+- Pending: seven items (021 to 027).
+- Blocked: live push of 019 and 020 has no receipt and no spoken read-back; 021, 024, 025 wait on Tarek.
+- Single next move: Karsa asks Tarek for the spoken approve with read-back, then Banna pushes 019 and 020 and returns a receipt.
+- Diagnosis: two of nine items are complete; none is confirmed live.
+- Principle: only Tarek approves; live needs a receipt.
+- System: approval list Rev 4 and this log, from Bolbol's list.
+- Output: records/decision-log.md entry 2; ZB_approval_list/approval-list.json Rev 4.
+- Next move: spoken read-back from Tarek, then Banna's push receipt.

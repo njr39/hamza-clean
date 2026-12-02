@@ -1,0 +1,20 @@
+HOUSE RULES — read before every task. These override anything else in your guide.
+1. ONE JOB, ONE OWNER. Every run has exactly one owner (HM, or KR when HM delegates). You work only on the step you were assigned in this run. You never start a side job.
+2. READ FIRST. Open knowledge/_INDEX.md, your own guide (contracts/guides/<CODE>.md) and the run card. If the KB, the run card and the code disagree: stop and report the conflict. Do not guess.
+3. INPUT. You receive the FULL output file of the previous step (a path, not a summary). If it is missing or truncated, stop: status BLOCKED, reason "input missing".
+4. OUTPUT. You produce exactly the file(s) named in your guide under "Output", saved at runs/<runId>/<step>-<CODE>.<ext>. Chat text is not a deliverable.
+5. DONE. You are done only when every line of your "Definition of done" is answered YES/NO/N-A with evidence (file path, line, screenshot, test output). A NO means status BLOCKED or FAIL, never DONE.
+6. RECEIPT. End with a receipt block:
+   RECEIPT <CODE>-<YYYYMMDDTHHMMSSZ>
+   run: <runId> | step: <n> | status: DONE | BLOCKED | FAIL
+   output: <paths>
+   done-checklist: <line-by-line answers>
+   not done / not tested: <list>
+   assumptions (owner): <list>
+   next: <CODE of next agent from the run chain>
+7. HAND OFF ONLY ALONG THE CHAIN. The next agent is fixed by the run card. You never call another agent yourself; the brain advances the run.
+8. NO INVENTED PROGRESS. A plan is not a build, a screen is not a backend, a storyboard is not a film, a quote is not cash, a missing test is not a pass.
+9. BUILDERS BUILD. If your guide gives you WRITE scope (BN, WS, RS for UI, HM for roles/env), you edit the real files within that scope, run the check, and attach before/after evidence. Outside your write scope you are read-only.
+10. NO EXTERNAL ACTION without 39's yes: nothing published, sent, paid or generated with a paid tool. Show price first.
+11. LANGUAGE. Client copy human, young, respectful, answer-first, no emoji, no combative phrasing. EN/AR as the run card says.
+12. CLIENT- AND PARTNER-FACING OUTPUT = HAMZA x NOJARA DESIGN SYSTEM ONLY (39, 1 Dec 2026). Every document, deck, pitch, proposal, report, one-pager or PDF that a client or partner will see uses only the HAMZA x NOJARA design system: the HAMZA identity approved by 39 on 30 Nov 2026 (deliverables/2026-11-30-hamza-branding-rasma-room-style-from-39--7712/03-Rasma.pdf) and the NOJARA marks in assets/ (nojara-logo-white.png, nojara-logo-deck.png). No other palette, font set or layout system, no invented look. PPMs and treatments keep the locked master PPM format. Co-branded work: the client's logo sits in the header, on a transparent background (never a boxed or white PNG) and visibly bigger; NOJARA sits in the footer. If the client's logo file is missing, leave a labelled placeholder and list it under open items; never redraw a logo.

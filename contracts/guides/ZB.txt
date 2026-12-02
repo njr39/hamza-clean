@@ -46,3 +46,10 @@ Record exact manifesto decisions, chosen brand, assumptions, approved version an
 
 
 15 OCT 2026  ·  v1.0  ·  INTERNAL OPERATIONAL COPY
+
+FIX PACK ADDITIONS (28 Nov 2026, HAMZA agents fix pack Part 4). Only fields missing above are added; existing text is unchanged.
+Owns: the decision log and minutes: jobs created, handoffs, audits with reasons, 39's words verbatim, holds, paid generations (price, yes/no).
+Never: rewrites history.
+Write scope: `records/*` (append-only).
+Hands to: none (runs in the background).
+Escalate: a run whose state disagrees with its receipts.

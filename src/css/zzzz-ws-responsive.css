@@ -1,0 +1,74 @@
+/* 29 Nov 2026 WS: one frame, every screen. Loads last. Palette and fonts untouched; only size, place and fold order.
+   Visible height uses dvh (never vh). Classes: phone <=640, phone landscape (h<=520), tablet 641-1100, laptop 1101-2399, ultrawide >=2400. */
+:root{--ws-vh:100dvh;--ws-gut:clamp(10px,2.2vw,32px);--ws-top:calc(env(safe-area-inset-top,0px) + 64px);--ws-bot:calc(env(safe-area-inset-bottom,0px) + 12px);--ws-panel-w:clamp(320px,30vw,470px)}
+@supports not (height:100dvh){:root{--ws-vh:100vh}}
+html,body{max-width:100vw;overflow-x:clip;overscroll-behavior:none}
+html body{min-height:var(--ws-vh);padding-left:env(safe-area-inset-left,0);padding-right:env(safe-area-inset-right,0)}
+#gl{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html body #wsxfx{height:var(--ws-vh)}
+/* panels: height from the visible area, never wider than the screen */
+html body .mw,html body #acard,html body #dock,html body #wstw,html body #wobp,html body #wsml,html body .hzg,html body .bnpin-card{box-sizing:border-box;max-width:calc(100vw - 2*var(--ws-gut))}
+html body #wstw,html body #wobp,html body #wsml,html body #acard,html body #dock{max-height:calc(var(--ws-vh) - var(--ws-top) - var(--ws-bot))}
+html body .hzg{max-height:calc(var(--ws-vh) - var(--ws-top) - var(--ws-bot))}
+html body .mw-reel.big:not(.sheet) .scr{max-height:calc(var(--ws-vh)*.72)}
+/* touch: targets and gaps */
+@media (pointer:coarse){
+  html body .mw button,html body #wstw button,html body #wobp button,html body #wsml button,html body .hzg button,html body #dock button{min-height:44px;min-width:44px}
+  html body .hq .hqpill{gap:8px}
+  html body #wstw input[type=range]{min-height:44px}
+  html body input,html body textarea,html body select{font-size:16px}
+}
+/* reticle sizes */
+html body #hz-hand-reticle{width:18px;height:18px}
+@media (pointer:coarse){html body #hz-hand-reticle{width:24px;height:24px}}
+@media (min-width:2400px){html body #hz-hand-reticle{width:28px;height:28px}}
+/* PHONE PORTRAIT: bottom sheets, one at a time, up to 70% of visible height */
+@media (max-width:640px) and (orientation:portrait),(max-width:640px) and (min-height:521px){
+  html body .mw,html body #acard,html body #dock,html body #wstw,html body #wobp,html body #wsml{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;max-width:100vw;
+    max-height:calc(var(--ws-vh)*.7)!important;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom,0)}
+  html body .hzg{left:var(--ws-gut);right:var(--ws-gut);width:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);height:min(var(--h,560px),calc(var(--ws-vh)*.7))}
+  html body #envhud{width:auto!important;max-width:calc(100vw - 2*var(--ws-gut))}
+  html body .hq .hqb,html body #wstw .wstb{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 56px)}
+  html body{font-size:16px}
+}
+/* PHONE LANDSCAPE: one side drawer, at most 44% of the width, top bar icons only */
+@media (max-height:520px) and (orientation:landscape){
+  html body .mw,html body #acard,html body #dock,html body #wstw,html body #wobp,html body #wsml{left:auto!important;right:max(8px,env(safe-area-inset-right,0px))!important;top:calc(env(safe-area-inset-top,0px) + 44px)!important;bottom:8px!important;
+    width:min(44vw,420px)!important;max-height:none!important;height:auto}
+  html body .hzg{width:min(44vw,380px);height:calc(var(--ws-vh) - 64px);bottom:8px;right:max(8px,env(safe-area-inset-right,0px))}
+  html body #envhud{top:8px!important;left:var(--ws-gut)!important;right:auto!important;transform:none!important;width:min(320px,40vw)!important}
+  html body .hq .hqpill button span,html body #hzTopBar .lbl{display:none}
+  html body .mw.hq,html body .hzg{--ws-one:1}
+}
+/* TABLET: docked, never more than a third, centre of the sphere stays clear */
+@media (min-width:641px) and (max-width:1100px) and (min-height:521px){
+  html body .mw,html body #acard,html body #wstw,html body #wobp,html body #wsml{left:auto!important;right:var(--ws-gut)!important;width:min(33vw,380px)!important;min-width:280px}
+  @media (orientation:portrait){
+    html body .mw,html body #acard,html body #wstw,html body #wobp,html body #wsml,html body #dock{left:var(--ws-gut)!important;right:var(--ws-gut)!important;top:auto!important;bottom:var(--ws-bot)!important;width:auto!important;max-height:calc(var(--ws-vh)*.5)!important}
+  }
+  html body .hzg{width:min(33vw,380px);right:var(--ws-gut)}
+}
+/* LAPTOP: reference look, margins grow gently */
+@media (min-width:1101px){html body #wstw,html body #wobp,html body #wsml{width:min(360px,calc(100vw - 2*var(--ws-gut)))}}
+/* ULTRAWIDE: fixed 420 panels anchored to edges */
+@media (min-width:2400px),(min-aspect-ratio:21/10) and (min-width:1600px){
+  html body .mw.hq,html body #wstw,html body #wobp,html body #wsml,html body #acard{width:420px!important}
+  html body #wstw,html body #wobp{right:var(--ws-gut)}
+  html body #wsml{left:var(--ws-gut)}
+  html body .hzg{--w:420px}
+}
+/* TOP-LEFT STACK: one column below the top bar so nothing overlaps (fold order: view switch, pip, hud) */
+html body #uipip,html body #jyxbar,html body #uiview{position:fixed;left:var(--ws-gut);right:auto}
+html body #uipip{top:calc(env(safe-area-inset-top,0px) + 100px)}
+html body #jyxbar{top:calc(env(safe-area-inset-top,0px) + 148px)}
+html body #uiview{top:calc(env(safe-area-inset-top,0px) + 196px)}
+@media (max-width:640px),(max-height:520px){html body #uiview{display:none}}
+@media (max-width:640px) and (max-height:700px){html body #uipip{display:none}}
+/* keyboard: chat follows the visual viewport; JS sets --ws-kb */
+html body .hzg{transform:translateY(calc(var(--ws-kb,0px)*-1))}
+@media (prefers-reduced-motion:reduce){html body #wstwR,html body .mw,html body .hzg{transition:none!important}}
+/* focus visible */
+html body :focus-visible{outline:2px solid #5ee1ff;outline-offset:2px}
+/* annotation pin card: sits under the top bar, above the toolbar tips, scrolls inside, never off-screen */
+html body #bnPinCard{max-width:calc(100vw - 2*var(--ws-gut));max-height:calc(var(--ws-vh) - var(--ws-top) - var(--ws-bot) - 72px);overflow-y:auto;overscroll-behavior:contain;z-index:9700}
+@media (max-width:640px){html body #bnPinCard{top:var(--ws-top)!important;left:var(--ws-gut)!important;right:var(--ws-gut)!important;width:auto!important}}

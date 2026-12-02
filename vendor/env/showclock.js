@@ -1,125 +1,138 @@
-/* SHOW CLOCK (25 Nov 2026, Banna). Event control room: six stations on a truss arc, one amber cue that travels brief to debrief.
-   Subject is assumption A1 (05 Events model, HAMZA_20_Project_Models_QA_v0.1.txt lines 167-194). Stage names from that file (A2 closed by Rasma).
-   Custom GLSL: haze cones, floor cue-sweep ring, fresnel station status rim. Camera/cue rig: GSAP (ctx.need gsap), eased. Post: stage composer, driven by returned grade (bloom, grain).
-   Values come from ctx.env.settings when the stage supplies it, else the defaults below, which mirror showclock.settings.json. Amber cue is a flagged token, 3D only. */
+/* SHOW CLOCK, REBUILT 29 Nov 2026 (Banna): from a truss arc with haze cones into ARCHITECTURE, in the El Batron method (baked-light concrete and steel, additive light shafts, one continuous camera take).
+   The building: "the Show Floor", a black-box event hall 13 m wide and 20 m long. Concrete walls with ribbed bays, a steel truss grid overhead with hanging fixtures, flight cases along both walls,
+   a stage riser with a tall LED-wall slot at the far end. One aisle runs from the load-in door to the stage: the run of show. Six station desks stand along it (brief to debrief), read at run time
+   from ctx.env.workflow, never hard-coded. One amber cue block travels the aisle inlay, station to station; dependencies light before it arrives.
+   Subject is assumption A1 (05 Events model, HAMZA_20_Project_Models_QA_v0.1.txt lines 167-194). Safety sign-off, permits and site checks stay with people: nothing here approves anything.
+   Kit: vendor/lib/arch/arch-kit.js (HamzaArch). GLSL: aisle cue-sweep inlay, additive shafts. GSAP: cue easing. Post: stage composer via API.grade. Settings ids unchanged (showclock.settings.json).
+   No sphere, no core, no particles, no haze cones. Not seen rendered by Banna. */
 HAMZA_ENV(function (ctx) {
-  var T = ctx.THREE, root = new T.Group(); ctx.group.add(root);
-  var geos = [], mats = [], disposed = false, tl = null, gs = null;
+  var T = ctx.THREE, root = new T.Group(), disposed = false, tl = null, gs = null;
+  ctx.group.add(root);
+  var geos = [], mats = [];
   function own(x) { if (x.isMaterial) mats.push(x); else geos.push(x); return x; }
+  function nopick(o) { o.userData.noPick = true; return o; }
   var S = (ctx.env && ctx.env.settings) || {};
   function sv(k, d) { var v = S[k]; return (typeof v === 'number' && isFinite(v)) ? v : d; }
   var CFG = { haze: sv('shader.haze', 0.55), cueSec: sv('shader.cueSpeed', 3.2), rough: sv('shader.floorRough', 0.35), rim: sv('shader.rimStrength', 1), bloom: sv('shader.bloom', 0.6), grain: sv('shader.grain', 0.02) };
-  var CY = new T.Color(0x5ee1ff), ICE = new T.Color(0xb4ddff), AMB = new T.Color(0xffb454), RED = new T.Color(0xff7d86), DIM = new T.Color(0x142632);
-  var R = 3.2, N = 6, ARC = 200 * Math.PI / 180, A0 = -ARC / 2;
-  var wf = ctx.env.workflow || [];
-  var U = { uT: { value: 0 }, uCue: { value: 0 }, uHaze: { value: CFG.haze } };   // shared uniforms
+  var CY = new T.Color(0x5ee1ff), ICE = new T.Color(0xb4ddff), AMB = new T.Color(0xffb454), RED = new T.Color(0xff7d86), DIM = new T.Color(0x1b2f40);
+  var WF = ctx.env.workflow || [], N = Math.max(1, Math.min(6, WF.length || 6)), H = 7;
+  var still = false; try { still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e0) {}
+  var API = { dispose: function () {} };
+  return ctx.need(['arch/arch-kit.js', 'gsap']).then(function () { if (disposed) return API; build(); return API; });
 
-  /* lights */
-  var hemi = new T.HemisphereLight(0xb4ddff, 0x05090e, 0.35), key = new T.DirectionalLight(0xe6f6ff, 0.5); key.position.set(0, 5, 4);
-  root.add(hemi); root.add(key);
+  function build() {
+    /* LOOK (29 Nov 2026, 39: every world distinct): Show Clock is a MIDNIGHT black-box event hall. Matte black painted walls with scuffs, brushed steel truss, black rubber dance floor with a wet sheen, tungsten spots and blue LED wash. Not concrete. */
+    var Arch = window.HamzaArch, A = Arch.create(T, { kinds: { concrete: 0x2b2e36, steel: 0x4b515c, sand: 0x0a0b0f, glow: 0x3f7fb0 }, looks: { concrete: { look: 3, gloss: 0.5, sheen: 0x5a82ff }, steel: { look: 5, gloss: 0.7, sheen: 0xffc890 }, sand: { look: 3, gloss: 2.2, sheen: 0x3a6cff, scale: 0.6 } }, key: [0.12, 0.9, 0.1], keyColor: 0xffc08a, cool: 0x16204d, ambient: 0.12, rise: 0.4, warmMix: 0.5, grain: 0.6, fog: 0x02030a, far: 26, height: H, span: 9 });
+    A.sky(root, own, { top: 0x01020a, horizon: 0x0a1230, ground: 0x010103, sun: 0x9ab4ff, sunDir: [0, 0.5, 1], sunSize: 0.0008, glow: 0.2, stars: 1.4 });
+    var Z0 = 7.5, Z1 = -7.5, ZS = (Z0 - Z1) / (N - 1);
+    // floor: dark polished slab plus the solid under it
+    A.slab('sand', 13, 20, 0, 0, -0.5); A.box('sand', 13, 0.6, 20, 0, -0.31, -0.5);
+    // side walls: ribbed concrete bays, 3 m apart, open slots between them where light comes in
+    [-1, 1].forEach(function (sx) {
+      for (var wz = 8.5; wz >= -9.5; wz -= 2.0) { A.box('concrete', 0.7, H + 0.4, 1.3, sx * 6.6, (H + 0.4) / 2, wz); }
+      A.box('concrete', 0.6, 0.9, 20, sx * 6.6, H + 0.2, -0.5);
+      // flight cases along the wall: stacked road boxes with steel corners
+      for (var cz = 7.2; cz > -8.5; cz -= 2.6) { var cw = 0.9 + ((cz * 7) % 3 + 3) % 3 * 0.12; A.box('steel', 0.95, 0.8, cw, sx * 5.7, 0.4, cz); A.box('concrete', 0.9, 0.06, cw - 0.06, sx * 5.7, 0.83, cz); if (Math.round(cz * 3) % 2 === 0) { A.box('steel', 0.9, 0.7, 0.9, sx * 5.7, 1.2, cz); } }
+    });
+    // far end: stage riser, a wide LED-wall slot (glow) flanked by concrete piers, steps in front
+    A.box('concrete', 9, 0.9, 3.2, 0, 0.45, -8.4); A.box('steel', 9.2, 0.08, 3.4, 0, 0.92, -8.4);
+    [-1, 1].forEach(function (sx) { A.box('concrete', 1.6, H, 1.0, sx * 4.2, H / 2, -10.2); });
+    A.box('concrete', 8.8, 1.4, 1.0, 0, H - 0.7, -10.2); A.box('glow', 6.4, 4.4, 0.08, 0, 3.4, -10.15);
+    [-2.1, 0, 2.1].forEach(function (mx) { A.box('steel', 0.07, 4.4, 0.12, mx, 3.4, -10.05); }); [1.2, 3.4, 5.6].forEach(function (my) { A.box('steel', 6.4, 0.06, 0.12, 0, my, -10.05); });
+    for (var st = 0; st < 3; st++) A.box('concrete', 3.6 - st * 0.4, 0.3, 0.7, 0, 0.15 + st * 0.3, -6.6 + st * 0.2);   // three steps up to the riser
+    // load-in door at the near end: a concrete lintel and two piers framing an opening
+    [-1, 1].forEach(function (sx) { A.box('concrete', 1.4, H, 1.0, sx * 5.4, H / 2, 10.2); }); A.box('concrete', 9.4, 1.6, 1.0, 0, H - 0.8, 10.2);
+    // overhead truss grid: four long chords, cross trusses every 2.5 m, hanging fixture cans
+    [-4.4, -1.5, 1.5, 4.4].forEach(function (x) { A.box('steel', 0.14, 0.14, 20, x, H - 0.7, -0.5); A.box('steel', 0.14, 0.14, 20, x, H - 1.4, -0.5); });
+    for (var tz = 9; tz >= -10; tz -= 2.5) { A.box('steel', 9.2, 0.12, 0.12, 0, H - 0.7, tz); A.box('steel', 9.2, 0.12, 0.12, 0, H - 1.4, tz);
+      for (var dx = -4.4; dx < 4.4; dx += 1.1) { A.put('steel', new T.BoxGeometry(0.05, 0.95, 0.05), dx + 0.55, H - 1.05, tz, 0, 0, ((Math.round((dx + 4.4) / 1.1)) % 2) ? 0.62 : -0.62); } }
+    [-4.4, -1.5, 1.5, 4.4].forEach(function (x) { for (var fz = 8; fz > -10; fz -= 2.5) { A.cyl('steel', 0.1, 0.13, 0.32, 10, x, H - 1.75, fz); A.box('steel', 0.03, 0.2, 0.03, x, H - 1.5, fz); } });
+    // aisle inlay frame (steel rails either side of the cue strip)
+    A.box('steel', 0.05, 0.03, 15.4, -0.42, 0.02, 0); A.box('steel', 0.05, 0.03, 15.4, 0.42, 0.02, 0);
+    A.finish(root, own);
 
-  /* floor: calibrated gloss, plus the cue-sweep ring shader */
-  var floorM = own(new T.MeshStandardMaterial({ color: 0x05090e, roughness: CFG.rough, metalness: 0.55 }));
-  var floor = new T.Mesh(own(new T.CircleGeometry(4.4, 64)), floorM); floor.rotation.x = -Math.PI / 2; root.add(floor);
-  var ringM = own(new T.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { uCue: U.uCue, uT: U.uT, uA: { value: new T.Color(0xffb454) }, uC: { value: CY }, uA0: { value: A0 }, uR: { value: R }, uArc: { value: ARC } },
-    vertexShader: 'varying vec2 vP; void main(){ vP=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-    fragmentShader: 'varying vec2 vP; uniform float uCue,uT,uA0,uArc,uR; uniform vec3 uA,uC;' +
-      'void main(){ float r=length(vP); float a=atan(vP.x,-vP.y); float u=clamp((a-uA0)/uArc,0.,1.); ' +
-      'float ring=smoothstep(.04,0.,abs(r-uR));' +
-      'float d=abs(u-uCue); float head=exp(-d*d*180.); float tail=smoothstep(.25,0.,uCue-u)*step(u,uCue)*.35;' +
-      'float inside=step(0.,a-uA0)*step(a,uA0+uArc); vec3 c=uC*.25*ring+uA*(head+tail)*ring*inside*1.6; ' +
-      'float disc=smoothstep(.02,0.,abs(r-.55))*.5; c+=uC*disc*.5; gl_FragColor=vec4(c,max(max(c.r,c.g),c.b)); }'
-  }));
-  var ring = new T.Mesh(own(new T.RingGeometry(0.4, R + 0.3, 128)), ringM); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.012; root.add(ring);
-  // show-clock disc hands: a rotating hand tied to the cue
-  var hand = new T.Mesh(own(new T.BoxGeometry(0.03, 0.01, 0.5)), own(new T.MeshBasicMaterial({ color: 0xffb454 }))); hand.position.y = 0.02; root.add(hand);
-  var disc = new T.Mesh(own(new T.CylinderGeometry(0.58, 0.6, 0.03, 48)), own(new T.MeshStandardMaterial({ color: 0x142632, roughness: 0.4, metalness: 0.7 }))); disc.position.y = 0.015; root.add(disc);
+    // aisle cue-sweep inlay: GLSL strip along z, amber head with a tail, cyan idle line
+    var U = { uT: { value: 0 }, uCue: { value: 0 } };
+    var stripM = own(new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { uCue: U.uCue, uT: U.uT, uA: { value: AMB }, uC: { value: CY } },
+      vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'varying vec2 vU; uniform float uCue, uT; uniform vec3 uA, uC;' +
+        'void main(){ float u = vU.y; float edge = smoothstep(0.5, 0.2, abs(vU.x - 0.5)); float d = abs(u - uCue); float head = exp(-d * d * 520.0); float tail = smoothstep(0.2, 0.0, uCue - u) * step(u, uCue) * 0.35;' +
+        ' float dash = 0.5 + 0.5 * sin(u * 150.0 - uT * 0.6); vec3 c = uC * (0.16 + 0.1 * dash) * edge + uA * (head + tail) * edge * 1.7; gl_FragColor = vec4(c, max(max(c.r, c.g), c.b)); }' }));
+    var strip = nopick(new T.Mesh(own(new T.PlaneGeometry(0.7, 15, 1, 1)), stripM)); strip.rotation.x = -Math.PI / 2; strip.position.set(0, 0.035, 0); root.add(strip);  
+    // cue block: the amber token that rides the strip
+    var cueM = own(new T.MeshBasicMaterial({ color: 0xffb454, transparent: true, opacity: 0.95, fog: false })), cue = nopick(new T.Mesh(own(new T.BoxGeometry(0.46, 0.05, 0.5)), cueM)); cue.position.set(0, 0.07, Z0); root.add(cue);
 
-  /* truss arc: box truss as a tube of segments, matte painted */
-  var trussM = own(new T.MeshStandardMaterial({ color: 0x142632, roughness: 0.7, metalness: 0.3 }));
-  var truss = new T.Group(); truss.position.y = 2.4; root.add(truss);
-  for (var s = 0; s < 40; s++) {
-    var a = A0 - 0.12 + (ARC + 0.24) * s / 39, seg = new T.Mesh(own(new T.BoxGeometry(0.1, 0.1, (ARC * R) / 39 + 0.02)), trussM);
-    seg.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); seg.rotation.y = a; truss.add(seg);
-  }
+    // station desks along the aisle, alternating sides, plus a light shaft each
+    var plateGeo = own(new T.BoxGeometry(1.7, 0.8, 0.9)), topGeo = own(new T.BoxGeometry(1.76, 0.06, 0.95)), barGeo = own(new T.BoxGeometry(1.5, 0.05, 0.03)), hitGeo = own(new T.BoxGeometry(2.0, 2.4, 1.6)), rackGeo = own(new T.BoxGeometry(0.5, 1.7, 0.5));
+    var stations = [], shaftList = [];
+    for (var i = 0; i < N; i++) { var sxn = (i % 2 === 0) ? -1 : 1; shaftList.push({ x: sxn * 2.6 - 0.85, y: H + 0.1, z: Z0 - i * ZS + 0.57, w: 1.1, color: 0x7fa8ff, op: 0, floor: 0.04 }); }
+    var SHA = Arch.shafts(T, root, own, shaftList, { dir: [0.12, -1, -0.08] });
+    var mainSh = Arch.shafts(T, root, own, [{ x: -0.8, y: H + 0.1, z: -9.4, w: 2.2, color: 0xffb36a, op: 0.5 }, { x: 0.9, y: H + 0.1, z: 3.6, w: 1.2, color: 0xff9a50, op: 0.32 }], { dir: [0.12, -1, -0.08] });
+    for (var k = 0; k < N; k++) (function (i) {
+      var w = WF[i] || {}, sx = (i % 2 === 0) ? -1 : 1, g = new T.Group(); g.position.set(sx * 2.6, 0, Z0 - i * ZS); root.add(g);
+      var pm = own(new T.MeshStandardMaterial({ color: 0x050608, roughness: 0.95, metalness: 0.0 })), plate = new T.Mesh(plateGeo, pm); plate.userData.hzNoMat = true; plate.position.y = 0.4; g.add(plate);
+      var top = new T.Mesh(topGeo, own(new T.MeshStandardMaterial({ color: 0x07090c, roughness: 0.3, metalness: 0.3 }))); top.userData.hzNoMat = true; top.position.y = 0.83; g.add(top);
+      var barM = own(new T.MeshBasicMaterial({ color: 0x1b2f40, fog: false })), bar = nopick(new T.Mesh(barGeo, barM)); bar.position.set(0, 0.62, 0.46); g.add(bar);
+      var rack = new T.Mesh(rackGeo, own(new T.MeshStandardMaterial({ color: 0x040507, roughness: 0.95, metalness: 0.0 }))); rack.userData.hzNoMat = true; rack.position.set(-sx * 1.55, 0.85, -0.1); g.add(rack);
+      var hit = new T.Mesh(hitGeo, own(new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }))); hit.position.y = 1.2; g.add(hit);
+      var card = ctx.card ? ctx.card((i + 1) + '  ' + (w.title || ''), w.detail || '', { kicker: 'SHOW CLOCK', w: 1.5, h: 0.74 }) : null; if (card) { card.position.set(0, 2.0, 0); g.add(card); }
+      if (ctx.phase) [plate, hit, bar].forEach(function (o) { ctx.phase(o, i + 1, { title: w.title || '', detail: w.detail || '' }); });
+      stations.push({ g: g, pm: pm, bar: barM, state: 'next', card: card, shaft: SHA.items[i], z: Z0 - i * ZS, k: 0 });
+    })(k);
+    ctx.group.userData.hzLabelAt = { x: 0, y: -0.4, z: 10.8 };
+    ctx.group.userData.hzFrame = { R: 12, ly: 3, th: Math.PI / 2, ph: 1.2, pad: 1.1 };
 
-  /* haze cone shader */
-  var hazeM = own(new T.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
-    uniforms: { uT: U.uT, uHaze: U.uHaze, uCol: { value: ICE }, uAct: { value: 0 } },
-    vertexShader: 'varying vec3 vN; varying vec3 vV; varying float vH; void main(){ vH=position.y; vec4 mv=modelViewMatrix*vec4(position,1.0); vV=normalize(-mv.xyz); vN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*mv; }',
-    fragmentShader: 'varying vec3 vN; varying vec3 vV; varying float vH; uniform float uT,uHaze,uAct; uniform vec3 uCol;' +
-      'float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }' +
-      'float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }' +
-      'void main(){ float f=pow(abs(dot(normalize(vN),normalize(vV))),1.6); float along=clamp((vH+1.)*.5,0.,1.); float fog=.6+.4*n(vec2(along*6.,uT*.25)+vH);' +
-      'float a=f*along*fog*uHaze*(.12+.28*uAct); gl_FragColor=vec4(uCol*a,a); }'
-  }));
-  var coneG = own(new T.CylinderGeometry(0.02, 0.5, 2.4, 24, 1, true));   // narrow at top (y=+), wide at floor after flip
-
-  /* stations: console plate + light bar + fresnel status rim shader; fixture + haze above */
-  var stations = [], hit = [];
-  function rimMat() {
-    return own(new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uC: { value: new T.Color(0x142632) }, uK: { value: 0.0 }, uS: { value: CFG.rim } },
-      vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }',
-      fragmentShader: 'varying vec3 vN; varying vec3 vV; uniform vec3 uC; uniform float uK,uS; void main(){ float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.2); float a=(f*1.4+.06)*(.25+uK)*uS; gl_FragColor=vec4(uC*a,a); }' }));
-  }
-  for (var i = 0; i < N; i++) {
-    var ang = A0 + ARC * i / (N - 1), w = wf[i] || {}, g = new T.Group();
-    g.position.set(Math.sin(ang) * R, 0, Math.cos(ang) * R); g.rotation.y = ang + Math.PI; root.add(g);
-    var plateM = own(new T.MeshStandardMaterial({ color: 0x1b2f40, roughness: 0.38, metalness: 0.85 }));
-    var plate = new T.Mesh(own(new T.BoxGeometry(1.0, 0.55, 0.12)), plateM); plate.position.y = 0.55; plate.rotation.x = -0.35; g.add(plate);
-    var barM = own(new T.MeshStandardMaterial({ color: 0x142632, emissive: 0x000000, emissiveIntensity: 1, roughness: 0.3, metalness: 0.2 }));
-    var bar = new T.Mesh(own(new T.BoxGeometry(0.9, 0.035, 0.03)), barM); bar.position.set(0, 0.84, 0.03); bar.rotation.x = -0.35; g.add(bar);
-    var rim = new T.Mesh(own(new T.BoxGeometry(1.04, 0.59, 0.16)), rimMat()); rim.position.copy(plate.position); rim.rotation.copy(plate.rotation); g.add(rim);
-    var card = ctx.card ? ctx.card((i + 1) + '  ' + (w.title || ''), w.detail || '', { kicker: 'SHOW CLOCK', w: 1.0, h: 0.5 }) : null;
-    if (card) { card.position.set(0, 1.25, 0); g.add(card); }
-    ctx.phase(plate, i + 1, { title: w.title || '', detail: w.detail || '' }); ctx.phase(bar, i + 1, { title: w.title || '', detail: w.detail || '' });
-    var fix = new T.Mesh(own(new T.CylinderGeometry(0.07, 0.1, 0.18, 12)), trussM); fix.position.set(0, 2.4, 0); g.add(fix);
-    var cone = new T.Mesh(coneG, own(hazeM.clone())); cone.position.set(0, 1.2, 0.0); cone.rotation.x = Math.PI; g.add(cone);
-    cone.material.uniforms = { uT: U.uT, uHaze: U.uHaze, uCol: { value: ICE }, uAct: { value: 0 } };
-    stations.push({ g: g, bar: barM, rim: rim.material, cone: cone, state: 'next', k: 0, ang: ang, card: card });
-  }
-
-  function stateColour(st) { return st === 'stopped' ? RED : (st === 'asking' ? AMB : CY); }   // amber only for waiting on 39, red only for stopped
-  function applyState(s, st) { s.state = st; var c = stateColour(st), on = (st !== 'next') ? 1 : 0; s.bar.emissive.copy(c).multiplyScalar(on ? 1 : 0.0); s.rim.uniforms.uC.value.copy(on ? c : DIM); s.rim.uniforms.uK.value = on ? 1 : 0.1; s.cone.material.uniforms.uAct.value = on; }
-
-  /* GSAP cue rig: eased travel along the arc, loop optional. The camera is shared and never reset here: the rig moves the cue and the focus value only. */
-  var cueObj = { u: 0 }, focusIdx = 0;
-  ctx.need(['gsap']).then(function () {
-    if (disposed) return; gs = window.gsap; if (!gs) return;
-    tl = gs.timeline({ repeat: -1, repeatDelay: 1.2, yoyo: false });
-    for (var k = 0; k < N; k++) tl.to(cueObj, { u: k / (N - 1), duration: k ? CFG.cueSec : 0.01, ease: 'power2.inOut', onStart: (function (kk) { return function () { focusIdx = kk; }; })(k) }, k ? '+=0.9' : 0);
-  }).catch(function () {});
-
-  var live = 0;
-  return {
-    focusY: 1.1,
-    grade: { bloom: CFG.bloom, grain: CFG.grain },
-    /* WS 25 Nov: live setting hook for the double-click tweaks panel (src/js/56-ws-tweaks.js). Returns true when the value changed something on screen. */
-    applySetting: function (id, v) {
+    function stateColour(s) { return s === 'blocked' ? RED : (s === 'asking' ? AMB : CY); }   // amber only for waiting on 39, red only for stopped
+    // GSAP cue rig: eased travel down the aisle, station to station. The camera is never reset here.
+    var cueObj = { u: 0 };
+    gs = window.gsap;
+    if (gs) { tl = gs.timeline({ repeat: -1, repeatDelay: 1.2 });
+      for (var q = 0; q < N; q++) tl.to(cueObj, { u: N > 1 ? q / (N - 1) : 0, duration: q ? CFG.cueSec : 0.01, ease: 'power2.inOut' }, q ? '+=0.9' : 0); }
+    var camL = new T.Vector3(), cp = new T.Vector3(), acc = 0;
+    API.focusY = 1.2; API.grade = { bloom: CFG.bloom, grain: CFG.grain };
+    API.applySetting = function (id, v) {
       var n = parseFloat(v), m;
-      if (id === 'shader.haze' && isFinite(n)) { CFG.haze = n; U.uHaze.value = n; return true; }
+      if (id === 'shader.haze' && isFinite(n)) { CFG.haze = n; return true; }
       if (id === 'shader.cueSpeed' && isFinite(n)) { CFG.cueSec = Math.max(0.5, n); return true; }
-      if (id === 'shader.floorRough' && isFinite(n)) { floorM.roughness = Math.max(0, Math.min(1, n)); return true; }
+      if (id === 'shader.floorRough' && isFinite(n)) { CFG.rough = n; return true; }
+      if (id === 'shader.rimStrength' && isFinite(n)) { CFG.rim = n; return true; }
       if (id === 'shader.bloom' && isFinite(n)) { this.grade.bloom = n; return true; }
       if (id === 'shader.grain' && isFinite(n)) { this.grade.grain = n; return true; }
-      if ((m = /^station([1-6])\.bar$/.exec(id)) && /^#[0-9a-f]{6}$/i.test(v)) { var b = stations[+m[1] - 1].bar; b.color.set(v); b.emissive.set(v); return true; }
+      if ((m = /^station([1-6])\.bar$/.exec(id)) && /^#[0-9a-f]{6}$/i.test(v) && stations[+m[1] - 1]) { stations[+m[1] - 1].custom = v; return true; }
       return false;
-    },
-    update: function (dt, t) {
+    };
+    API.update = function (dt, t) {
       if (disposed) return;
       U.uT.value = t; if (!gs) cueObj.u = (t / (CFG.cueSec * 1.3)) % 1;
-      U.uCue.value = cueObj.u;
-      var ca = A0 + ARC * cueObj.u; hand.rotation.y = ca; hand.position.set(Math.sin(ca) * 0.3, 0.02, Math.cos(ca) * 0.3);
-      for (var i = 0; i < N; i++) {
-        var s = stations[i], ns = ctx.stepState(i + 1); if (ns !== s.state) applyState(s, ns);
-        var near = Math.exp(-Math.pow(cueObj.u * (N - 1) - i, 2) * 3);   // dependencies light before the cue arrives, bar pulses as it passes
-        var base = s.state === 'next' ? 0.05 : 1.1;
-        s.bar.emissiveIntensity = base + near * 1.2; if (s.state === 'next') s.bar.emissive.copy(AMB).multiplyScalar(near * 0.6);
-        s.cone.material.uniforms.uAct.value = Math.max(s.state !== 'next' ? 1 : 0, near);
-      }
-    },
-    dispose: function () { disposed = true; if (tl) tl.kill(); ctx.group.remove(root); geos.forEach(function (g) { g.dispose(); }); mats.forEach(function (m) { m.dispose(); }); }
-  };
+      var u = cueObj.u; U.uCue.value = u;   // strip UV.y = 0 at the near end (z=Z0) and 1 at the stage, so it matches the cue block
+      cue.position.z = Z0 + (Z1 - Z0) * u; cueM.opacity = 0.7 + (still ? 0.25 : 0.25 * Math.sin(t * 6));
+      try { ctx.camera.getWorldPosition(cp); camL.copy(cp); root.worldToLocal(camL); } catch (e) {}
+      SHA.update(camL, t); mainSh.update(camL, t);
+      acc += dt; if (acc > 0.3) { acc = 0; stations.forEach(function (s, i) { s.state = ctx.stepState(i + 1) || 'next'; }); }
+      stations.forEach(function (s, i) {
+        var near = Math.exp(-Math.pow(u * (N - 1) - i, 2) * 3), on = s.state !== 'next', c = stateColour(s.state);
+        var col = on ? c : (s.custom ? new T.Color(s.custom) : DIM);
+        if (!on && near > 0.15) { col = new T.Color().copy(DIM).lerp(AMB, near * 0.8); }
+        s.bar.color.copy(col); s.pm.emissive.copy(on ? c : (near > 0.15 ? AMB : DIM)); s.pm.emissiveIntensity += (((on ? 0.14 : near * 0.12)) * CFG.rim - s.pm.emissiveIntensity) * Math.min(1, dt * 4);
+        var want = (on ? 0.55 : near * 0.5) * (CFG.haze / 0.55), uu = s.shaft.mm.uniforms; uu.uOp.value += (want - uu.uOp.value) * Math.min(1, dt * 2); s.shaft.pm.uniforms.uOp.value = uu.uOp.value * 1.8;
+        var sc = on ? c : AMB; uu.uC.value.copy(on ? sc : new T.Color(0x7fa8ff)); s.shaft.pm.uniforms.uC.value.copy(uu.uC.value);
+        if (s.card) s.card.lookAt(cp);
+      });
+    };
+    API.dispose = function () { if (disposed) return; disposed = true; if (tl) tl.kill(); ctx.group.remove(root); geos.forEach(function (g) { g.dispose(); }); mats.forEach(function (m) { m.dispose(); }); };
+
+    /* Camera film (Banna, 29 Nov 2026): HamzaCine.film, one continuous take down the aisle. Parallax mote layers of HamzaCine.depth are NOT used: no particles. Settings: camera.filmEnabled, camera.filmSpeed. */
+    var gone = false, d0 = API.dispose; API.dispose = function () { gone = true; d0.call(API); };
+    var sv2 = function (id, def) { try { var m = ctx.env.settings, o = m && m.objects && m.objects.filter(function (x) { return x.id === id; })[0]; return o && o.value !== undefined ? o.value : def; } catch (e) { return def; } };
+    ctx.need(['cine/cine-rig.js']).then(function () {
+      if (gone || !window.HamzaCine) return;
+      if (sv2('camera.filmEnabled', true) !== false) API.film = window.HamzaCine.film(root, [
+        { t: 0, p: [0, 3.0, 13.5], l: [0, 1.6, 0], fov: 46 },
+        { t: 5, p: [-0.4, 1.7, 9.6], l: [0, 1.5, 3], fov: 40, hap: 'tap' },
+        { t: 10, p: [0.9, 1.9, 3.4], l: [-1, 1.2, -2], fov: 36, hap: 'tap' },
+        { t: 15, p: [-0.6, 2.1, -0.8], l: [1, 1.3, -6], fov: 36, hap: 'tap' },
+        { t: 20, p: [0, 2.8, -2.6], l: [0, 3.0, -10], fov: 40, hap: 'tap' },
+        { t: 26, p: [0, 4.2, 12.5], l: [0, 1.5, -1], fov: 48, ease: 'settle', hap: 'scene' }], { speed: Number(sv2('camera.filmSpeed', 1)) || 1 });
+    }).catch(function (e) { console.warn('showclock cine rig not loaded: ' + e.message); });
+  }
 });

@@ -1,0 +1,24 @@
+/* v1.61 Material tab + Material Library card (Wasla, 29 Nov 2026). Locked glass tokens; lands live by CSS swap. */
+#wstw .tb{display:flex;gap:6px;padding:0 14px 8px}
+#wstw .tb button{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(180,221,255,.14);background:rgba(180,221,255,.06);color:#9fb3c2;font:inherit;cursor:pointer}
+#wstw .tb button.on{background:#3a6fb0;border-color:#3a6fb0;color:#eef4f7}
+#wstw .tb button:focus-visible,#wstw .pt:focus-visible,#wstw .lb:focus-visible,#wsml .pt:focus-visible{outline:2px solid #5ee1ff;outline-offset:2px}
+#wstw .mp,#wsml .mp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#wstw .pt,#wsml .pt{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:84px;padding:8px 4px;border-radius:14px;border:1px solid rgba(180,221,255,.14);background:rgba(180,221,255,.06);color:#eef4f7;font:inherit;font-size:10.5px;cursor:pointer;text-transform:capitalize;transition:border-color .16s,transform .16s}
+#wstw .pt:hover,#wsml .pt:hover{border-color:#5ee1ff;transform:translateY(-2px)}
+#wstw .pt i,#wsml .pt i{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(180,221,255,.25),0 4px 10px rgba(0,0,0,.4)}
+#wstw .pt span,#wsml .pt span{text-align:center;line-height:1.15}
+#wstw .pt.hd,#wsml .pt.hd{opacity:.4;cursor:not-allowed}
+#wsml .pt em{font-style:normal;font-family:"JetBrains Mono",monospace;font-size:9px;color:#9fb3c2}
+#wstw .lb{min-height:44px;border-radius:12px;border:1px solid rgba(180,221,255,.22);background:rgba(180,221,255,.08);color:#b4ddff;font:inherit;cursor:pointer}
+#wsml{position:fixed;z-index:47;left:16px;top:84px;width:340px;max-height:calc(100vh - 120px);overflow:auto;display:none;flex-direction:column;gap:6px;padding:0 14px 14px;color:#eef4f7;font-family:"Vonca","GE",-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:13px;
+ background:rgba(20,38,50,.88);border:1px solid rgba(180,221,255,.22);border-radius:20px;backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(180,221,255,.08),0 24px 60px rgba(0,0,0,.58),0 4px 16px rgba(0,0,0,.35)}
+#wsml.show{display:flex;animation:wstwin .24s ease-out}
+#wsml header{display:flex;align-items:center;gap:8px;padding:14px 0 6px}#wsml header b{flex:1;font-weight:600;font-size:14px}
+#wsml .st{font-family:"JetBrains Mono",monospace;font-size:11px;color:#9fb3c2}
+#wsml .x{width:44px;height:44px;margin:-10px -8px -10px 0;background:none;border:0;color:#b4ddff;font-size:22px;cursor:pointer}
+#wsml .mt{color:#9fb3c2;margin:4px 0}
+@media(max-width:700px){#wsml{left:0;right:0;top:auto;bottom:0;width:auto;max-height:55vh;border-radius:20px 20px 0 0;z-index:49}}
+[dir=rtl] #wsml{left:auto;right:16px}
+@media(prefers-reduced-motion:reduce){#wsml.show{animation:none}#wstw .pt,#wsml .pt{transition:none}}

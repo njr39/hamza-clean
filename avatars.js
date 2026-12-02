@@ -14,6 +14,7 @@
     EG: { f: 0, s: 1, h: { c: 0x2f2017, st: "knit" }, col: "hoodie" },
     RS: { f: 1, s: 0, h: { c: 0x3a2317, st: "messybun" }, ex: ["fleck"], col: "soft" },
     BI: { f: 0, s: 2, h: { c: 0x17120f, st: "slick" }, col: "suit" },
+    PP: { f: 0, s: 3, h: { c: 0x1a1410, st: "buzz" }, ew: "clear", ex: ["headset"], col: "hoodie" },
     ZB: { f: 1, s: 0, h: { c: 0xd9b36a, st: "pony" }, ex: ["earpiece"], col: "soft" },
     SM: { f: 1, s: 3, h: { c: 0x1d1510, st: "shoulder" }, ex: ["hoops", "phonesneck"], col: "soft" },
     MN: { f: 0, s: 2, h: { c: 0x2f2017, st: "sidepart" }, fh: "short", col: "cardigan" },

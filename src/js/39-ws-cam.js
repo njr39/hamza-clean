@@ -27,7 +27,7 @@
     return(WSCAM.cap&&h&&h.length>1)?h.slice(0,1):h;}
   function wsmCamFail(msg){
     WSCAM.on=false;
-    try{if(HANDS){try{HANDS.stop();}catch(e){}HANDS=null;}handList=[];document.body.classList.remove("camon");
+    try{if(HANDS){try{HANDS.stop();}catch(e){}HANDS=null;}try{camLite(false);}catch(e){}handList=[];document.body.classList.remove("camon");
       $("handsb").textContent=L("Camera mode: off","الكاميرا: مقفولة");$("glegend").classList.remove("show");$("hcursor").style.display="none";$("hcam").style.display="none";gest("");
       if(gloves)gloves.draw([],null,0);if(CRB){CRB.clear();CRB.draw(null,null,0);}}catch(e){}
     var st=$("hstat");if(st){st.style.display="block";st.textContent=msg;}try{bnmHap("error");}catch(e){}}

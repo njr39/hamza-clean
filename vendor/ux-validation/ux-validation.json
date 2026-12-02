@@ -1,0 +1,120 @@
+{
+ "title": "UX Validation",
+ "title_ar": "تجربة الشاشات",
+ "plain": "We looked at the main screens the way a first-time visitor would. Each frame is a real picture of the stage.",
+ "plain_ar": "بصّينا على الشاشات الرئيسية زي زائر أول مرة. كل إطار صورة حقيقية من المسرح.",
+ "status": "Our own look at pictures taken on 30 Nov 2026. No real person has tried it yet. A mock-up until they do.",
+ "status_ar": "نظرتنا إحنا، من صور اتاخدت يوم 30 نوفمبر 2026. مفيش حد حقيقي جرّبها لسه. نموذج لحد ما يجرّبوها.",
+ "marks": {
+  "pass": [
+   "Looks good",
+   "كويس"
+  ],
+  "needs": [
+   "Needs work",
+   "محتاج شغل"
+  ],
+  "unseen": [
+   "Not looked at",
+   "لسه ماتشافش"
+  ]
+ },
+ "frames": [
+  {
+   "id": "open",
+   "label": "Open the stage",
+   "label_ar": "افتح المسرح",
+   "desktop": "shots/desktop-menu.jpg",
+   "phone": "shots/phone-home.jpg",
+   "mark": {
+    "desktop": "pass",
+    "phone": "needs"
+   },
+   "saw": {
+    "desktop": "The sphere sits in the middle and the chat waits on the right. Calm and easy to read.",
+    "phone": "Agent names run off the screen edge, a small note says Hamza is not supported, and the centre glows warm gold, outside our blue and ice look."
+   },
+   "try": "Can you tell where to start in three seconds?"
+  },
+  {
+   "id": "talk",
+   "label": "Talk to Hamza",
+   "label_ar": "اتكلم مع همزة",
+   "desktop": "shots/desktop-hamza.jpg",
+   "phone": "shots/phone-hamza.jpg",
+   "mark": {
+    "desktop": "pass",
+    "phone": "needs"
+   },
+   "saw": {
+    "desktop": "The chat reads clearly. The message box and send button are easy to find.",
+    "phone": "Same note about Hamza not supported sits on top of the sphere. The message bar is easy to reach."
+   },
+   "try": "Say hello. Does the answer feel quick?"
+  },
+  {
+   "id": "brief",
+   "label": "Morning brief",
+   "label_ar": "ملخص الصبح",
+   "desktop": "shots/desktop-panels.jpg",
+   "phone": "shots/phone-panels.jpg",
+   "mark": {
+    "desktop": "needs",
+    "phone": "needs"
+   },
+   "saw": {
+    "desktop": "Three panels pile up in the middle and hide the sphere. The long waiting list is hard to scan.",
+    "phone": "This picture shows only the sphere. The brief is not on screen, and names run off the edge."
+   },
+   "try": "Which thing is waiting on you? Find it fast."
+  },
+  {
+   "id": "insights",
+   "label": "Insights",
+   "label_ar": "الأرقام",
+   "desktop": "shots/desktop-insights.jpg",
+   "phone": "shots/phone-insights.jpg",
+   "mark": {
+    "desktop": "needs",
+    "phone": "needs"
+   },
+   "saw": {
+    "desktop": "Big clear numbers, but the chart on top shows numbers with no bars, and the chat covers the edge.",
+    "phone": "The panel fits the screen and the numbers read well, but the chart bars are empty and the HZ button sits on the list."
+   },
+   "try": "Can you say what the 24 percent means?"
+  },
+  {
+   "id": "reel",
+   "label": "Watch a video",
+   "label_ar": "شاهد فيديو",
+   "desktop": "shots/desktop-showreel.jpg",
+   "phone": "shots/phone-showreel.jpg",
+   "mark": {
+    "desktop": "needs",
+    "phone": "needs"
+   },
+   "saw": {
+    "desktop": "The video window lands on top of the chat and covers the reply box.",
+    "phone": "No video is on screen in this picture, and the not-supported note shows again at the top."
+   },
+   "try": "Play it, then reply to Hamza. Is anything in the way?"
+  },
+  {
+   "id": "pitch",
+   "label": "Pitch Studio",
+   "label_ar": "ستوديو العرض",
+   "desktop": "",
+   "phone": "",
+   "mark": {
+    "desktop": "unseen",
+    "phone": "unseen"
+   },
+   "saw": {
+    "desktop": "No picture of this screen yet. It was only tested in a hidden browser, never on an iPad.",
+    "phone": "No picture of this screen yet."
+   },
+   "try": "Open it on an iPad and record a short clip."
+  }
+ ]
+}

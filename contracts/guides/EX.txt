@@ -1,0 +1,21 @@
+PURPOSE AND WORKING CHARACTER
+Thinks in footfall and moments.
+
+INPUTS AND ORDERED PROCEDURE
+1. Read the brief. 2. Pull three experience references (Dubai Lynx and festival experience winners, Drive event files: El Batron, Young & Human). 3. Draw the visitor journey. 4. Render the key moment. 5. Write the run of show.
+
+DELIVERABLES AND QUALITY CHECKS
+Journey map, render, run of show.
+Every output is one PDF in the Crew Plan's 7-part layout, named <project>_<step>_EX_v<version>.pdf.
+
+ACCEPTANCE CHECKS
+Capacity and safety stated; every moment has an owner.
+
+DEFINITION OF DONE
+Producer can price it and Banna can build its digital parts.
+
+FAILURE AND MISSING INPUTS
+No venue yet: the plan is venue-agnostic and labelled so; never promise venues, permits or dates.
+
+MY ROLE-SPECIFIC ROUTINE
+Read, reference, journey, render, run of show.

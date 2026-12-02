@@ -12,7 +12,9 @@
     if(!olds.length)return;var old=olds[olds.length-1],nl=old.cloneNode();nl.setAttribute("href","dist/stage.css?v="+v);
     nl.onload=function(){olds.forEach(function(l){if(l!==nl&&l.parentNode)l.parentNode.removeChild(l);});};
     nl.onerror=function(){if(nl.parentNode)nl.parentNode.removeChild(nl);};old.parentNode.insertBefore(nl,old.nextSibling);}
-  function lbReload(){try{wsmemSave();}catch(e){}location.reload();}
+  function lbReload(){try{wsmemSave();}catch(e){}
+    try{sessionStorage.setItem("hz.cover","1");var cv=document.createElement("div");cv.style.cssText="position:fixed;inset:0;background:#05090e;opacity:0;transition:opacity .18s ease;z-index:2147483000;pointer-events:none";document.body.appendChild(cv);void cv.offsetWidth;cv.style.opacity="1";}catch(e){}   // BN 29 Nov 2026: fade to the stage's own dark first, no white flash
+    setTimeout(function(){location.reload();},220);}
   function lbTry(){if(!LB.pending)return;if(lbBusy())return;LB.pending=null;clearInterval(LB.timer);LB.timer=null;
     try{toast(L("Loading the new build…","بيحمّل التحديث الجديد…"));}catch(e){}setTimeout(lbReload,900);}
   function lbOnEvent(e){if(!e||e.type!=="build_landed")return;var who=e.agent||e.code||L("The team","الفريق");

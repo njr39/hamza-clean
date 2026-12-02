@@ -1,0 +1,14 @@
+{
+  "mode": "never",
+  "partnerMode": "business-only",
+  "businessAgents": [
+    "AM",
+    "HS",
+    "BI",
+    "PR",
+    "LG",
+    "DW",
+    "DP"
+  ],
+  "businessWords": "client|proposal|contract|invoice|budget|quote|pricing|term sheet|timeline|schedule|project plan|statement of work|scope of work|milestone|payment|cost study|spend gate"
+}

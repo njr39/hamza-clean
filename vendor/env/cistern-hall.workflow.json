@@ -1,0 +1,7 @@
+{"steps":[
+{"title":"Read the reference","detail":"The concrete hall, the pillars and the shafts of light come from the image Nida sent (assumed: the newest inbox attachment).","agent":"Rasma"},
+{"title":"Build the hall","detail":"Pillar forest, slab ceiling with skylights, concrete floor with calibrated PBR materials.","agent":"Banna"},
+{"title":"Light the shafts","detail":"Volumetric light shafts and floating dust run on custom GLSL, with real spot lights on the concrete.","agent":"Banna"},
+{"title":"Move the camera rig","detail":"Four eased beats: establish, glide in, hold on the dancer, pull back. GSAP with CustomEase.","agent":"Banna"},
+{"title":"Tune live","detail":"Words, colours, light strength, dust and grain are edited by double-click and wait for Lock.","agent":"Wasla"}
+]}

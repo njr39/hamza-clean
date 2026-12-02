@@ -1,0 +1,87 @@
+/* RS 29 Nov 2026 (Rev 1, Tarek's order): ONE chatroom UI for every stage surface. NEW file, loads LAST (after zz-zz-zhex2.css).
+   One token set (--uc-*), one message anatomy. Palette is the locked stage palette only: navy glass, ice, cyan, amber (waiting on 39 only), red (blocked only).
+   No purple, no gold, no cream, no green, no royal blue. CSS and tokens only: no markup, no JS.
+   Contrast (hand-computed WCAG on the opaque surface #0a0e16): text #f4f7fb 18:1, label #aec2d1 10.4:1, cyan label #89cff0 11.2:1,
+   user-bubble text on its tint 14:1, amber #ffb454 on surface 11:1, red #ff7d86 on surface 7.6:1. Every body text is at least 13px, every label at least 11px. */
+
+/* ---- 1. tokens, shared by every chat surface ---- */
+html body :is(#wsChat,#hzw,#acard,#wsB .wsbc,#wsKm,#wsKt,#envph){
+  --uc-surface:#0a0e16;           /* opaque base for contrast maths; the glass is laid on top */
+  --uc-glass:rgba(10,14,22,.92);
+  --uc-line:rgba(180,221,255,.18);
+  --uc-line-soft:rgba(180,221,255,.10);
+  --uc-text:#f4f7fb;              /* 18:1 */
+  --uc-label:#aec2d1;             /* 10.4:1, replaces every opacity .5 label */
+  --uc-accent:#89cff0;            /* 11.2:1, names and section tags */
+  --uc-cyan:#5ee1ff;              /* user rail, send, focus */
+  --uc-me:rgba(94,225,255,.14);
+  --uc-agent:rgba(180,221,255,.07);
+  --uc-ask:#ffb454;               /* waiting on 39 only */
+  --uc-block:#ff7d86;             /* blocked only */
+  --uc-r-panel:20px;--uc-r-msg:14px;--uc-gap:8px;--uc-pad:12px;
+  --uc-fs:14px;--uc-lh:1.5;--uc-fs-label:11px;
+  --uc-font:Inter,Cairo,system-ui,sans-serif;--uc-mono:"JetBrains Mono",ui-monospace,monospace;
+  color:var(--uc-text);font-family:var(--uc-font)}
+
+/* ---- 2. the panel shell: same glass, same edge, same radius everywhere ---- */
+html body :is(#wsChat,#hzw,#acard,#envph){
+  background:var(--uc-glass)!important;border:1px solid var(--uc-line)!important;border-radius:var(--uc-r-panel)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(140%)!important;backdrop-filter:blur(20px) saturate(140%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 20px 48px rgba(0,0,0,.55)!important;color:var(--uc-text)!important}
+
+/* ---- 3. header: avatar, name, role, close. Always the same strip ---- */
+html body :is(#wsChat .wsch,#acard header,#hzw header){
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--uc-line-soft)}
+html body :is(#wsChat .wsch,#acard header,#hzw header) .tt b{color:var(--uc-text);font:600 15px/20px var(--uc-font)}
+html body :is(#wsChat .wsch,#acard header,#hzw header) .tt small{color:var(--uc-label);font:400 12px/16px var(--uc-font)}
+
+/* ---- 4. the message list ---- */
+html body #wsChat .wscb{display:flex;flex-direction:column;gap:var(--uc-gap);padding:var(--uc-pad);font-size:var(--uc-fs);line-height:var(--uc-lh);color:var(--uc-text);overflow-y:auto}
+
+/* ---- 5. one message anatomy: .wsd agent reply, .wsk Karsa note, .wsup update, .wsdec decision, .wsme your message ---- */
+html body #wsChat :is(.wsd,.wsk,.wsup,.wsdec,.wsme){
+  align-self:stretch;width:100%;max-width:100%;box-sizing:border-box;padding:10px 12px;margin:0;gap:4px;
+  border-radius:var(--uc-r-msg);background:var(--uc-agent);border:1px solid var(--uc-line-soft);color:var(--uc-text)}
+html body #wsChat :is(.wsd .md,.wsk span,.wsup p,.wsme span,.wsdec p){font-size:var(--uc-fs);line-height:var(--uc-lh);color:var(--uc-text);opacity:1;overflow-wrap:anywhere}
+/* sender tag above each message: mono, uppercase, readable */
+html body #wsChat :is(.wsd,.wsk,.wsup,.wsdec,.wsme,.wschips) em{font:500 var(--uc-fs-label)/16px var(--uc-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--uc-accent)}
+/* time stamps: no more opacity .5 */
+html body #wsChat :is(.wsme small,.wsup b,.wsd small,.wsk small){font:400 var(--uc-fs-label)/16px var(--uc-mono);color:var(--uc-label);opacity:1}
+/* your message: tinted, cyan rail */
+html body #wsChat .wsme{background:var(--uc-me);border-color:rgba(94,225,255,.24);border-inline-start:3px solid var(--uc-cyan)}
+/* decisions: the only place amber appears in chat (waiting on 39). The approval rule is untouched: buttons keep their existing handlers */
+html body #wsChat .wsdec{border-color:rgba(255,180,84,.45)}
+html body #wsChat .wsdec em{color:var(--uc-ask)}
+html body #wsChat .wsd.blocked,html body #wsChat .wsd.err{border-color:rgba(255,125,134,.5)}
+html body #wsChat .wsd.blocked em,html body #wsChat .wsd.err em{color:var(--uc-block)}
+html body #wsChat a{color:var(--uc-cyan);text-decoration:underline;text-underline-offset:2px}
+
+/* ---- 6. input row ---- */
+html body #wsChat .wscf{display:flex;gap:6px;align-items:flex-end;padding:10px 12px;border-top:1px solid var(--uc-line-soft)}
+html body #wsChat .wscf textarea{flex:1;min-height:44px;max-height:40vh;padding:12px 16px;border-radius:22px;background:#0a0e16;border:1px solid var(--uc-line);color:var(--uc-text);font:400 var(--uc-fs)/1.4 var(--uc-font)}
+html body #wsChat .wscf textarea::placeholder{color:var(--uc-label);opacity:1}
+html body #wsChat .wscf textarea:focus{border-color:var(--uc-cyan);outline:2px solid rgba(94,225,255,.35);outline-offset:1px}
+html body #wsChat .wscf .rt{background:transparent;border:1px solid transparent;color:#b4ddff;font-family:var(--uc-mono)}
+html body #wsChat .wscf .go{background:rgba(94,225,255,.18);border:1px solid rgba(94,225,255,.45);color:var(--uc-cyan)}
+html body #wsChat .wscf :is(.rt,.go){min-width:44px;min-height:44px;border-radius:50%}
+html body #wsChat :is(button,.wschip):focus-visible{outline:2px solid var(--uc-cyan);outline-offset:2px}
+
+/* ---- 7. the other surfaces reuse the same message classes: text, label and surface tokens only ---- */
+html body :is(#hzw,#acard,#envph,#wsB .wsbc,#wsKm,#wsKt) :is(p,li,span,.md){color:var(--uc-text);opacity:1}
+html body :is(#hzw,#acard,#envph,#wsB .wsbc,#wsKm,#wsKt) :is(small,em,.kk){color:var(--uc-label);opacity:1;font-size:max(var(--uc-fs-label),1em)}
+html body :is(#hzw,#acard,#envph,#wsB .wsbc,#wsKm,#wsKt) :is(.wsd,.wsk,.wsup,.wsdec,.wsme){
+  padding:10px 12px;border-radius:var(--uc-r-msg);background:var(--uc-agent);border:1px solid var(--uc-line-soft);color:var(--uc-text)}
+html body :is(#hzw,#acard,#envph,#wsB .wsbc,#wsKm,#wsKt) .wsme{background:var(--uc-me);border-inline-start:3px solid var(--uc-cyan)}
+
+/* ---- 8. Arabic: right to left, never cropped, Cairo not Inter ---- */
+html[dir=rtl] body :is(#wsChat,#hzw,#acard,#envph){font-family:Cairo,GE,Vonca,sans-serif}
+html[dir=rtl] body #wsChat :is(.wsd,.wsk,.wsup,.wsdec,.wsme) em{font-family:Cairo,GE,sans-serif;letter-spacing:0;text-transform:none;font-size:12px}
+html[dir=rtl] body #wsChat .wsme{border-inline-start:0;border-inline-end:3px solid var(--uc-cyan)}
+html body #wsChat [dir=rtl]{text-align:start;unicode-bidi:plaintext;line-height:1.7}
+
+/* ---- 9. phone, 390 wide: same anatomy, tighter pads, 13px floor ---- */
+@media (max-width:480px){
+  html body :is(#wsChat,#hzw,#acard,#envph){--uc-fs:13.5px;--uc-pad:10px;--uc-r-panel:16px}
+  html body #wsChat :is(.wsd,.wsk,.wsup,.wsdec,.wsme){padding:9px 10px}
+}
+@media (prefers-reduced-motion:reduce){html body :is(#wsChat,#hzw,#acard,#envph) *{animation:none!important;transition:none!important}}

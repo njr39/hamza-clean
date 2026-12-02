@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PP lab: energy tethers + 10 gestures (isolated)</title>
+<style>
+ html,body{margin:0;height:100%;background:#05070d;color:#dfe;font:13px/1.4 system-ui,sans-serif;overflow:hidden;touch-action:none}
+ canvas#c{position:fixed;inset:0;width:100%;height:100%}
+ #grain{position:fixed;inset:0;pointer-events:none;opacity:.09;mix-blend-mode:overlay}
+ #hud{position:fixed;left:10px;top:10px;right:10px;pointer-events:none}
+ #hud b{color:#A3FFFC}
+ #log{white-space:pre;opacity:.85}
+ #bar{position:fixed;left:10px;bottom:10px;display:flex;gap:8px;flex-wrap:wrap}
+ button{background:#0b1220;color:#A3FFFC;border:1px solid #A3FFFC55;border-radius:8px;padding:8px 12px;font:inherit}
+ #tag{position:fixed;right:10px;top:10px;font-size:11px;opacity:.7;text-align:right}
+</style></head><body>
+<canvas id="c"></canvas><canvas id="grain"></canvas>
+<div id="hud"><b>PP lab</b> energy tethers + 10 gestures. Isolated copy, no production file touched.
+<div id="log">loading…</div></div>
+<div id="tag">LAB / NOT TESTED BY PP<br>pointer simulates a hand</div>
+<div id="bar">
+ <button id="cam">Start camera (asks permission)</button>
+ <button id="mat">Material: <span id="matn">obsidian</span></button>
+ <button id="rm">Reduced motion: off</button>
+</div>
+<script>
+// three r128 to match production. Local vendored copy first, CDN only as lab fallback.
+function load(src,ok,bad){const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=bad;document.head.appendChild(s);}
+load('../../three.min.js',boot,()=>load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',boot,()=>log('three.js failed to load')));
+function log(m){document.getElementById('log').textContent=m;}
+function boot(){load('gestures.js',main,()=>log('gestures.js missing'));}
+
+function main(){
+const $=id=>document.getElementById(id);
+const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0x05070d);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.1,50);cam.position.set(0,0,6);
+scene.add(new THREE.HemisphereLight(0xa3fffc,0x0a1030,.6));
+const key=new THREE.PointLight(0xffffff,1.2,30);key.position.set(3,4,5);scene.add(key);
+let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('rm').textContent='Reduced motion: '+(reduced?'on':'off');
+$('rm').onclick=()=>{reduced=!reduced;$('rm').textContent='Reduced motion: '+(reduced?'on':'off')};
+
+// ---- Materials study: four PBR looks for anchor beads (MeshStandardMaterial, r128)
+const MATS={
+ obsidian:{color:0x0a0d14,metalness:.2,roughness:.08,emissive:0x001a22},
+ brushed_steel:{color:0x9aa7b5,metalness:1,roughness:.38,emissive:0x000000},
+ frosted_glass:{color:0xcfeeff,metalness:0,roughness:.55,emissive:0x0b2a33,transparent:true,opacity:.75},
+ ice_ceramic:{color:0xe8fbff,metalness:.05,roughness:.25,emissive:0x0a3a40}
+};
+const names=Object.keys(MATS);let mi=0;
+const mk=()=>new THREE.MeshStandardMaterial(MATS[names[mi]]);
+$('mat').onclick=()=>{mi=(mi+1)%names.length;$('matn').textContent=names[mi];
+ nodes.forEach(n=>{n.mesh.material.dispose();n.mesh.material=mk();});};
+
+// ---- Nodes (anchors) and tethers
+const nodes=[];const geo=new THREE.SphereGeometry(.22,32,24);
+[[-2,.8,0],[2,.9,0],[0,-1.4,.4]].forEach((p,i)=>{
+ const mesh=new THREE.Mesh(geo,mk());mesh.position.set(...p);scene.add(mesh);
+ nodes.push({mesh,home:new THREE.Vector3(...p),vel:new THREE.Vector3(),held:false,id:'node-'+i});});
+
+const TUBE_FRAG=`uniform float uTime,uRM;uniform vec3 uCore,uEdge;varying vec2 vUv;
+void main(){float across=abs(vUv.y-.5)*2.;float core=smoothstep(1.,0.,across);
+ float pulse=.65+.35*sin(vUv.x*12.-uTime*2.*(1.-uRM));
+ vec3 c=mix(uEdge,uCore,core*core)*pulse*1.4;gl_FragColor=vec4(c,core*pulse);}`;
+const TUBE_VERT=`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+const tmat=new THREE.ShaderMaterial({vertexShader:TUBE_VERT,fragmentShader:TUBE_FRAG,transparent:true,depthWrite:false,
+ blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+ uniforms:{uTime:{value:0},uRM:{value:0},uCore:{value:new THREE.Color(0xa3fffc)},uEdge:{value:new THREE.Color(0x1d4dff)}}});
+const tethers=[];
+function makeTether(){const m=new THREE.Mesh(new THREE.BufferGeometry(),tmat);scene.add(m);return m;}
+const pts=Array.from({length:24},()=>new THREE.Vector3());
+function updateTether(m,a,b,lag){ // spring-lagged mid points give the energy sag
+ for(let i=0;i<24;i++){const k=i/23;pts[i].lerpVectors(a,b,k);
+  pts[i].y-=Math.sin(Math.PI*k)*lag;pts[i].z+=Math.sin(Math.PI*k)*lag*.4;}
+ const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,.035,8,false);
+ m.geometry.dispose();m.geometry=g;}
+
+// ---- Fingertip cursors (one per hand), world-space plane z=0
+const cursors=[0,1].map(()=>{const c=new THREE.Mesh(new THREE.SphereGeometry(.08,16,12),
+ new THREE.MeshBasicMaterial({color:0xa3fffc}));c.visible=false;scene.add(c);return c;});
+const hold=[null,null];
+const toWorld=(x,y)=>new THREE.Vector3((x-.5)*2*3.4*(innerWidth/innerHeight)/1.78,-(y-.5)*2*3.4*.62,0);
+
+// ---- Gesture wiring
+const upd=PPGestures.create();let events=[];let groupScale=1,groupRot=0,scale0=1,rot0=0;
+function emit(type,d){events.push(type+(d&&d.label?':'+d.label:''));
+ if(type==='pinch-start'){const w=toWorld(d.x,d.y);let best=null,bd=1.1;
+  nodes.forEach(n=>{const dd=n.mesh.position.distanceTo(w);if(dd<bd&&!n.held){bd=dd;best=n;}});
+  if(best){best.held=true;best.vel.set(0,0,0);hold[d.hand]=best;}}
+ if(type==='drag'&&hold[d.hand])hold[d.hand].mesh.position.lerp(toWorld(d.x,d.y),.5);
+ if(type==='release'){const n=hold[d.hand];if(n){n.held=false;n.vel.set(d.vx*.02,-d.vy*.02,0);hold[d.hand]=null;}}
+ if(type==='scale')groupScale=Math.min(2.2,Math.max(.5,scale0*d.factor));
+ if(type==='rotate')groupRot=rot0+d.radians;
+ if(type==='two-hand-end'){scale0=groupScale;rot0=groupRot;}
+ if(type==='dwell'){const w=toWorld(d.x,d.y);nodes.forEach(n=>{if(n.mesh.position.distanceTo(w)<.6)n.mesh.scale.setScalar(1.35);});}
+ if(type==='pose'&&d.label==='fist')nodes.forEach(n=>{n.mesh.position.copy(n.home);n.vel.set(0,0,0);}); // fist = reset
+}
+
+// ---- Pointer simulator -> 21-point landmark arrays
+const sim={x:.5,y:.5,down:false,pose:'open',alt:false,on:true,touches:[]};
+function mkHand(cx,cy,posture,pinch){ // synthetic landmarks, palm size .1
+ const lm=Array.from({length:21},()=>({x:cx,y:cy,z:0}));
+ lm[0]={x:cx,y:cy+.1,z:0};lm[9]={x:cx,y:cy,z:0};
+ const reach={open:.22,fist:.07,point:.22}[posture]||.22;
+ [8,12,16,20].forEach((i,k)=>{const r=(posture==='point'&&k>0)?.07:reach;lm[i]={x:cx+(k-1.5)*.02,y:cy+.1-r,z:0};});
+ lm[8]={x:cx,y:cy+.1-(posture==='fist'?.07:.22),z:0};
+ lm[4]=pinch?{x:cx+.005,y:lm[8].y+.005,z:0}:{x:cx-.12,y:cy+.02,z:0};
+ return {lm};}
+addEventListener('pointermove',e=>{sim.x=e.clientX/innerWidth;sim.y=e.clientY/innerHeight;sim.alt=e.altKey;});
+addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;sim.down=true;});
+addEventListener('pointerup',()=>sim.down=false);
+addEventListener('keydown',e=>{if(e.key==='f')sim.pose='fist';if(e.key==='o')sim.pose='open';if(e.key==='p')sim.pose='point';sim.alt=e.altKey||sim.alt;});
+
+// ---- Optional real camera path (explicit permission, frames never leave the device)
+let landmarker=null,video=null,camOn=false;
+$('cam').onclick=async()=>{
+ if(camOn)return;
+ try{
+  const v=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs'); // lab CDN; production vendors it
+  const fs=await v.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm');
+  landmarker=await v.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:
+   'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'GPU'},
+   runningMode:'VIDEO',numHands:2});
+  video=document.createElement('video');video.playsInline=true;video.muted=true;
+  video.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480}});
+  await video.play();camOn=true;sim.on=false;$('cam').textContent='Camera on (tap to ignore)';
+ }catch(err){log('camera path failed, pointer sim stays on: '+err.message);}
+};
+
+// ---- Loop
+const tl=[makeTether(),makeTether(),makeTether()];
+const fps={n:0,t0:performance.now(),v:0};let t0=performance.now();
+function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
+ const g=$('grain');g.width=256;g.height=256;}
+addEventListener('resize',resize);resize();
+const gctx=$('grain').getContext('2d');
+function grain(){const im=gctx.createImageData(256,256);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}gctx.putImageData(im,0,0);}
+let gcount=0;
+function frame(now){
+ requestAnimationFrame(frame);
+ let hands=[];
+ if(camOn&&landmarker&&video.readyState>=2){const r=landmarker.detectForVideo(video,now);
+  hands=(r.landmarks||[]).map(l=>({lm:l.map(p=>({x:1-p.x,y:p.y,z:p.z}))}));}
+ else if(sim.on){
+  const post=sim.pose;hands=[mkHand(sim.x,sim.y,post,sim.down)];
+  if(sim.alt)hands.push(mkHand(1-sim.x,sim.y,post,sim.down));}
+ const out=upd(hands,now,emit);
+ cursors.forEach((c,i)=>{const h=out.hands[i];c.visible=!!h;if(h)c.position.copy(toWorld(h.x,h.y));});
+ nodes.forEach(n=>{if(!n.held){n.mesh.position.addScaledVector(n.vel,1);n.vel.multiplyScalar(reduced?.7:.93);
+  n.mesh.position.lerp(n.home,.01);n.mesh.scale.lerp(new THREE.Vector3(1,1,1),.05);}});
+ scene.rotation.z=groupRot;scene.scale.setScalar(groupScale);
+ const tt=(now-t0)/1000;tmat.uniforms.uTime.value=tt;tmat.uniforms.uRM.value=reduced?1:0;
+ // tethers: fingertip->held node, plus node-to-node web
+ const c0=cursors[0].visible?cursors[0].position:new THREE.Vector3(0,0,0);
+ updateTether(tl[0],c0,hold[0]?hold[0].mesh.position:nodes[0].mesh.position,.35+(reduced?0:.08*Math.sin(tt*3)));
+ updateTether(tl[1],nodes[0].mesh.position,nodes[1].mesh.position,.3);
+ updateTether(tl[2],nodes[1].mesh.position,nodes[2].mesh.position,.3);
+ if(!reduced&&(gcount++%3===0))grain();
+ R.render(scene,cam);
+ fps.n++;if(now-fps.t0>1000){fps.v=fps.n*1000/(now-fps.t0);fps.n=0;fps.t0=now;}
+ log('fps '+fps.v.toFixed(0)+' | input '+(camOn?'camera':'pointer sim')+' | material '+names[mi]
+  +'\nclick=pinch  f=fist(reset)  o=open  p=point  Alt=2nd hand (move to scale/rotate)  hold still=dwell\nlast: '+events.slice(-6).join(', '));
+ if(events.length>40)events=events.slice(-6);
+}
+requestAnimationFrame(frame);
+}
+</script></body></html>

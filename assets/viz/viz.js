@@ -30,7 +30,7 @@
       head=reply.split(/[.!?]/)[0]||(secs[0]&&secs[0].title)||"";
       var hw=head.split(/,|;| - | but /)[0].split(/\s+/);head=hw.slice(0,6).join(" ")+(hw.length>6?"...":"");
       if(!viz.length)viz=derive(secs);
-      return{reply:words(reply.split(/(?<=[.!?])\s/)[0],18),head:head,secs:secs,viz:viz,imgs:imgs,srcs:srcs}}
+      return{reply:words(reply.split(/(?:[.!?])\s/)[0],18),head:head,secs:secs,viz:viz,imgs:imgs,srcs:srcs}}
     /* when an agent sent no VISUALS block: chart what the text already holds */
     function derive(secs){var out=[],stats=[];
       secs.forEach(function(s){var bars=[];
@@ -76,11 +76,11 @@
       return t+vizPage(b)}
     function html(raw,M){var k=parse(raw),viz=group(k.viz),st="--c:"+M.col+";--ink:"+M.ink+";--mark:"+M.mark,blocks=[];
       /* insights: the lead line of every bullet the agent wrote, five at most */
-      var ins=[];k.secs.forEach(function(s){s.items.forEach(function(x){if(x.b&&!x.n&&ins.length<5)ins.push(words(x.t.split(/(?<=[.!?])\s/)[0],22))})});
+      var ins=[];k.secs.forEach(function(s){s.items.forEach(function(x){if(x.b&&!x.n&&ins.length<5)ins.push(words(x.t.split(/(?:[.!?])\s/)[0],22))})});
       var stats=viz.filter(function(v){return v.k==="STATS"}),coverStats=stats.length?stats.shift().p.slice(0,3):[];
       if(ins.length>=2)blocks.push({k:"INS",title:RT.test(ins.join(""))?"أهم النقاط":"Key insights",items:ins});
       viz.forEach(function(v){if(v.k!=="STATS"||stats.indexOf(v)>=0)blocks.push(v)});
-      k.secs.forEach(function(s){if(s.used)return;var its=s.items.filter(function(x){return!x.b||ins.indexOf(words(x.t.split(/(?<=[.!?])\s/)[0],22))<0}).slice(0,6).map(function(x){return words(x.t,34)});
+      k.secs.forEach(function(s){if(s.used)return;var its=s.items.filter(function(x){return!x.b||ins.indexOf(words(x.t.split(/(?:[.!?])\s/)[0],22))<0}).slice(0,6).map(function(x){return words(x.t,34)});
         var stp=s.items.filter(function(x){return x.b}).map(function(x){return words(x.t.replace(/[:\-–]\s+/," · "),10)});
         if(/step|process|flow|journey|timeline|phase|plan|how|runs|roadmap|خطوات|مراحل|خطة|تنفيذ|رحلة/i.test(s.title||"")&&stp.length>=3&&!blocks.some(function(b){return b.k==="FLOW"})){blocks.push({k:"FLOW",title:s.title,p:stp.slice(0,6)});return}
         if(its.length)blocks.push({k:"TEXT",title:s.title||"",items:its})});

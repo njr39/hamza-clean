@@ -5,25 +5,48 @@
   function camCollapse(){try{var hl=$("hqlaunch");if(hl)hl.classList.remove("open");$("more").classList.remove("open");$("top").classList.remove("menu","expanded");document.body.classList.remove("showlog");$("tog").textContent=L("Menu","القايمة");
       if(mwIsSheet()){Object.keys(HQ.st).forEach(function(k){if(HQ.st[k].open)hqClose(k);});Object.keys(MW).forEach(function(k){MW[k].sheetOpen=false;});mwLayout();hzShow(false);}}catch(e){}
     document.body.classList.add("camon");}
+  /* 29 Nov 2026, iPad camera fix (39: "Fix the camera on ipad", main stage camera mode, black or nothing). On iPhone and iPad, while the camera is on,
+     the main 3D view draws at pixel ratio 1 (its effects included) so the hand model and the glove view fit in memory; it goes back when the camera goes off.
+     NOT TESTED on a real iPad. */
+  var CAM_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&(navigator.maxTouchPoints||0)>1);
+  function camLite(on){if(!CAM_IOS||!renderer)return;try{var pr=on?1:(typeof bnfRatio==="function"?bnfRatio():Math.min(devicePixelRatio,1.75));renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight);if(composer){if(composer.setPixelRatio)composer.setPixelRatio(pr);composer.setSize(innerWidth,innerHeight);}}catch(e){}}
+  /* 29 Nov 2026 (39: "the camera on the iPad still is not working"). CAMERA REPORT: every camera start on any device sends what happened to the
+     brain (runs/camlog.txt on the Mac): the device, each tracker step, the first frame, a 4 s heartbeat (frames, hands, the 3D view, memory),
+     errors and the stop. Lines wait in a queue until the brain connection is open. It reports only; it changes nothing on the stage. */
+  var CAMQ=[],CAMN=0,CAMF=0,CAMT=null,CAM1=false;
+  function camLog(ev,x){try{var o={type:"cam_log",ev:ev,at:Date.now(),n:++CAMN};if(x)for(var k in x)o[k]=x[k];CAMQ.push(o);if(CAMQ.length>200)CAMQ.shift();
+    if(ws&&ws.readyState===1){while(CAMQ.length)ws.send(JSON.stringify(CAMQ.shift()));}}catch(_){}}
+  function camDev(){var d={ua:navigator.userAgent,ios:CAM_IOS,dpr:devicePixelRatio,w:innerWidth,h:innerHeight,secure:!!window.isSecureContext,proto:location.protocol,host:location.host,embedded:!!EMBEDDED,gl:!!GL_OK,tracker:!!window.CerebroHands,md:!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)};
+    try{d.pr=renderer?renderer.getPixelRatio():null;d.glLost=renderer?renderer.getContext().isContextLost():null;}catch(_){}try{if(performance.memory)d.heapMB=Math.round(performance.memory.usedJSHeapSize/1048576);}catch(_){}return d;}
+  function camBeat(){clearInterval(CAMT);CAMF=0;CAMT=setInterval(function(){if(!HANDS){clearInterval(CAMT);CAMT=null;return;}var v=HANDS.video||{};var hs=$("hstat");
+    camLog("beat",{running:!!HANDS.running,step:HANDS.step,status:HANDS.status,error:HANDS.error,delegate:HANDS.delegate||null,vw:v.videoWidth||0,vh:v.videoHeight||0,ready:v.readyState,paused:!!v.paused,inDom:!!(v.isConnected),frames:CAMF,hands:handList.length,
+      hstat:hs?String(hs.textContent||"").slice(0,160):"",hstatShown:hs?getComputedStyle(hs).display+"/"+getComputedStyle(hs).visibility+"/"+getComputedStyle(hs).opacity:"",dev:camDev()});CAMF=0;},4000);}
+  addEventListener("error",function(e){if(HANDS||CAMT)camLog("error",{msg:String(e&&e.message||e).slice(0,300),file:String(e&&e.filename||"").split("/").pop(),line:e&&e.lineno});});
+  addEventListener("unhandledrejection",function(e){if(HANDS||CAMT)camLog("rejection",{msg:String(e&&e.reason&&(e.reason.message||e.reason)||"").slice(0,300)});});
   function handsToggle(){
     var st=$("hstat");st.style.display="block";
-    if(HANDS){HANDS.stop();HANDS=null;handList=[];document.body.classList.remove("camon");$("handsb").textContent=L("Camera mode: off","الكاميرا: مقفولة");$("glegend").classList.remove("show");$("hcursor").style.display="none";$("hcam").style.display="none";st.style.display="none";gest("");if(gloves)gloves.draw([],null,0);if(CRB){CRB.clear();CRB.draw(null,null,0);}return;}
-    if(!GL_OK||!window.CerebroHands){st.textContent="Camera mode needs WebGL in this browser.";return;}
+    camLog(HANDS?"tap_off":"tap_on",{dev:camDev()});
+    if(HANDS){camLog("stop",{step:HANDS.step,status:HANDS.status,error:HANDS.error});HANDS.stop();HANDS=null;camLite(false);handList=[];document.body.classList.remove("camon");$("handsb").textContent=L("Camera mode: off","الكاميرا: مقفولة");$("glegend").classList.remove("show");$("hcursor").style.display="none";$("hcam").style.display="none";st.style.display="none";gest("");if(gloves)gloves.draw([],null,0);if(CRB){CRB.clear();CRB.draw(null,null,0);}return;}
+    if(!GL_OK||!window.CerebroHands){st.textContent="Camera mode needs WebGL in this browser.";camLog("refused",{why:"no WebGL or no tracker"});return;}
     if(location.protocol==="file:"){st.textContent="Open the stage at http://localhost:8787 to use the camera.";return;}
     if(!window.isSecureContext||!navigator.mediaDevices){st.textContent="Camera mode needs a secure address: use http://localhost:8787 on the Mac, or the https online address.";return;}
     if(!gloves)gloves=CerebroHands.makeGloves($("hands"),THREE);
-    camCollapse();
+    camCollapse();camLite(true);
     stab=[new CerebroHands.Stabilizer(170),new CerebroHands.Stabilizer(170)];$("handsb").textContent=L("Camera mode: on","الكاميرا: شغالة");$("glegend").classList.add("show");
     bnmFirst=false;try{bnmHandWatch();var hv=$("hcam");hv.muted=true;hv.setAttribute("muted","");hv.setAttribute("playsinline","");hv.setAttribute("webkit-playsinline","");hv.setAttribute("autoplay","");}catch(e){}   // v1.49: video attributes set inside the tap, before any play()
     try{wsmCamPrep();}catch(e){}   // v1.50: front camera 640x480 at 30 fps and the video attributes, inside this tap
-    try{HANDS=CerebroHands.startTracker({numHands:wsmHandsMax(),delegate:"GPU",fallbackDelegate:"CPU",onStatus:function(t){st.textContent=t;if(EMBEDDED&&/denied|not allowed|NotAllowed|permission/i.test(t))st.textContent="The camera was blocked in this frame. Allow the camera when your browser asks.";try{wsmCamStatus(t);}catch(e){}},onHands:function(h,v){try{h=wsmCamFrame(h);}catch(e){}handList=h;handVideo=v;if(!bnmFirst){bnmFirst=true;try{bnmHandReady();}catch(e){}}}});}catch(e){HANDS=null;try{wsmCamFail(L("The hand tracker could not start. Tap Camera to try again.","متتبع الإيد مابدأش. دوس على الكاميرا تاني."));}catch(_){}}
+    try{HANDS=CerebroHands.startTracker({numHands:wsmHandsMax(),delegate:"GPU",fallbackDelegate:"CPU",onStatus:function(t){camLog("status",{t:String(t).slice(0,300)});st.textContent=t;if(EMBEDDED&&/denied|not allowed|NotAllowed|permission/i.test(t))st.textContent="The camera was blocked in this frame. Allow the camera when your browser asks.";try{wsmCamStatus(t);}catch(e){}},onHands:function(h,v){CAMF++;if(!CAM1){CAM1=true;camLog("first_frame",{vw:v&&v.videoWidth,vh:v&&v.videoHeight,delegate:HANDS&&HANDS.delegate});}try{h=wsmCamFrame(h);}catch(e){}handList=h;handVideo=v;if(!bnmFirst){bnmFirst=true;try{bnmHandReady();}catch(e){}}}});}catch(e){HANDS=null;try{wsmCamFail(L("The hand tracker could not start. Tap Camera to try again.","متتبع الإيد مابدأش. دوس على الكاميرا تاني."));}catch(_){}}
+    CAM1=false;camBeat();
     var camEl=$("hcam"),iv=setInterval(function(){if(!HANDS){clearInterval(iv);return;}if(HANDS.stream){camEl.srcObject=HANDS.stream;camEl.style.display="block";camEl.play().catch(function(){});clearInterval(iv);}},300);
   }
   /* 25 Nov 2026: on an iPad the stage once showed only the starfield after the camera was started. If the device drops the 3D view (memory), say so on the status line instead of leaving an unexplained empty stage.
      three.js restores the view by itself after preventDefault; this only reports it. */
   (function glLostNote(){var c=$("gl");if(!c)return;
-    c.addEventListener("webglcontextlost",function(e){try{e.preventDefault();}catch(_){}var st=$("hstat");if(st){st.style.display="block";st.textContent=L("The 3D view was paused by the device (memory). It comes back by itself; if it stays empty, reload the page.","العرض ثلاثي الأبعاد وقف مؤقتا بسبب الذاكرة. هيرجع لوحده، ولو فضل فاضي أعد تحميل الصفحة.");}},false);
-    c.addEventListener("webglcontextrestored",function(){var st=$("hstat");if(st&&/3D view|ثلاثي/.test(st.textContent)){st.textContent="";st.style.display="none";}},false);})();
+    c.addEventListener("webglcontextlost",function(e){try{e.preventDefault();}catch(_){}camLog("gl_lost",{camera:!!HANDS,dev:camDev()});
+      // 29 Nov 2026: on iPhone and iPad the camera is turned off when the device drops the 3D view, so the memory comes back and the view can return
+      var camOff=false;if(CAM_IOS&&HANDS){try{handsToggle();camOff=true;}catch(_){}}
+      var st=$("hstat");if(st){st.style.display="block";st.textContent=camOff?L("The iPad ran short of memory, so the camera was turned off to bring the 3D view back. Tap Camera to try again.","الآيباد الذاكرة خلصت منه، فالكاميرا اتقفلت عشان العرض ثلاثي الأبعاد يرجع. دوس على الكاميرا تاني."):L("The 3D view was paused by the device (memory). It comes back by itself; if it stays empty, reload the page.","العرض ثلاثي الأبعاد وقف مؤقتا بسبب الذاكرة. هيرجع لوحده، ولو فضل فاضي أعد تحميل الصفحة.");}},false);
+    c.addEventListener("webglcontextrestored",function(){camLog("gl_restored",{});var st=$("hstat");if(st&&/3D view|ثلاثي/.test(st.textContent)&&!/Tap Camera|دوس/.test(st.textContent)){st.textContent="";st.style.display="none";}},false);})();
   $("handsb").onclick=handsToggle;
   document.addEventListener("pointerdown",function(e){var m=$("more");if(m.classList.contains("open")&&!$("top").contains(e.target)){m.classList.remove("open");document.body.classList.remove("showlog");$("top").classList.remove("menu");$("top").classList.remove("expanded");$("tog").textContent=L("Menu","القايمة");}},true);
   (function calmLayout(){var mr=document.createElement("div");mr.className="mrow";["snd","full","roll"].forEach(function(id){var b=$(id);if(b)mr.append(b);});
@@ -51,7 +74,7 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     if(fire&&pinchIsTap(held,hst.path||0,Math.hypot((hst.lx||hst.x0)-hst.x0,(hst.ly||hst.y0)-hst.y0))&&!hst.moved&&NOW>=(hst.cool||0)){var x=hst.x0,y=hst.y0,el=document.elementFromPoint(x,y);
       // v1.39 (Wasla): a pinch reaches every HUD zone, but never a decision control. Approve, Send back, Send answer and Dismiss stay on Tarek's own click.
       if(el&&el.closest&&typeof wsxDecideEl==="function"&&wsxDecideEl(el)){gest("decide with your own click");try{wsxSnd("deny");}catch(_){}}
-      else if(el&&el.closest&&el.closest(".panel,#lightbox,.mw,.mp,#mpl,#hqlaunch,#envhud,#envph,#dock,.sheet,#wsA,#wsB,#wsC,#wsD,#wsChat,#wsKt,#wsKm,#wsatt,#wsmen")){try{wshShimmer(el);}catch(_){}if(/INPUT|TEXTAREA/.test(el.tagName))el.focus();else el.click();gest("tap");}
+      else if(el&&el.closest&&el.closest(".panel,#lightbox,.mw,.mp,#mpl,#hqlaunch,#wspp,#envhud,#envph,#dock,.sheet,#wsA,#wsB,#wsC,#wsD,#wsChat,#wsKt,#wsKm,#wsatt,#wsmen")){try{wshShimmer(el);}catch(_){}if(/INPUT|TEXTAREA/.test(el.tagName))el.focus();else el.click();gest("tap");}
       else{pick({clientX:x,clientY:y});gest("select");}cool("tap");}
     hst.drag=null;hst.scr=null;
   }
@@ -92,7 +115,7 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     cur.style.setProperty("--p",(p*100).toFixed(0)+"%");
     if(hold==="thumbs_up"){gest(holdWaiting?"hold to open the review":"nothing waiting to approve");if(p>=1&&holdWaiting){var ap=$("approve");try{ap.scrollIntoView({block:"nearest"});ap.focus();ap.classList.add("review");}catch(_){}hst.holdT=-99;gest("review open: press Approve or say approve");cool("review open");}}   // v2.0: a gesture never approves
     else if(hold==="thumbs_down"){gest(holdWaiting?"hold to send back":"nothing waiting");if(p>=1&&holdWaiting){noteEl.focus();noteEl.placeholder="Type the send-back note, then press Send back";hst.holdT=-99;cool("write your note");}}
-    else if(hold==="fist"){gest(HZORB?"hold to leave "+HZORB.name:"hold to close");if(p>=1){$("lightbox").classList.remove("show");$("lbmedia").innerHTML="";if(HZORB){var ph=$("envph");if(ph&&ph.classList.contains("show")){try{envPhaseClose();}catch(_){}}else{try{hzOrbLeave();}catch(_){}}}else{closeCard();goFree();}hst.holdT=-99;gest("closed");cool("closed");}}
+    else if(hold==="fist"){gest(HZORB?"hold to leave "+HZORB.name:"hold to close");if(p>=1){try{if(window.WSUX&&WSUX.isOpen){WSUX.close();hst.holdT=-99;gest("UX Validation closed");cool("closed");return;}}catch(_){}try{if(WSAP&&WSAP.open){wsapClose();hst.holdT=-99;gest("approvals closed");cool("closed");return;}}catch(_){}$("lightbox").classList.remove("show");$("lbmedia").innerHTML="";if(HZORB){var ph=$("envph");if(ph&&ph.classList.contains("show")){try{envPhaseClose();}catch(_){}}else{try{hzOrbLeave();}catch(_){}}}else{closeCard();goFree();}hst.holdT=-99;gest("closed");cool("closed");}}
     else if(name==="open"){var now=NOW;if(now-hst.since<250){hst.palm=[];gest("open hand");return;}hst.palm.push([now,x,y]);while(hst.palm.length&&now-hst.palm[0][0]>380)hst.palm.shift();
       var dx=hst.palm.length>1?x-hst.palm[0][1]:0,dy=hst.palm.length>1?y-hst.palm[0][2]:0;
       /* v1.42 (Wasla, standing order 18 Nov 2026): an open-hand swipe up or down scrolls the list under the hand, and on the empty stage it
@@ -102,6 +125,8 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
         if(wsSc){wsSc.scrollTop+=(wsUp?1:-1)*Math.max(80,wsSc.clientHeight*.6);gest("scroll");cool("scroll");}
         else if(HZORB){try{envFilmStop();}catch(_){}HZORB.ph=Math.min(1.5,Math.max(.12,HZORB.ph+(wsUp?.3:-.3)*bnSpdF()));gest("tilt");cool("tilt");}
         else{if(mode!=="free"){closeCard();goFree();}cam.tPhi=Math.min(2.7,Math.max(.35,cam.tPhi+(wsUp?.35:-.35)*bnSpdF()));gest("tilt");cool("tilt");}}
+      else if(Math.abs(dx)>innerWidth*.2&&window.WSUX&&WSUX.isOpen&&WSUX.swipe(dx<0?1:-1)){hst.palm=[];gest(dx<0?"next screen":"previous screen");cool(dx<0?"next screen":"previous screen");}   // 1 Dec 2026 WS: UX Validation strip
+      else if(Math.abs(dx)>innerWidth*.2&&window.WSRT&&(function(){var e=document.elementFromPoint(x,y);return e&&e.closest&&e.closest(".hzg .hzg-tabs, .hzg .hzr-pane");})()&&WSRT.step(dx<0?1:-1)){hst.palm=[];gest(dx<0?"next room tab":"previous room tab");cool(dx<0?"next room tab":"previous room tab");}   // 2 Dec 2026 WS Batch L: a swipe over the widget walks its tabs
       else if(Math.abs(dx)>innerWidth*.2&&typeof wsxSwipe==="function"&&wsxSwipe(dx<0?1:-1)){hst.palm=[];gest(dx<0?"next tab":"previous tab");cool(dx<0?"next tab":"previous tab");}   // v1.39 (Wasla): with the Workspace open, a swipe walks its tabs
       else if(Math.abs(dx)>innerWidth*.2&&HZORB){hst.palm=[];try{envFilmStop();var en=hzEnvList().find(function(e){return (e.id||e.name)===HZORB.id;}),n=(en&&en.workflow||[]).length||1,cur=(hst.envStep||0),nx=(cur+(dx<0?1:-1)+n)%n;hst.envStep=nx;envPhaseOpen(en,{nums:[nx+1],meta:{}});gest(dx<0?"next station":"previous station");cool(dx<0?"next station":"previous station");}catch(_){}}   // v1.27 inside a world a swipe walks the stations
       else if(Math.abs(dx)>innerWidth*.2){hst.palm=[];var o=agentOrder(),i=Math.max(0,o.indexOf(cardCode||"KR"));i=(i+(dx<0?1:-1)+o.length)%o.length;openCard(o[i],"focus");gest(dx<0?"next agent":"previous agent");cool(dx<0?"next agent":"previous agent");}

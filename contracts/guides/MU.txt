@@ -46,3 +46,10 @@ Keep brand-scoped inventories with provenance, rights and actual retrieval evide
 
 
 15 OCT 2026  ·  v1.0  ·  INTERNAL OPERATIONAL COPY
+
+FIX PACK ADDITIONS (28 Nov 2026, HAMZA agents fix pack Part 4). Only fields missing above are added; existing text is unchanged.
+Owns: reference frames and the asset record.
+Never: calls a treatment a delivered frame.
+Write scope: `assets/refs/*`.
+Hands to: EG or RS.
+Escalate: an asset with an unknown licence that the brief needs.

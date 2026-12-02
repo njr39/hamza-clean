@@ -10,6 +10,10 @@
 <meta name="description" content="Hamza OS by Nojara Studios — the spatial agent stage.">
 <meta property="og:title" content="Hamza | Nojara Studios">
 <meta property="og:description" content="Hamza OS — spatial agent stage.">
+<style id="hzdark">html,body{background:#05090e}</style>
+<script>/* BN 29 Nov 2026: after a stage-code upgrade the page comes back under a dark cover that fades out once the stage is up, so no white flash */
+try{if(sessionStorage.getItem("hz.cover")){sessionStorage.removeItem("hz.cover");var c=document.createElement("style");c.id="hzcoverst";c.textContent="html::after{content:'';position:fixed;inset:0;background:#05090e;z-index:2147483000;pointer-events:none;transition:opacity .5s ease}html.hzcover-off::after{opacity:0}";document.head.appendChild(c);addEventListener("load",function(){setTimeout(function(){document.documentElement.classList.add("hzcover-off");setTimeout(function(){c.remove();},700);},900);});}}catch(e){}
+</script>
 <link rel="stylesheet" href="dist/stage.css">
 </head>
 <body class="wshud">
@@ -90,7 +94,13 @@
 <div id="hint">DRAG TO ORBIT  /  W WORK  /  F REFERENCES  /  H CAMERA MODE  /  ESC CLOSE</div>
 </div>
 </main>
+<link rel="stylesheet" href="vendor/viz/viz.css">
+<script src="vendor/viz/viz.js"></script>
 <script src="vendor/three.min.js"></script>
+<script src="vendor/ux-validation/wsux.js" defer></script>
+<script src="vendor/glasschat/glasschat.js" defer></script>
+<script src="vendor/glasschat/glasschat-tweaks.js" defer></script>
+<script src="vendor/glasschat/glasschat-merge.js" defer></script>
 <script src="vendor/eleven-client.js" defer></script>
 <script src="vendor/thinking-orbs.js"></script>
 <script src="dist/boot.js"></script>
