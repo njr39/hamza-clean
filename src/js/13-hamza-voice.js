@@ -27,6 +27,7 @@
     var run=++HZ.run;
     var mic=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?navigator.mediaDevices.getUserMedia({audio:true}):Promise.reject(new Error("This browser has no microphone access here."));
     hzSet("connecting","Hamza · connecting");stageDismissSurfaces();hzShow(false);
+    setTimeout(function(){if(run===HZ.run&&!HZ.conv&&HZ.state==="connecting"){HZ.run++;hzSet("off");toast("Hamza: "+L("the call did not connect in 15 s (microphone or network). Type to him instead.","المكالمة ما اتوصلتش في 15 ثانية. اكتبله."));try{hzShow(true);}catch(e){}}},15000);   // 30 Nov BN: watchdog, a call can never hang in connecting
     mic.then(function(st){st.getTracks().forEach(function(t){t.stop();});
       if(run!==HZ.run)return null;
       return fetch(withT("/api/voice"),{cache:"no-store",headers:TOKEN?{Authorization:"Bearer "+TOKEN}:{}});})
@@ -41,7 +42,7 @@
         onModeChange:function(m){if(run!==HZ.run||HZ.state==="off")return;if(m.mode==="speaking")ORB.think=false;hzSet(m.mode==="speaking"?"speaking":"listening",m.mode==="speaking"?"Hamza · speaking":"Hamza · listening");}});})
     .then(function(c){if(!c)return;if(run!==HZ.run){c.endSession();return;}HZ.conv=c;try{hzMuteApply();}catch(e){}try{var cid=c.getId&&c.getId();if(cid)send({type:"hamza_conv",id:cid});}catch(_){}if(HZ.state==="connecting")hzSet("listening","Hamza · listening");})
     .catch(function(e){if(run!==HZ.run)return;HZ.conv=null;hzSet("off");var m=String(e&&e.message||e);
-      if(/Permission|NotAllowed|denied/i.test(m))m="Allow the microphone for this page, then press Hamza again.";toast("Hamza: "+m);});
+      if(/Permission|NotAllowed|denied/i.test(m))m="Allow the microphone for this page, then press Hamza again.";toast("Hamza: "+m);try{hzShow(true);}catch(_){}});   /* 30 Nov WS: a failed call opens the typing widget */
   }
   function hzStop(){var c=HZ.conv;HZ.run++;HZ.conv=null;if(HZ.state!=="off"){hzAddLine("call",L("CALL ENDED ","خلصت المكالمة ")+new Date().toTimeString().slice(0,5),true);hzRelay("call","Call ended");}hzSet("off");if(c)try{c.endSession();}catch(e){toast("Hamza: "+(e.message||e));}}
   function hzToggle(){if(HZ.conv||HZ.state==="connecting")hzStop();else hzStart();}

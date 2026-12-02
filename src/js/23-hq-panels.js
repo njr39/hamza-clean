@@ -33,7 +33,9 @@
   var HQREQ={};
   function hqSend(op,args){return new Promise(function(res){var id="R"+(++HQ.reqN);HQREQ[id]=res;send({type:"reg",id:id,op:op,args:args});setTimeout(function(){if(HQREQ[id]){delete HQREQ[id];res({error:L("No answer from the brain.","الـ brain ما ردّش.")});}},8000);});}
   function hqFileUrl(f){if(!f)return "";if(f.url)return withT(BASE+f.url);if(f.folder)return withT(BASE+"/dfile/"+encodeURIComponent(f.folder)+"/"+encodeURIComponent(f.name));
-    if(f.path){var p=String(f.path),k=p.indexOf("/workspace/");p=k>=0?p.slice(k+11):p.replace(/^\/+/,"");return withT(BASE+"/wfile/"+p.split("/").map(encodeURIComponent).join("/"));}return "";}
+    if(f.path){var p=String(f.path),k=p.indexOf("/workspace/"),kd=p.indexOf("/deliverables/"),pre="/wfile/";   // 1 Dec BN: a path under deliverables/ goes to /dfile/ (was sent to /wfile/ and answered 404)
+      if(kd>=0&&(k<0||kd<k)){p=p.slice(kd+14);pre="/dfile/";}else if(k>=0)p=p.slice(k+11);else p=p.replace(/^\/+/,"");
+      return withT(BASE+pre+p.split("/").map(encodeURIComponent).join("/"));}return "";}
   function hqKind(n){n=String(n||"").toLowerCase();return /\.pdf$/.test(n)?"pdf":/\.html?$/.test(n)?"html":/\.(png|jpe?g|webp|gif|svg)$/.test(n)?"image":/\.(mp4|mov|webm|m4v)$/.test(n)?"video":/\.(mp3|wav|m4a)$/.test(n)?"audio":"text";}
 
   /* ---------- the window frame ---------- */
@@ -300,20 +302,39 @@
   function hqMediaGo(d){var w=HQ.st.media;if(!w||!w.open)return;var n=hqMediaList().filter(function(x){return HQ.mediaCh==="all"||x.src===HQ.mediaCh;}).length;if(!n)return;w.opts.i=((w.opts.i||0)+d+n)%n;w.opts.auto=true;rMedia(HQ.el.media.querySelector(".hqb"),w.opts);}
 
   /* ---------- FILE VIEWER ---------- */
+  /* 1 Dec WS: one loading / failure / retry language for every file type in the viewer. Pure display; it never touches approvals. */
+  function wsvFail(m){return '<div class="empty hqfail" role="alert"><p>'+hqE(L("Could not open the file: ","مش قادر أفتح الملف: ")+m)+'</p><button type="button" class="hqbtn hqretry" style="min-height:44px;min-width:44px">'+L("Try again","جرّب تاني")+'</button></div>';}
+  function wsvRetry(root,fn){var x=root.querySelector(".hqretry");if(x)x.onclick=function(){fn();};}
+  function wsvPre(u){var ac=window.AbortController?new AbortController():null,t=setTimeout(function(){try{ac&&ac.abort();}catch(e){}},12000);
+    return fetch(u,{method:"GET",cache:"no-store",signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(t);try{r.body&&r.body.cancel&&r.body.cancel();}catch(e){}return r.ok?"":(r.status===404?L("file not found","الملف مش موجود"):String(r.status));}).catch(function(e){clearTimeout(t);return e&&e.name==="AbortError"?L("it took too long","اتأخر أوي"):L("no connection","مفيش اتصال");});}
+  function wsvMedia(b,o,sel){var m=b.querySelector(sel),box=m&&m.parentNode,done=0,t;if(!m)return;
+    function ok(){if(done)return;done=1;clearTimeout(t);var l=box.querySelector(".hqld");if(l)l.remove();m.style.display="";}
+    function bad(){if(done)return;done=1;clearTimeout(t);box.innerHTML=wsvFail(L("it did not load","ما اتحمّلش"));wsvRetry(box,function(){rViewer(b,o);});}
+    m.addEventListener("load",ok);m.addEventListener("loadedmetadata",ok);m.addEventListener("error",bad);t=setTimeout(function(){if(!(m.complete||m.readyState>0))bad();else ok();},12000);if(m.complete&&m.naturalWidth)ok();}
   function rViewer(b,o){var f=o.file;if(!f){b.innerHTML='<div class="empty">'+L("Open a file from a project to see it here.","افتح ملف من مشروع عشان يظهر هنا.")+'</div>';return;}
-    var u=hqFileUrl(f),k=f.kind==="deck"&&/\.pdf$/i.test(f.name)?"pdf":hqKind(f.name);HQ.el.viewer.querySelector(".tt b").textContent=String(f.name).toUpperCase();hqSub("viewer",[o.project||"",f.agent?hqAgent(f.agent):"",k.toUpperCase()].filter(Boolean).join("  ·  "));
+    var u=wslbBustUrl(hqFileUrl(f),o),k=f.kind==="deck"&&/\.pdf$/i.test(f.name)?"pdf":hqKind(f.name);HQ.el.viewer.querySelector(".tt b").textContent=String(f.name).toUpperCase();hqSub("viewer",[o.project||"",f.agent?hqAgent(f.agent):"",k.toUpperCase()].filter(Boolean).join("  ·  "));
     o.zoom=o.zoom||1;var bar='<div class="hqvbar"><button type="button" class="mwb" data-z="-1" aria-label="'+L("Zoom out","صغّر")+'">−</button><span>'+Math.round(o.zoom*100)+'%</span><button type="button" class="mwb" data-z="1" aria-label="'+L("Zoom in","كبّر")+'">+</button><button type="button" class="hqbtn" data-z="0">'+L("Fit","على المقاس")+'</button><a class="hqbtn" href="'+hqE(u)+'" target="_blank" rel="noopener">'+L("Open in a new tab","افتح في تاب جديد")+'</a></div>';
+    if((k==="html"||k==="pdf")&&!o._ok){wsvPre(u).then(function(err){if(!HQ.st.viewer||!HQ.st.viewer.open||HQ.st.viewer.opts!==o)return;if(err){b.innerHTML='<div class="hqview">'+wsvFail(err)+'</div>';wsvRetry(b,function(){o._ok=0;rViewer(b,o);});}else{o._ok=1;rViewer(b,o);}});b.innerHTML='<div class="hqview"><div class="empty hqld" role="status">'+L("Loading…","بيحمّل…")+'</div></div>';return;}
+    o._ok=0;
     if(k==="html"){   // v1.31 a page the agents cannot see: Tarek looks at it at desktop width and at phone width, in one tap
-      o.vw=o.vw||"d";var W=o.vw==="p"?390:1440,H=o.vw==="p"?844:900,avail=Math.max(260,b.clientWidth-4),sc=Math.min(1,avail/W)*o.zoom;
+      o.vw=o.vw||"d";if(!b.clientWidth&&!o._rt){o._rt=1;requestAnimationFrame(function(){o._rt=0;if(HQ.st.viewer&&HQ.st.viewer.open)rViewer(b,o);});}   // 29 Nov WS: if the panel is not laid out yet, draw again next frame instead of leaving a blank mount
+      var W=o.vw==="p"?390:1440,H=o.vw==="p"?844:900,avail=Math.max(260,b.clientWidth-4),sc=Math.min(1,avail/W)*o.zoom;
       b.innerHTML=bar.replace('<div class="hqvbar">','<div class="hqvbar"><button type="button" class="hqbtn'+(o.vw==="d"?" on":"")+'" data-vw="d" aria-pressed="'+(o.vw==="d")+'">'+L("Desktop","كمبيوتر")+'</button><button type="button" class="hqbtn'+(o.vw==="p"?" on":"")+'" data-vw="p" aria-pressed="'+(o.vw==="p")+'">'+L("Phone","موبايل")+'</button>')+
         '<div class="hqview page"><div style="width:'+Math.round(W*sc)+'px;height:'+Math.round(H*sc)+'px"><iframe title="'+hqE(f.name)+'" src="'+hqE(u)+'" sandbox="allow-same-origin" style="width:'+W+'px;height:'+H+'px;transform:scale('+sc+')"></iframe></div></div>';
       b.querySelectorAll("[data-vw]").forEach(function(x){x.onclick=function(){o.vw=x.getAttribute("data-vw");o.zoom=1;rViewer(b,o);};});}
-    else if(k==="pdf")b.innerHTML=bar+'<div class="hqview frame"><iframe title="'+hqE(f.name)+'" src="'+hqE(u)+'" style="zoom:'+o.zoom+'"></iframe></div>';
-    else if(k==="image")b.innerHTML=bar+'<div class="hqview img"><img alt="'+hqE(f.name)+'" src="'+hqE(u)+'" style="width:'+(o.zoom*100)+'%"></div>';
-    else if(k==="video")b.innerHTML=bar+'<div class="hqview vid"><video controls playsinline src="'+hqE(u)+'"></video></div>';
-    else if(k==="audio")b.innerHTML='<div class="hqview"><audio controls src="'+hqE(u)+'"></audio></div>';
+    else if(k==="pdf"){   // v1.60 (Banna, 28 Nov 2026): frameless single view, no thumbnail/split pane, floating glass pill bar
+      var pu=u+(u.indexOf("#")<0?"#":"&")+"toolbar=0&navpanes=0&scrollbar=0&statusbar=0&view=FitH";
+      var pbar='<div class="hqpill" role="toolbar"><button type="button" data-z="-1" aria-label="'+L("Zoom out","صغّر")+'">−</button><span>'+Math.round(o.zoom*100)+'%</span><button type="button" data-z="1" aria-label="'+L("Zoom in","كبّر")+'">+</button><button type="button" data-z="0">'+L("Fit","على المقاس")+'</button><a href="'+hqE(u)+'" target="_blank" rel="noopener">'+L("New tab","تاب جديد")+'</a><a href="'+hqE(u)+'" download="'+hqE(f.name)+'">'+L("Download","تحميل")+'</a><button type="button" data-pp="print">'+L("Print","اطبع")+'</button><button type="button" data-pp="sum">'+L("Summarize","لخّص")+'</button></div>';
+      b.innerHTML='<div class="hqview frame pdf">'+pbar+'<iframe title="'+hqE(f.name)+'" src="'+hqE(pu)+'" style="zoom:'+o.zoom+'"></iframe></div>';
+      var pf=b.querySelector("iframe");
+      b.querySelector('[data-pp="print"]').onclick=function(){try{pf.contentWindow.focus();pf.contentWindow.print();}catch(e){window.open(u,"_blank","noopener");}};
+      b.querySelector('[data-pp="sum"]').onclick=function(){try{hzSubmit(L("Summarize this file for me: ","لخّصلي الملف ده: ")+f.name+" ("+u+")");}catch(e){}};}
+    else if(k==="image"){b.innerHTML=bar+'<div class="hqview img"><div class="empty hqld">'+L("Loading…","بيحمّل…")+'</div><img alt="'+hqE(f.name)+'" src="'+hqE(u)+'" style="width:'+(o.zoom*100)+'%;display:none"></div>';wsvMedia(b,o,".hqview.img img");}
+    else if(k==="video"){b.innerHTML=bar+'<div class="hqview vid"><div class="empty hqld">'+L("Loading…","بيحمّل…")+'</div><video controls playsinline preload="metadata" src="'+hqE(u)+'" style="display:none"></video></div>';wsvMedia(b,o,".hqview.vid video");}
+    else if(k==="audio"){b.innerHTML='<div class="hqview aud"><div class="empty hqld">'+L("Loading…","بيحمّل…")+'</div><audio controls preload="metadata" src="'+hqE(u)+'" style="display:none"></audio></div>';wsvMedia(b,o,".hqview.aud audio");}
     else{b.innerHTML=bar+'<div class="hqview txt" style="font-size:'+(13*o.zoom)+'px"><div class="empty">'+L("Loading…","بيحمّل…")+'</div></div>';
-      fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(t){var v=b.querySelector(".hqview.txt");if(v)v.innerHTML=hqMd(t);}).catch(function(e){var v=b.querySelector(".hqview.txt");if(v)v.innerHTML='<div class="empty">'+hqE(L("Could not open the file: ","مش قادر أفتح الملف: ")+e.message)+'</div>';});}
+      var ac=window.AbortController?new AbortController():null,at=setTimeout(function(){try{ac&&ac.abort();}catch(e){}},12000);   // 1 Dec BN: a stalled load ends in a message after 12 s instead of "Loading..." forever
+      fetch(u,{cache:"no-store",signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(at);if(!r.ok)throw new Error(r.status===404?L("file not found","الملف مش موجود"):r.status);return r.text();}).then(function(t){var v=b.querySelector(".hqview.txt");if(v){var big=t.length>200000;v.innerHTML=hqMd(big?t.slice(-200000):t)+(big?'<p class="empty">'+hqE(L("Showing the latest part of a long file. Use Open in a new tab for all of it.","ده آخر جزء من ملف طويل. افتحه في تاب جديد عشان تشوفه كله."))+'</p>':'');}}).catch(function(e){clearTimeout(at);var v=b.querySelector(".hqview.txt");if(v){v.innerHTML=wsvFail(e&&e.name==="AbortError"?L("it took too long","اتأخر أوي"):e.message);wsvRetry(v,function(){rViewer(b,o);});}});}
     b.querySelectorAll("[data-z]").forEach(function(x){x.onclick=function(){var z=+x.getAttribute("data-z");o.zoom=z?Math.max(.5,Math.min(3,o.zoom+(z*.25))):1;rViewer(b,o);};});}
   // v1.51 (Banna, 19 Nov 2026): bold, italic, inline code and fenced code are parsed; no raw ** __ or ` tokens are left on any agent card. Links are made last, so a URL is never mangled.
   function hqMd(t){var out=[],inList=false;String(t).replace(/```[a-z]*\n?/gi,"").split("\n").forEach(function(l){var x=hqE(l).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/__(.+?)__/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,:;!?]|$)/g,"$1<i>$2</i>").replace(/\*\*|__|`/g,"").replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');

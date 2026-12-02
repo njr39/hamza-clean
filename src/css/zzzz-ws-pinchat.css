@@ -1,0 +1,36 @@
+/* 29 Nov 2026 WS (Rev 1): annotation pin panel joins the unified chatroom look (same --uc tokens as zz-zz-zchat.css). CSS only, lands live by swap.
+   Contrast on #0a0e16: text #f4f7fb 18:1, labels #aec2d1 10.4:1, cyan #89cff0 11.2:1. Targets 44px. Palette: navy glass, ice, cyan, cobalt only. */
+html body #bnPinCard{width:min(320px,calc(100vw - 24px));max-height:min(78dvh,620px);overflow:auto;padding:12px;background:rgba(10,14,22,.94);color:#f4f7fb;font-family:Inter,Cairo,system-ui,sans-serif;font-size:14px;line-height:1.45;border:1px solid rgba(180,221,255,.22);border-radius:18px;-webkit-backdrop-filter:blur(20px) saturate(145%);backdrop-filter:blur(20px) saturate(145%);unicode-bidi:plaintext}
+html body #bnPinCard .bph{color:#aec2d1;font-size:11px}
+html body #bnPinCard .bpk{color:#89cff0}
+html body #bnPinCard .bpc{color:#aec2d1;font-size:11px}
+html body #bnPinCard .bpt{font-size:13px;color:#f4f7fb;margin-bottom:8px}
+html body #bnPinCard .bpm{display:flex;gap:6px;margin-bottom:8px}
+html body #bnPinCard .bpm button{flex:1}
+html body #bnPinCard .bpm button.on{background:#3a6fb0;border-color:#89cff0;color:#fff}
+html body #bnPinCard textarea,html body #bnPinCard input.bpu,html body #bnPinCard select.bpo{width:100%;box-sizing:border-box;min-height:44px;border-radius:12px;border:1px solid rgba(180,221,255,.22);background:rgba(180,221,255,.08);color:#f4f7fb;padding:10px;font:inherit;font-size:14px;outline:none}
+html body #bnPinCard textarea::placeholder,html body #bnPinCard input.bpu::placeholder{color:#aec2d1;opacity:1}
+html body #bnPinCard select.bpo option{background:#0a0e16;color:#f4f7fb}
+html body #bnPinCard .bpl{display:flex;gap:6px;margin-top:8px}
+html body #bnPinCard .bpg{display:flex;gap:6px;margin-top:8px}
+html body #bnPinCard .bpg button{flex:1}
+html body #bnPinCard .bpr{display:flex;align-items:center;gap:8px;margin-top:8px;color:#aec2d1;font-size:12px}
+html body #bnPinCard .bpr select{flex:1}
+html body #bnPinCard .bpy{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+html body #bnPinCard .bpw{position:relative;display:inline-flex;align-items:center;max-width:100%}
+html body #bnPinCard .bpw img,html body #bnPinCard .bpimg{width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid rgba(180,221,255,.22)}
+html body #bnPinCard .bpchip,html body #bnPinCard .bpy a{color:#89cff0;background:rgba(94,225,255,.10);border:1px solid rgba(180,221,255,.22);border-radius:999px;padding:6px 12px;font-size:12px;text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+html body #bnPinCard .bprm{position:absolute;top:-6px;inset-inline-end:-6px;width:22px;height:22px;min-height:22px;padding:0;border-radius:50%;line-height:1;background:#0a0e16;color:#f4f7fb}
+html body #bnPinCard .bpn{min-height:16px;margin-top:8px;font-size:12px;color:#aec2d1}
+html body #bnPinCard .bpn.bad{color:#ff7d86}
+html body #bnPinCard .bpf{display:flex;gap:6px;margin-top:10px}
+html body #bnPinCard button{min-height:44px;color:#f4f7fb;font-size:13px;border-radius:999px}
+html body #bnPinCard .bpx{min-width:44px;font-size:20px}
+html body #bnPinCard .bpf button{flex:1}
+html body #bnPinCard .bps,html body #bnPinCard .bpsend{background:#3a6fb0;border-color:#89cff0;color:#fff}
+html body #bnPinCard .bpd{color:#ff7d86}
+html body #bnPinCard button:focus-visible,html body #bnPinCard textarea:focus-visible,html body #bnPinCard input:focus-visible,html body #bnPinCard select:focus-visible{outline:2px solid #5ee1ff;outline-offset:2px}
+html body .bnpin{min-width:44px;min-height:44px;width:44px;height:44px}
+html body .bnpin i{inset:14px}
+html body .bnpin:focus-visible{outline:2px solid #5ee1ff;outline-offset:-4px;border-radius:50%}
+@media(max-width:480px){html body #bnPinCard{font-size:13.5px}}

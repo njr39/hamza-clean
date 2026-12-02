@@ -55,3 +55,22 @@ html.look-glass body.wshud.carding .wdg#hzw:not(.moved){left:calc(var(--ws-e) + 
 .hq .hqrow,html body .mw.hq .hqrow{gap:14px}
 .hq .hqappr{margin-bottom:14px;gap:12px}
 .hq .hqcrew,.hq .hqtags,.hq .hqbtns{gap:10px}
+
+/* 28 Nov 2026 (39): the command bar and the Call Hamza button sit on one level, lifted clear of the bottom edge on every screen,
+   and the header fades away with the panels after 5 s of stillness (it returns on any mouse, touch or hand movement). */
+:root{--hz-dock-b:max(20px,calc(env(safe-area-inset-bottom,0px) + 12px));--hz-dock-h:48px;--hz-dock-w:min(640px,calc(100vw - 2*var(--ws-e,28px) - 120px))}
+html body.wshud #wsD{position:fixed!important;bottom:var(--hz-dock-b)!important;left:50%!important;right:auto!important;width:var(--hz-dock-w)!important;transform:translateX(-50%)!important}
+html body.wshud #wsD:not(.wsgrow){height:var(--hz-dock-h)!important}
+html body.wshud #hzopen.wsorb{bottom:var(--hz-dock-b)!important;left:calc(50% - var(--hz-dock-w) / 2 - 60px)!important;width:var(--hz-dock-h)!important;height:var(--hz-dock-h)!important;min-height:var(--hz-dock-h)!important}
+@media (max-width:860px){
+  html body.wshud #wsD{left:72px!important;right:12px!important;width:auto!important;transform:none!important}
+  html body.wshud #hzopen.wsorb{left:12px!important}
+}
+html body.wshud #hzTopBar,html body.wshud #wsA{transition:opacity .45s ease,translate .45s ease}
+html body.wshud.quiet #hzTopBar,html body.wshud.quiet #wsA{opacity:0!important;translate:0 -10px;pointer-events:none!important}
+@media (prefers-reduced-motion:reduce){html body.wshud #hzTopBar,html body.wshud #wsA{transition:none}}
+
+/* 28 Nov 2026 (39): the story controls are one Skip button in the top right corner */
+html body #wobc{position:fixed!important;top:max(14px,calc(env(safe-area-inset-top,0px) + 12px))!important;right:max(14px,calc(env(safe-area-inset-right,0px) + 12px))!important;left:auto!important;bottom:auto!important;transform:none!important;translate:none!important;width:auto!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body #wobc .gr{display:none!important}
+html body #wobc button{min-height:44px;padding:10px 20px;border-radius:999px;background:rgba(20,38,50,.88);border:1px solid rgba(180,221,255,.22);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#eef4f7}

@@ -95,7 +95,7 @@
     if(op==="spin_around"||op==="spin"||op==="turn_around"||op==="full_orbit"){hzRelease();if(!HZORB&&mode!=="free"){closeCard();goFree();}hzBnSpin(a);try{orbBump("move",1800,"spin around");}catch(_){}return "Camera spinning "+(isFinite(a)&&a>0?Math.round(Math.min(a,720)):360)+" degrees around the core.";}
     if(/^(spin_faster|spin_up|spin_slower|spin_down|slow_down|spin_speed|spin_rate|spin_on|spin_off|spin_stop|stop_spin|spin_normal|spin_continuous|spin_slow|spin_fast)$/.test(op)){
       hzRelease();if(!HZORB&&mode!=="free"){closeCard();goFree();}
-      if(op==="spin_off"||op==="spin_stop"||op==="stop_spin"){hzBnSetRate(0);return "Spin stopped.";}
+      if(op==="spin_off"||op==="spin_stop"||op==="stop_spin"){hzBnSetRate(0);var wk=false;try{if(ENVFILM&&ENVFILM.walk){ENVFILM.paused=true;wk=true;}}catch(_){}return wk?"Spin stopped and the walk paused.":"Spin stopped.";}
       if(op==="spin_faster"||op==="spin_up"){var s1=isFinite(a)&&a>0?(a>10?Math.max(1,Math.round(a/25)):Math.round(a)):2;bnSpdSet(BNSPD.L+s1);hzBnSetRate(hzBnRateFromLevel());}
       else if(op==="spin_slower"||op==="spin_down"||op==="slow_down"){var s2=isFinite(a)&&a>0?(a>10?Math.max(1,Math.round(a/25)):Math.round(a)):2;bnSpdSet(BNSPD.L-s2);hzBnSetRate(hzBnRateFromLevel());}
       else if(op==="spin_speed"||op==="spin_rate"){hzBnSetRate((isFinite(a)&&a>0?a:BNRATE_DEF*180/Math.PI)*Math.PI/180);}   // amount = degrees per second
@@ -363,6 +363,11 @@
   // ---------- the stage_show actions this adds ----------
   function hzControl(p){var act=String(p.action||""),op=String(p.op||"");
     if(/^(show_hands?|spin_around|spin|bounce|drag|spin_faster|spin_slower|spin_speed|spin_stop|bounce_high|bounce_small|bounce_twice|more|less|faster|slower|speed_up|speed_down|speed_more|speed_less|speed_set|speed_level|speed_status|speed_max|speed_min|speed_normal|a_little|a_lot|drag_left|drag_right|drag_up|drag_down|drag_camera_(left|right|up|down))$/.test(act))return hzCamera(act,p.amount);
+    if(act==="approvals"||act==="approval_list"||act==="open_approvals")return wsapVoice(p);
+    if(act==="pm_tools"||act==="project_tools"||act==="job_register"||act==="decision_log"||act==="status_board"){if(act==="job_register")p.item="register";else if(act==="decision_log")p.item="log";else if(act==="status_board")p.item="status";return wspmVoice(p);}   // 1 Dec 2026 WS
+    if(act==="projects_board"||act==="projects"||act==="project_progress"){return wspjVoice(p);}   // 1 Dec 2026 WS: voice reach for the Projects board
+    if(act==="ux_validation"||act==="ux_check"||act==="ux_strip"){try{return window.WSUX?window.WSUX.voice(p):"UX Validation is still loading.";}catch(_){return "UX Validation could not open.";}}   // 1 Dec 2026 WS
+    if(act==="room_tab"||act==="widget_tab"||act==="open_tab"){try{return window.WSRT?window.WSRT.go(p.item||p.target||op):"The tabs are still loading.";}catch(_){return "The tabs could not switch.";}}   // 2 Dec 2026 WS Batch L
     if(act==="camera")return hzCamera(op||String(p.item||""),p.amount);
     if(act==="fly_to"||act==="go_to"||act==="take_me")return hzFly(p.target||p.item||p.agent);
     if(act==="tour")return hzTour(op||"next");
@@ -372,7 +377,8 @@
     if(act==="what_is_on_screen")return hzScreenList();
     if(act==="open_phase"||act==="phase")return envPhaseCmd(p.target||(HZORB&&HZORB.name)||"",p.item||op||p.amount);
     if(act==="play_film"||act==="replay_film"){if(!HZORB)return "Go into an environment first.";return envFilmStart(HZORB.id)?"Playing the "+HZORB.name+" film. Any touch hands the camera back.":HZORB.name+" has no camera film.";}   // v1.27
-    if(act==="stop_film"){try{envFilmStop();}catch(_){}return "Camera handed back.";}
+    if(act==="stop_film"){try{envFilmStop(true);}catch(_){}return "Camera handed back.";}
+    if(act==="walk"||act==="walk_through"){var wn=p.item!=null&&p.item!==""?p.item:p.amount;if(!HZORB&&p.target){var we=hzFindEnv(p.target);if(we&&we.scene)hzOrbEnter(we);}return envWalkCtl(op||"start",wn);}   // 30 Nov 2026 (39)
     if(act==="leave_environment"){if(!HZORB)return "Not inside an environment.";var nm=HZORB.name;hzOrbLeave();return "Left "+nm+", back on the stage.";}
     return "Unknown action "+act;}
   function hzScreenList(){var els=[].slice.call(document.querySelectorAll('button,[role=tab],.tab,.pill,a[href]')).filter(hzVisible).map(hzLabelOf).filter(function(l){return l&&l.length<40;});

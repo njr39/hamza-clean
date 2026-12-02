@@ -1,0 +1,23 @@
+/* 29 Nov 2026 BN: spatial annotation pins. Cobalt and ice-cyan on the locked dark glass. */
+#bnPinRoot{position:fixed;inset:0;pointer-events:none;z-index:60}
+.bnpin{position:absolute;left:0;top:0;width:28px;height:28px;border:0;padding:0;background:transparent;pointer-events:auto;cursor:pointer;display:none;will-change:transform}
+.bnpin i{position:absolute;inset:6px;border-radius:50%;background:#7fe9ff;box-shadow:0 0 0 2px rgba(58,111,176,.7),0 0 14px rgba(127,233,255,.7);transition:transform .15s}
+.bnpin:hover i,.bnpin.on i{transform:scale(1.3)}
+#bnPinCard{position:absolute;width:260px;pointer-events:auto;display:none;padding:10px;border-radius:16px;background:rgba(20,38,50,.88);
+  -webkit-backdrop-filter:blur(20px) saturate(145%);backdrop-filter:blur(20px) saturate(145%);border:1px solid rgba(180,221,255,.22);color:#eef4f7;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 24px 60px rgba(0,0,0,.58),0 4px 16px rgba(0,0,0,.35)}
+#bnPinCard.show{display:block}
+#bnPinCard .bph{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:11px;color:#9fb3c2}
+#bnPinCard .bpk{color:#5ee1ff;letter-spacing:.12em;font-weight:600}
+#bnPinCard .bpc{flex:1;font-family:"JetBrains Mono",monospace;font-size:10px}
+#bnPinCard textarea{width:100%;box-sizing:border-box;resize:none;border-radius:10px;border:1px solid rgba(180,221,255,.14);background:rgba(180,221,255,.06);color:#eef4f7;padding:8px;font:inherit;font-size:13px;outline:none}
+#bnPinCard textarea:focus{border-color:#5ee1ff}
+#bnPinCard .bpf{display:flex;justify-content:space-between;margin-top:8px}
+#bnPinCard button{font:inherit;font-size:12px;color:#eef4f7;background:rgba(180,221,255,.06);border:1px solid rgba(180,221,255,.22);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:32px}
+#bnPinCard .bps{background:#3a6fb0;border-color:#3a6fb0}
+#bnPinCard .bpx{padding:0 8px;min-height:24px;font-size:16px;line-height:1}
+@media(prefers-reduced-motion:reduce){.bnpin i{transition:none}}
+
+/* 2 Dec 2026 Batch C 1: toggle for sent pins (frosted glass, locked cobalt/ice) */
+#bnPinToggle{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));display:none;pointer-events:auto;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(180,221,255,.22);background:rgba(20,38,50,.88);color:#eef4f7;font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.02em;backdrop-filter:blur(20px) saturate(145%);cursor:pointer;z-index:61}
+#bnPinToggle:hover,#bnPinToggle:focus-visible{border-color:#5ee1ff;outline:none}

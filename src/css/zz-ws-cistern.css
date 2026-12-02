@@ -1,0 +1,7 @@
+/* The Cistern panels (Wasla, 2 Dec 2026): locked glass tokens only. */
+#wstw input.cp{width:44px;height:44px;padding:0;border:1px solid rgba(180,221,255,.22);border-radius:12px;background:rgba(180,221,255,.06);cursor:pointer}
+#wstw input.cp:focus-visible,#wstw .sw .c:focus-visible{outline:2px solid #5ee1ff;outline-offset:2px}
+.wsec-card .ex .hint{display:block;margin-top:8px;color:#9fb3c2;font-size:11px}
+.wsec-card .ex .mx{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.wsec-card .ex .mx b{font-family:"JetBrains Mono",ui-monospace,monospace}
+@media(max-width:640px){.wsec-card .ex .mx{grid-template-columns:repeat(2,1fr)}}

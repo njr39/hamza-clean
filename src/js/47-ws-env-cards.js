@@ -4,8 +4,8 @@
      Read-only over the stage: nothing here changes a 3D model, a camera, or an approval. The state is the agents' own (ENVCP / stepState), polled each second.
      Voice: stageShow action "env_ui" (ops select, enter, leave, next, prev, close) so the ElevenLabs layer drives it. Gesture: every control is a real button,
      so the hand pinch-click in 17-hands.js presses it; thumbs and fist behaviour are untouched. No WebGL: cards dock in a column and the tether is hidden. */
-  var WSEC={ids:["eea-awards-sphere"],   /* 25 Nov 2026 Tarek removed Film Studio, Wonderlab, Young and Human and Arc Showcase */layer:null,svg:null,cards:{},sel:null,step:0,last:{},v:GL_OK?new THREE.Vector3():null,t:0};
-  var WSEC_N={"eea-awards-sphere":["EEA Awards","جوائز EEA"]};
+  var WSEC={ids:["eea-awards-sphere","cistern-hall"],   /* 25 Nov 2026 Tarek removed Film Studio, Wonderlab, Young and Human and Arc Showcase */layer:null,svg:null,cards:{},sel:null,step:0,last:{},v:GL_OK?new THREE.Vector3():null,t:0};
+  var WSEC_N={"eea-awards-sphere":["EEA Awards","جوائز EEA"],"cistern-hall":["The Cistern","الصهريج"]};
   var WSEC_B={on:{},ph:["T-2 preview","Stations","Brief to workflow"]};
   function wsecEsc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   function wsecEnv(id){return (window.__envList||[]).filter(function(e){return e.id===id;})[0]||null;}
@@ -34,7 +34,7 @@
     var ol=el.querySelector(".wf");ol.style.display=full?"":"none";
     if(full)ol.innerHTML=d.wf.map(function(w,i){var s2=d.states[i]||"next";return '<li class="w-'+s2+(i===WSEC.step?" cur":"")+'"><i>'+(i+1)+'</i><span><b>'+wsecEsc(w.title)+'</b><small>'+wsecEsc((w.agent?w.agent+" · ":"")+(w.detail||""))+'</small></span></li>';}).join("");
     var ex=el.querySelector(".ex");if(!ex){ex=document.createElement("div");ex.className="ex";el.insertBefore(ex,el.querySelector(".ct"));}
-    if(id==="eea-awards-sphere"&&full)wsecEea(ex,d);else{ex.innerHTML="";ex.style.display="none";}
+    if(id==="eea-awards-sphere"&&full)wsecEea(ex,d);else if(id==="cistern-hall"&&full)wsecCistern(ex,d);else{ex.innerHTML="";ex.style.display="none";}
     var ct=el.querySelector(".ct");
     ct.innerHTML=full?'<button type="button" data-op="prev" aria-label="'+L("Previous step","الخطوة اللي فاتت")+'">&lsaquo;</button><button type="button" data-op="next" aria-label="'+L("Next step","الخطوة الجاية")+'">&rsaquo;</button><button type="button" data-op="leave" class="pr">'+L("Back to stage","ارجع للمسرح")+'</button>':'<button type="button" data-op="enter" class="pr">'+L("Enter","ادخل")+'</button><button type="button" data-op="select">'+L("Select","اختار")+'</button>';
     ct.querySelectorAll("button").forEach(function(b){b.onclick=function(ev){ev.stopPropagation();try{userInput();}catch(_){}wsecOp(id,b.getAttribute("data-op"));};});
@@ -51,6 +51,12 @@
       '<div class="bld"><small>'+L("Build a sample brief: tap each","ابني بريف تجريبي: اضغط كل واحدة")+'</small><div>'+labels.map(function(t,i){return '<button type="button" data-b="'+i+'" class="'+(B[i]?"got":"")+'" aria-pressed="'+(B[i]?"true":"false")+'">'+(B[i]?"&#10003; ":"")+t+'</button>';}).join("")+'</div>'+
       (n===3?'<p class="rw">'+L("Sample brief ready for Tarek's review. Simulated, nothing sent.","البريف التجريبي جاهز لمراجعة طارق. محاكاة، ولا حاجة اتبعتت.")+'</p>':'')+'</div>';
     ex.querySelectorAll("[data-b]").forEach(function(b){b.onclick=function(ev){ev.stopPropagation();try{userInput();}catch(_){}var k=b.getAttribute("data-b");if(WSEC_B.on[k])delete WSEC_B.on[k];else WSEC_B.on[k]=1;wsecBeep();ex.removeAttribute("data-sig");var c=WSEC.cards["eea-awards-sphere"];if(c)c.sig="";};});}
+  /* The Cistern (2 Dec 2026): physics + settings telemetry read from the live settings the tweaks panel edits; draft/locked state; a hint to double-click. Read-only. */
+  function wsecCistern(ex,d){var m=(window.WSTW_PUB&&WSTW_PUB.cur("cistern-hall"))||{},dr=(window.WSTW_PUB&&WSTW_PUB.drafts("cistern-hall"))||0,lk=window.WSTW_PUB&&WSTW_PUB.locked("cistern-hall");
+    var f=function(k,n){var v=parseFloat(m[k]);return isFinite(v)?v.toFixed(n):"-";};
+    var sig=[f("number.shaftIntensity",2),f("number.dust",2),f("number.grain",3),f("number.rigSpeed",2),dr,lk,LANG].join("|");if(ex.getAttribute("data-sig")===sig)return;ex.setAttribute("data-sig",sig);ex.style.display="";
+    ex.innerHTML='<div class="sim">'+L("GENERATED SCENE: reference-inspired, not real client work","مشهد مولّد: مستوحى من صورة مرجعية، مش شغل عميل حقيقي")+'</div><div class="mx"><div><small>'+L("Shafts","الأشعة")+'</small><b>'+f("number.shaftIntensity",2)+'</b></div><div><small>'+L("Dust","الغبار")+'</small><b>'+f("number.dust",2)+'</b></div><div><small>'+L("Grain","الحبيبات")+'</small><b>'+f("number.grain",3)+'</b></div><div><small>'+L("Rig","الكاميرا")+'</small><b>'+f("number.rigSpeed",2)+'x</b></div></div>'+
+      '<small class="hint">'+(lk?L("Locked by Tarek.","مقفول من طارق."):dr?L("Draft: "+dr+" change(s) waiting for Lock.","مسودة: "+dr+" تعديل مستني القفل."):L("Double-click any object to edit it.","دوس مرتين على أي عنصر لتعديله."))+'</small>';}
   function wsecOp(id,op){id=id||WSEC.sel||(HZORB&&HZORB.id);/* v2.0 HZORB lives in this bundle, not on window */if(WSEC.ids.indexOf(id)<0)return "No such world.";var en=wsecEnv(id);if(!en)return wsecName(id)+" is not on the stage yet.";
     if(op==="select"){WSEC.sel=id;WSEC.step=0;return wsecName(id)+" selected.";}
     if(op==="enter"){WSEC.step=0;try{hzOrbEnter(en);WSEC.sel=id;}catch(_){return "Could not fly in.";}return "Entering "+wsecName(id)+".";}
@@ -59,7 +65,7 @@
     if(op==="next")WSEC.step=(WSEC.step+1)%n;else if(op==="prev")WSEC.step=(WSEC.step-1+n)%n;else return "Unknown op "+op;
     try{window.__hamza.envPhaseOpen(id,WSEC.step+1);}catch(_){}return "Step "+(WSEC.step+1)+": "+(en.workflow[WSEC.step].title||"")+".";}
   function wsecTick(){requestAnimationFrame(wsecTick);if(document.hidden)return;WSEC.t++;if(WSEC.t%2)return;wsecMount();if(!WSEC.layer)return;
-    var W=innerWidth,H=innerHeight,phone=W<640,inId=HZORB&&WSEC.ids.indexOf(HZORB.id)>=0?HZORB.id:null;
+    var W=innerWidth,H=innerHeight,phone=W<640,inId=HZORB&&WSEC.ids.indexOf(HZORB.id)>=0?HZORB.id:null;if(inId&&WSEC.sel!==inId)WSEC.sel=inId;
     var shown=0,rt=WSEC.layer.querySelector("#wsecR"),selPt=null;
     WSEC.ids.forEach(function(id){var en=wsecEnv(id),c=WSEC.cards[id];
       if(!en){if(c)c.el.style.display="none";return;}

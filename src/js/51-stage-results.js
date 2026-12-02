@@ -76,7 +76,7 @@
     if(act==="open_phase"||act==="phase")return {expect:"card_visible",card:function(){var el=$("envph");return el&&el.classList.contains("show")?el:null;},label:"the station"};
     if(act==="leave_environment")return HZORB?{expect:"arrived",world:null,label:"the stage"}:{status:"done",why:"Not inside a world."};
     if(act==="tour"||act==="tour_start"||act==="tour_stop")return {expect:"tour"};
-    if(/^(close|reset_view|show_live|set_scene|scene|switch_scene|usage_card|usage|tweaks|tweak|env_ui|world_card|press|click|tap|scroll|point|what_is_on_screen|play_film|replay_film|stop_film)$/.test(act)||p.scene)return {expect:"done"};
+    if(/^(close|reset_view|show_live|set_scene|scene|switch_scene|usage_card|usage|projects_board|projects|project_progress|tweaks|tweak|env_ui|world_card|press|click|tap|scroll|point|what_is_on_screen|play_film|replay_film|stop_film)$/.test(act)||p.scene)return {expect:"done"};
     return {expect:"done"};}
   // a tour step is checked by what that stop does
   function srPlanTourStop(){var s=HZTOUR.stops&&HZTOUR.stops[HZTOUR.i];if(!s)return {expect:"arrived",world:null,label:"the stage"};

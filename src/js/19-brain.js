@@ -1,13 +1,14 @@
   /* ================= BRAIN ================= */
+  var wsBO=1000;
   function connect(){
     ws=new WebSocket(withT(URL));
-    ws.onopen=function(){statusEl.textContent=L("Connected","متوصل");statusEl.className="ok";statusEl.title="";hzRelayFlush();};
-    ws.onclose=function(){statusEl.textContent=L("Offline · retrying","مش متوصل · بيحاول تاني");statusEl.className="off";setTimeout(connect,3000);};
+    ws.onopen=function(){wsBO=1000;statusEl.textContent=L("Connected","متوصل");statusEl.className="ok";statusEl.title="";hzRelayFlush();};
+    ws.onclose=function(){statusEl.textContent=L("Offline · retrying","مش متوصل · بيحاول تاني");statusEl.className="off";setTimeout(connect,Math.round(Math.min(30000,wsBO)*(0.75+Math.random()*0.5)));wsBO=Math.min(30000,wsBO*2);};   /* 2 Dec 2026: back-off 1 s to 30 s with jitter, was a fixed 3 s */
     ws.onerror=function(){say("connection error");};
     ws.onmessage=function(m){var e;try{e=JSON.parse(m.data);}catch(x){return;}handle(e);};
   }
-  function handle(e){var wsOn=false;try{wsOn=!!(WSH&&WSH.on);}catch(_){}   // v1.33 the four-zone HUD (32-ws-hud.js): its decision card opens instead of the full review stack
-    try{if(e.type==="checkpoint")envOnCheckpoint(e);}catch(_){}try{rwOnEvent(e);if(e.type==="question"){setState(e.code,"asking",L("Asked you: ","بيسألك: ")+String(e.question||"").split("\n")[0]);toast((e.agent||e.code)+(wsOn?L(" has a question for you. Answer in the card at the top right."," عنده سؤال ليك. جاوب في الكارت اللي فوق على اليمين."):L(" has a question for you. Tap the amber chip to answer."," عنده سؤال ليك. دوس على الـ chip عشان تجاوب.")));}if(e.type==="answered")setState(e.code,"idle","");}catch(_){}try{rvOnEvent(e);if(!wsOn){if(e.type==="hold")setTimeout(function(){rvOpen(e.chainId);},900);if(e.type==="chain_stopped"&&e.reason==="hold")setTimeout(function(){rvOpen(e.chainId);},900);}}catch(_){}   // v1.26 the review stack comes forward
+  function handle(e){var wsOn=false;try{wrfOnEvent(e);}catch(_){}try{wsOn=!!(WSH&&WSH.on);}catch(_){}   // v1.33 the four-zone HUD (32-ws-hud.js): its decision card opens instead of the full review stack
+    try{if(e.type==="checkpoint")envOnCheckpoint(e);}catch(_){}try{hgOnEvent(e);}catch(_){}try{gdOnEvent(e);}catch(_){}try{rwOnEvent(e);if(e.type==="question"){setState(e.code,"asking",L("Asked you: ","بيسألك: ")+String(e.question||"").split("\n")[0]);toast((e.agent||e.code)+(wsOn?L(" has a question for you. Answer in the card at the top right."," عنده سؤال ليك. جاوب في الكارت اللي فوق على اليمين."):L(" has a question for you. Tap the amber chip to answer."," عنده سؤال ليك. دوس على الـ chip عشان تجاوب.")));}if(e.type==="answered")setState(e.code,"idle","");}catch(_){}try{rvOnEvent(e);if(!wsOn){if(e.type==="hold")setTimeout(function(){rvOpen(e.chainId);},900);if(e.type==="chain_stopped"&&e.reason==="hold")setTimeout(function(){rvOpen(e.chainId);},900);}}catch(_){}   // v1.26 the review stack comes forward
     if(wsOn)try{wsOnEvent(e);}catch(_){}
     
     say((e.at?e.at.slice(11,19):"")+"  "+e.type+(e.agent?"  "+e.agent:"")+(e.message?"  "+e.message:""));
@@ -19,13 +20,13 @@
     // not flown for another start in the last 4 seconds. Otherwise the start is a ripple on the node, as on a phone, so several starts at
     // once no longer throw the camera from agent to agent.
     if(e.type==="start"&&e.replay)setState(e.code,"working","Task: "+e.task);   // v1.5 a refresh catches up quietly: no camera flight, no sound
-    if(e.type==="start"&&!e.replay){setState(e.code,"working","Task: "+e.task);humStart(e.code);packet(e.code,false);ripple(e.code);interactT=0;}
+    if(e.type==="start"&&!e.replay){setState(e.code,"working","Task: "+e.task);humStart(e.code);try{bnSmFire("agent_dispatch");}catch(_){}packet(e.code,false);ripple(e.code);interactT=0;}
     if(e.type==="overview"){var hadMedia=JSON.stringify(overview.media.map(function(m){return m.url+m.modified}));overview=e;renderDock();
       if(hadMedia!==JSON.stringify(e.media.map(function(m){return m.url+m.modified}))||!galleryItems.length)buildGallery();try{mwOverview(e.channels);}catch(_){}try{mpOverview(e.channels);}catch(_){}}
-    if(e.type==="world")applyWorld(e.world);
+    if(e.type==="world")applyWorld(e.world);if(e.type==="world")try{window.dispatchEvent(new CustomEvent("hz-world",{detail:e.world}));}catch(_){}try{if(!window.__hzRtLoaded){window.__hzRtLoaded=1;bnHotOnEvent({type:"hot_patch",files:["vendor/env/hot/hz-room-tabs.js"]});}}catch(_){}   // 2 Dec 2026 BN Batch L: the room-tab registry (vendor/env/hot/hz-room-tabs.js) reads world.json tabs from this same push, no reload
     if(e.type==="stage_widget")try{hamzaWidget(e.widget,e.op,e.item);}catch(_){}
     if(e.type==="karsa_stage_show")try{window.__hamza.stageShow(e.p||{});}catch(_){}   // Karsa drives the stage with the very same function Hamza's stage_show tool runs
-    try{hqEvent(e);}catch(_){}try{hzPreview(e);}catch(_){}
+    try{hqEvent(e);}catch(_){}try{hzPreview(e);}catch(_){}try{wslbOnEvent(e);}catch(_){}try{wsapOnEvent(e);}catch(_){}
     if(e.type==="hamza_inbox")try{hzInboxLine(e.item);}catch(_){}
     if(/^whatsapp_/.test(e.type))try{hzWhatsapp(e);}catch(_){}
     if(e.type&&e.type.indexOf("refs_")===0)onRefs(e);
@@ -35,6 +36,7 @@
     if(e.type==="hamza_act")onHamzaAct(e);
     if(e.type==="hamza_history")try{hzHistoryMerge(e.lines);}catch(_){}
     if(e.type==="build_landed")try{lbOnEvent(e);}catch(_){}
+    if(e.type==="hot_patch")try{bnHotOnEvent(e);}catch(_){}
     if(e.type==="stage_state_request")try{stOnEvent(e);}catch(_){}   // v1.5 Hamza asked: report now (44-stage-telemetry.js)   // v1.5 live builds (43-live-build.js)   // v1.5 the Mac's last 24 hours, after a refresh
     if(e.type==="hamza_line"&&!e.voice&&!(e.id&&HZSEEN[e.id])&&!(!e.id&&typeof hzIsEcho==="function"&&hzIsEcho(e.who,e.text))){if(e.final!==false||e.who==="hamza"){hzMirror=!(e.who==="call"&&/ended/i.test(e.text));hzShow(true);hzAddLine(e.who,e.who==="call"?String(e.text).toUpperCase():e.text,e.final!==false,e.final!==false?{id:e.id||null,at:e.at||null}:null);hzLabel();}}   // v1.5 a line already on screen (same id) is never drawn twice
     if(e.type==="start")liveUpd(e.code,{since:e.since||Date.now(),state:"working",task:e.task,peek:"",end:0});
@@ -78,6 +80,7 @@
     if(e.type==="sent_back"){holdWaiting=false;holdBox.classList.remove("waiting");heldChain=null;actions.style.display="none";holdTxt.textContent="Sent back with your note. Rerunning (revision "+e.revision+").";}
     if(e.type==="chain_stopped"){holdWaiting=false;holdBox.classList.remove("waiting");heldChain=null;actions.style.display="none";holdBox.style.display="block";holdTxt.textContent=e.message||("Chain stopped at step "+e.atStep+": "+e.reason);}
     try{bnChainEvent(e);}catch(_){}
+    try{if(window.__hamza&&__hamza.batronEvent)__hamza.batronEvent(e);}catch(_){}
   }
   // v1.38, 18 Nov 2026, Banna: the 3D nodes now show queued and hold, which the v1.37 tether shader could draw but nothing ever set.
   // It follows the same reading of the brain's events as the HUD dock (wsOnEvent in 32-ws-hud.js): a chain's agents are queued until they
@@ -122,9 +125,9 @@
       window.__brainVersion=w.version||"old";if(w.scope!=="partner"&&w.version!=="1.25")setTimeout(function(){toast(L("The brain on the Mac is running old code, so agents have no web access. Restart it: stop it, then npm run online.","الـ brain على الماك شغال بكود قديم، فالـ agents مش واصلين للنت. اعمل له restart: وقّفه وبعدين npm run online."));
         statusEl.textContent=L("Brain needs a restart on the Mac (old version running).","الـ brain محتاج restart على الماك.");},1500);
       // the online door: loader, then the owner stage or the partner journey, with no code screen (31-journey.js)
-      if(w.online&&w.journey){if(!w.authed&&TOKEN){TOKEN=null;try{sessionStorage.removeItem("cerebro.t");}catch(e){}}return journey(w,keyInLink);}
+      if(w.online&&w.journey){if(!w.authed&&TOKEN){TOKEN=null;try{sessionStorage.removeItem("cerebro.t");try{localStorage.removeItem("cerebro.t");}catch(_){}}catch(e){}}return journey(w,keyInLink);}
       if(w.authed)return connect();
-      if(TOKEN){TOKEN=null;try{sessionStorage.removeItem("cerebro.t");}catch(e){}}
+      if(TOKEN){TOKEN=null;try{sessionStorage.removeItem("cerebro.t");try{localStorage.removeItem("cerebro.t");}catch(_){}}catch(e){}}
       if(w.online){$("gtxt").textContent=L("Enter your Hamza key. It is shown in the Terminal window on the Mac when the brain starts online.","اكتب مفتاح همزة. هتلاقيه في شباك الـ Terminal على الماك لما الـ brain يشتغل online.");
         $("gcode").setAttribute("inputmode","text");$("gcode").setAttribute("maxlength","40");$("gcode").placeholder="XXXXX-XXXXX-XXXXX-XXXXX";$("gcode").classList.add("key");}
       $("gate").classList.add("show");
@@ -134,7 +137,7 @@
   function sendCode(){var c=$("gcode").value.trim();if(!c)return;$("gerr").textContent="";var word=MODE==="online"?"key":"code";
     fetch("/auth?code="+encodeURIComponent(c),{cache:"no-store",credentials:"include"}).then(function(r){
       if(r.status===200||r.status===204){return (r.status===200?r.json():Promise.resolve({})).then(function(j){
-        if(j&&j.token){TOKEN=j.token;try{sessionStorage.setItem("cerebro.t",TOKEN);}catch(e){}}
+        if(j&&j.token){TOKEN=j.token;try{sessionStorage.setItem("cerebro.t",TOKEN);try{localStorage.setItem("cerebro.t",TOKEN);}catch(_){}}catch(e){}}
         $("gcode").value="";$("gate").classList.remove("show");connect();});}
       if(r.status===429)return r.text().then(function(t){$("gerr").textContent=t||"Too many tries. Wait a minute and try again.";});
       if(r.status===404){$("gerr").textContent="Sharing is off on the Mac. Run: npm run share";return;}

@@ -148,7 +148,7 @@
     var gr=wobE("span","gr","⋮⋮");gr.setAttribute("aria-hidden","true");gr.title=L("Drag","اسحب");
     var pp=wobBtn(L("Pause","وقّف"),"pp",function(){wobPause(!JYF.paused);},null);pp.setAttribute("aria-pressed","false");
     var ed=wobBtn(L("Edit","عدّل"),"ed",function(){document.body.classList.toggle("wobedit");ed.setAttribute("aria-pressed",document.body.classList.contains("wobedit")?"true":"false");},L("Show what can be edited","وريني اللي ينفع يتعدّل"));ed.setAttribute("aria-pressed","false");
-    bar.append(gr,wobBtn(L("Back","رجوع"),"bk",wobBack),pp,wobBtn(L("Next","التالي"),"nx",wobNext),wobBtn(L("Skip","تخطّي"),"sk",function(){if(wobLive())jySkipFilm();}),ed);
+    bar.append(wobBtn(L("Skip","تخطّي"),"sk",function(){if(wobLive())jySkipFilm();}));   // 28 Nov 2026 (39): only Skip, as one button top right. Back, Pause, Next, Edit and the drag handle are gone (arrow keys still step).
     var d=null;gr.addEventListener("pointerdown",function(e){var rc=bar.getBoundingClientRect();d={dx:e.clientX-rc.left,dy:e.clientY-rc.top};bar.classList.add("moved");bar.style.left=rc.left+"px";bar.style.top=rc.top+"px";bar.style.bottom="auto";try{gr.setPointerCapture(e.pointerId);}catch(_){}});
     gr.addEventListener("pointermove",function(e){if(!d)return;bar.style.left=Math.max(4,Math.min(innerWidth-bar.offsetWidth-4,e.clientX-d.dx))+"px";bar.style.top=Math.max(4,Math.min(innerHeight-bar.offsetHeight-4,e.clientY-d.dy))+"px";});
     gr.addEventListener("pointerup",function(){d=null;});gr.addEventListener("pointercancel",function(){d=null;});

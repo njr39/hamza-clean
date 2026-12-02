@@ -7,8 +7,11 @@
     // v1.37 SR-02, 18 Nov 2026, Banna: the node keeps its own hue in every state. The heart, the glass body and the shell rim stay in the
     // agent's hue; the halo and the ring carry the state (working cyan, done ice, hold amber, blocked red, idle and queued the hue itself, dimmer).
     // Before this, any state but idle replaced the hue with a state colour, and an agent with no hue fell to 0x24406e, a grey navy.
-    if(n.mat){var hue=n.col||0x65acff,sc=GLASS?({working:0x5ee1ff,running:0x5ee1ff,done:0xb4ddff,hold:0xffb454,asking:0xffb454,waiting:0xffb454,blocked:0xff7d86,stopped:0xff7d86}[state]||hue):(COL[state]||COL.idle);
-      var stop=state==="blocked"||state==="stopped",wait=state==="hold"||state==="asking"||state==="waiting";
+    if(n.mat){var hue=n.col||0x65acff,sc=GLASS?({working:0x5ee1ff,running:0x5ee1ff,done:0xb4ddff,hold:0xffb454,asking:0xffb454,waiting:0xffb454,blocked:0xff7d86}[state]||hue):(state==="stopped"?COL.idle:(COL[state]||COL.idle));
+      /* 2 Dec 2026 Batch C 3: amber = waiting on 39, red = blocked only (never stopped or idle), cobalt = selected. The selected node rings in cobalt unless it is waiting, working or blocked. */
+      var bnSelN=cardCode===code&&acard&&acard.classList.contains("show");
+      if(bnSelN&&state!=="blocked"&&state!=="hold"&&state!=="asking"&&state!=="waiting"&&state!=="working")sc=0x2f7bff;
+      var stop=state==="blocked",wait=state==="hold"||state==="asking"||state==="waiting";
       n.mat.emissive.setHex(GLASS?hue:sc);n.ring.material.color.setHex(sc);n.glow.material.color.setHex(sc);
       if(n.coreMat)n.coreMat.uniforms.uColor.value.setHex(hue);
       (n.shellMats||[]).forEach(function(m,si){m.uniforms.uRim.value.setHex(si===0?hue:(stop?0xff7d86:wait?0xffb454:hue));});   // v1.40: the front shell rim keeps the agent's hue in every state; only the back shell (behind the heart) takes amber or red
@@ -23,7 +26,7 @@
     if(n.core&&coreGroup.userData.av)try{coreGroup.userData.av.setMood(state);}catch(e){}
     // v1.38, 18 Nov 2026, Banna: the work hologram follows the same state colours as the halo. Working was a warm 0xffc27a left from the rope era,
     // which now read as "waiting on 39"; it is ice. Amber is only hold or a question; red is only blocked.
-    if(n.holo){n.holo.mat.uniforms.uColor.value.setHex(state==="working"?0xb4ddff:(state==="blocked"||state==="stopped")?0xff7d86:(state==="hold"||state==="asking"||state==="waiting")?0xffb454:0x5ee1ff);}
+    if(n.holo){n.holo.mat.uniforms.uColor.value.setHex(state==="working"?0xb4ddff:(state==="blocked")?0xff7d86:(state==="hold"||state==="asking"||state==="waiting")?0xffb454:0x5ee1ff);}
     if(cardCode===code&&acard.classList.contains("show"))renderCard(code);
   }
   function resetAll(){Object.keys(nodes).forEach(function(k){if(nodes[k].state!=="idle")setState(k,"idle");});}

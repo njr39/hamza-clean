@@ -51,6 +51,25 @@
     var a=WSH.ag[code],hit=null;if(a)a.files.forEach(function(p){p=String(p);if(p===token||p.slice(-token.length)===token)hit=p;});
     var p=hit||token;return {name:p.split("/").pop(),path:p};}
   function wsHtmlIn(code,text){var m=String(text||"").match(/(?:^|[\s`"'(])([A-Za-z0-9_\-.\/]+\.html?)(?![A-Za-z0-9])/);return m?wsFile(code,m[1]):null;}
+  // v2.1 (WS, 30 Nov 2026): a raw local path never reaches Tarek. Any /Users/... or workspace path in agent text shows as the plain file name.
+  function wsClean(t){return String(t||"").replace(/(?:file:\/\/)?\/(?:Users|Volumes|private|var|tmp|home)\/[^\s`"'<>)\]]+/g,function(m){var n=m.replace(/[.,;:]+$/,"").split("/").pop();try{n=decodeURIComponent(n);}catch(e){}return n||"file";});}
+  function wsPvKind(f){var n=String((f&&(f.name||f.path||f.url))||"").toLowerCase().split("?")[0];return /\.pdf$/.test(n)?"pdf":/\.html?$/.test(n)?"html":/\.(png|jpe?g|webp|gif|svg)$/.test(n)?"image":/\.(mp4|mov|webm|m4v)$/.test(n)?"video":"";}
+  // one picture of the deliverable: the first thing in the agent's files that can be drawn
+  function wsPvPick(a,hf,lp,it){var c=[];if(hf)c.push(hf);if(lp)c.push({name:String(lp.n).padStart(2,"0")+"-"+lp.name+".pdf",url:lp.pdf});if(it&&it.deck&&it.deck.pdf)c.push({name:"deck.pdf",url:it.deck.pdf});
+    if(a&&a.files)a.files.forEach(function(p){p=String(p);c.push({name:p.split("/").pop(),path:p});});
+    for(var i=0;i<c.length;i++)if(wsPvKind(c[i]))return c[i];return null;}
+  function wsPvFrame(f,openFn,title){var k=wsPvKind(f),u="";try{u=hqFileUrl(f);}catch(e){}if(!k||!u)return null;
+    var box=wsEl("button","wspvf k-"+k);box.type="button";box.setAttribute("aria-label",L("Open ","افتح ")+title);
+    var inner;
+    if(k==="image"){inner=document.createElement("img");inner.src=u;inner.alt=title;inner.loading="lazy";}
+    else if(k==="video"){inner=document.createElement("video");inner.src=u+"#t=0.5";inner.muted=true;inner.preload="metadata";inner.playsInline=true;}
+    else{inner=document.createElement("iframe");inner.setAttribute("sandbox","allow-same-origin");inner.setAttribute("tabindex","-1");inner.title=title;inner.loading="lazy";inner.src=k==="pdf"?u+(u.indexOf("#")<0?"#page=1&toolbar=0&navpanes=0&view=Fit":""):u;}
+    inner.className="wspvi";inner.setAttribute("draggable","false");
+    box.append(inner);var tag=wsEl("span","wspvt",L("Tap to open","دوس للفتح"));box.append(tag);
+    box.onclick=function(ev){ev.stopPropagation();openFn();};
+    inner.onerror=function(){box.classList.add("bad");};
+    if(k==="html"){var fit=function(){var w=box.clientWidth;if(w)inner.style.transform="scale("+(w/1440)+")";};fit();try{new ResizeObserver(fit).observe(box);}catch(e){requestAnimationFrame(fit);}}
+    return box;}
   function wsOpenFile(f){if(!f)return;try{hqOpen("viewer",{file:f,project:""},"tarek");}catch(e){}}
 
   /* ---------- build: move the living controls into the zones ---------- */
@@ -316,7 +335,7 @@
       box.querySelector(".wscf").addEventListener("submit",wsChatSend);
       try{var wsf=box.querySelector(".wscf");wsvMic(wsf.querySelector(".wsmic"),wsf.querySelector("textarea"));var wsat=wsvAttach(wsf.querySelector(".wsatb"),"agent:"+code,wsf.querySelector(".wsachip"));wsvTextarea(wsf.querySelector("textarea"),wsf,function(file){wsat.add(file);});wsf.querySelector(".wsachip button").setAttribute("aria-label",L("Remove the file","شيل الملف"));}catch(e){}
       box.querySelector(".wscf textarea").addEventListener("keydown",function(e){e.stopPropagation();if(e.key==="Escape")this.blur();});}
-    var av=box.querySelector(".wsch .wsav");av.className="wsav sm s-"+st;av.querySelector("b").textContent=code;
+    var av=box.querySelector(".wsch .wsav");av.className="wsav sm s-"+st;av.querySelector("b").textContent=code;av.setAttribute("data-c",code);
     try{avChatRendered(box,code);}catch(_){}   // 24 Nov talking avatar (53-agent-avatar.js)
     box.querySelector(".tt b").textContent=wsName(code);
     box.querySelector(".tt small").textContent=[wsRole(code),L(WSST[st][0],WSST[st][1]),st==="idle"?"":wsTime(a)].filter(Boolean).join("  ·  ");
@@ -351,7 +370,8 @@
         wsEl("small",null,(when?when+"  ·  ":"")+(m.how==="answer"?L("Sent to the brain as your answer","اتبعتت للـ brain كإجابة"):m.how==="karsa"?L("Sent to Karsa as a brief","اتبعتت لكارسا كـ brief"):m.how==="chain"?L("Sent to the brain as a chain","اتبعتت للـ brain كسلسلة"):L("Sent to the brain as a new task","اتبعتت للـ brain كمهمة جديدة"))));cb.append(ln);}
       else{var bad=m.how==="blocked",ob=wsEl("div","wsd"+(bad?" bad":""));
         ob.append(wsEl("em",null,(bad?L("BLOCKED","واقف"):m.how==="ask"?L("ASKED YOU","سألك"):wsName(code).toUpperCase())+(when?"  ·  "+when:"")));
-        var full=wsTrim(m.t),od=wsEl("div","md");od.innerHTML=hqMd(full.slice(0,1400));ob.append(od);
+        var full=wsTrim(m.t),od=wsEl("div","md");   // 28 Nov 2026 (BN): the same reply line + designed card the backstage room shows, from the one shared renderer (vendor/viz/viz.js)
+        if(window.HAMZA_VIZ){od.innerHTML=HAMZA_VIZ.replyHTML(full,code,{at:m.ts,meta:{name:wsName(code),role:wsRole(code)}});}else od.innerHTML=hqMd(full.slice(0,1400));ob.append(od);
         (function(txt){var cp=wsEl("button","wscopy",L("Copy","نسخ"));cp.type="button";cp.title=L("Copy this reply","انسخ الرد");cp.onclick=function(ev){ev.stopPropagation();var done=function(){cp.textContent=L("Copied","اتنسخ");setTimeout(function(){cp.textContent=L("Copy","نسخ");},1400);};
           try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){wsCopyFb(txt);done();});return;}}catch(_){}wsCopyFb(txt);done();};ob.append(cp);})(full);
         if(full.length>1400&&ix===hvis.length-1){var fb2=wsEl("button","wslk",L("Open the full output","افتح الناتج كله"));fb2.type="button";fb2.onclick=function(){var fl=(WSH.ag[code]&&WSH.ag[code].files)||[],pick=null,i;
@@ -374,6 +394,7 @@
         rw.append(r1);dr.append(rw);}cb.append(dr);}
     if(!cb.firstChild)cb.append(wsEl("p","wsempty",L("Nothing from ","مفيش حاجة من ")+wsName(code)+L(" on this screen yet. Write below to start."," على الشاشة دي لسه. اكتب تحت عشان تبدأ.")));
     cb.scrollTop=cb.scrollHeight;}
+  try{if(window.HAMZA_VIZ&&HAMZA_VIZ.ready)HAMZA_VIZ.ready.then(function(){WSH.chatSig="";if(WSH.open)wsChatRender(true);});}catch(_){}
   function wsChatSend(ev){ev.preventDefault();var code=WSH.open,box=$("wsChat");if(!code||!box)return;var inp=box.querySelector(".wscf textarea"),t=inp.value.trim();if(!t&&!WSV.pend["agent:"+code])return;
     if(!wsOnline()){wsOff();return;}
     var att=wsvTake("agent:"+code);if(att===false)return;wsvMicStop();   // a file still being read waits; the mic stops on send
@@ -402,6 +423,7 @@
     em.textContent=short;var n=items.length,p=B.querySelector(".wsbp");
     if(p){var tip=n+(n===1?L(" job needs your decision"," شغلانة محتاجة قرارك"):L(" jobs need your decision"," شغلانات محتاجة قرارك"))+(long?L(" · the oldest has waited "," · أقدمهم مستني بقاله ")+long:"");p.title=tip;p.setAttribute("aria-label",tip);}}
   // v1.51 (Banna): the one door to the unified review card. Every "Review" in the stage (28-review.js rvOpen) lands here. It opens the card on the asked chain; it never decides anything.
+  window.WsReview={focus:function(chain){WSH.bfocus=String(chain||"");WSH.bmin=false;try{rwRefresh();}catch(e){}try{wsBRender(true);}catch(e){}return true;},count:function(){return wsBItems().length;},current:function(){var c=wsBItems()[WSH.bi];return c&&c.it?c.it.chainId:null;}};
   function wsBOpen(chain){var B=$("wsB");if(!B)return false;try{rwRefresh();}catch(e){}
     if(innerWidth<=768){
       try{if(typeof wsmClearSurface==="undefined"&&window.WsMobile){} }catch(e){}
@@ -416,8 +438,10 @@
     if(document.body.classList.contains("hqsheet"))try{Object.keys(HQ.st).forEach(function(q){hqClose(q);});}catch(e){}
     WSH.bmin=false;wsBRender(true);return true;}
   function wsBRender(force){var B=$("wsB");if(!B)return;var items=wsBItems(),n=items.length,keys=items.map(function(x){return x.key;});
+    if(!WSH.bq){WSH.bq=1;try{var rq=new URLSearchParams(location.search).get("review");if(rq)WSH.bfocus=rq;}catch(e){}}   // v1.61 ?review=<chainId> opens that card
     var oi=B.querySelector(".rp input"),typing=!!(oi&&document.activeElement===oi&&oi.value),fresh=-1;
-    keys.forEach(function(k,i){if(fresh<0&&WSH.bkeys.indexOf(k)<0)fresh=i;});
+    keys.forEach(function(k,i){if(WSH.bkeys.indexOf(k)<0)fresh=i;});   // v1.61 the newest of a batch of new items comes forward (was the oldest)
+    if(WSH.bfocus){var fk=keys.findIndex(function(k){return k.indexOf("r:"+WSH.bfocus+":")===0;});if(fk>=0){fresh=fk;WSH.bfocus="";}}
     if(fresh>=0){if(!typing)WSH.bi=fresh;if(WSH.bmin)B.classList.add("new");}   // v1.51: new work only lights the top-right "need you" pill. The review card opens when Tarek taps that pill (or Review), never by itself.
     WSH.bkeys=keys;if(WSH.bi>=n)WSH.bi=Math.max(0,n-1);
     B.classList.toggle("has",n>0);
@@ -437,16 +461,16 @@
     card.innerHTML='<header><span class="wsav sm s-'+(cur.kind==="blocked"?"blocked":cur.kind==="eyes"?"done":"hold")+'">'+WSRING+'<b></b></span><div class="tt"><b></b><small></small></div><button type="button" class="wsi mn">'+wsSvg(WSIC.min)+'</button></header>'+
       '<h4></h4><div class="sc"><span class="kk"></span><div class="bd md"></div><div class="pv"></div></div><div class="rp"><input type="text"><button type="button" class="rs"></button></div><footer><div class="pg"><button type="button" class="pr">‹</button><span></span><button type="button" class="nx">›</button></div><div class="ac"></div></footer>';
     card.querySelector(".wsav b").textContent=code||cpInit(who);card.querySelector(".tt b").textContent=who;
-    var idl=it?String(it.chainId):"";if(a&&a.receipt)idl=(idl?idl+"  ·  ":"")+L("receipt ","إيصال ")+a.receipt;card.querySelector(".tt small").textContent=idl;
+    var idl=(it&&it.project)||"";if(!idl&&a&&a.project)idl=a.project;card.querySelector(".tt small").textContent=idl?L("Client: ","العميل: ")+idl:L("Internal","داخلي");if(it)card.querySelector(".tt").title=String(it.chainId||"");
     card.querySelector(".kk").textContent=({approval:L("FOR YOUR APPROVAL","للموافقة"),question:L("NEEDS YOUR ANSWER","محتاج إجابتك"),blocked:L("BLOCKED","واقف"),eyes:L("NEEDS TAREK'S EYES","محتاج عين طارق")})[cur.kind]+
       (it&&it.revision?"  ·  "+L("revision ","تعديل ")+it.revision:"")+(it&&it.project?"  ·  "+it.project:"");
-    card.querySelector("h4").textContent=it?wsHead(cur.kind==="question"&&it.q&&it.q.task?it.q.task:it.task,150):wsHead(a?a.task:"",150);
+    card.querySelector("h4").textContent=wsClean(it?wsHead(cur.kind==="question"&&it.q&&it.q.task?it.q.task:it.task,150):wsHead(a?a.task:"",150));
     if(!card.querySelector("h4").textContent)card.querySelector("h4").style.display="none";
     var txt="";if(cur.kind==="question")txt=String((it.q&&(it.q.full||it.q.question))||g.question||"");
     else if(cur.kind==="approval"){var dn=(it.steps||[]).filter(function(s){return s.state==="done";}),ls=dn[dn.length-1];txt=ls&&ls.headline?ls.name+": "+ls.headline:"";
       if(a&&a.out&&wsTrim(a.out)&&txt.indexOf(wsTrim(a.out).slice(0,60))<0)txt=(txt?txt+"\n\n":"")+wsTrim(a.out);}   // v1.51: the agent's full message, not a one-line stub
     else txt=loc.text||"";
-    var bd=card.querySelector(".bd");if(txt)bd.innerHTML=hqMd(wsTrim(txt).slice(0,12000));else bd.style.display="none";   // the body scrolls; nothing is cut at 700 characters any more
+    var bd=card.querySelector(".bd");if(txt)bd.innerHTML=hqMd(wsClean(wsTrim(txt)).slice(0,12000));else bd.style.display="none";   // the body scrolls; nothing is cut at 700 characters any more
     // what to look at: the real page, the real file, inside the stage's own viewer frame
     var pv=card.querySelector(".pv");function addPv(label,fn){var x=wsEl("button","wsbtn sm",label);x.type="button";x.onclick=function(ev){ev.stopPropagation();fn();};pv.append(x);}
     if(it){var sp=(it.steps||[]).filter(function(s){return s.pdf;}),lp=sp[sp.length-1];
@@ -456,6 +480,12 @@
     if(hf)openFn=function(){wsOpenFile(hf);};
     else if(lp)openFn=function(){wsOpenFile({name:String(lp.n).padStart(2,"0")+"-"+lp.name+".pdf",url:lp.pdf});};
     else if(it&&it.deck&&it.deck.pdf)openFn=function(){wsOpenFile({name:"deck.pdf",url:it.deck.pdf});};
+    // v2.1 the visual comes first: a 16:9 frame of the real deliverable, tap opens it in the viewer. No frame, no decision buttons.
+    var pvf=null,pvPick=wsPvPick(a,hf,typeof lp!=="undefined"?lp:null,it);
+    if(pvPick){if(!openFn)openFn=function(){wsOpenFile(pvPick);};pvf=wsPvFrame(pvPick,openFn,wsClean(card.querySelector("h4").textContent)||pvPick.name);}
+    if(!pvf){var ph=wsEl("div","wspvf none");ph.innerHTML="<span></span>";ph.firstChild.textContent=L("No visual attached yet. Approve and Send back wait for a picture.","مفيش صورة للمراجعة لسه. الموافقة والترجيع مستنيين الصورة.");pvf=ph;}
+    card.querySelector(".sc").insertBefore(pvf,card.querySelector(".sc .kk").nextSibling);
+    var hasPv=!pvf.classList.contains("none");
     var inp=card.querySelector(".rp input"),rs=card.querySelector(".rp .rs"),ac=card.querySelector(".ac");inp.addEventListener("keydown",function(e){e.stopPropagation();if(e.key==="Escape")inp.blur();if(e.key==="Enter"&&e.isTrusted!==false){e.preventDefault();rs.click();}});
     rs.textContent=L("Send","ابعت");
     function addAc(label,cls,fn){var x=wsEl("button","wsbtn"+(cls?" "+cls:""),label);x.type="button";x.onclick=fn;ac.append(x);}
@@ -471,7 +501,7 @@
     if(openFn)addAc(L("Open file","افتح الملف"),"",openFn);
     if(busy){card.querySelector(".rp").style.display="none";ac.append(wsEl("span","wswait",busy==="approve"?L("Approve sent. Waiting for the brain to confirm.","الموافقة اتبعتت. مستني تأكيد الـ brain."):busy==="answer"?L("Answer sent. Waiting for the brain to confirm.","الإجابة اتبعتت. مستني تأكيد الـ brain."):L("Send back sent. Waiting for the brain to confirm.","الترجيع اتبعت. مستني تأكيد الـ brain.")));}
     else{addAc(L("Mark as seen","شفته"),"",function(){if(loc)dropLocal();else nextOrMin();});   // a server item is only set aside here; it stays waiting until decided
-      if(cur.kind==="approval"){
+      if(cur.kind==="approval"&&hasPv){
         addAc(L("Send back","رجّعه"),"",function(ev){var v=inp.value.trim();if(!v){inp.focus();inp.placeholder=L("Write the note first, then press Send back","اكتب الملاحظة الأول وبعدين دوس رجّعه");return;}if(wsDecide(it,"send_back",v,ev)){wsBRender(true);if(WSH.open)wsChatRender(true);}});
         addAc(L("Approve","وافق"),"ok",function(ev){if(wsDecide(it,"approve","",ev)){wsBRender(true);if(WSH.open)wsChatRender(true);}});}}
     var ft=card.querySelector("footer");ft.querySelector(".pg span").textContent=(WSH.bi+1)+" / "+n;ft.querySelector(".pr").disabled=WSH.bi<=0;ft.querySelector(".nx").disabled=WSH.bi>=n-1;   // always shown, "1 / 1" included

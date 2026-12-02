@@ -1,0 +1,80 @@
+/* RS 29 Nov 2026 (Rev 1, Tarek's order): REPLACES src/css/zz-zz-zhex2.css.
+   Hexagon avatars are for the 14 film production agents ONLY: PP DI DP PR AD PH PD CA WD CH PO EX SO LG.
+   The 21 core team agents (KR GD BL EG FK KT MN DR BN WS ZB MU RS SM DW HR AM HS BI MZ HZ) get NO rule here,
+   so they fall back to the real round avatar in stage.css (.wsav circle, ring .rg, mono initials).
+   Gradient pairs and label colours are the contrast-checked values from WS-hex-avatars/contrast-report.txt (all 4.5:1 or better).
+   Cobalt to ice-cyan family only. No purple, no violet. */
+
+/* ---- hexagon chrome, film agents only ---- */
+html .wsz button.wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG]),
+html #wsC .wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG]),
+html .wsch .wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG]){
+  --hxr:rgba(180,221,255,.55);--hxi:#fff;--hxa:135deg;border-radius:0!important;background:transparent!important;
+  height:42px!important;flex:0 0 48px;width:48px;overflow:visible;animation:none!important;box-shadow:none!important;outline:0!important;
+  color:var(--hxi);filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));min-height:44px;transition:transform .14s ease}
+html .wsz button.wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG])::before,
+html #wsC .wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG])::before,
+html .wsch .wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG])::before{
+  content:"";position:absolute;inset:0;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:var(--hxr);border:0;border-radius:0;z-index:0}
+html .wsz button.wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG])::after,
+html #wsC .wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG])::after,
+html .wsch .wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG])::after{
+  content:"";position:absolute;inset:2px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:linear-gradient(var(--hxa),var(--hx1),var(--hx2));border-radius:0;z-index:1;width:auto;height:auto;border:0}
+html .wsz button.wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG]) b,
+html #wsC .wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG]) b,
+html .wsch .wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG]) b{
+  position:relative;z-index:3;color:var(--hxi);font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+html .wsz button.wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG]).sm,
+html #wsC .wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG]).sm,
+html .wsch .wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG]).sm{
+  height:35px!important;flex-basis:40px;width:40px;min-height:35px}
+
+/* hexagon state rims (status stays readable, same colours as the round ring) */
+html .wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG]).on::before{background:#B4DDFF}
+html .wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG]):focus-visible::before{background:#5EE1FF}
+html .wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG]).s-queued::before{background:rgba(159,179,194,.7)}
+html .wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG]).s-working::before{background:#5EE1FF;animation:wshexp 1.4s ease-in-out infinite}
+html .wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG]):is(.s-asking,.s-hold)::before{background:#FFB454;animation:wshexp 2s ease-in-out infinite}
+html .wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG]).s-blocked::before{background:#FF7D86}
+html .wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG]):is(.s-done,.s-answered)::before{background:#B4DDFF}
+/* the old ring svg is hidden on hexagons; the hex rim carries the state */
+html .wsav:is([data-c=PP],[data-c=DI],[data-c=DP],[data-c=PR],[data-c=AD],[data-c=PH],[data-c=PD],[data-c=CA],[data-c=WD],[data-c=CH],[data-c=PO],[data-c=EX],[data-c=SO],[data-c=LG]) .rg{display:none}
+@keyframes wshexp{0%,100%{opacity:1}50%{opacity:.45}}
+
+/* ---- one gradient pair per film agent: --hx1 start, --hx2 end, --hxa angle, --hxi label ---- */
+html .wsav[data-c=PP]{--hx1:#7FA6CC;--hx2:#9FC6EF;--hxa:287deg;--hxi:#0A0F14}
+html .wsav[data-c=DI]{--hx1:#54ADE8;--hx2:#9FB4EF;--hxa:334deg;--hxi:#0A0F14}
+html .wsav[data-c=DP]{--hx1:#062546;--hx2:#1C79AB;--hxa:21deg;--hxi:#FFFFFF}
+html .wsav[data-c=PR]{--hx1:#112445;--hx2:#154584;--hxa:68deg;--hxi:#FFFFFF}
+html .wsav[data-c=AD]{--hx1:#070F27;--hx2:#187B91;--hxa:115deg;--hxi:#FFFFFF}
+html .wsav[data-c=PH]{--hx1:#071C31;--hx2:#1A699E;--hxa:162deg;--hxi:#FFFFFF}
+html .wsav[data-c=PD]{--hx1:#051B3D;--hx2:#1C53AB;--hxa:209deg;--hxi:#FFFFFF}
+html .wsav[data-c=CA]{--hx1:#0F1C3D;--hx2:#156A84;--hxa:256deg;--hxi:#FFFFFF}
+html .wsav[data-c=WD]{--hx1:#0E2C49;--hx2:#185A91;--hxa:303deg;--hxi:#FFFFFF}
+html .wsav[data-c=CH]{--hx1:#061328;--hx2:#1A469E;--hxa:350deg;--hxi:#FFFFFF}
+html .wsav[data-c=PO]{--hx1:#7FA6CC;--hx2:#9FD8EF;--hxa:37deg;--hxi:#0A0F14}
+html .wsav[data-c=EX]{--hx1:#0D2235;--hx2:#154D84;--hxa:84deg;--hxi:#FFFFFF}
+html .wsav[data-c=SO]{--hx1:#0C2240;--hx2:#183A91;--hxa:131deg;--hxi:#FFFFFF}
+html .wsav[data-c=LG]{--hx1:#0A1E4C;--hx2:#1A729E;--hxa:178deg;--hxi:#FFFFFF}
+
+/* ---- DEFENSIVE REVERT, core team only: if any earlier hex file (zz-zz-zhex.css) still reaches a core code, this undoes it.
+   Real round avatar values come from stage.css: 44px circle, 48px at tablet, 40px phone, .sm 36 / 40 / 32. ---- */
+html .wsz button.wsav:is([data-c=KR],[data-c=GD],[data-c=BL],[data-c=EG],[data-c=FK],[data-c=KT],[data-c=MN],[data-c=DR],[data-c=BN],[data-c=WS],[data-c=ZB],[data-c=MU],[data-c=RS],[data-c=SM],[data-c=DW],[data-c=HR],[data-c=AM],[data-c=HS],[data-c=BI],[data-c=MZ],[data-c=HZ])::before,
+html #wsC .wsav:is([data-c=KR],[data-c=GD],[data-c=BL],[data-c=EG],[data-c=FK],[data-c=KT],[data-c=MN],[data-c=DR],[data-c=BN],[data-c=WS],[data-c=ZB],[data-c=MU],[data-c=RS],[data-c=SM],[data-c=DW],[data-c=HR],[data-c=AM],[data-c=HS],[data-c=BI],[data-c=MZ],[data-c=HZ])::before,
+html .wsch .wsav:is([data-c=KR],[data-c=GD],[data-c=BL],[data-c=EG],[data-c=FK],[data-c=KT],[data-c=MN],[data-c=DR],[data-c=BN],[data-c=WS],[data-c=ZB],[data-c=MU],[data-c=RS],[data-c=SM],[data-c=DW],[data-c=HR],[data-c=AM],[data-c=HS],[data-c=BI],[data-c=MZ],[data-c=HZ])::before,
+html .wsz button.wsav:is([data-c=KR],[data-c=GD],[data-c=BL],[data-c=EG],[data-c=FK],[data-c=KT],[data-c=MN],[data-c=DR],[data-c=BN],[data-c=WS],[data-c=ZB],[data-c=MU],[data-c=RS],[data-c=SM],[data-c=DW],[data-c=HR],[data-c=AM],[data-c=HS],[data-c=BI],[data-c=MZ],[data-c=HZ])::after,
+html #wsC .wsav:is([data-c=KR],[data-c=GD],[data-c=BL],[data-c=EG],[data-c=FK],[data-c=KT],[data-c=MN],[data-c=DR],[data-c=BN],[data-c=WS],[data-c=ZB],[data-c=MU],[data-c=RS],[data-c=SM],[data-c=DW],[data-c=HR],[data-c=AM],[data-c=HS],[data-c=BI],[data-c=MZ],[data-c=HZ])::after,
+html .wsch .wsav:is([data-c=KR],[data-c=GD],[data-c=BL],[data-c=EG],[data-c=FK],[data-c=KT],[data-c=MN],[data-c=DR],[data-c=BN],[data-c=WS],[data-c=ZB],[data-c=MU],[data-c=RS],[data-c=SM],[data-c=DW],[data-c=HR],[data-c=AM],[data-c=HS],[data-c=BI],[data-c=MZ],[data-c=HZ])::after{
+  content:none!important;clip-path:none!important;background:none!important}
+html .wsz button.wsav:is([data-c=KR],[data-c=GD],[data-c=BL],[data-c=EG],[data-c=FK],[data-c=KT],[data-c=MN],[data-c=DR],[data-c=BN],[data-c=WS],[data-c=ZB],[data-c=MU],[data-c=RS],[data-c=SM],[data-c=DW],[data-c=HR],[data-c=AM],[data-c=HS],[data-c=BI],[data-c=MZ],[data-c=HZ]),
+html #wsC .wsav:is([data-c=KR],[data-c=GD],[data-c=BL],[data-c=EG],[data-c=FK],[data-c=KT],[data-c=MN],[data-c=DR],[data-c=BN],[data-c=WS],[data-c=ZB],[data-c=MU],[data-c=RS],[data-c=SM],[data-c=DW],[data-c=HR],[data-c=AM],[data-c=HS],[data-c=BI],[data-c=MZ],[data-c=HZ]),
+html .wsch .wsav:is([data-c=KR],[data-c=GD],[data-c=BL],[data-c=EG],[data-c=FK],[data-c=KT],[data-c=MN],[data-c=DR],[data-c=BN],[data-c=WS],[data-c=ZB],[data-c=MU],[data-c=RS],[data-c=SM],[data-c=DW],[data-c=HR],[data-c=AM],[data-c=HS],[data-c=BI],[data-c=MZ],[data-c=HZ]){
+  border-radius:50%!important;background:#05090e99!important;height:44px!important;width:44px;flex:0 0 44px;filter:none;color:var(--hz-text)}
+html .wsav:is([data-c=KR],[data-c=GD],[data-c=BL],[data-c=EG],[data-c=FK],[data-c=KT],[data-c=MN],[data-c=DR],[data-c=BN],[data-c=WS],[data-c=ZB],[data-c=MU],[data-c=RS],[data-c=SM],[data-c=DW],[data-c=HR],[data-c=AM],[data-c=HS],[data-c=BI],[data-c=MZ],[data-c=HZ]) .rg{display:block}
+html .wsav.sm:is([data-c=KR],[data-c=GD],[data-c=BL],[data-c=EG],[data-c=FK],[data-c=KT],[data-c=MN],[data-c=DR],[data-c=BN],[data-c=WS],[data-c=ZB],[data-c=MU],[data-c=RS],[data-c=SM],[data-c=DW],[data-c=HR],[data-c=AM],[data-c=HS],[data-c=BI],[data-c=MZ],[data-c=HZ]){height:36px!important;width:36px;flex-basis:36px}
+html .wsav:is([data-c=KR],[data-c=GD],[data-c=BL],[data-c=EG],[data-c=FK],[data-c=KT],[data-c=MN],[data-c=DR],[data-c=BN],[data-c=WS],[data-c=ZB],[data-c=MU],[data-c=RS],[data-c=SM],[data-c=DW],[data-c=HR],[data-c=AM],[data-c=HS],[data-c=BI],[data-c=MZ],[data-c=HZ]) b{color:var(--hz-text);font-weight:500;text-shadow:none}
+
+@media (max-width:768px){
+  html .wsz button.wsav:is([data-c=KR],[data-c=GD],[data-c=BL],[data-c=EG],[data-c=FK],[data-c=KT],[data-c=MN],[data-c=DR],[data-c=BN],[data-c=WS],[data-c=ZB],[data-c=MU],[data-c=RS],[data-c=SM],[data-c=DW],[data-c=HR],[data-c=AM],[data-c=HS],[data-c=BI],[data-c=MZ],[data-c=HZ]){height:40px!important;width:40px;flex-basis:40px}
+}
+@media (prefers-reduced-motion:reduce){html .wsav::before{animation:none!important;transition:none!important}}

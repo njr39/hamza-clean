@@ -44,10 +44,10 @@
       // violet (0xb79aff), which the locked palette bans: it keeps its own colour, now ice-cyan, so it still reads apart from the cobalt routes.
       if(e.id==="eea-awards"||e.id==="eea-awards-sphere")bnRH={hue:0x8ce6ff,code:bnRH.code};
       else bnRH={hue:0x7db4ff,code:bnRH.code};var wsSg=wsSigOf(e.id||e.name);if(wsSg)bnRH={hue:wsSigHex(wsSg.core),code:bnRH.code};   // #6CA8FF is "royal blue" to the palette gate (scripts/ui-guard.mjs); #7DB4FF is the same hue, just lighter   // v1.49 (Banna, 19 Nov 2026, Tarek's live prompt): routes share the Hamza filament except worlds with a declared palette
-      routeMesh=bnFibreMesh(curve,.06,bnRH.hue);bnTetherState(routeMesh.material,"idle",bnRH.hue);routeMesh.material.uniforms.uCount.value=2;routeMesh.material.uniforms.uDim.value=.7;
+      routeMesh=bnFibreMesh(curve,(wsSg&&wsSg.w)||.06,bnRH.hue);bnTetherState(routeMesh.material,"idle",bnRH.hue);routeMesh.material.uniforms.uCount.value=2;routeMesh.material.uniforms.uDim.value=.7;
       routeMesh.material.uniforms.uPulseColor.value.setHex(wsSg?wsSigHex(wsSg.rim):0x8ce6ff);if(wsSg)wsSigTether(routeMesh,wsSg);routeMesh.material.uniforms.uGain.value=1.15;routeMesh.material.uniforms.uCap.value=.78;routeMesh.userData.bnSp={p:new THREE.Vector3(),v:new THREE.Vector3(),e:new THREE.Vector3(),ev:new THREE.Vector3()};
       // v1.49 (Wasla, 19 Nov 2026, Tarek's zero-stop order): a wide, faint #B4DDFF additive halo rides on the same curve and the same uniforms as the core filament (synced in bnRouteElastic), so the bloom pass has a soft glow to lift.
-      var bnGl=bnFibreMesh(curve,.2,wsSg?wsSigHex(wsSg.core):0x7db4ff);bnGl.material.uniforms.uGain.value=.6;bnGl.material.uniforms.uCap.value=.5;bnGl.userData.noPick=true;bnGl.frustumCulled=false;routeMesh.userData.bnGlow=bnGl;routeMesh.userData.bnSh=sh;envGroup.add(bnGl);
+      var bnGl=bnFibreMesh(curve,(wsSg&&wsSg.hw)||.2,wsSg?wsSigHex(wsSg.core):0x7db4ff);bnGl.material.uniforms.uGain.value=(wsSg&&wsSg.hg)||.6;bnGl.material.uniforms.uCap.value=.5;bnGl.userData.noPick=true;bnGl.frustumCulled=false;routeMesh.userData.bnGlow=bnGl;routeMesh.userData.bnSh=sh;envGroup.add(bnGl);
       routeMesh.userData.bnEnv=e.id||e.name;routeMesh.userData.bnG=g;routeMesh.userData.bnEnd=pos.clone();routeMesh.userData.bnHue=bnRH.hue;routeMesh.userData.bnAgent=bnRH.code;routeMesh.userData.bnState="idle";bnRoutes.push(routeMesh);envGroup.add(routeMesh);
       // sub-agents living in this environment
       var mine=subs.filter(function(x){return x.env===e.id;});
