@@ -207,10 +207,26 @@ function sessionOk(req) {
 // nothing: no code, no key, no loader, no intro. Every visitor on the online door is treated as the owner and lands on the HQ stage.
 // This is his explicit choice and it is one file: delete it (npm run access-codes -- gate-on) and the key is asked for again.
 const NOGATE_FILE = process.env.HAMZA_NOGATE_FILE || ".hamza-no-gate";
-const noGate = () => { try { return existsSync(NOGATE_FILE); } catch { return false; } };
+// 2 Dec 2026 (run 3, step 2): the marker only counts while it holds an ISO-8601 UTC expiry (for example 2026-12-03T05:00:00Z) that is in the future, and never
+// for longer than 24 h after the file was written. Missing, unparseable or past: it is ignored (and the reason is logged once). Even a valid marker only opens the
+// PUBLIC read-only guest view: it never makes anyone the owner (see authed below). Owner scope comes only from a valid token.
+const NOGATE_MAX_MS = 24 * 3600 * 1000;
+let NOGATE_LOGGED = "";
+const noGate = () => {
+  try {
+    const st = statSync(NOGATE_FILE), why = (r) => { const k = `${st.mtimeMs}:${r}`; if (NOGATE_LOGGED !== k) { NOGATE_LOGGED = k; console.log(`NO-GATE marker ignored: ${r}`); } return false; };
+    const m = readFileSync(NOGATE_FILE, "utf8").match(/\b(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?Z)\b/);
+    if (!m) return why("no ISO-8601 UTC expiry in the file");
+    const exp = Date.parse(m[1]); if (!Number.isFinite(exp)) return why("the expiry cannot be read");
+    if (Date.now() >= Math.min(exp, st.mtimeMs + NOGATE_MAX_MS)) return why("expired");
+    return true;
+  } catch { return false; }
+};
 // MIZAN and Karsa's stage/email tools: no-gate matters only while the online door is actually open in this process (it opens the online door to anyone). Started with `npm start` the brain is local only, so the file alone exposes nothing.
 const noGateOpen = () => noGate() && ONLINE;
-const authed = (req) => isLocal(req) || ((req.cerebroOnline ? ONLINE : SHARE) && (sessionOk(req) || (!!req.cerebroOnline && noGate())));
+// 2 Dec 2026 (run 3): owner = this Mac's loopback door, or a valid owner session token. The no-gate marker is NOT in this list any more: it opens the guest view only.
+// The online door (the tunnel) is marked cerebroOnline, so it never inherits the loopback owner even though the tunnel connects from localhost.
+const authed = (req) => isLocal(req) || ((req.cerebroOnline ? ONLINE : SHARE) && sessionOk(req));
 // A web page from another site must not be able to drive the brain through the browser.
 const originOk = (req) => { const o = req.headers.origin; if (!o || o === "null" || o.startsWith("file:")) return !req.cerebroOnline || !o || o === "null"; try { return new URL(o).host === req.headers.host; } catch { return false; } };
 const clientId = (req) => req.cerebroOnline ? "online:" + String(req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim() : req.socket.remoteAddress;
@@ -259,7 +275,7 @@ const OPEN_FILE = process.env.HAMZA_OPEN_FILE || ".hamza-open-door";
 const doorOpen = () => { try { return existsSync(OPEN_FILE); } catch { return false; } };
 function partnerOf(req) {
   if (!req.cerebroOnline) return null;
-  const guest = () => (doorOpen() && !authed(req) ? "guest" : null);
+  const guest = () => ((doorOpen() || noGate()) && !authed(req) ? "guest" : null);
   const t = (String(req.headers.cookie || "").match(/(?:^|;\s*)hamza_partner=([a-f0-9]{48})/) || [])[1]; if (!t) return guest();
   const s = SESSIONS.get(t); if (!s || !String(s.scope || "").startsWith("partner:")) return guest();
   if (Date.now() > s.exp) { SESSIONS.delete(t); return guest(); }
@@ -455,6 +471,11 @@ function staticResponse(url) {
 }
 function handle(req, res) {
   { const u = (req.url || "").split("?")[0];
+    // 2 Dec 2026 (run 3, step 4): the one unauthenticated health probe. No secrets: up or not, is the WebSocket door attached, seconds up, version.
+    // HTTP ALLOW-LIST (everything else under /api/ needs the owner token, checked further down): /healthz, /api/whoami, /api/access(/leave), /auth, /api/public/* (guest-route
+    // read endpoints, no writes except the public plan), and portfolio media only while the open door is on. Static stage assets are public and carry no data.
+    if (u === "/healthz" && (req.method === "GET" || req.method === "HEAD")) { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+      return res.end(req.method === "HEAD" ? undefined : JSON.stringify({ ok: true, ws: !!wss && (!ONLINE || !!wssOnline), uptime_s: Math.round(process.uptime()), version: BRAIN_VERSION })); }
     // Hamza HQ (ElevenLabs) calls these server to server with its own key (X-Hamza-Key, checked in the handler); they are not part of the stage.
     // 26 Nov 2026 fix: this runs BEFORE the partner gate. With the guest door open, a cookie-less online request counts as a "guest" partner,
     // so every Hamza tool call (stage_state, give_task, status...) was refused with 403 "Not available on a partner session".
@@ -492,7 +513,7 @@ function handle(req, res) {
     return void publicApi(req, res, url, PARTNER).catch(() => { try { res.writeHead(500); res.end(); } catch {} });
   }
   if (PARTNER && url === "/api/whoami") return jsonOut(res, 200, { local: false, share: SHARE, online: true, authed: false, journey: true, scope: "partner", route: PARTNER });
-  if (url === "/api/whoami") { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify({ local: isLocal(req), share: SHARE, online: !!req.cerebroOnline, authed: authed(req), journey: !!req.cerebroOnline && !noGate(), scope: authed(req) ? "owner" : null, version: BRAIN_VERSION, web: WEB_AGENTS.size, gcal: GCAL ? GCAL.state().linked : false })); }
+  if (url === "/api/whoami") { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify({ local: isLocal(req), share: SHARE, online: !!req.cerebroOnline, authed: authed(req), journey: !!req.cerebroOnline, scope: authed(req) ? "owner" : null, version: BRAIN_VERSION, web: WEB_AGENTS.size, gcal: GCAL ? GCAL.state().linked : false })); }
   if (url === "/auth") {
     if (!(req.cerebroOnline ? ONLINE : SHARE)) { res.writeHead(404); return res.end("Sharing is off"); }
     const r = tryCode(req, new URL(req.url, "http://x").searchParams.get("code"));
@@ -731,10 +752,13 @@ function fileResponse(req, res, url) {
   res.writeHead(200, { ...head, "Content-Length": size }); return req.method === "GET" ? createReadStream(real).pipe(res) : res.end();
 }
 const server = http.createServer(handle);
-// The WebSocket is the whole stage: owner sessions only. A partner session is refused with 403, anyone else with 401.
+// 2 Dec 2026 (run 3, step 3): the WebSocket is the whole stage. Owner token (or this Mac's loopback door) -> a full socket. A valid guest-route token (a partner code
+// session, not the cookie-less open-door visitor) -> a READ-ONLY socket that receives no events and whose every message is refused and logged. Everyone else: 401.
 function wsDoor(online) { return ({ req }, done) => { if (online) req.cerebroOnline = true;
-  if (partnerOf(req)) return done(false, 403, "Not available on a partner session");
-  done(authed(req) && originOk(req), 401, "Access code needed"); }; }
+  if (authed(req)) return done(originOk(req), 401, "Access code needed");
+  const route = partnerOf(req);
+  if (route && route !== "guest" && originOk(req)) { req.cerebroReadonly = route; return done(true); }
+  done(false, 401, "Access code needed"); }; }
 const wss = new WebSocketServer({ server, maxPayload: 24 * 1024 * 1024, verifyClient: wsDoor(false) });
 // The online door: same stage, same brain, but every request is marked as coming from outside.
 const onlineServer = ONLINE ? http.createServer((req, res) => { req.cerebroOnline = true; handle(req, res); }) : null;
@@ -756,7 +780,7 @@ const send = (event) => {
   // v1.23 events about a chain carry its project, so the stage can open it from a preview card
   if (REG && event.chainId && !event.projectId && /^(hold|chain_stopped|deck_ready|approved|sent_back)$/.test(event.type)) { const pr = REG.projectOfChain(event.chainId); if (pr) { event.projectId = pr.id; event.projectName = pr.name; } }
   const msg = JSON.stringify({ at: new Date().toISOString(), ...event });
-  for (const w of [wss, wssOnline]) if (w) w.clients.forEach((c) => c.readyState === 1 && c.send(msg));
+  for (const w of [wss, wssOnline]) if (w) w.clients.forEach((c) => c.readyState === 1 && !c.__ro && c.send(msg));   // read-only guest sockets get no events
   console.log(msg);
   if (HAMZA) try { HAMZA.onEvent(event); } catch {}
   if (REG) try { REG.onEvent(event); } catch {}
@@ -1724,7 +1748,17 @@ function hamzaText(msg) {
 }
 function hamzaMaster() { let t = null; try { t = readFileSync(pathResolve("contracts/21-Hamza.txt"), "utf8"); } catch {}
   return { code: "HM", name: "Hamza", role: "Master agent: frames 39's intent, hands Karsa the job, reports back", tier: "master", contract: !!t, tools: false, ...contractSummary(t) }; }
-function onConnection(socket) {
+const WS_WRITE = new Set(["decision", "brief", "task", "chain", "gen_go", "answer", "reg", "intake_prd", "intake_clear", "talent_report", "whatsapp_allow", "whatsapp_allow_guest", "refs_scout"]);
+function onConnection(socket, req) {
+  if (req && req.cerebroReadonly) {   // 2 Dec 2026 (run 3, step 3): a guest-route socket reads nothing and commands nothing
+    socket.__ro = true;
+    try { socket.send(JSON.stringify({ at: new Date().toISOString(), type: "scope", scope: "guest", readonly: true, route: req.cerebroReadonly })); } catch {}
+    socket.on("message", (data) => { let t = "?"; try { t = String(JSON.parse(data.toString()).type || "?").slice(0, 40); } catch {}
+      accessLog(req, `ws command REFUSED (read-only ${String(req.cerebroReadonly).slice(0, 24)} socket): ${t} | ua ${String(req.headers["user-agent"] || "-").replace(/\s+/g, " ").slice(0, 70)}`);
+      try { socket.send(JSON.stringify({ at: new Date().toISOString(), type: "error", message: "Read-only session: commands are not allowed here.", refused: t })); } catch {} });
+    return;
+  }
+  socket.__req = req;
   socket.send(JSON.stringify({ type: "hello", stub: STUB, master: hamzaMaster(),   // 27 Nov 2026: Hamza, the master agent above Karsa (contracts/21-Hamza.txt); kept out of the roster so the 20-agent count stays locked
     agents: roster.agents.filter((a) => a.code !== "MZ" || !noGateOpen()).map((a) => ({ code: a.code, name: a.name, role: a.role, contract: !!loadContract(a), tools: !!a.tools?.length, ...contractSummary(loadContract(a)) })) }));
   socket.send(JSON.stringify({ at: new Date().toISOString(), ...statsEvent() }));
@@ -1739,6 +1773,7 @@ function onConnection(socket) {
     let msg;
     try { msg = JSON.parse(data.toString()); }
     catch { return send({ type: "error", message: "Bad message" }); }
+    if (msg && WS_WRITE.has(msg.type) && socket.__req) accessLog(socket.__req, `ws command ${msg.type}${msg.decision ? " " + String(msg.decision).slice(0, 12) : ""} (owner ${isLocal(socket.__req) ? "local" : "token"}) | ua ${String(socket.__req.headers["user-agent"] || "-").replace(/\s+/g, " ").slice(0, 70)}`);
     if (RTHUB.onMessage(socket, msg)) return;   // runtime control channel (rt.*)
     if (msg.type === "talent_report") return (async () => { const r = await sendTalentReport({ to: msg.to, report: msg.report }); send({ type: "talent_mail", reqId: String(msg.reqId || "").slice(0, 40), ok: r.ok, to: r.to, message: r.ok ? "Sent." : r.reason }); })();   // 29 Nov 2026 WS: El Batron report, only on the person's own Send click
     if (msg.type === "gen_go") return hfGoMsg(msg);

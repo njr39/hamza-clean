@@ -181,6 +181,11 @@
   .hit{pointer-events:all}
   #more select,#more input{min-height:44px!important;height:44px;flex:none}
   #jysel[hidden]{display:none}
+  #signin{position:fixed;z-index:16;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100vw - 32px));padding:20px}#signin[hidden]{display:none}
+  #sif{display:grid;gap:10px}#sif b{font-size:16px;color:var(--ice)}#sif p{margin:0;color:var(--dim);font-size:13px}#sie{color:var(--red);font-size:13px;min-height:1em}#sik{font-family:var(--mono)}
+  body.signedout #sib{display:inline-flex}
+  body.signedout #wa,body.signedout #reg,body.signedout #more,body.signedout #detail,body.signedout #jy,body.signedout #chat,body.signedout #hold,body.signedout #vdoc{display:none!important}
+  body.signedout #briefb,body.signedout #chatb,body.signedout #jyb,body.signedout #wab,body.signedout #regb,body.signedout #pitchb,body.signedout #moreb,body.signedout #zoom,body.signedout #clock,body.signedout #strip{display:none!important}
   #jy .jh #jyx{margin-left:auto}
   #offl{position:fixed;z-index:15;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 32px));padding:20px;text-align:center;display:none}
   #offl.show{display:block}#offl b{display:block;font-size:16px;margin-bottom:6px;color:var(--ice)}#offl p{margin:0 0 14px;color:var(--dim);font-size:13px}
@@ -235,6 +240,7 @@
   <span id="conn"><i></i><span id="connt">Offline</span></span>
   <span class="sp"></span>
   <span id="clock"></span>
+  <button class="btn primary" id="sib" type="button" hidden>Sign in</button>
   <button class="btn primary" id="briefb" type="button">Brief</button>
   <button class="btn" id="chatb" type="button" aria-controls="chat" aria-pressed="false">Chat</button>
   <button class="btn" id="jyb" type="button" aria-controls="jy" aria-pressed="false" aria-label="Journey"><span class="jl">Journey</span><span class="jsx" style="display:none">J</span></button>
@@ -244,6 +250,7 @@
   <button class="btn" id="moreb" type="button" aria-controls="more" aria-label="More"><span class="ml">More</span><svg class="mi" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="3.5" cy="9" r="1.7" fill="currentColor"/><circle cx="9" cy="9" r="1.7" fill="currentColor"/><circle cx="14.5" cy="9" r="1.7" fill="currentColor"/></svg></button>
 </header>
 <div id="strip" aria-live="off"></div>
+<section id="signin" class="glass" role="dialog" aria-label="Sign in" hidden><form id="sif" autocomplete="off"><b>Sign in</b><p>Your Hamza key. Asked once on this device. Until then this page shows no data.</p><input id="sik" type="password" autocomplete="current-password" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" aria-label="Hamza key"><span id="sie" role="alert"></span><button class="btn primary" type="submit">Sign in</button></form></section>
 <div id="offl" class="glass" role="status" aria-live="polite"><b>Hamza is offline</b><p>The stage cannot reach the brain. It keeps trying every 3 seconds. Check that the brain is running on the Mac, then try again.</p><button class="btn primary" id="offr" type="button">Try again now</button></div>
 <div id="zoom" class="glass"><button class="zb" id="zin" type="button" aria-label="Zoom in">+</button><button class="zb" id="zout" type="button" aria-label="Zoom out">&minus;</button><button class="zb" id="zfit" type="button" aria-label="Fit to screen">Fit</button></div>
 
@@ -285,6 +292,12 @@
   "use strict";
   var NS="http://www.w3.org/2000/svg", XL="http://www.w3.org/1999/xlink";
   var WSURL=(new URLSearchParams(location.search)).get("brain")||((location.protocol==="https:"?"wss://":"ws://")+(location.host||"localhost:8787"));
+  /* 2 Dec 2026 (run 3): the owner token, kept where the main stage keeps it (cerebro.t). It rides on the socket (?t=) and on the data calls (Authorization). */
+  var TOKEN=null;try{TOKEN=sessionStorage.getItem("cerebro.t")}catch(x){}try{if(!TOKEN)TOKEN=localStorage.getItem("cerebro.t")}catch(x){}
+  function withT(u){return TOKEN?u+(u.indexOf("?")>=0?"&":"?")+"t="+encodeURIComponent(TOKEN):u}
+  function F(u,o){o=o||{};o.credentials="include";if(TOKEN)o.headers=Object.assign({},o.headers||{},{Authorization:"Bearer "+TOKEN});return fetch(u,o)}
+  function saveT(t){TOKEN=t;try{sessionStorage.setItem("cerebro.t",t)}catch(x){}try{localStorage.setItem("cerebro.t",t)}catch(x){}}
+  function dropT(){TOKEN=null;try{sessionStorage.removeItem("cerebro.t")}catch(x){}try{localStorage.removeItem("cerebro.t")}catch(x){}}
   var $=function(i){return document.getElementById(i)};
   function el(tag,a,p){var e=document.createElementNS(NS,tag);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
@@ -457,7 +470,7 @@ var PERS_INLINE=[{"code":"HM","name":"Hamza","role":"Executive Producer","tier":
   /* ---------- 27 Nov 2026 (39): every project with its tasks, live from the register ---------- */
   var PROJ=null,PDET={},regView="projects";
   var PSTAT=function(t){t=String(t||"");return/block/i.test(t)?"bk":/wait|review|approval/i.test(t)?"pa":/stale|quiet/i.test(t)?"":"ok"};
-  function loadProjects(){if(location.protocol==="file:")return;fetch("/api/reg/snapshot",{credentials:"include"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){PROJ=(j.projects||[]).slice().sort(function(a,b){return String(b.last_activity||"").localeCompare(String(a.last_activity||""))});if(regView==="projects")projRender()}}).catch(function(){})}
+  function loadProjects(){if(location.protocol==="file:")return;F("/api/reg/snapshot").then(function(r){return r.ok?r.json():null}).then(function(j){if(j){PROJ=(j.projects||[]).slice().sort(function(a,b){return String(b.last_activity||"").localeCompare(String(a.last_activity||""))});if(regView==="projects")projRender()}}).catch(function(){})}
   function oldName(t){return String(t||"").replace(/\bAccount Manager\b/g,"Sardy").replace(/\bFakir\b/g,"Fikra").replace(/\bBilal\b/g,"Bolbol").replace(/\bKatib\b/g,"Maktob")}
   function dshort(t){var d=new Date(t);return isNaN(d)?"":d.toLocaleDateString(undefined,{day:"numeric",month:"short"})}
   function projRender(){var V=$("projv");if(!PROJ){V.innerHTML='<p class="muted">'+(location.protocol==="file:"?"Open this page through Hamza (localhost:8787/stage-2d.html) to see your projects.":"Loading your projects...")+'</p>';return}
@@ -473,12 +486,12 @@ var PERS_INLINE=[{"code":"HM","name":"Hamza","role":"Executive Producer","tier":
   function nameOfCode(c){var a=agents.filter(function(x){return x.code===c})[0];return(persona(c).name)||(a&&a.name)||c||""}
   $("projv").addEventListener("click",function(e){var b=e.target.closest(".pj>button");if(!b)return;var id=b.parentNode.getAttribute("data-p");
     if(PDET[id]){PDET[id].open=!PDET[id].open;projRender();return}
-    fetch("/api/reg/project?id="+encodeURIComponent(id),{credentials:"include"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d){d.open=true;PDET[id]=d;projRender()}})});
+    F("/api/reg/project?id="+encodeURIComponent(id)).then(function(r){return r.ok?r.json():null}).then(function(d){if(d){d.open=true;PDET[id]=d;projRender()}})});
   $("rview").addEventListener("click",function(e){var b=e.target.closest("[data-view]");if(!b)return;regView=b.getAttribute("data-view");
     [].forEach.call(this.children,function(x){x.setAttribute("aria-pressed",String(x===b))});$("reg").classList.toggle("projects",regView==="projects");if(regView==="projects")projRender();else regRender()});
   /* ---------- 27 Nov 2026 (39): every past project, task and output in the register ---------- */
   var histLoaded=false;
-  function loadHistory(){if(histLoaded||location.protocol==="file:")return;fetch("/api/reg/history",{credentials:"include"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.items)return;histLoaded=true;
+  function loadHistory(){if(histLoaded||location.protocol==="file:")return;F("/api/reg/history").then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.items)return;histLoaded=true;
     var map={"completed":"ok","pending approval":"pa","blocked":"bk"},old=j.items.slice().reverse().map(function(it){var t=Date.parse(it.at)||Date.now();
       return{id:"h"+(++rid),hist:true,code:it.code,name:it.name,task:it.task||"",chainId:it.chain||null,step:it.step,project:it.project||"",s:map[it.status]||"pa",t0:t,tEnd:t,output:it.output||it.note||"",receipt:/^[A-Z]{2}-/.test(it.id)?it.id:""}});
     runs=old.concat(runs);regRender()}).catch(function(){})}
@@ -599,12 +612,20 @@ var PERS_INLINE=[{"code":"HM","name":"Hamza","role":"Executive Producer","tier":
     case"rollcall_start":showHold("Roll call: asking all "+e.count+" agents.",false);break;
     case"rollcall_done":$("holdtxt").textContent="Roll call finished. Tap any agent to read what they need.";break;
     }}
-  function connect(){if(ws&&ws.readyState<2)return;try{ws=new WebSocket(WSURL)}catch(x){$("offl").classList.add("show");setTimeout(connect,3000);return}
-    ws.onopen=function(){$("conn").classList.add("on");$("connt").textContent="Connected";$("offl").classList.remove("show")};
-    ws.onclose=function(){$("conn").classList.remove("on");$("connt").textContent="Offline";$("offl").classList.add("show");setTimeout(connect,3000)};
+  var BO=1000,BT=0;
+  function backoff(){clearTimeout(BT);var d=Math.round(Math.min(30000,BO)*(0.75+Math.random()*0.5));BO=Math.min(30000,BO*2);BT=setTimeout(start,d)}
+  /* start: ask who we are first. Not signed in -> show Sign in and stop (no reconnect loop). Unreachable -> back off 1 s, 2 s, 4 s ... 30 s with jitter. */
+  function start(){clearTimeout(BT);if(ws&&ws.readyState<2)return;
+    F("/api/whoami",{cache:"no-store"}).then(function(r){return r.json()}).then(function(w){
+      if(w&&(w.authed||w.local)){document.body.classList.remove("signedout");$("signin").hidden=true;connect()}
+      else{dropT();signedOut()}}).catch(function(){$("offl").classList.add("show");backoff()})}
+  function signedOut(){document.body.classList.add("signedout");$("offl").classList.remove("show");$("conn").classList.remove("on");$("connt").textContent="Sign in";$("signin").hidden=false;setTimeout(function(){try{$("sik").focus()}catch(x){}},50)}
+  function connect(){if(ws&&ws.readyState<2)return;try{ws=new WebSocket(withT(WSURL))}catch(x){$("offl").classList.add("show");backoff();return}
+    ws.onopen=function(){BO=1000;$("conn").classList.add("on");$("connt").textContent="Connected";$("offl").classList.remove("show")};
+    ws.onclose=function(){$("conn").classList.remove("on");$("connt").textContent="Offline";if(document.body.classList.contains("signedout"))return;$("offl").classList.add("show");backoff()};
     ws.onmessage=function(m){var e;try{e=JSON.parse(m.data)}catch(x){return}onEvent(e)}}
   function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));else $("offl").classList.add("show")}
-  $("offr").onclick=function(){connect()};
+  $("offr").onclick=function(){BO=1000;start()};
   $("f").onsubmit=function(ev){ev.preventDefault();var t=$("task");if(!t.value.trim())return;send({agentCode:$("who").value,task:t.value});t.value=""};
   $("cf").onsubmit=function(ev){ev.preventDefault();var t=$("ctask");if(!t.value.trim())return;send({type:"chain",agents:[$("c1").value,$("c2").value],task:t.value});t.value=""};
   $("bf").onsubmit=function(ev){ev.preventDefault();var t=$("btask");if(!t.value.trim())return;hmStep(0);st("HM").peek=t.value.slice(0,160);st("HM").task=t.value;paint("HM");send({type:"brief",task:t.value});t.value="";close("more")};
@@ -679,7 +700,13 @@ var PERS_INLINE=[{"code":"HM","name":"Hamza","role":"Executive Producer","tier":
   $("pitchb").onclick=openPitch;$("pitchm").onclick=function(){try{close("more")}catch(x){}openPitch()};
   /* private link from outside: https://<online address>/stage-2d.html#key=YOUR-HAMZA-KEY signs this device in once (30 days), then the key leaves the address bar */
   (function(){var m=String(location.hash||"").match(/[#&]key=([^&]+)/);if(!m)return;var k=decodeURIComponent(m[1]);try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}
-    fetch("/auth?code="+encodeURIComponent(k),{credentials:"include",cache:"no-store"}).then(function(r){if(r.ok){try{if(ws)ws.close()}catch(x){}}else showHold("That key was not accepted on this device.",false)}).catch(function(){})})();
+    fetch("/auth?code="+encodeURIComponent(k),{credentials:"include",cache:"no-store"}).then(function(r){if(r.ok){r.json().then(function(j){if(j&&j.token)saveT(j.token)}).catch(function(){}).then(function(){try{if(ws)ws.close()}catch(x){}BO=1000;start()})}else showHold("That key was not accepted on this device.",false)}).catch(function(){})})();
+  /* sign-in: the owner's Hamza key, asked once on this device (same /auth door and the same token the main stage uses) */
+  $("sif").onsubmit=function(ev){ev.preventDefault();var k=$("sik").value.trim(),er=$("sie");if(!k)return;er.textContent="";
+    fetch("/auth?code="+encodeURIComponent(k),{credentials:"include",cache:"no-store"}).then(function(r){
+      if(r.ok)return r.json().then(function(j){if(j&&j.token)saveT(j.token);$("sik").value="";BO=1000;start()});
+      return r.text().then(function(t){er.textContent=r.status===429?(t||"Too many tries. Wait a minute."):"That key did not work."})}).catch(function(){er.textContent="The Mac did not answer."})};
+  $("sib").onclick=function(){$("signin").hidden=false;try{$("sik").focus()}catch(x){}};
   /* ---------- 27 Nov 2026 (39): WhatsApp chats run through the stage, live ---------- */
   var waT={},waKeys={},waUnread=0,waLoaded=false;
   function waEsc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
@@ -696,12 +723,12 @@ var PERS_INLINE=[{"code":"HM","name":"Hamza","role":"Executive Producer","tier":
     (e.failed||[]).forEach(function(x){var s=document.createElement("div");s.className="was bad";s.textContent=x+" failed: Hamza could not reach the studio on this Mac";t.appendChild(s)});
     waBump()}
   function waSys(conv,e,txt,cls){var k=(conv||"")+"|"+txt+"|"+(e.at||"");if(waKeys[k])return;waKeys[k]=1;var t=waThread(conv,e),s=document.createElement("div");s.className="was "+(cls||"");s.textContent=txt;t.appendChild(s);waBump()}
-  function loadWa(){if(waLoaded||location.protocol==="file:")return;fetch("/api/reg/whatsapp",{credentials:"include"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.items)return;waLoaded=true;
+  function loadWa(){if(waLoaded||location.protocol==="file:")return;F("/api/reg/whatsapp").then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.items)return;waLoaded=true;
     j.items.forEach(function(e){if(e.type==="whatsapp_msg")waAdd(e);else if(e.type==="whatsapp_end")waSys(e.conv,e,"Chat ended"+(e.title?": "+e.title:""),"")});waUnread=0;$("wan").hidden=true}).catch(function(){})}
   $("wab").onclick=function(){var w=$("wa"),o=!w.classList.contains("open");w.classList.toggle("open",o);this.setAttribute("aria-pressed",String(o));if(o){waUnread=0;$("wan").hidden=true;close("reg");close("detail");close("more");$("chat").classList.remove("open");$("chatb").setAttribute("aria-pressed","false")}};
   $("wax").onclick=function(){$("wa").classList.remove("open");$("wab").setAttribute("aria-pressed","false")};
   window.__stage={onEvent:onEvent};
-  build([],HM_DEFAULT);regRender();connect();
+  build([],HM_DEFAULT);regRender();start();
   /* 28 Nov 2026 (39): no story on the 2D stage. It opens straight on the house. */
 })();
 </script>

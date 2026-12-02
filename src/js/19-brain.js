@@ -1,8 +1,9 @@
   /* ================= BRAIN ================= */
+  var wsBO=1000;
   function connect(){
     ws=new WebSocket(withT(URL));
-    ws.onopen=function(){statusEl.textContent=L("Connected","متوصل");statusEl.className="ok";statusEl.title="";hzRelayFlush();};
-    ws.onclose=function(){statusEl.textContent=L("Offline · retrying","مش متوصل · بيحاول تاني");statusEl.className="off";setTimeout(connect,3000);};
+    ws.onopen=function(){wsBO=1000;statusEl.textContent=L("Connected","متوصل");statusEl.className="ok";statusEl.title="";hzRelayFlush();};
+    ws.onclose=function(){statusEl.textContent=L("Offline · retrying","مش متوصل · بيحاول تاني");statusEl.className="off";setTimeout(connect,Math.round(Math.min(30000,wsBO)*(0.75+Math.random()*0.5)));wsBO=Math.min(30000,wsBO*2);};   /* 2 Dec 2026: back-off 1 s to 30 s with jitter, was a fixed 3 s */
     ws.onerror=function(){say("connection error");};
     ws.onmessage=function(m){var e;try{e=JSON.parse(m.data);}catch(x){return;}handle(e);};
   }

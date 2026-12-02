@@ -26,9 +26,13 @@ if (cmd === "open" || cmd === "close" || cmd === "door") { const fs = await impo
 // v1.30 no gate: the online door opens straight on the HQ stage for anyone, with no key. gate-off removes the gate, gate-on puts it back.
 const NOGATE_FILE = process.env.HAMZA_NOGATE_FILE || ".hamza-no-gate";
 if (cmd === "gate-off" || cmd === "gate-on" || cmd === "gate") { const fs = await import("node:fs");
-  if (cmd === "gate-off") fs.writeFileSync(NOGATE_FILE, "While this file exists the online door opens straight on the HQ stage for anyone, with no key. Delete it (npm run access-codes -- gate-on) to ask for the key again.\n");
+  // 2 Dec 2026 (run 3, step 2): gate-off is time-boxed. It writes an ISO-8601 UTC expiry (default 1 h, never more than 24 h) and the brain ignores the marker after it.
+  // The marker opens the public read-only guest view only; it never makes anyone the owner.
+  if (cmd === "gate-off") { const h = Math.min(24, Math.max(0.1, Number(route) || 1)), exp = new Date(Date.now() + h * 3600e3).toISOString().replace(/\.\d{3}Z$/, "Z");
+    fs.writeFileSync(NOGATE_FILE, `expires ${exp}\nWhile this file exists and the time above has not passed, the online door shows the public read-only guest view with no key. It never gives owner access. Delete it (npm run access-codes -- gate-on) to ask for the key again.\n`);
+    console.log(`The marker expires at ${exp} (${h} h). Usage: npm run access-codes -- gate-off [hours, max 24]`); }
   if (cmd === "gate-on") { try { fs.unlinkSync(NOGATE_FILE); } catch {} }
-  console.log(fs.existsSync(NOGATE_FILE) ? "NO GATE: anyone who opens the online link lands on your HQ stage as you. No key is asked." : "The gate is ON: the online door asks for your key (or shows the visitor journey if the door is open).");
+  console.log(fs.existsSync(NOGATE_FILE) ? "NO GATE (guest view only): anyone who opens the online link sees the public read-only view until the expiry. No key is asked, and nobody becomes the owner." : "The gate is ON: the online door asks for your key (or shows the visitor journey if the door is open).");
   process.exit(0); }
 const usage = () => die("Use:  npm run access-codes -- list | add <route> | rotate <route> | revoke <route> | check <route> | untrust-devices");
 
