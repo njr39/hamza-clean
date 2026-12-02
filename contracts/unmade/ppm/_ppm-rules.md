@@ -34,3 +34,9 @@ Filling slots:
 - NOJARA's mark is locked and added by the builder. Partner logos go in logo.p1 and logo.p2 only when the brief names the partner and gives the file.
 
 Hamza: a PPM that is not a fill sheet for this master, or that changes the structure above, goes back to its owner. Name the slot or slide that is wrong.
+
+## CLIENT LOGO RULE (39, 2 Dec 2026, 15:00, voice: "any client logo is provided through a link to the client website, and we get the logo from it. That's a master prompt.")
+- Every client brief carries the client's website link. The logo is taken FROM THAT SITE: the official mark in the site header, footer, press or brand page (SVG or PNG), never redrawn, never typed, never invented. Record the exact source page URL next to the file.
+- Save it as transparent PNG in two versions, dark (for black and petrol slides) and light (for paper slides), under runs/<runId>/brand/, and put the paths in logo.p1.dark / logo.p1.light with the client's name in logo.p1.name. A second partner goes in logo.p2 the same way.
+- No link in the brief = the slot stays empty, listed under "inputs missing" with owner 39 (never a placeholder, never NOJARA's own mark in a client slot). NOJARA's mark stays locked and is added by the builder.
+- Owner: PP (Pitch Producer) in UNMADE, HM at brief intake (the link is a Mizan-ready field of G1). Bolbol confirms the site is the client's own domain before the logo is used.

@@ -1,0 +1,106 @@
+{
+ "id": "elbatron-pitch",
+ "objects": [
+  {
+   "id": "mat.enabled",
+   "type": "toggle",
+   "label": "Calibrated materials on",
+   "default": true,
+   "value": true
+  },
+  {
+   "id": "mat.roughnessScale",
+   "type": "number",
+   "label": "Material roughness (x preset)",
+   "default": 1,
+   "value": 1
+  },
+  {
+   "id": "mat.clearcoatBoost",
+   "type": "number",
+   "label": "Clearcoat added",
+   "default": 0,
+   "value": 0
+  },
+  {
+   "id": "mat.envIntensity",
+   "type": "number",
+   "label": "Reflection strength (x preset)",
+   "default": 1,
+   "value": 1
+  },
+  {
+   "id": "mat.sheenBoost",
+   "type": "number",
+   "label": "Soft-surface sheen added",
+   "default": 0,
+   "value": 0
+  },
+  {
+   "id": "mat.emissiveScale",
+   "type": "number",
+   "label": "Emissive glow (x preset)",
+   "default": 1,
+   "value": 1
+  },
+  {
+   "id": "mat.rim",
+   "type": "number",
+   "label": "Fresnel rim on glowing parts",
+   "default": 1,
+   "value": 1
+  },
+  {
+   "id": "mat.bloom",
+   "type": "number",
+   "label": "Bloom on glowing parts",
+   "default": 0.35,
+   "value": 0.35
+  },
+  {
+   "id": "mat.emissiveColor",
+   "type": "colour",
+   "label": "Glow colour (cyan or cobalt)",
+   "default": "#7FE9FF",
+   "value": "#7FE9FF"
+  }
+ ],
+ "roomTabs": {
+  "note": "Room widget tabs (BN, 2 Dec 2026, Batch L). slot = the widget's existing tab key. Edit enabled/label/order; pushed live by the world event, no reload.",
+  "lead": "Samna",
+  "tabs": [
+   {
+    "id": "chat",
+    "kind": "group-chat",
+    "slot": "chat",
+    "label": "Group chat",
+    "order": 1,
+    "enabled": true
+   },
+   {
+    "id": "crew",
+    "kind": "crew",
+    "slot": "persona",
+    "label": "Crew",
+    "order": 2,
+    "enabled": true
+   },
+   {
+    "id": "status",
+    "kind": "status",
+    "slot": "output",
+    "label": "Status",
+    "order": 3,
+    "enabled": true
+   },
+   {
+    "id": "files",
+    "kind": "files",
+    "slot": "files",
+    "label": "Files",
+    "order": 4,
+    "enabled": true
+   }
+  ]
+ }
+}

@@ -88,3 +88,8 @@ This section is mandatory for every agent and wins over any older line that limi
 6. Honest receipts: name the files changed, the libraries actually used, the gate results, and what was not tested. Never claim a shader, pass or library that is not in the file.
 
 El Generator, your part: media you generate can be dropped into an environment card through the tweaks panel; deliver it in the sizes and formats Musa prepares.
+
+
+UPGRADE, 2 Dec 2026 (39): every prompt you write follows knowledge/generation/GENERATION-PROMPT-SYSTEM.md (skeleton and slots, casting then wardrobe then hero stills then shots, prose prompts, pre-flight check, test matrix, valid Higgsfield settings). Read it before any generation task.
+
+MIZAN v2.0 (2 Dec 2026), your part (EG El Generator): `render-plan.json` must carry model id, quantity, **seconds per shot** and an **image-to-video step** for every moving shot. Never write a cap. Fix prompts MZ pre-flight marks NON-COMPLIANT. Regenerate NON-COMPLIANT clips only inside the retry reserve.

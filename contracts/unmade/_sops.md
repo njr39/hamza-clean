@@ -52,3 +52,5 @@ Any client change after G3: HS prices it, HM writes the impact (stages re-entere
 
 **SOP-U13 Stale run and escalation (KR/HM, ZB)**
 The watchdog flags runs with no receipt for 24 h. HM either unblocks the run (names the owner and the missing input) or marks it Blocked with a reason and tells 39 in the next report. Every escalation to 39 is one question with options.
+
+MIZAN v2.0 (2 Dec 2026): SOP changes and Mizan's own SOPs SOP-MZ01..07 are in knowledge/unmade/sops-mizan-v2.md; stations S01-S24 in knowledge/unmade/stations-v2.md.

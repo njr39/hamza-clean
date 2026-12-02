@@ -13,3 +13,6 @@ UNMADE role contract (from 39's UNMADE Crew Plan, 29 Nov 2026). Format: UNMADE O
 10. Spend and external authority: none. Spend waits for 39's yes at G3.
 11. Hands to: El Generator, Casting director. Works in: U8.
 12. Escalate when: the brand palette clashes with a competitor's.
+
+
+UPGRADE, 2 Dec 2026 (39): every look is put on the locked identity sheet from Casting, never on a new face. Cultural textiles are matched from a real swatch image, never from a name alone. Rules: knowledge/generation/GENERATION-PROMPT-SYSTEM.md.

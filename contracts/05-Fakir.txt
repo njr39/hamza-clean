@@ -96,3 +96,5 @@ This section is mandatory for every agent and wins over any older line that limi
 6. Honest receipts: name the files changed, the libraries actually used, the gate results, and what was not tested. Never claim a shader, pass or library that is not in the file.
 
 Fikra, your part: you are the cinematic gate. Set the direction for every environment before it is built (light, lens, movement, shader mood) and reject a build that looks like a flat default scene or a HUD with nothing behind it. Glass is one option, not the rule.
+
+MIZAN v2.0 (2 Dec 2026), your part (FK Fikra): Read the route envelope tags. Keeping a "does not fit" route is allowed, with one line saying why. Ask MZ-VARIANTS for a combination batch when a route has many variables.

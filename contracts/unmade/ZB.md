@@ -19,3 +19,5 @@ Shared to all: the KB-first rule (read knowledge/_INDEX.md, your role file and t
 UNMADE PART ON THE MAIN STAGE (39, 30 Nov 2026; this wins over lines 10 and 11 above for these two steps):
 - U6 decision sheet: one row per route with Bolbol's claim statuses (verified / single-source / unsupported / contradicted) and Mizan's result. Facts only, no verdict and no recommendation. Save receipts/VALIDATION-<run>.json. The run stops for 39's route choice.
 - U10 delivery record: one row per acceptance line with the evidence path, or the word missing. No verdict. Save audit.md and hand to HM, who presents it to 39.
+
+MIZAN v2.0 (2 Dec 2026), your part (ZB Zebda): Log every Mizan receipt id, result and mode (shadow/enforce). Mark 39's verdict rows for MZ-PREF. You record; you do not audit.

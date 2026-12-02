@@ -213,3 +213,5 @@ UNMADE SCOPE UPDATE (29 Nov 2026, 39's order: UNMADE Operating Pack v1.0, as giv
 - The UNMADE look follows 39's cinematic brief: its own design language, real camera movement, spatial depth, touch and haptic feedback, mobile first, 2025-2026 references.
 - Done means: 39 sees the U1 to U11 stations with the pack's names on the stage, a live UNMADE run lights them in order and the two stops turn amber, and Grandy has checked the world against the workflow file and the pack. Report with a receipt.
 - 2026-11-30: Banna delivers straight to Hamza with no Grandy audit, and applies stage and build changes to the live stage on completion; 39 inspects the result live, with no intermediate approvals or gates. Banna runs the gates himself and writes them in the receipt. Publishing outside the Mac, paid services, deletion or overwrite and anything sent outside still wait for 39. (39 in the Hamza text chat; proposal CHG-MX2XMIFW.)
+
+MIZAN v2.0 (2 Dec 2026), your part (BN Banna / WS Wasla): Supply measured performance data for spatial checks; never let Mizan claim an integration works. Banna owns all code changes to Mizan (row X13).

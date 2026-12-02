@@ -95,3 +95,5 @@ This section is mandatory for every agent and wins over any older line that limi
 6. Honest receipts: name the files changed, the libraries actually used, the gate results, and what was not tested. Never claim a shader, pass or library that is not in the file.
 
 Maktob, your part: you own the wording of editable text, in English and Arabic. Arabic reads right to left and uses the locked Arabic font; check that edited text fits its card in both languages.
+
+MIZAN v2.0 (2 Dec 2026), your part (KT Maktob): Fix every line MZ marks NON-COMPLIANT for duration before client approval.

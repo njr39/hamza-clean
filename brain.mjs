@@ -748,6 +748,23 @@ function regApi(req, res, what) {
   const q = new URL(req.url, "http://x").searchParams, out = (code, obj) => { res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(obj)); };
   try {
     if (what === "snapshot") return out(200, REG.snapshot());
+    if (what === "approvals") {   // 2 Dec 2026 (BN): one read-only feed of every approval in the register, newest first. Nothing here approves, sends back or edits; history is never deleted.
+      const DAY = 864e5, nowMs = Date.now(), byChain = new Map();
+      for (const p of (REG.data().projects || [])) for (const a of (p.approvals || [])) {
+        const prev = byChain.get(a.chain); if (prev && String(prev.a.decided || prev.a.at || "") >= String(a.decided || a.at || "")) continue; byChain.set(a.chain, { a, p }); }
+      const items = []; let all = 0;
+      for (const [chain, { a, p }] of byChain) { all++;
+        const cp = readCheckpoint(chain) || null, hold = held.get(chain);
+        let status = a.state === "waiting" ? "pending" : a.state === "approved" ? "approved" : a.state === "sent back" ? "sent back" : a.state === "closed" ? "closed" : String(a.state || "unknown");
+        if (status === "pending" && nowMs - Date.parse(a.at || 0) > 7 * DAY) status = "stale";   // the register's own rule: waiting more than 7 days
+        const steps = cp && cp.steps || [], last = steps.filter((x) => x.state === "done").slice(-1)[0] || steps[steps.length - 1] || null;
+        const stop = status === "pending" || status === "stale" ? (cp && cp.gate && cp.gate.kind ? "Held at " + (cp.gate.kind) + (last ? ", after " + (last.name || last.code) : "") : hold ? "Held for approval" + (last ? ", after " + (last.name || last.code) : "") : "Waiting on Tarek")
+          : status === "sent back" ? "Sent back for a redo" : status === "closed" ? "Closed as superseded" : "Approved, finished";
+        items.push({ id: chain, job: chain, project: p.name || "", project_id: p.id || "", task: (cp && cp.task) || (p.tasks || []).filter((t) => t.chain === chain)[0]?.title || "", status, state: a.state, at: a.at || null, decided: a.decided || null, decider: a.decided ? "Tarek" : null, waiting_on: status === "pending" || status === "stale" ? "Tarek" : null, stop, receipt: a.receipt || null, revision: a.revision || 0, note: a.note || null, restored: !!a.restored }); }
+      items.sort((x, y) => String(y.decided || y.at || "").localeCompare(String(x.decided || x.at || "")));
+      const counts = { all: items.length, pending: 0, stale: 0, approved: 0, "sent back": 0, closed: 0 }; for (const i of items) if (i.status in counts) counts[i.status]++;
+      return out(200, { counts, stale_after_days: 7, items });
+    }
     if (what === "history") return out(200, roomHistory());
     if (what === "whatsapp") return out(200, { items: CH ? CH.whatsappLog() : [] });   // 27 Nov 2026 (39): WhatsApp chats on the stage   // 27 Nov 2026 (39): every past job, task and output for the stage register and the room
 
@@ -761,7 +778,8 @@ function regApi(req, res, what) {
     if (what === "waiting") return out(200, { held: [...held.keys()] });
     if (what === "review") {   // v1.26 the review stack: every approval waiting, then every question, oldest first, each with its checkpoint
       const items = [];
-      for (const [id, h] of held) { const c = readCheckpoint(id) || { chainId: id, task: h.task, project: h.project, total: (h.agents || []).length, done: (h.agents || []).length, gate: { kind: "approval" }, steps: (h.agents || []).map((c2, k) => ({ n: k + 1, code: c2, name: (roster.agents.find((a) => a.code === c2) || {}).name || c2, state: "done" })) };
+      for (const [id, h] of held) { const c = readCheckpoint(id) || { chainId: id, task: h.task, project: h.project, total: (h.agents || []).length, done: (h.agents || []).length, gate: { kind: "approval" }, steps: (h.agents || []).map((c2, k) => ({ n: k + 1, code: c2, name: (roster.agents.find((a) => a.code === c2) || {}).name || c2, state: "done", headline: h.solo ? (String(h.output || "").split("\n").find((l) => l.trim()) || "").slice(0, 140) : undefined })) };
+        if (h.solo && !readCheckpoint(id)) Object.assign(c, { solo: true, output: String(h.output || "").slice(0, 4000), approve_does: "Like: the work is accepted as it is and the register shows it as Accepted. Nothing is sent or published.", sendback_does: "Dislike: the agent redoes it with your note (revision " + ((h.revision || 0) + 1) + "), and it comes back here." });
         items.push({ ...c, gate: { ...(c.gate || {}), kind: "approval" }, waiting_since: h.at || null }); }
       const oq = openQuestions();
       for (const t of trail.values()) if (t.cp && t.cp.gate && t.cp.gate.kind === "question" && !items.some((x) => x.chainId === t.cp.chainId)) items.push({ ...t.cp, q: oq.find((x) => x.chainId === t.cp.chainId) || null });
@@ -769,6 +787,15 @@ function regApi(req, res, what) {
         steps: [{ n: 1, code: x.code, name: x.name, state: "asking" }], gate: { kind: "question", agent: x.name, question: x.question, at: x.at }, waiting_since: x.at });
       items.sort((x, y) => String(x.waiting_since || x.at || "").localeCompare(String(y.waiting_since || y.at || "")));
       return out(200, { items });
+    }
+    if (what === "genstills") {   // 2 Dec 2026 (39: "I need to see the generated images in the environment"): every generated still, newest first, for the UNMADE monitors. Read only.
+      const root = pathResolve(WORK_ROOT, "generations"), items = [];
+      try { for (const run of readdirSync(root)) for (const [sub, rx, kind] of [["stills", /\.(png|jpe?g|webp)$/i, "image"], ["film", /\.(mp4|webm|mov)$/i, "video"]]) {
+        const sd = pathResolve(root, run, sub); let fs2 = []; try { fs2 = readdirSync(sd); } catch { continue; }
+        for (const f of fs2) { if (!rx.test(f) || f.startsWith(".")) continue; let st; try { st = statSync(pathResolve(sd, f)); } catch { continue; }
+          items.push({ run, kind, shot: f.replace(/\.[^.]+$/, ""), url: "/wfile/" + ["generations", run, sub, f].map(encodeURIComponent).join("/"), at: st.mtimeMs }); } } } catch {}
+      items.sort((x, y) => y.at - x.at || String(x.shot).localeCompare(String(y.shot)));
+      return out(200, { items: items.slice(0, 60) });
     }
     if (what === "checkpoint") { const c = readCheckpoint(String(q.get("chain") || "")); return c ? out(200, c) : out(404, { error: "No checkpoint for that chain" }); }
     if (what === "envcp") {   // v1.26 the newest checkpoint of an environment's project, live or finished, so its world always shows real work
@@ -1278,7 +1305,7 @@ function displayTask(task) {
   if (cut.length) t = t.slice(0, Math.min(...cut));
   return t.replace(/^Original request from Tarek:\n/, "").trim().slice(0, 1200);
 }
-async function runTask({ agentCode, task, receiver = "Grandy", chainId = null, step = null, dispatchState = null }) {
+async function runTaskCore({ agentCode, task, receiver = "Grandy", chainId = null, step = null, dispatchState = null }) {
   const agent = roster.agents.find((a) => a.code === agentCode);
   if (!agent) { send({ type: "error", message: `No agent ${agentCode}` }); return null; }
   if (!task || !String(task).trim()) { send({ type: "error", message: "Empty task" }); return null; }
@@ -1315,6 +1342,36 @@ async function runTask({ agentCode, task, receiver = "Grandy", chainId = null, s
   }
 }
 
+// 2 Dec 2026 (BN, review on any task): a stand-alone task (no chain: a direct task, an answered question's resume, an environment build, a references job) used to
+// finish with no review and no register line. Now every such task is a one-step mini-chain in the register (In progress -> Awaiting approval / Blocked) and, when it
+// finishes, waits in the same review list as a chain: like = approve (Accepted), dislike = send_back with a note, which re-runs that agent with the note (revision 2, 3 max).
+// Chains, Karsa's own chat, quick answers (ASK-), roll calls and proposals are untouched: they keep their own flow.
+async function runTask(o) {
+  const code = o && o.agentCode, cid = o && o.chainId;
+  const agent = code && roster.agents.find((a) => a.code === code);
+  const solo = !!agent && code !== "KR" && !o.dispatchState && o.task && String(o.task).trim() && (cid == null || /^(ENV|REFS)-/.test(String(cid)));
+  if (!solo) return runTaskCore(o);
+  const sv = o._solo || {};
+  const soloId = `TASK-${code}-${Date.now().toString(36)}`;
+  const taskText = String(sv.base || o.task);
+  const explicit = (taskText.match(/^\s*Project:\s*(.+)$/mi) || [])[1];
+  const project = sv.project || (explicit && explicit.trim().slice(0, 70)) || "Stage tasks";
+  const first = displayTask(taskText).split("\n").find((l) => l.trim()) || taskText.split("\n")[0];
+  try {
+    REG.onEvent({ type: "chain_start", chainId: soloId, task: taskText, project, agents: [code], names: [agent.name], revisionOf: sv.revisionOf, revision: sv.revision || 0, assign: [`${agent.name}: ${String(first).slice(0, 140)}`] });
+    REG.onEvent({ type: "start", chainId: soloId, step: 1, agent: agent.name });
+  } catch (e) { console.log("[review-any] register start failed: " + e.message); }
+  const rec = await runTaskCore(o);
+  try {
+    if (!rec) { REG.onEvent({ type: "blocked", chainId: soloId, step: 1, agent: agent.name, message: "The task did not finish. The reason is in the newest BLOCKED receipt for " + code + "." }); return rec; }
+    REG.onEvent({ type: "done", chainId: soloId, step: 1, agent: agent.name, receipt: rec.receipt_id, output: rec.output });
+    held.set(soloId, { agents: [code], task: taskText, assign: [taskText], lastReceipt: rec.receipt_id, revision: sv.revision || 0, deck: null, deckPromise: null, project, at: new Date().toISOString(), solo: true, output: String(rec.output || "") });
+    saveHolds();
+    send({ type: "hold", chainId: soloId, awaiting: "Tarek", lastReceipt: rec.receipt_id, revision: sv.revision || 0, solo: true, message: `${agent.name} finished. Like it to accept, or send it back with a note.` });
+  } catch (e) { console.log("[review-any] could not put the task on review: " + e.message); }
+  return rec;
+}
+
 let statsTimer = null;
 const statsEvent = () => ({ type: "stats", stub: STUB, agents: computeStats("receipts", roster, { includeStub: STUB }) });
 function overviewEvent() {
@@ -1343,14 +1400,14 @@ const HOLDS_FILE = pathResolve(DELIVERABLES_ROOT, "_ledger", "holds.json");
 function saveHolds() {
   try { mkdirSync(pathResolve(DELIVERABLES_ROOT, "_ledger"), { recursive: true });
     const out = [...held.entries()].map(([id, h]) => ({ id, agents: h.agents, task: h.task, assign: h.assign || null, lastReceipt: h.lastReceipt, revision: h.revision || 0, project: h.project || null, at: h.at || new Date().toISOString(),
-      env: h.env || null, gates: h.gates || null, resumeAt: h.resumeAt ?? null, gateStep: h.gateStep ?? null, gateTitle: h.gateTitle || null, dir: h.dir || null, prior: h.prior || null,
+      solo: h.solo || null, output: h.solo ? String(h.output || "").slice(0, 12000) : null, env: h.env || null, gates: h.gates || null, resumeAt: h.resumeAt ?? null, gateStep: h.gateStep ?? null, gateTitle: h.gateTitle || null, dir: h.dir || null, prior: h.prior || null,
       deck: h.deck ? { deck: h.deck.deck, pages: h.deck.pages, pdfFile: h.deck.pdfFile, htmlFile: h.deck.htmlFile, pdfNote: h.deck.pdfNote || null, source: h.deck.source || null } : null }));
     writeFileSync(HOLDS_FILE, JSON.stringify(out, null, 1)); } catch (e) { console.log("Could not save the approvals on hold: " + e.message); }
 }
 function loadHolds() {
   let list = []; try { list = JSON.parse(readFileSync(HOLDS_FILE, "utf8")); } catch { return 0; }
   for (const h of Array.isArray(list) ? list : []) if (h && h.id && Array.isArray(h.agents) && h.task && !held.has(h.id))
-    held.set(h.id, { agents: h.agents, task: h.task, assign: h.assign, lastReceipt: h.lastReceipt, revision: h.revision || 0, project: h.project, at: h.at, deck: h.deck && h.deck.deck ? h.deck : null, deckPromise: null, restored: true,
+    held.set(h.id, { agents: h.agents, task: h.task, assign: h.assign, lastReceipt: h.lastReceipt, revision: h.revision || 0, project: h.project, at: h.at, deck: h.deck && h.deck.deck ? h.deck : null, deckPromise: null, restored: true, ...(h.solo ? { solo: true, output: String(h.output || "") } : {}),
       ...(h.resumeAt != null && Array.isArray(h.prior) ? { env: h.env, gates: h.gates, resumeAt: h.resumeAt, gateStep: h.gateStep, gateTitle: h.gateTitle, dir: h.dir, prior: h.prior } : {}) });
   // 2 Dec 2026 (39, Batch I 2): on UNMADE runs step 25 (U10 Delivery record) belongs to Zebda, never Grandy
   for (const [, h] of held) if (String(h.env || "").toUpperCase() === "UNMADE" && Array.isArray(h.agents) && h.agents[24] === "GD") { h.agents[24] = "ZB"; if (Array.isArray(h.prior)) h.prior.forEach((d) => { if (d && d.code === "GD" && h.agents.indexOf("ZB") === 24) d.code = "ZB"; }); }
@@ -1603,6 +1660,7 @@ function decide({ chainId, decision, note, mailTo, cap_usd }) {
     send({ type: "sent_back", chainId, note, revision: h.revision + 1 });
     checkpoint(chainId, { kind: "sent_back", note });
     pushStats();
+    if (h.solo) return runTask({ agentCode: h.agents[0], task: `${h.task}\n\nTarek sent your last answer back with this note. Redo the work with it:\n${note}\n\nYour last answer was:\n${String(h.output || "").slice(0, 6000)}`, receiver: "Tarek", _solo: { revisionOf: chainId, revision: h.revision + 1, project: h.project, base: h.task } });   // review on any task: a one-agent task is redone by that agent, not by a chain (a chain needs two)
     return runChain({ agents: h.agents, task: h.task, assign: h.assign, note, revisionOf: chainId, revision: h.revision + 1, project: h.project });
   }
   send({ type: "error", message: "Decision must be approve or send_back" });
@@ -1614,6 +1672,12 @@ function decide({ chainId, decision, note, mailTo, cap_usd }) {
 // Step 19 stays the point where the plan is locked: the pass goes through decideGate, so hfSnapshotPlan still hashes the plan.
 function creditAutoGate(chainId) {
   const h = held.get(chainId); if (!h || h.gateStep !== HF_GATE_STEP || String(h.env || "").toUpperCase() !== "UNMADE") return null;
+  // 2 Dec 2026: no render plan = no spend. A build or review job passes on its own; a campaign whose EG step saved no plan goes to 39 with the reason.
+  if (!(() => { try { const pl = JSON.parse(readFileSync(pathResolve(hfRunDir(WORK_ROOT, chainId), "render-plan.json"), "utf8")); return Array.isArray(pl.shots) && pl.shots.length > 0; } catch { return false; } })()) {
+    if (!CAMPAIGN_RX.test(String(h.task || ""))) { console.log(`[credit gate] ${chainId}: no render plan or no shots, nothing to spend: passes, generation skipped`); return passNoSpend(chainId, h, "auto: no render plan"); }
+    hamzaLine({ who: "hamza", text: `Spend Gate on ${chainId}: El Generator saved no render plan (or one with no shots) at step 18, so there is nothing to spend. Send it back to step 18, or approve to continue without generation.`, id: `CG${Date.now().toString(36)}` });
+    return null;
+  }
   const dirs = hfRunDir(WORK_ROOT, chainId), failed = (() => { try { const c = JSON.parse(readFileSync(pathResolve(dirs, "cost-log.json"), "utf8")); const n = {}; c.filter((e) => e.status && e.status !== "completed").forEach((e) => { n[e.shot_id] = (n[e.shot_id] || 0) + 1; }); return Object.entries(n).map(([shot_id, fails]) => ({ shot_id, fails })); } catch { return []; } })();
   const g = runCreditGate({ chainId, planFile: pathResolve(dirs, "render-plan.json"), receipts: pathResolve("receipts"), failed });
   if (!g.pass) {
@@ -1629,6 +1693,17 @@ function creditAutoGate(chainId) {
   decideGate(chainId, h, "approve", null, cap);
   return g;
 }
+// 2 Dec 2026: step 19 with no render plan. Writes the approval (marked no_spend), drops the step-20 Go gate and resumes at step 21.
+function passNoSpend(chainId, h, by) {
+  held.delete(chainId); saveHolds();
+  const at = new Date().toISOString();
+  writeFileSync(`receipts/APPROVAL-${chainId}-step${h.gateStep}.json`, JSON.stringify({ chain_id: chainId, decision: "approved", gate: h.gateTitle, step: h.gateStep, by, at, approved_receipt: h.lastReceipt, revision: h.revision, no_spend: true, note: "no render plan: nothing to generate; step 20 skipped" }, null, 2));
+  send({ type: "approved", chainId, receipt: h.lastReceipt, revision: h.revision, gate: true, atStep: h.gateStep, mailTo: [], noSpend: true });
+  appendHamzaLog(`Spend Gate ${chainId}: no render plan, no spend (${by}); generation skipped, continues at step ${HF_GEN_STEP + 1}.`);
+  checkpoint(chainId, { kind: "working" });
+  const gates = (h.gates || []).filter((g) => g !== HF_GEN_STEP - 1);
+  return runChain({ agents: h.agents, task: h.task, assign: h.assign, project: h.project, gates, env: h.env, chainId, startAt: HF_GEN_STEP, prior: h.prior, revision: h.revision, dir: h.dir });
+}
 // v1.27 a gate inside an environment workflow: Approve locks the step and the run carries on; Send back redoes only that step
 function decideGate(chainId, h, decision, note, capUsd) {
   if (decision === "send_back") {
@@ -1640,6 +1715,9 @@ function decideGate(chainId, h, decision, note, capUsd) {
   // If that fails there is no approval receipt, no "approved" event and no resume: the hold stays, and the stage is told exactly why.
   if (decision === "approve" && unmade && h.gateStep === HF_GATE_STEP) {
     const sp = hfSnapshotPlan({ chainId, workRoot: WORK_ROOT, receipts: pathResolve("receipts"), cap: capUsd });
+    // 2 Dec 2026 (39: "why are we still stuck with the Producer"): a run with no render plan has nothing to generate and nothing to spend.
+    // 39's Approve passes step 19 as no-spend, skips step 20 (generation) and its Go gate, and the run goes on from step 21.
+    if (!sp.ok && /no render plan was saved|render plan has no shots/.test(String(sp.why))) return passNoSpend(chainId, h, "Tarek");
     if (!sp.ok) {
       rmSync(`receipts/APPROVAL-${chainId}-step${h.gateStep}.json`, { force: true });
       console.log(`[higgsfield] step ${HF_GATE_STEP} NOT approved on ${chainId}: ${sp.why}`);
@@ -1703,7 +1781,7 @@ function envWorkflowNote(project, task) {
 // 1 Dec 2026 (39: "why is Karsa not dispatching"): a stage, environment or UI fix ("remove the red sphere around UNMADE") is a build job, not a campaign.
 // It never runs an environment's fixed campaign workflow (intake, research, routes, feasibility, decision sheet); Karsa plans it straight to Banna (3D, environments, code)
 // and Wasla (screens, panels, widgets). Campaign words (client, campaign, treatment, storyboard, shoot, commercial, PPM) keep the workflow.
-const STAGE_FIX_RX = /\b(remove|delete|hide|unhide|show|fix|bug|broken|glitch|overlap|move|resize|recolou?r|colou?r|sphere|mesh|hull|shell|widget|panel|button|chat|layout|camera|lighting|render|shader|stage|scene|merge|nav ?bar|dock|ui|ux)\b/i;
+const STAGE_FIX_RX = /\b(ensure|make ?sure|mount(?:ed)?|exists?|env[a-z]*ronments?|pitch studio|upgrades?|remove|delete|hide|unhide|show|fix|bug|broken|glitch|overlap|move|resize|recolou?r|colou?r|sphere|mesh|hull|shell|widget|panel|button|chat|layout|camera|lighting|render|shader|stage|scene|merge|nav ?bar|dock|ui|ux)\b/i;
 const CAMPAIGN_RX = /\b(campaign|client|treatment|storyboard|moodboard|shoot|commercial|ppm|brief intake|casting|script|tvc|film for)\b/i;
 function isStageFix(task) { const t = String(task || ""); return STAGE_FIX_RX.test(t) && !CAMPAIGN_RX.test(t); }
 async function runBrief(opts) {
@@ -1931,8 +2009,18 @@ HAMZA = makeHamza({ onEnvironmentLive: (env, plan) => {   // v1.26 an approved e
       `Write vendor/env/${env.id}.js (the scene) and vendor/env/${env.id}.workflow.json (its workflow steps, each with the agent who does it), following BUILDING AN ENVIRONMENT. ` +
       `It does not have to be a sphere: choose the world that fits the purpose (a room, a floor, a line, a pad, a city block, a timeline). Start from vendor/env/_templates/room.js if it fits. ` +
       `MATERIALS AND LOOK (39, 2 Dec 2026): every surface takes its own material from vendor/env/materials.library.json through HZ_MATERIALS (one material per surface, never a shared default), built from Rasma\'s references in vendor/env/${env.id}.references.json. A real lighting rig (key, fill, rim, HDR environment), no glare blowouts, no blocky placeholder shapes, and it must look clearly different from The Cistern (cistern-hall). ` +
+      `REAL, CINEMATIC, REGARDLESS OF THE HOUSE COLOURS (39, 2 Dec 2026): build it like a real place shot on film. Real-world materials with real colours and CC0 PBR texture maps (albedo, normal, roughness, metalness, AO; ambientCG or Poly Haven, 1K, saved under vendor/env/${env.id}-tex/), never tinted to obsidian, cobalt or ice-cyan; those colours are for the interface only. Physically based light: ACES filmic tone mapping, a CC0 HDRI for reflections only, real colour temperatures (tungsten 3200 K, daylight 5600 K), soft shadows, contact shadows, practical lights in frame. In ${env.id}.settings.json set the grade row with cinema:true (film grade: contrast up to 1.3, grain about 0.04, vignette) so the stage keeps it. Budget: 30 fps or more on the Intel Mac; drop depth of field, then volumetrics, before anything else. ` +
       `Use a NASA model or the shared libraries where they help. If the workflow is not clear from the purpose, write your best version and mark each guessed step "(proposed)" so Tarek can change it.`;
-    runTask({ agentCode: "BN", task, receiver: "Hamza", chainId: `ENV-${env.id}-${Date.now()}`, step: 1 }).catch(() => {});
+    // 2 Dec 2026, 12:40 (39: "make sure Mizan is involved in the SOPs of any new environment, now"): Banna builds, then Mizan checks the blueprint of the
+    // new world (SOP, RACI, business model, what the world is for) against contracts/20-Mizan.txt section A and reports the fixes to Hamza. A report, never a hold.
+    const envChain = `ENV-${env.id}-${Date.now()}`;
+    const mzTask = `Blueprint check for the new environment "${env.name}" (id ${env.id}), just built by Banna. Purpose: ${env.purpose || "(not given)"}${plan ? `\nAgreed plan: ${plan}` : ""}\n` +
+      `Read vendor/env/${env.id}.workflow.json and the world entry in world.json. Apply your contract, UPGRADE 2 DEC section A (SOPs, RACI, business model, environment nature) and section D (no break in the automation). ` +
+      `For each step: input, output, owner, exit gate; exactly one Accountable and at least one Responsible; no self-approval; 39 Accountable for spend, publishing and outside sends. ` +
+      `Return: PASS or the failed rules, the corrected step list with RACI (one line per step), the best crew assignment, and what the world must show on the stage. Mark anything you could not compute "not computed". Do not edit files and do not stop the build.`;
+    if (roster.agents.some((a) => a.code === "MZ")) runTask({ agentCode: "BN", task, receiver: "Mizan", chainId: envChain, step: 1 }).catch(() => null)
+      .then(() => runTask({ agentCode: "MZ", task: mzTask, receiver: "Hamza", chainId: envChain, step: 2 })).catch(() => {});
+    else runTask({ agentCode: "BN", task, receiver: "Hamza", chainId: envChain, step: 1 }).catch(() => {});
   }, scout: SCOUT, roster, runTask, runBrief, runRollCall, runChain, decide, held, send, STUB, contractDir: CONTRACT_DIR, recipientsFromBrief, deliverablesRoot: DELIVERABLES_ROOT, intake: intakeApi,
   register: REG, gcal: GCAL, channels: CH, stageState: () => STAGE_STATE,
   // v1.5 Hamza's stage_state asks every open screen for a fresh report and waits up to 1.5 s for it, so the answer is never stale or empty

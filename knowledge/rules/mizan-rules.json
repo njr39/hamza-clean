@@ -1,0 +1,122 @@
+{
+ "version": "mizan-rules@1.0",
+ "updated": "2026-12-02",
+ "rules": [
+  {
+   "id": "CAP-EMPTY",
+   "text": "empty cap_usd = 0 (no paid generation)",
+   "type": "HOUSE RULE",
+   "source": "brief-templates.md"
+  },
+  {
+   "id": "DRAFT-FIRST",
+   "text": "first paid action is one draft clip, shown to 39 before Go",
+   "type": "HOUSE RULE",
+   "source": "UNMADE pack G3"
+  },
+  {
+   "id": "RETRY-RESERVE",
+   "value": 0.2,
+   "text": "reserve 20% of generation estimate for retries",
+   "type": "HOUSE RULE (proposed)"
+  },
+  {
+   "id": "DRAFT-TOLERANCE",
+   "value": 0.25,
+   "text": "if the draft's real cost exceeds its estimate by >25%, re-price before Go",
+   "type": "HOUSE RULE (proposed)"
+  },
+  {
+   "id": "RUN-CAP",
+   "value": null,
+   "text": "per-run cap USD, set by 39 (recommended 10)",
+   "type": "39 DECISION PENDING"
+  },
+  {
+   "id": "MONTH-CAP",
+   "value": null,
+   "text": "monthly generation cap USD, set by 39 (recommended 50)",
+   "type": "39 DECISION PENDING"
+  },
+  {
+   "id": "PROMPT-LEN",
+   "value": 800,
+   "text": "max prompt characters",
+   "type": "HOUSE RULE (not verified as a provider limit)"
+  },
+  {
+   "id": "NEGATIVES",
+   "value": 6,
+   "text": "max negative terms",
+   "type": "HOUSE RULE (not verified as a provider limit)"
+  },
+  {
+   "id": "SOUL2-RES",
+   "value": [
+    "720p",
+    "1080p"
+   ],
+   "text": "Soul v2 resolutions",
+   "type": "VERIFIED-PROVIDER",
+   "source": "open.higgsfield.ai, checked 2 Dec 2026"
+  },
+  {
+   "id": "VO-WPS-EN",
+   "value": 2.5,
+   "text": "max VO words per second, English",
+   "type": "HOUSE RULE (proposed)"
+  },
+  {
+   "id": "VO-WPS-AR",
+   "value": 2.0,
+   "text": "max VO words per second, Arabic",
+   "type": "HOUSE RULE (proposed)"
+  },
+  {
+   "id": "LOUD-SOCIAL",
+   "value": -14,
+   "text": "integrated loudness target LUFS for social/web masters, true peak <= -1 dBTP",
+   "type": "HOUSE RULE (proposed)"
+  },
+  {
+   "id": "LOUD-BROADCAST",
+   "value": -23,
+   "text": "broadcast masters follow the client/channel spec; default EBU R128 -23 LUFS",
+   "type": "CLIENT SPEC"
+  },
+  {
+   "id": "RATIOS",
+   "value": [
+    "16:9",
+    "9:16",
+    "1:1"
+   ],
+   "text": "standard UNMADE master set",
+   "type": "HOUSE RULE"
+  },
+  {
+   "id": "CUT-TOL",
+   "value": 1,
+   "text": "cut positions within 1 frame of cut-list",
+   "type": "HOUSE RULE"
+  },
+  {
+   "id": "MARGIN-FLOOR",
+   "value": null,
+   "text": "minimum gross margin on a quote",
+   "type": "39 DECISION PENDING"
+  },
+  {
+   "id": "COUNT-EXACT-MAX",
+   "value": 10000000,
+   "text": "enumerate exactly up to this many combinations",
+   "type": "HOUSE RULE (proposed)"
+  },
+  {
+   "id": "PREF-MIN",
+   "value": 20,
+   "text": "minimum logged verdicts before MZ-PREF writes a version",
+   "type": "HOUSE RULE (proposed)"
+  }
+ ]
+}

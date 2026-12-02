@@ -1,7 +1,7 @@
 {
  "id": "materials",
- "version": 2,
- "date": "2026-11-30",
+ "version": "3",
+ "date": "2026-12-02",
  "owner": "BN",
  "sources": [
   "workspace/_room/2026-11-29T05-00-51-IMG_2943.jpeg (Blender Top 20 Material Setups; values via Bolbol BL-1795928528917)",
@@ -10,7 +10,7 @@
   "workspace/_room/2026-11-29T05-00-49-IMG_2946.jpeg (metals study, looks only, no numbers)",
   "Fikra FK-1795928560452 (cool palette rule), Rasma RS-1795928707119 (control classes)"
  ],
- "rule": "Keep the physics, change the colour. Colour comes from the palette (obsidian, cobalt, ice-cyan), never from a warm swatch.",
+ "rule": "REAL MATERIALS (39, 2 Dec 2026): every world uses real-world materials: colour, texture and physics taken from the real material (CC0 PBR maps: albedo, normal, roughness, metalness, AO), never tinted to the house palette. The palette (obsidian, cobalt, ice-cyan) is for interface accents and status only. Presets below are physics starting points; their colours are defaults, not a lock. brick and stone are allowed.",
  "engine": "three r128 MeshPhysicalMaterial. r128 has clearcoat, clearcoatRoughness, reflectivity, sheen (a colour), transmission. It has no ior, thickness, sheenRoughness or anisotropy, so those are stored for the upgrade and approximated: ior -> reflectivity, anisotropy -> procedural brushed roughness map.",
  "palette": {
   "obsidian": "#05090E",
@@ -567,5 +567,6 @@
     "reason": "on hold, low confidence"
    }
   ]
- }
+ },
+ "rule_before_2026_12_02": "Keep the physics, change the colour. Colour comes from the palette (obsidian, cobalt, ice-cyan), never from a warm swatch."
 }

@@ -13,7 +13,7 @@
 HAMZA_ENV(function (ctx) {
   var T = ctx.THREE, root = new T.Group(), R = 3.75;
   var UWF = null;   // the workflow file as served (full titles, stages); falls back to ctx.env.workflow if it cannot be read
-  return Promise.all([fetch('vendor/env/unmade.workflow.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }), ctx.need(['arch/arch-kit.js'])]).then(function (rs) { UWF = rs[0];
+  return Promise.all([fetch('vendor/env/unmade.workflow.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }), ctx.need(['arch/arch-kit.js', 'RGBELoader'])]).then(function (rs) { UWF = rs[0];
   var Arch = window.HamzaArch;
   ctx.group.add(root);
   var CYAN = 0x5ee1ff, ICE = 0xb4ddff, COBALT = 0x3a6fb0, AMBER = 0xffb454, RED = 0xff7d86;
@@ -48,24 +48,30 @@ HAMZA_ENV(function (ctx) {
   var smMap = null;
   function sm(c, r, m) { if (!smMap && typeof pbrMaps === 'function') smMap = pbrMaps('steel', 71); var q = new T.MeshStandardMaterial({ color: c, roughness: Math.min(1, r + 0.1), metalness: m, envMapIntensity: 1.2 }); if (smMap) { q.roughnessMap = smMap.r; q.normalMap = smMap.n; q.normalScale = new T.Vector2(0.35, 0.35); } mats.push(q); return q; }
   function LG(g, B, lx, ly, lz, rx, ry, rz, material) { EU.set(rx || 0, ry || 0, rz || 0); QY.setFromEuler(EU); ML.compose(V3.set(lx || 0, ly || 0, lz || 0), QY, S3); g.applyMatrix4(B ? MM.multiplyMatrices(B, ML) : ML); var m = new T.Mesh(geo(g), material); m.userData.noPick = true; root.add(m); return m; }
+  var TEXB = 'vendor/env/unmade-tex/', ctl = new T.TextureLoader(), envMats = [];
+  function ltex(fn, srgb) { var t = ctl.load(TEXB + fn); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; if (srgb) t.encoding = T.sRGBEncoding; pbrTex.push(t); return t; }
+  // 2 Dec 2026 (Banna): real CC0 Poly Haven 1K maps (albedo + normal + roughness) on the set. set = floor | wall | steel | abs | mdf
+  function realPbr(set, tint, rough, metal, nS) { var m = new T.MeshPhysicalMaterial({ map: ltex(set + '_diff.jpg', true), normalMap: ltex(set + '_nor.jpg'), roughnessMap: ltex(set + '_rough.jpg'), normalScale: new T.Vector2(nS || 0.8, nS || 0.8), color: tint, roughness: rough, metalness: metal || 0, envMapIntensity: 0.6, clearcoat: 0, clearcoatRoughness: 0.4 }); mats.push(m); envMats.push(m); return m; }
+  var absM = realPbr('abs', 0x1c1c1e, 0.9, 0, 0.9), aluM = realPbr('steel', 0xd6dade, 0.42, 1, 0.5), mdfM = realPbr('mdf', 0x7d8a96, 0.85, 0, 0.7);
+  function realBox(w, h, d, x, y, z, ry, m) { var g = new T.BoxGeometry(w, h, d); boxUV(g); var q = new T.Mesh(geo(g), m); q.position.set(x, y, z); q.rotation.y = ry || 0; q.castShadow = true; q.receiveShadow = true; q.userData.noPick = true; root.add(q); return q; }
   var HOLO = P3(0, 1.0, 0.3), GRID = HH - 1.0;   // the hologram's mark and the height of the lighting grid pipes
 
   // stage shell: painted floor with a slab edge, acoustic wall panels (dark, ribbed, two tones), a low side wall so the set reads from above, the load-out door at the far end
-  A.slab('sand', 15, 27, 0, 0, -1); A.box('sand', 15, 0.6, 27, 0, -0.31, -1);
-  for (var wx = -6.6; wx <= 6.6; wx += 0.6) { if (Math.abs(wx) < 1.5) continue; A.box(Math.round((wx + 7) / 0.6) % 2 ? 'concrete' : 'steel', 0.5, HH + 0.4, 0.25, wx, (HH + 0.4) / 2, -13.8); }
+  A.slab('sand', 22.5, 27, 0, 0, -1); A.box('sand', 22.5, 0.6, 27, 0, -0.31, -1);   // 2 Dec 2026 (39: 'make it 50% wider'): hall width x1.5, 15 m to 22.5 m
+  for (var wx = -9.9; wx <= 9.9; wx += 0.6) { if (Math.abs(wx) < 1.5) continue; A.box(Math.round((wx + 10.3) / 0.6) % 2 ? 'concrete' : 'steel', 0.5, HH + 0.4, 0.25, wx, (HH + 0.4) / 2, -13.8); }
   A.box('steel', 3.6, 1.2, 0.5, 0, HH - 0.4, -13.8); A.box('glow', 2.6, HH - 1.3, 0.06, 0, (HH - 1.3) / 2, -14.2);
   [-1.3, 0, 1.3].forEach(function (mx) { A.box('steel', 0.05, HH - 1.3, 0.1, mx, (HH - 1.3) / 2, -14.1); });   // roller-door ribs against the daylight slot
-  [-1, 1].forEach(function (sx) { for (var pz = 11; pz > -13.5; pz -= 0.6) { A.box(Math.round(pz / 0.6) % 2 ? 'concrete' : 'steel', 0.22, 3.6, 0.5, sx * 7.0, 1.9, pz); } A.box('steel', 0.3, 0.25, 25, sx * 7.0, 3.85, -1.2); A.box('steel', 0.3, 0.25, 25, sx * 7.0, 0.1, -1.2); });
+  [-1, 1].forEach(function (sx) { for (var pz = 11; pz > -13.5; pz -= 0.6) { A.box(Math.round(pz / 0.6) % 2 ? 'concrete' : 'steel', 0.22, 3.6, 0.5, sx * 10.5, 1.9, pz); } A.box('steel', 0.3, 0.25, 25, sx * 10.5, 3.85, -1.2); A.box('steel', 0.3, 0.25, 25, sx * 10.5, 0.1, -1.2); });
   // portal ribs of the stage building, four frames with an open lattice header
   [11, 4, -3, -10].forEach(function (fz) {
-    [-6.4, 6.4].forEach(function (cx) { A.box('steel', 0.3, HH, 0.3, cx, HH / 2, fz); A.box('concrete', 0.7, 0.4, 0.7, cx, 0.2, fz); });
-    A.box('steel', 13.2, 0.14, 0.14, 0, HH, fz); A.box('steel', 13.2, 0.12, 0.12, 0, HH - 0.9, fz);
-    for (var dx = -6; dx < 6; dx += 1.0) { var up = (Math.round(dx + 6) % 2) === 0; A.put('steel', new T.BoxGeometry(0.06, 1.1, 0.06), dx + 0.5, HH - 0.45, fz, 0, 0, up ? 0.7 : -0.7); }
+    [-9.6, 9.6].forEach(function (cx) { A.box('steel', 0.3, HH, 0.3, cx, HH / 2, fz); A.box('concrete', 0.7, 0.4, 0.7, cx, 0.2, fz); });
+    A.box('steel', 19.8, 0.14, 0.14, 0, HH, fz); A.box('steel', 19.8, 0.12, 0.12, 0, HH - 0.9, fz);
+    for (var dx = -9; dx < 9; dx += 1.0) { var up = (Math.round(dx + 9) % 2) === 0; A.put('steel', new T.BoxGeometry(0.06, 1.1, 0.06), dx + 0.5, HH - 0.45, fz, 0, 0, up ? 0.7 : -0.7); }
   });
   // the lighting grid: long pipes and cross pipes at 5.6 m, hung from the roof trusses by short drops
-  [-4.5, -3, -1.5, 0, 1.5, 3, 4.5].forEach(function (gx) { rod('steel', P3(gx, GRID, 10.5), P3(gx, GRID, -13), 0.07); });
-  for (var gz = 10; gz >= -12.5; gz -= 2.5) rod('steel', P3(-5.2, GRID, gz), P3(5.2, GRID, gz), 0.06);
-  [11, 4, -3, -10].forEach(function (fz) { [-3, 0, 3].forEach(function (gx) { A.box('steel', 0.04, HH - GRID - 0.9, 0.04, gx, (GRID + HH - 0.9) / 2, fz); }); });
+  [-6.75, -4.5, -2.25, 0, 2.25, 4.5, 6.75].forEach(function (gx) { rod('steel', P3(gx, GRID, 10.5), P3(gx, GRID, -13), 0.07); });
+  for (var gz = 10; gz >= -12.5; gz -= 2.5) rod('steel', P3(-7.8, GRID, gz), P3(7.8, GRID, gz), 0.06);
+  [11, 4, -3, -10].forEach(function (fz) { [-4.5, 0, 4.5].forEach(function (gx) { A.box('steel', 0.04, HH - GRID - 0.9, 0.04, gx, (GRID + HH - 0.9) / 2, fz); }); });
   // hung fixtures: a Fresnel is a cylinder with a lens face, a rear housing, barn doors and a yoke; pitched with 'YXZ' so +z is the beam
   function fresnel(x, y, z, ry, rx, s, hang) {
     s = s || 1; var B = basis(x, y, z, ry, rx);
@@ -101,10 +107,12 @@ HAMZA_ENV(function (ctx) {
   cstand(3.2, 1.4, 1.9, 2.6, 0.9, 0.6, 'steel'); cstand(-3.3, 0.7, 1.7, 0.4, 0.8, 0.8, 'concrete'); cstand(4.3, -1.4, 2.1, 3.4, 0.6, 1.0, 'steel'); cstand(-4.3, -2.2, 2.0, -0.4, 1.2, 0.5, 'steel'); cstand(4.6, 5.8, 1.6, 2.2, 0.7, 0.7, 'concrete'); cstand(-4.8, 8.4, 1.8, 0.5, 0.9, 0.5, 'steel');
   lightStand(4.5, -5.2, 2.0, 1.2, 1.0, -4.3, 1.0); lightStand(-4.6, -6.5, 1.9, -1.2, 1.0, -6.0, 1.0); softbox(4.7, -9, 1.7, 1.5, -8.3, 0.9); lightStand(-4.4, 5.9, 1.9, -1.2, 1.0, 5.6, 0.9);
   // set dressing upstage: two flats with rear braces and sandbags, the half-built scene
-  [[4.9, -3.3, -0.4], [4.9, -7.4, 0.3], [-5.1, -8.7, -0.2]].forEach(function (f) { var fy = f[2]; A.put('concrete', new T.BoxGeometry(1.8, 3.2, 0.07), f[0], 1.62, f[1], 0, fy, 0); A.put('steel', new T.BoxGeometry(1.8, 0.08, 0.1), f[0], 0.04, f[1], 0, fy, 0);
+  [[4.9, -3.3, -0.4], [4.9, -7.4, 0.3], [-5.1, -8.7, -0.2]].forEach(function (f) { var fy = f[2]; realBox(1.8, 3.2, 0.07, f[0], 1.62, f[1], fy, mdfM); realBox(1.84, 0.1, 0.1, f[0], 0.05, f[1], fy, aluM);
     rod('steel', P3(f[0] + 0.5 * Math.cos(fy), 0.2, f[1] - 0.5 * Math.sin(fy)), P3(f[0] + 0.5 * Math.cos(fy) + 0.2 * Math.sin(fy) + 0.6, 2.6, f[1] - 0.5 * Math.sin(fy) - 0.9 - 0.2 * Math.cos(fy)), 0.05); A.box('concrete', 0.3, 0.12, 0.2, f[0] + 0.8, 0.07, f[1] - 0.9); A.box('steel', 0.3, 0.12, 0.2, f[0] + 0.6, 0.07, f[1] - 1.05); });
   // road cases, apple boxes, a camera cart and cables
-  function cases(x, z, ry) { A.put('steel', new T.BoxGeometry(1.0, 0.62, 0.62), x, 0.31, z, 0, ry, 0); A.put('concrete', new T.BoxGeometry(1.02, 0.04, 0.64), x, 0.62, z, 0, ry, 0); A.put('steel', new T.BoxGeometry(0.9, 0.5, 0.58), x - 0.05, 0.89, z, 0, ry + 0.12, 0); A.put('concrete', new T.BoxGeometry(0.92, 0.04, 0.6), x - 0.05, 1.14, z, 0, ry + 0.12, 0); A.put('concrete', new T.BoxGeometry(0.1, 0.1, 0.02), x + 0.32 * Math.sin(ry), 0.31, z + 0.32 * Math.cos(ry), 0, ry, 0); }
+  function rcase(x, y, z, w, h, d, ry) { realBox(w, h, d, x, y, z, ry, absM); realBox(w + 0.03, 0.035, d + 0.03, x, y - h / 2 + 0.02, z, ry, aluM); realBox(w + 0.03, 0.035, d + 0.03, x, y + h / 2 - 0.02, z, ry, aluM);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) { var cx = c[0] * w / 2, cz = c[1] * d / 2, cs = Math.sin(ry), cc = Math.cos(ry); realBox(0.035, h, 0.035, x + cx * cc + cz * cs, y, z - cx * cs + cz * cc, ry, aluM); }); }
+  function cases(x, z, ry) { rcase(x, 0.31, z, 1.0, 0.62, 0.62, ry); rcase(x - 0.05, 0.89, z, 0.9, 0.5, 0.58, ry + 0.12); }
   cases(-5.5, 10.2, 0.1); cases(-5.6, 9.2, -0.15); cases(5.6, 10.0, 0.2); cases(5.7, -10.6, 0.05); cases(-5.6, -11.4, -0.1); cases(-5.4, -3.8, 0.0);
   function apple(x, z, ry) { A.put('concrete', new T.BoxGeometry(0.5, 0.2, 0.3), x, 0.1, z, 0, ry, 0); A.put('steel', new T.BoxGeometry(0.46, 0.1, 0.28), x + 0.02, 0.25, z, 0, ry + 0.2, 0); A.put('concrete', new T.BoxGeometry(0.3, 0.05, 0.18), x, 0.325, z, 0, ry - 0.1, 0); }
   apple(1.7, 1.6, 0.3); apple(3.6, 6.4, 0.8); apple(-3.6, 3.6, -0.4); apple(5.4, 2.0, 0.1); apple(-5.2, -0.8, 0.5);
@@ -115,9 +123,9 @@ HAMZA_ENV(function (ctx) {
   for (var sz = 10.5; sz >= 2.3; sz -= 0.35) A.box('concrete', 0.7, 0.03, 0.07, 0, 0.025, sz);
   A.box('steel', 0.6, 0.16, 0.1, 0, 0.1, 2.1); A.box('steel', 0.6, 0.16, 0.1, 0, 0.1, 10.7);
   // video village: a canopy on four poles, a table, three monitor frames, two director's chairs
-  [[-1.1, -0.7], [1.1, -0.7], [-1.1, 0.7], [1.1, 0.7]].forEach(function (c) { A.cyl('steel', 0.025, 0.025, 2.2, 8, -5.2 + c[0], 1.1, -6.6 + c[1]); });
-  A.box('steel', 2.4, 0.05, 1.7, -5.2, 2.22, -6.6); A.box('concrete', 2.2, 0.06, 0.7, -5.2, 0.85, -6.9); [-0.9, 0.9].forEach(function (tx) { A.box('steel', 0.05, 0.85, 0.05, -5.2 + tx, 0.43, -6.9); });
-  [-0.62, 0, 0.62].forEach(function (mx) { A.box('steel', 0.54, 0.34, 0.04, -5.2 + mx, 1.2, -6.95, 0.12 * (mx > 0 ? -1 : 1)); A.box('steel', 0.05, 0.3, 0.05, -5.2 + mx, 1.02, -7.0); });
+  [[-1.1, -0.7], [1.1, -0.7], [-1.1, 0.7], [1.1, 0.7]].forEach(function (c) { A.cyl('steel', 0.025, 0.025, 2.2, 8, -8.0 + c[0], 1.1, -6.6 + c[1]); });
+  A.box('steel', 2.4, 0.05, 1.7, -8.0, 2.22, -6.6); A.box('concrete', 2.2, 0.06, 0.7, -8.0, 0.85, -6.9); [-0.9, 0.9].forEach(function (tx) { A.box('steel', 0.05, 0.85, 0.05, -5.2 + tx, 0.43, -6.9); });
+  [-0.62, 0, 0.62].forEach(function (mx) { A.box('steel', 0.54, 0.34, 0.04, -8.0 + mx, 1.2, -6.95, 0.12 * (mx > 0 ? -1 : 1)); A.box('steel', 0.05, 0.3, 0.05, -5.2 + mx, 1.02, -7.0); });
   [-0.55, 0.55].forEach(function (cx, ci) { var cxx = -5.2 + cx, czz = -5.7, ry = ci ? 0.5 : -0.4; A.put('steel', new T.BoxGeometry(0.46, 0.04, 0.42), cxx, 0.46, czz, 0, ry, 0); A.put('steel', new T.BoxGeometry(0.46, 0.34, 0.03), cxx - Math.sin(ry) * 0.2, 0.74, czz - Math.cos(ry) * 0.2, 0, ry, 0);
     [[-0.2, -0.18], [0.2, -0.18], [-0.2, 0.18], [0.2, 0.18]].forEach(function (l) { A.box('steel', 0.03, 0.46, 0.03, cxx + l[0], 0.23, czz + l[1], ry); }); });
   // a boom pole with a blimped mic aimed at the mark, held on a stand
@@ -155,17 +163,19 @@ HAMZA_ENV(function (ctx) {
       if (ay >= ax && ay >= az) { uv[i * 2] = p.getX(i) * 0.5; uv[i * 2 + 1] = p.getZ(i) * 0.5; } else if (ax >= az) { uv[i * 2] = p.getZ(i) * 0.5; uv[i * 2 + 1] = p.getY(i) * 0.5; } else { uv[i * 2] = p.getX(i) * 0.5; uv[i * 2 + 1] = p.getY(i) * 0.5; } }
     g.setAttribute('uv', new T.BufferAttribute(uv, 2)); }
   var pbrMats = [], pbrFog = new T.Color(0x090c11);
-  function pbrStd(kind, rough, metal, seed, nScale) { var mp = pbrMaps(kind, seed);
+  function pbrStd(kind, rough, metal, seed, nScale, set, tint) { var mp = pbrMaps(kind, seed);
     var m = new T.MeshStandardMaterial({ color: kind === 'steel' ? 0xb8b8b8 : 0x6a6a6a, vertexColors: true, roughness: 1, metalness: metal, roughnessMap: mp.r, normalMap: mp.n, normalScale: new T.Vector2(nScale, nScale), envMapIntensity: kind === 'steel' ? 0.9 : 0.3 });
+    if (set) { m.map = ltex(set + '_diff.jpg', true); m.normalMap = ltex(set + '_nor.jpg'); m.roughnessMap = ltex(set + '_rough.jpg'); m.roughness = rough; m.color.setHex(tint); m.envMapIntensity = 0.6; envMats.push(m); }
     m.onBeforeCompile = function (sh) { sh.uniforms.uFogC = { value: pbrFog }; sh.uniforms.uNear = { value: 4 }; sh.uniforms.uFar = { value: 30 };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vBnD;').replace('#include <project_vertex>', '#include <project_vertex>\nvBnD = -mvPosition.z;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBnD; uniform vec3 uFogC; uniform float uNear; uniform float uFar;')
         .replace('#include <dithering_fragment>', 'gl_FragColor.rgb = mix(gl_FragColor.rgb, uFogC, smoothstep(uNear, uFar, vBnD) * 0.7);\n#include <dithering_fragment>'); };
     mats.push(m); pbrMats.push(m); return m; }
-  var kitKinds = ['concrete', 'steel', 'sand'], pbrBy = { concrete: pbrStd('rock', 0.85, 0.05, 11, 0.9), steel: pbrStd('steel', 0.5, 0.78, 29, 0.55), sand: pbrStd('floor', 0.7, 0.12, 47, 0.4) };
+  var kitKinds = ['concrete', 'steel', 'sand'], pbrBy = { concrete: pbrStd('rock', 0.95, 0.0, 11, 0.9, 'wall', 0x555558), steel: pbrStd('steel', 0.48, 1.0, 29, 0.55, 'steel', 0xcfd3d8), sand: pbrStd('floor', 0.85, 0.0, 47, 0.5, 'floor', 0xb4b8bc) };
   root.children.slice(kitFrom).forEach(function (mesh) { if (!mesh.isMesh || !mesh.geometry.attributes.color) return;
     var gm = mesh.material; if (!gm.isShaderMaterial) return;   // the glow mesh is a MeshBasicMaterial and stays emissive (door slot)
     var order = root.children.slice(kitFrom).indexOf(mesh), kind = kitKinds[order] || 'concrete'; boxUV(mesh.geometry); mesh.material = pbrBy[kind]; mesh.castShadow = kind !== 'sand'; mesh.receiveShadow = true; });
+  new T.RGBELoader().load(TEXB + 'studio_1k.hdr', function (tx) { tx.mapping = T.EquirectangularReflectionMapping; pbrTex.push(tx); envMats.concat(pbrMats).forEach(function (m) { m.envMap = tx; m.envMapIntensity = 0.6; m.needsUpdate = true; }); }, undefined, function () { console.warn('UNMADE: studio HDRI not loaded'); });
   // contact shadow under the hologram's mark and soft pools under the live rigs (multiply-dark radial, no depth write)
   function contactTex() { var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 4, 64, 64, 62); g.addColorStop(0, 'rgba(0,0,0,0.85)'); g.addColorStop(0.55, 'rgba(0,0,0,0.38)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); var t = new T.CanvasTexture(c); pbrTex.push(t); return t; }
   var cTex = contactTex();
@@ -205,7 +215,7 @@ HAMZA_ENV(function (ctx) {
     for (var k = 0; k < 4; k++) { var w = new T.Mesh(geo(new T.CylinderGeometry(0.16, 0.16, 0.07, 16)), dm); w.position.set(-1.4 - k * 0.0, -0.08 + k * 0.075, 0); pivot.add(w); }
     var dr = new T.Mesh(geo(new T.CylinderGeometry(0.02, 0.02, 0.55, 8)), ar); dr.position.set(3.4, -0.3, 0); pivot.add(dr);
     var cw = new T.Group(); cw.position.set(3.4, -0.66, 0); cw.rotation.y = Math.PI / 2; var jc = mkCam(cw, 0.85); cw.add(jc); jc.rotation.y = Math.PI; pivot.add(cw);
-    g.position.set(-4.6, 0, 4.6); root.add(g); setLive.jibArm = pivot; setLive.jibCam = cw;
+    g.position.set(-7.4, 0, 3.7); root.add(g); setLive.jibArm = pivot; setLive.jibCam = cw;
   })();
   (function () {   // REC tally over the load-out door; village monitors with a cyan picture; both react in update()
     var tm = new T.MeshBasicMaterial({ color: 0x5ee1ff, toneMapped: false, transparent: true, opacity: 0.25 }); mats.push(tm);
@@ -246,10 +256,11 @@ HAMZA_ENV(function (ctx) {
   var rimL = new T.PointLight(0x5ee1ff, 0.25, 9, 2); rimL.position.set(0, 2.4, -4.6); root.add(rimL);
   // PBR light rig (Banna, 29 Nov 2026): warm key (above, with soft contact shadows, the spot above), cool fill from the opposite side, cyan rim behind the mark, amber kicker from the load-out door,
   // and a hemisphere gradient (cool ceiling, dark warm floor bounce) so the walls fall off in depth. Cyan #5ee1ff and amber #ffb454 stay the two accents.
-  keyL.color.setHex(0xffe2c4); keyL.shadow.mapSize.set(2048, 2048); keyL.shadow.radius = 5; keyL.shadow.bias = -0.0003; keyL.angle = 0.8; keyL.penumbra = 1; keyL.distance = 26;
+  keyL.color.setHex(0xffe2c4); keyL.shadow.mapSize.set(1024, 1024); keyL.shadow.radius = 5; keyL.shadow.bias = -0.0003; keyL.angle = 0.8; keyL.penumbra = 1; keyL.distance = 26;
   var fillL = new T.SpotLight(0x9fc4ff, 0.45, 24, 0.9, 1, 2); fillL.position.set(6.2, 5.2, 7.5); fillL.target.position.set(0, 1, -1); root.add(fillL); root.add(fillL.target);
   var rimL2 = new T.PointLight(0x5ee1ff, 1.1, 10, 2); rimL2.position.set(-1.6, 2.6, -3.2); root.add(rimL2);
-  var kickL = new T.PointLight(0xffb454, 0.6, 12, 2); kickL.position.set(0, 3.2, -11.5); root.add(kickL);
+  var kickL = new T.PointLight(0xdfe9ff, 0.9, 16, 2); kickL.position.set(0, 3.2, -11.5); root.add(kickL);   // 5600 K cool key through the load-out door
+  [[3.7, 2.4, 3.1], [-3.6, 2.2, 2.7], [4.5, 2.3, -5.2], [-4.6, 2.2, -6.5]].forEach(function (p) { var wl = new T.PointLight(0xffb46b, 0.55, 6.5, 2); wl.position.set(p[0], p[1], p[2]); root.add(wl); });   // 3200 K practicals on the stands
   var hemiL = new T.HemisphereLight(0x8fb4d8, 0x1a1410, 0.18); root.add(hemiL);
   var gridH = new T.GridHelper(6.4, 16, ICE, COBALT); gridH.material.transparent = true; gridH.material.opacity = 0; gridH.position.y = -0.035; gridH.visible = false; root.add(gridH);
   // constellation filaments: one pre-sized segment buffer, drawRange picks how many are live this frame
@@ -277,7 +288,7 @@ HAMZA_ENV(function (ctx) {
     var agents = []; idx.forEach(function (k) { var a = WFS[k].agent; if (a && agents.indexOf(a) < 0) agents.push(a); });
     var gate = idx.some(function (k) { return WFS[k].gate === 'approval'; });
     var det = g.stop ? g.stop : (g.note ? g.note : (idx.length + ' step' + (idx.length === 1 ? '' : 's') + (agents.length ? ' · ' + agents.slice(0, 3).join(', ') + (agents.length > 3 ? '…' : '') : '')));
-    return { s: idx, t: g.code + ' ' + g.name, d: det, a: 90, stop: !!g.stop || gate, p0x: (i % 2 ? 1.9 : -1.9), p0z: 9.4 - i * 1.95 };
+    return { s: idx, t: g.code + ' ' + g.name, d: det, a: 90, stop: !!g.stop || gate, p0x: (i % 2 ? 4.0 : -4.0), p0z: 9.4 - i * 1.95 };   // 2 Dec 2026 (39: more space between stations): the zigzag is 50% wider, was ±1.9
   });
   if (!zones.length) zones = [{ s: [], t: 'No workflow file', d: 'vendor/env/unmade.workflow.json not read', a: 90, stop: false, p0x: 0, p0z: 0 }];
   var PAL7 = [0x5ee1ff, 0x3a6fb0, 0x89cff0, 0xff8e79, 0x4fb3d9, 0xe6f6ff, 0x5dd8bf];
@@ -287,6 +298,7 @@ HAMZA_ENV(function (ctx) {
     var p = new T.Vector3(z.p0x, 0, z.p0z), zi = zones.indexOf(z); z.col = z.stop ? 0xffb454 : PAL7[zi % PAL7.length]; pts.push(p.clone().setY(0.05));
     var plinth = new T.Mesh(geo(new T.BoxGeometry(0.9, 0.12, 0.9)), pmat(z.col, 0.5, 0.25, 0.7)); plinth.castShadow = true; plinth.material.userData.hzNoMat = true;   // v2.1: its colour, emissive and opacity are the live station state, so the preset loader leaves it alone
     plinth.position.copy(p); plinth.rotation.y = -z.a * Math.PI / 180 + Math.PI / 2; root.add(plinth);
+    var badge = new T.Mesh(geo(new T.SphereGeometry(0.075, 14, 10)), new T.MeshBasicMaterial({ color: RED, toneMapped: false })); mats.push(badge.material); badge.position.set(0.5, 0.42, 0.5); badge.visible = false; badge.userData.noPick = true; plinth.add(badge); z.badge = badge;   // the only red on the set
     z.plinth = plinth; z.p = p; z.p0 = p.clone(); z.objs = []; z.i = zi; z.rot = plinth.rotation.y;
     var outline = wire(new T.BoxGeometry(0.9, 0.12, 0.9), z.col, 0.9); outline.position.copy(p); outline.rotation.copy(plinth.rotation); root.add(outline); z.outline = outline;
     var c = ctx.card(z.t, z.d, { kicker: (z.stop ? 'STOP · ' : 'STATION ') + String(zi + 1).padStart(2, '0'), w: 1.2, h: 0.57 });
@@ -324,7 +336,9 @@ HAMZA_ENV(function (ctx) {
   function vunsub(p, fn) { var i = p.subs.indexOf(fn); if (i >= 0) p.subs.splice(i, 1); }
   function cropUV(g, vw, vh, mw, mh) { var uv = g.attributes.uv; if (!g.userData.uv0) g.userData.uv0 = uv.array.slice(); var o = g.userData.uv0, a = vw / vh, fa = mw / mh, rx = 1, ry = 1; if (a > fa) rx = fa / a; else ry = a / fa;
     for (var i = 0; i < uv.count; i++) { uv.array[i * 2] = (1 - rx) / 2 + o[i * 2] * rx; uv.array[i * 2 + 1] = (1 - ry) / 2 + o[i * 2 + 1] * ry; } uv.needsUpdate = true; }
+  // 2 Dec 2026, 12:31 (39: "remove the screens hanging from the top"): the reel screens on the floating station cards are off. The station titles stay.
   zones.forEach(function (z, zi) {
+    if (!window.HZ_UNMADE_CARD_REELS) return;
     try {
       var p = vpool(zi), pg = new T.PlaneGeometry(1.2, 0.57 - 0.11);
       var pl = new T.Mesh(pg, new T.MeshBasicMaterial({ map: p.vt, toneMapped: false, color: 0xe6e6e6 })); pl.position.set(0, 0.055, 0.012); pl.visible = false; z.card.add(pl);
@@ -455,12 +469,152 @@ HAMZA_ENV(function (ctx) {
     x.fillStyle = '#eef4f7'; x.font = '600 22px Inter, Cairo, sans-serif'; x.fillText(String(o.cap || '').slice(0, Math.floor(cv.width / 12.5)), 14, 54);
     var ctex = new T.CanvasTexture(cv); ownT.push(ctex); var cmat = new T.MeshBasicMaterial({ map: ctex, toneMapped: false }); own.push(cmat);
     var cap = new T.Mesh(G(new T.PlaneGeometry(bw - 0.07, chin * 0.92)), cmat); cap.position.set(-0.012, cy - bh / 2 + chin / 2 + 0.002, 0.0335); g.add(cap);
-    g.userData.tick = function (state, t, still) { var c = MONI[state] || ICE; tmat.color.setHex(c); hmat.color.setHex(c);
+    g.userData.tick = function (state, t, still) { var c = MONI[state] || ICE; tmat.color.setHex(c); hmat.color.setHex(state === 'blocked' ? ICE : c);
       var on = state === 'working' || state === 'asking' || state === 'blocked'; hmat.opacity = on ? (still ? 0.3 : 0.26 + 0.08 * Math.sin(t * 2.4 + (o.zi || 0))) : 0.13;
       smat.color.setScalar(still ? 0.92 : 0.9 + 0.04 * Math.sin(t * 9 + (o.zi || 0) * 2)); tally.scale.setScalar(on && !still ? 1 + 0.35 * (0.5 + 0.5 * Math.sin(t * 5)) : 1); };
     g.userData.dispose = function () { if (g.userData.unsub) g.userData.unsub(); own.forEach(function (m) { m.dispose(); }); ownG.forEach(function (q) { q.dispose(); }); ownT.forEach(function (q) { q.dispose(); }); };
     return g; }
+
+  // ---------- 2 Dec 2026, 13:20 (39): KINETIC STATION TITLES, v2. Every station has its own typeface and its own motion, so no two cards move alike.
+  // Type: Google Fonts display faces (loaded once, fallback to the bundled Vonca and Inter when offline) and the house's own Vonca and GE Arabic from /assets/fonts.
+  // Motion directions follow the Motion Masters kinetic-type references (vendor index ~/Downloads/motion masters/NOJARA_Motion_Index.md): type-on, letter drop,
+  // mask wipe, tracking collapse, ghost converge, scale punch, decode, split-flap, shutter, slice-cut, spotlight. Each name also carries its Arabic name.
+  var SNAME = { U1: ['THE BRIEF', 'We listen. The ask, the audience and the deadline, locked on one page.', 'الموجز'], U2: ['THE MARKET', 'Who the client is, who they fight, and where the gap is.', 'السوق'],
+    U3: ['THE INSIGHT', 'The human truth the whole film will stand on.', 'البصيرة'], U4: ['THE STRATEGY', 'One idea. One promise. One feeling to leave behind.', 'الاستراتيجية'],
+    U5: ['THE ROUTES', 'Three ways to tell the story. Only one goes forward.', 'المسارات'], U6: ['THE VERDICT', 'Tarek picks the route. Nothing moves without his yes.', 'القرار'],
+    U7: ['THE SCRIPT', 'Words, frames and the director\'s vision, on paper.', 'السيناريو'], U8: ['THE PLAN', 'Cast, wardrobe, locations, shots and the budget. The Spend Gate.', 'الخطة'],
+    U9: ['THE SHOOT', 'Every frame generated and reviewed, shot by shot.', 'التصوير'], U10: ['THE FINAL CUT', 'Edit, sound and grade checked against the plan.', 'المونتاج النهائي'],
+    U11: ['THE PREMIERE', 'Every size delivered. The film goes out into the world.', 'العرض الأول'] };
+  var KSTY = {   // f: canvas font family, w: weight, it: italic, fx: motion, acc: accent, sub: subtitle face
+    U1: { f: '"Instrument Serif", Georgia, serif', w: 400, it: true, fx: 'type', acc: '#5ee1ff', sub: 'Inter' },
+    U2: { f: 'Anton, "UM Vonca", Impact, sans-serif', w: 400, fx: 'drop', acc: '#ffcf6e', sub: 'Inter' },
+    U3: { f: '"Playfair Display", Georgia, serif', w: 900, it: true, fx: 'wipe', acc: '#f2e6d0', sub: '"Instrument Serif", Georgia, serif' },
+    U4: { f: '"Archivo Black", "UM Vonca", Arial Black, sans-serif', w: 400, fx: 'track', acc: '#5ee1ff', sub: 'Inter' },
+    U5: { f: '"Space Grotesk", Inter, sans-serif', w: 700, fx: 'converge', acc: '#89cff0', sub: '"Space Grotesk", Inter, sans-serif' },
+    U6: { f: '"Bebas Neue", Anton, Impact, sans-serif', w: 400, fx: 'punch', acc: '#ffb454', sub: 'Inter' },
+    U7: { f: '"JetBrains Mono", "Courier New", monospace', w: 700, fx: 'decode', acc: '#b4ddff', sub: '"JetBrains Mono", monospace' },
+    U8: { f: '"Big Shoulders Display", "Bebas Neue", Impact, sans-serif', w: 900, fx: 'flap', acc: '#ffb454', sub: 'Inter' },
+    U9: { f: 'Syne, "UM Vonca", sans-serif', w: 800, fx: 'shutter', acc: '#ff5a5f', sub: 'Inter' },
+    U10: { f: 'Unbounded, "UM Vonca", sans-serif', w: 800, fx: 'slice', acc: '#5ee1ff', sub: 'Inter' },
+    U11: { f: '"UM Vonca", Vonca, Inter, sans-serif', w: 700, fx: 'spot', acc: '#ffe2b0', sub: '"Instrument Serif", Georgia, serif' } };
+  var kinFontsOk = false;
+  (function () { try {
+    if (!document.getElementById('um-kin-fonts')) { var l = document.createElement('link'); l.id = 'um-kin-fonts'; l.rel = 'stylesheet';
+      l.href = 'https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Big+Shoulders+Display:wght@900&family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@1,900&family=Space+Grotesk:wght@700&family=Syne:wght@800&family=Unbounded:wght@800&display=swap';
+      document.head.appendChild(l); }
+    if (window.FontFace && !window.__umKinFF) { window.__umKinFF = true;
+      [['UM Vonca', '/assets/fonts/Vonca-Bold.otf', '700'], ['UM GE', '/assets/fonts/GE-Dinar-One-Medium.otf', '500']].forEach(function (a) {
+        try { var ff = new FontFace(a[0], 'url(' + a[1] + ')', { weight: a[2] }); ff.load().then(function (f) { document.fonts.add(f); kinFontsOk = true; KIN.forEach(function (k) { k.dirty = true; }); }).catch(function () {}); } catch (e) {} }); }
+  } catch (e) {} })();
+  function kinFont(s, px) { return (s.it ? 'italic ' : '') + s.w + ' ' + px + 'px ' + s.f; }
+  var KIN = zones.map(function (z, zi) { var code = (String(z.t || '').match(/^U\d+/) || [''])[0], d = SNAME[code]; if (!d || !z.card || !z.card.material) return null;
+    var cv = document.createElement('canvas'); cv.width = 1024; cv.height = 486; var tx = new T.CanvasTexture(cv); tx.minFilter = T.LinearFilter; tx.generateMipmaps = false;
+    var old = z.card.material.map; z.card.material.map = tx; z.card.material.transparent = true; z.card.material.needsUpdate = true; try { if (old && old.dispose) old.dispose(); } catch (e) {}
+    var s = KSTY[code] || KSTY.U1; try { document.fonts.load(kinFont(s, 120), d[0]).then(function () { k.dirty = true; }).catch(function () {}); } catch (e) {}
+    var k = { z: z, n: zi + 1, code: code, name: d[0], line: d[1], ar: d[2], s: s, cv: cv, x: cv.getContext('2d'), tx: tx, prog: 1, near: false, shine: -1, nextShine: 3 + zi * 0.7, dirty: true, t: 0, idle: 0,
+      seed: (zi * 97 + 13) % 101 / 101 };
+    return k; }).filter(Boolean);
+  function kE(t) { return 1 - Math.pow(1 - t, 3); }   // ease out cubic
+  function kB(t) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }   // ease out back
+  function kC(v) { return Math.max(0, Math.min(1, v)); }
+  var KGLY = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/%&*+';
+  function kinTitle(k, x, X, Y, fs, tp) {
+    var s = k.s, name = k.name, n = name.length, W = 1024, fx = s.fx, i, cx;
+    x.font = kinFont(s, fs); x.textBaseline = 'alphabetic'; x.fillStyle = '#f4f7fb';
+    var tw = x.measureText(name).width, widths = []; for (i = 0; i < n; i++) widths.push(x.measureText(name[i]).width);
+    if (fx === 'type') { var ch = Math.ceil(n * tp); x.fillText(name.slice(0, ch), X, Y); if (tp < 1 || Math.floor(k.t * 2) % 2 === 0) { var cw = x.measureText(name.slice(0, ch)).width; x.fillStyle = s.acc; x.fillRect(X + cw + 6, Y - fs * 0.72, 5, fs * 0.82); } return tw; }
+    if (fx === 'drop' || fx === 'track' || fx === 'decode' || fx === 'flap') {
+      var sp = fx === 'track' ? 70 * (1 - kE(tp)) : 0, gx = X;
+      for (i = 0; i < n; i++) { var c = name[i], lp = kC(tp * 1.7 - i / n * 0.7), dy = 0, a = 1;
+        if (fx === 'drop') { dy = -(1 - kB(lp)) * fs * 1.1; a = kC(lp * 2.5); }
+        if (fx === 'track') { a = kC(tp * 1.4); }
+        if (fx === 'decode' && c !== ' ' && lp < 1) { c = KGLY[Math.floor(Math.random() * KGLY.length)]; x.fillStyle = s.acc; } else x.fillStyle = '#f4f7fb';
+        if (fx === 'flap' && c !== ' ') { x.fillStyle = 'rgba(20,24,30,0.95)'; x.fillRect(gx - 4, Y - fs * 0.86, widths[i] + 8, fs * 0.98); x.fillStyle = 'rgba(0,0,0,0.6)'; x.fillRect(gx - 4, Y - fs * 0.38, widths[i] + 8, 3);
+          if (lp < 1) { var ci = KGLY.indexOf(name[i]), off = Math.floor((1 - lp) * 14); c = KGLY[((ci < 0 ? 0 : ci) + off) % 26]; } x.fillStyle = lp < 1 ? '#c9d6e4' : '#f4f7fb'; }
+        x.globalAlpha = a; x.fillText(c, gx, Y + dy); x.globalAlpha = 1; gx += widths[i] + sp + (fx === 'flap' ? 10 : 0); }
+      return gx - X; }
+    if (fx === 'wipe') { var e = kE(tp), wx = X + (tw + 40) * e; x.save(); x.beginPath(); x.rect(0, 0, wx, 486); x.clip(); x.fillText(name, X, Y); x.restore();
+      if (tp < 1) { var g = x.createLinearGradient(wx - 60, 0, wx + 10, 0); g.addColorStop(0, 'rgba(242,230,208,0)'); g.addColorStop(1, 'rgba(242,230,208,0.85)'); x.fillStyle = g; x.fillRect(wx - 60, Y - fs, 70, fs * 1.2); } return tw; }
+    if (fx === 'converge') { var e2 = kE(tp), offs = [-1, 0, 1]; offs.forEach(function (o) { if (!o) return; x.globalAlpha = 0.35 * (1 - e2); x.fillStyle = o < 0 ? '#3a6fb0' : '#89cff0'; x.fillText(name, X + o * 160 * (1 - e2), Y + o * 40 * (1 - e2)); });
+      x.globalAlpha = kC(tp * 1.5); x.fillStyle = '#f4f7fb'; x.fillText(name, X, Y); x.globalAlpha = 1; return tw; }
+    if (fx === 'punch') { var sc = 1 + 0.9 * Math.pow(1 - kC(tp * 1.3), 4); cx = X + tw / 2; x.save(); x.translate(cx, Y - fs * 0.35); x.scale(sc, sc); x.globalAlpha = kC(tp * 3); x.fillText(name, -tw / 2, fs * 0.35); x.restore(); x.globalAlpha = 1;
+      var fl = kC(1 - Math.abs(tp - 0.35) * 5); if (fl > 0) { x.fillStyle = 'rgba(255,180,84,' + (0.28 * fl) + ')'; x.fillRect(0, 0, W, 486); } return tw; }
+    if (fx === 'shutter') { var N = 9, sh = fs * 1.1 / N, top = Y - fs * 0.9; for (i = 0; i < N; i++) { var lp2 = kE(kC(tp * 1.6 - i / N * 0.6)), hh = sh * lp2; x.save(); x.beginPath(); x.rect(X - 10, top + i * sh + (sh - hh) / 2, tw + 20, hh); x.clip(); x.fillText(name, X, Y); x.restore(); }
+      if (Math.floor(k.t * 1.6) % 2 === 0) { x.fillStyle = s.acc; x.beginPath(); x.arc(W - 70, 58, 13, 0, Math.PI * 2); x.fill(); x.font = '600 26px "JetBrains Mono", monospace'; x.fillText('REC', W - 150, 67); } return tw; }
+    if (fx === 'slice') { var e3 = kB(kC(tp * 1.2)), mid = Y - fs * 0.36; x.save(); x.beginPath(); x.rect(0, 0, W, mid); x.clip(); x.fillText(name, X - (1 - e3) * 220, Y); x.restore();
+      x.save(); x.beginPath(); x.rect(0, mid, W, 486); x.clip(); x.fillText(name, X + (1 - e3) * 220, Y); x.restore();
+      if (tp < 1) { x.fillStyle = 'rgba(94,225,255,' + (0.9 * (1 - tp)) + ')'; x.fillRect(X - 30, mid - 1.5, tw + 60, 3); } return tw; }
+    if (fx === 'spot') { x.globalAlpha = 0.18 + 0.82 * kC((tp - 0.6) / 0.4); x.fillText(name, X, Y); x.globalAlpha = 1;
+      if (tp < 1) { var sx2 = X - 120 + (tw + 240) * kE(tp), rg = x.createRadialGradient(sx2, Y - fs * 0.4, 10, sx2, Y - fs * 0.4, fs * 1.3); rg.addColorStop(0, 'rgba(255,226,176,0.55)'); rg.addColorStop(1, 'rgba(255,226,176,0)');
+        x.save(); x.globalCompositeOperation = 'lighter'; x.fillStyle = rg; x.fillRect(0, 0, W, 486); x.restore(); } return tw; }
+    x.fillText(name, X, Y); return tw;
+  }
+  function kinDraw(k) { var x = k.x, W = 1024, H = 486, p = kC(k.prog), s = k.s, tp = kC(p / 0.62);
+    x.clearRect(0, 0, W, H); x.fillStyle = 'rgba(8,12,17,0.8)'; x.fillRect(0, 0, W, H); x.strokeStyle = 'rgba(180,221,255,0.3)'; x.lineWidth = 3; x.strokeRect(1.5, 1.5, W - 3, H - 3);
+    x.textAlign = 'left'; x.direction = 'ltr'; x.fillStyle = s.acc; x.font = '600 28px "JetBrains Mono", Inter, monospace'; x.fillText('STATION ' + String(k.n).padStart(2, '0') + (k.z.stop ? '  ·  GATE' : ''), 48, 68);
+    if (k.ar) { x.save(); x.direction = 'rtl'; x.textAlign = 'right'; x.globalAlpha = 0.55 + 0.45 * kC(p * 2); x.fillStyle = '#c9d6e4'; x.font = '500 40px "UM GE", GE, Cairo, sans-serif'; x.fillText(k.ar, W - 48 - (s.fx === 'shutter' ? 140 : 0), 72); x.restore(); }
+    var fs = 150; x.font = kinFont(s, fs); while (x.measureText(k.name).width * (s.fx === 'flap' ? 1.12 : s.fx === 'track' ? 1.05 : 1) > W - 110 && fs > 64) { fs -= 6; x.font = kinFont(s, fs); }
+    var Y = 104 + fs * 0.9, tw = kinTitle(k, x, 48, Y, fs, tp);
+    var ul = kC((p - 0.42) / 0.35); x.fillStyle = s.acc; x.fillRect(48, Y + 24, Math.min(W - 96, Math.max(tw, 200)) * kE(ul), 6);
+    var la = kC((p - 0.62) / 0.38); x.globalAlpha = la; x.fillStyle = '#c9d6e4'; x.font = (s.sub.indexOf('Instrument') >= 0 ? 'italic 400 44px ' : '500 34px ') + s.sub;
+    var words = k.line.split(' '), ln = '', y = Y + 86; words.forEach(function (w) { if (x.measureText(ln + w).width > W - 96 && ln) { x.fillText(ln, 48, y); y += 46; ln = ''; } ln += w + ' '; }); x.fillText(ln, 48, y); x.globalAlpha = 1;
+    if (k.shine >= 0) { var sx = -300 + k.shine * (W + 600), g = x.createLinearGradient(sx - 160, 0, sx + 160, H); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,0.14)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      x.globalCompositeOperation = 'lighter'; x.fillStyle = g; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over'; }
+    k.tx.needsUpdate = true; }
+  var kinCam = new T.Vector3(), kinPos = new T.Vector3();
+  function kinTick(dt) { try { ctx.camera.getWorldPosition(kinCam); } catch (e) { return; }
+    KIN.forEach(function (k) { k.t += dt; k.z.card.getWorldPosition(kinPos); var d = kinPos.distanceTo(kinCam), near = d < 6.5;
+      if (near && !k.near) { k.prog = 0; k.dirty = true; } k.near = near;
+      if (k.prog < 1) { k.prog = Math.min(1, k.prog + dt / 1.8); k.dirty = true; }
+      if (near && (k.s.fx === 'type' || k.s.fx === 'shutter')) { k.idle += dt; if (k.idle > 0.25) { k.idle = 0; k.dirty = true; } }   // caret and REC blink, 4 redraws a second
+      k.nextShine -= dt; if (k.nextShine <= 0 && k.shine < 0) { k.shine = 0; k.nextShine = 7 + Math.random() * 5; }
+      if (k.shine >= 0) { k.shine += dt / 0.9; k.dirty = true; if (k.shine > 1) { k.shine = -1; } }
+      if (k.dirty) { kinDraw(k); k.dirty = false; } }); }
+  KIN.forEach(kinDraw);
   var WORD = { done: 'Done', working: 'Working', asking: 'Needs Tarek', stopped: 'Stopped', blocked: 'Blocked', next: 'Next' }, wallT = 9, libT = 0;
+  // 2 Dec 2026 (39: "I need to see the generated images in the environment"): every generated still (workspace/generations/<run>/stills) hangs on the
+  // U9 Generation station's monitors, newest first, three at a time, rotating with the library clock. Real generated work beats library reels. Labelled AI-generated.
+  var GEN = [], genT = 99;
+  function genPoll() { try { fetch(ctx.media ? ctx.media('/api/reg/genstills') : '/api/reg/genstills', { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && Array.isArray(j.items)) { var k = j.items.map(function (x) { return x.url; }).join('|'); if (k !== GEN.map(function (x) { return x.url; }).join('|')) { GEN = j.items; wallT = 9; } } }).catch(function () {}); } catch (e) {} }
+  // 2 Dec 2026, 14:30 (39: "do we see the PPM?"): the latest built master PPM (workspace/generations/latest-ppm.json, slide images) hangs on the
+  // U8 The Plan station's monitors, three slides at a time, turning with the library clock.
+  var PPM = null;
+  function ppmPoll() { try { var u = '/wfile/generations/latest-ppm.json'; fetch(ctx.media ? ctx.media(u) : u, { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && Array.isArray(j.slides) && j.slides.length) { if (!PPM || PPM.slides.join('|') !== j.slides.join('|')) { PPM = j; wallT = 9; } } }).catch(function () {}); } catch (e) {} }
+  function ppmZone() { for (var i = 0; i < zones.length; i++) if (/^U8\b/i.test(String(zones[i].t || ''))) return i; for (var j = 0; j < zones.length; j++) if (/plan|spend/i.test(String(zones[j].t || ''))) return j; return -1; }
+  function genZone() { for (var i = 0; i < zones.length; i++) if (/^U9\b/i.test(String(zones[i].t || '')) || /generat/i.test(String(zones[i].t || ''))) return i; return Math.max(0, zones.length - 3); }
+
+  // ---------- 2 Dec 2026 (39): THE BIG SCREEN at the load-out door, the end of the line. 6 m wide, 16:9. A finished film (generations/<run>/film/*.mp4)
+  // plays here first, muted and looping; otherwise every generated still takes its turn, 6 s each, newest run first. Caption: shot, run, AI-generated.
+  var BIG = (function () {
+    var W = 8.5, H = W * 9 / 16, g = new T.Group(); g.position.set(0, 0.55 + H / 2, -13.45); root.add(g);
+    var own = [], ownG = [];
+    function G(x) { ownG.push(x); return x; }
+    var frame = new T.Mesh(G(new T.BoxGeometry(W + 0.18, H + 0.18, 0.08)), MH.house); frame.position.z = -0.02; frame.userData.noPick = true; g.add(frame);
+    var smat = new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }); own.push(smat);
+    var scr = new T.Mesh(G(new T.PlaneGeometry(W, H)), smat); scr.position.z = 0.025; g.add(scr);
+    var edge = new T.LineSegments(G(new T.EdgesGeometry(new T.PlaneGeometry(W + 0.2, H + 0.2))), lineMat(CYAN, 0.6)); edge.position.z = 0.03; g.add(edge);
+    var cv = document.createElement('canvas'); cv.width = 1536; cv.height = 72; var cx = cv.getContext('2d'), ctex = new T.CanvasTexture(cv), cmat = new T.MeshBasicMaterial({ map: ctex, toneMapped: false, transparent: true }); own.push(cmat);
+    var cap = new T.Mesh(G(new T.PlaneGeometry(W, W * 72 / 1536)), cmat); cap.position.set(0, -H / 2 - 0.2, 0.03); g.add(cap);
+    function caption(k, t) { cx.clearRect(0, 0, 1536, 72); cx.fillStyle = 'rgba(13,18,23,0.85)'; cx.fillRect(0, 0, 1536, 72); cx.fillStyle = '#5ee1ff'; cx.font = '600 30px "JetBrains Mono", Inter, monospace'; cx.fillText(k, 22, 46); var kw = cx.measureText(k).width; cx.fillStyle = '#eef4f7'; cx.font = '600 30px Inter, Cairo, sans-serif'; cx.fillText(t, 22 + kw + 28, 46); ctex.needsUpdate = true; }
+    var idle = (function () { var c = document.createElement('canvas'); c.width = 1280; c.height = 720; var x = c.getContext('2d'); x.fillStyle = '#0d1217'; x.fillRect(0, 0, 1280, 720); x.fillStyle = '#9fb3c2'; x.font = '600 44px Inter, sans-serif'; x.textAlign = 'center'; x.fillText('Generated work plays here', 640, 370); var t = new T.CanvasTexture(c); return t; })();
+    smat.map = idle; caption('UNMADE · SCREEN', 'Waiting for the first generated still or film');
+    var v = null, vt = null, cur = '', i = 0, clock = 0;
+    function fit(w, h) { var a = w / h, f = W / H, m = smat.map; if (!m) return; m.repeat.set(1, 1); m.offset.set(0, 0); if (a > f) { m.repeat.x = f / a; m.offset.x = (1 - m.repeat.x) / 2; } else { m.repeat.y = a / f; m.offset.y = (1 - m.repeat.y) / 2; } }
+    function stopVid() { if (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} v = null; } if (vt) { vt.dispose(); vt = null; } }
+    function show(it) { if (!it || it.url === cur) return; cur = it.url;
+      if (it.kind === 'video') { stopVid(); v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.crossOrigin = 'anonymous'; v.src = ctx.media ? ctx.media(it.url) : it.url;
+        vt = new T.VideoTexture(v); vt.minFilter = T.LinearFilter; smat.map = vt; smat.needsUpdate = true; v.addEventListener('loadedmetadata', function () { fit(v.videoWidth || 16, v.videoHeight || 9); }); try { v.play().catch(function () {}); } catch (e) {}
+        caption('FILM · ' + String(it.shot || '').slice(0, 24), (it.run || '') + ' · AI-generated'); return; }
+      stopVid(); var tx = imgTex(ctx.media ? ctx.media(it.url) : it.url); smat.map = tx; smat.needsUpdate = true;
+      if (tx.image && tx.image.width) fit(tx.image.width, tx.image.height); else { var tries = 0, iv = setInterval(function () { if (tx.image && tx.image.width) { fit(tx.image.width, tx.image.height); clearInterval(iv); } else if (++tries > 40) clearInterval(iv); }, 150); }
+      caption('GENERATED · ' + String(it.shot || '').slice(0, 14), (it.run || '') + ' · AI-generated'); }
+    return {
+      tick: function (dt) { clock += dt; var films = GEN.filter(function (x) { return x.kind === 'video'; }), stills = GEN.filter(function (x) { return x.kind !== 'video'; });
+        if (films.length) { show(films[0]); return; }
+        if (!stills.length) return; if (clock > 6 || !cur) { clock = 0; show(stills[i % stills.length]); i++; } },
+      dispose: function () { stopVid(); own.forEach(function (m) { m.dispose(); }); ownG.forEach(function (q) { q.dispose(); }); idle.dispose(); ctex.dispose(); }
+    };
+  })();
   function fillWalls() {
     var cp = ctx.checkpoint && ctx.checkpoint(), wf = ctx.env.workflow || [], Z = zones.length, plan = walls.map(function () { return []; });
     if (cp && cp.steps) {
@@ -468,15 +622,19 @@ HAMZA_ENV(function (ctx) {
       var S = cp.steps.length; cp.steps.forEach(function (st, i) { var zi = -1; if (S === wf.length) zones.forEach(function (z, k) { if (z.s.indexOf(i) >= 0) zi = k; }); /* v1.27 the 10-step run: each step's page hangs at its own station */ if (zi < 0) zi = Math.min(Z - 2, 1 + Math.floor(i * (Z - 2) / Math.max(1, S))); plan[zi].push({ kind: 'step', st: st }); });
       plan[Z - 1].push(cp.deck && cp.deck.thumb ? { kind: 'deck', cp: cp } : { kind: 'wait', title: zones[Z - 1].t, note: 'The client deck lands here' });
     }
+    if (PPM) { var pz = ppmZone(); if (pz >= 0) { var PS = PPM.slides; for (var pq = 0; pq < Math.min(3, PS.length); pq++) { var si = (libTick * 3 + pq) % PS.length; plan[pz].push({ kind: 'ppm', u: PS[si], n: si + 1, of: PS.length, title: PPM.title || 'Master PPM' }); } } }
+    var GENS = GEN.filter(function (x) { return x.kind !== 'video'; }); if (GENS.length) { var gz = genZone(); for (var gq = 0; gq < Math.min(3, GENS.length); gq++) plan[gz].push({ kind: 'gen', g: GENS[(libTick * 3 + gq) % GENS.length] }); }
     walls.forEach(function (w, zi) { var pool = LIBPOOL[zi], need = 3 - plan[zi].length; if (!plan[zi].length && !pool.length) plan[zi].push({ kind: 'wait', title: w.z.t, note: (wf[w.z.s[0]] && wf[w.z.s[0]].agent ? wf[w.z.s[0]].agent + ': ' : '') + 'waiting for output' });
       for (var q = 0; q < Math.min(3, need) && pool.length; q++) plan[zi].unshift({ kind: 'lib', id: pool[(libTick * 3 + q) % pool.length], title: w.z.t }); });
     walls.forEach(function (w, zi) {
-      var items = plan[zi].slice(-3), key = JSON.stringify(items.map(function (it) { return it.kind === 'step' ? [it.st.n, it.st.state, it.st.thumb, it.st.thumb ? 0 : libTick] : it.kind === 'deck' ? it.cp.deck.thumb : it.kind === 'brief' ? it.cp.chainId : it.kind === 'lib' ? [it.id, libTick] : it.title + libTick; }));
+      var items = plan[zi].slice(-3), key = JSON.stringify(items.map(function (it) { return it.kind === 'step' ? [it.st.n, it.st.state, it.st.thumb, it.st.thumb ? 0 : libTick] : it.kind === 'deck' ? it.cp.deck.thumb : it.kind === 'brief' ? it.cp.chainId : it.kind === 'lib' ? [it.id, libTick] : it.kind === 'gen' ? it.g.url : it.kind === 'ppm' ? it.u : it.title + libTick; }));
       if (key === w.key) return; w.key = key;
       w.items.forEach(function (g) { w.g.remove(g); g.userData.dispose(); }); w.items = [];
       var cum = 0, widths = items.map(function (it) { var pg = it.kind === 'deck' || it.kind === 'brief' || (it.kind === 'step' && it.st.thumb); return pg ? 0.34 + 0.07 : 0.62 + 0.07; }), tot = widths.reduce(function (a, b) { return a + b; }, 0) + 0.16 * (items.length - 1);
       items.forEach(function (it, k) { var o = { zi: walls.indexOf(w) }, vi = (o.zi * 2 + k * 3 + libTick) % 7;
         if (it.kind === 'step' && it.st.thumb) { o.w = 0.34; o.h = 0.6; o.tex = imgTex(ctx.media(it.st.thumb)); o.kicker = 'AGENT OUTPUT · VERT'; o.cap = String(it.st.n).padStart(2, '0') + ' ' + it.st.name + ' · ' + (WORD[it.st.state] || ''); }
+        else if (it.kind === 'gen') { o.w = 0.62; o.h = 0.349; o.tex = imgTex(ctx.media ? ctx.media(it.g.url) : it.g.url); o.kicker = 'GENERATED · ' + String(it.g.shot || '').slice(0, 10); o.cap = it.g.shot + ' · ' + it.g.run.slice(-6) + ' · AI-generated'; }
+        else if (it.kind === 'ppm') { o.w = 0.62; o.h = 0.349; o.tex = imgTex(ctx.media ? ctx.media(it.u) : it.u); o.kicker = 'MASTER PPM · ' + String(it.n).padStart(2, '0') + ' / ' + it.of; o.cap = String(it.title).slice(0, 48); }
         else if (it.kind === 'deck') { o.w = 0.34; o.h = 0.6; o.tex = imgTex(ctx.media(it.cp.deck.thumb)); o.kicker = 'CLIENT DECK · VERT'; o.cap = 'Client deck' + (it.cp.deck.pages ? ' · ' + it.cp.deck.pages + ' p' : ''); }
         else if (it.kind === 'brief') { o.w = 0.34; o.h = 0.6; o.tex = paper([{ t: 'BRIEF', s: 22, b: 1, c: '#D12128' }, { t: it.cp.project || 'UNMADE', s: 36, b: 1, gap: 18 }, { t: String(it.cp.task || '').replace(/^Client brief \(via Unmade intake\):\s*/i, '').slice(0, 900), s: 24 }]); o.kicker = 'INPUT · VERT'; o.cap = 'The brief'; }
         else { o.w = 0.62; o.h = 0.349; o.vp = vpool(vi); o.kicker = 'CAM 0' + (k + 1) + ' · REEL s' + (o.vp.k + 1);
@@ -488,9 +646,19 @@ HAMZA_ENV(function (ctx) {
   // El Generator orchestrates UNMADE: his hologram walks to the working station, builds there, and carries the real output (17 Nov 2026)
   var holo = null, holoGone = false;
   function activeZone() { for (var i = 0; i < zones.length; i++) { var s = stateOf(zones[i]); if (s === 'working' || s === 'asking') return zones[i]; } return null; }
-  ctx.template('hologram', { name: 'El Generator', code: 'EG', role: 'Orchestrating UNMADE. Owns every output.', video: 'vendor/env/media/eg-hologram.mp4', height: 1.8, aspect: 0.6083, center: new T.Vector3(0, 0, 0.3), stations: zones.map(function (z) { return z.p; }),
-    target: function () { var z = activeZone(); return z ? z.p : null; }, asking: function () { var z = activeZone(); return !!z && stateOf(z) === 'asking'; } })
-    .then(function (h) { if (holoGone) h.dispose(); else holo = h; }, function (e) { console.warn('UNMADE hologram: ' + e.message); });
+  // 2 Dec 2026, 14:40 (39): THE 3D YOU. vendor/env/unmade-tex/hologram/me-3d.glb is a textured, rigged 3D model made from his own hologram footage
+  // (Higgsfield image-to-3D, Meshy rig, 24 joints). His own textures stay (realMat) with a thin cyan rim; Idle, Stand_and_Chat and Casual_Walk clips;
+  // a 15-second loop while he stands (idle, gesture, idle), the walk when he moves between stations. When the file is not on the Mac yet, the filmed video version plays.
+  var HOLO_OPTS = { name: 'El Generator', code: 'EG', role: 'Orchestrating UNMADE. Owns every output.', video: 'vendor/env/media/eg-hologram.mp4', height: 1.8, aspect: 0.6083, center: new T.Vector3(0, 0, 0.3), /* 2 Dec 2026, 12:55 (39): the real filmed character is back (front and back views from the footage, human movement); the stock 3D game figure is off until a real 3D scan of him exists */ stations: zones.map(function (z) { return z.p; }),
+    target: function () { var z = activeZone(); return z ? z.p : null; }, asking: function () { var z = activeZone(); return !!z && stateOf(z) === 'asking'; } };
+  var ME3D = 'vendor/env/unmade-tex/hologram/me-3d.glb', ME3D_ALL = 'vendor/env/unmade-tex/hologram/me-3d-all.glb';
+  // 2 Dec 2026, 15:40 (39: "Pitch Studio on the iPad, choose UNMADE, everything disappears"): one GLB carries the mesh once with all three clips
+  // (me-3d-all.glb, merged by scripts/merge-me-3d.py), so the iPad decodes three 2048 textures, not nine; the three single files stay as the fallback
+  function holoStart(o) { ctx.template('hologram', o).then(function (h) { if (holoGone) h.dispose(); else holo = h; }, function (e) { console.warn('UNMADE hologram: ' + e.message); }); }
+  function holoGlb(url, clips) { var o = {}; for (var kk in HOLO_OPTS) o[kk] = HOLO_OPTS[kk]; delete o.video; delete o.aspect; o.glb = url; o.realMat = true; o.height = 1.8; o.loop = 15; if (clips) o.clips = clips; holoStart(o); }
+  function holoHead(u) { return fetch('/' + u, { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' }).then(function (r) { return r.ok; }, function () { return false; }); }
+  try { holoHead(ME3D_ALL).then(function (ok) { if (ok) return holoGlb(ME3D_ALL);
+    return holoHead(ME3D).then(function (ok2) { if (ok2) holoGlb(ME3D, ['vendor/env/unmade-tex/hologram/me-3d-chat.glb', 'vendor/env/unmade-tex/hologram/me-3d-walk.glb']); else holoStart(HOLO_OPTS); }); }); } catch (e) { holoStart(HOLO_OPTS); }
 
   // ---------- v1.49 layouts: orbital helix, grid depth matrix, constellation force graph, studio gallery arc ----------
   var curMode = '', sim = null, mk = { std: 1, cons: 0, grid: 0 }, tgt = new T.Vector3(), dv = new T.Vector3(), tp = new T.Vector3(), W = zones.length;
@@ -554,7 +722,7 @@ HAMZA_ENV(function (ctx) {
     if (setLive.tally) { var on = wk > 0 ? (still ? 1 : 0.65 + 0.35 * Math.sin(t * 4)) : ask > 0 ? 0.55 : 0.2; setLive.tally.material.opacity = on; setLive.tally.material.color.setHex(ask > 0 && !wk ? AMBER : CYAN); }
     setLive.monitors.forEach(function (m) { m.m.opacity = (wk || ask ? 0.55 : 0.3) + (still ? 0 : 0.12 * Math.sin(t * 5 + m.i * 2) * (wk ? 1 : 0.3)); });
     var bo = wk || ask ? 1.0 : 0.55;
-    setLive.beams.forEach(function (b) { b.mm.uniforms.uT.value = t; b.mm.uniforms.uOp.value += (b.op * bo * (ask && !wk ? 0.8 : 1) - b.mm.uniforms.uOp.value) * Math.min(1, dt * 2); });
+    setLive.beams.forEach(function (b) { b.mm.uniforms.uT.value = t; b.mm.uniforms.uOp.value += (Math.min(0.08, b.op * bo * (ask && !wk ? 0.8 : 1)) - b.mm.uniforms.uOp.value) * Math.min(1, dt * 2); });
     var key = (act ? act.t.split(' ')[0] : '--') + '|' + done;
     if (setLive.clapCv && key !== setLive.clapKey) { setLive.clapKey = key; var x = setLive.clapCv.getContext('2d'); x.fillStyle = '#15171b'; x.fillRect(0, 0, 384, 256); x.strokeStyle = '#e8eef2'; x.lineWidth = 3; x.strokeRect(10, 10, 364, 236);
       x.fillStyle = '#e8eef2'; x.font = '700 30px Inter, sans-serif'; x.fillText('PROD  UNMADE', 24, 56); x.font = '600 24px Inter, sans-serif'; x.fillText('SCENE', 24, 108); x.fillText('ROLL', 214, 108);
@@ -564,7 +732,7 @@ HAMZA_ENV(function (ctx) {
   }
   var cam = new T.Vector3(), wp = new T.Vector3();
   var API = {
-    grade: { warm: 0.45, contrast: 1.16, sat: 0.92, grain: 0.05, vig: 1.15, bloom: 0.55 }, focusY: 2.6,
+    grade: { warm: 0.45, contrast: 1.16, sat: 0.92, grain: 0.035, vig: 0.25, bloom: 0.55 }, focusY: 2.6,
     update: function (dt, t) {
       bnLayout(dt, t); bnTethers(); bnSet(dt, t);
       ctx.camera.getWorldPosition(camLoc); root.worldToLocal(camLoc); aisle.update(camLoc, t); shKits.forEach(function (k) { k.update(camLoc, t); });
@@ -573,7 +741,8 @@ HAMZA_ENV(function (ctx) {
         zShafts[zi].m.visible = zShafts[zi].pool.visible = mk.std > 0.2; });
       zones.forEach(function (z) {
         var s = stateOf(z), c = COL[s] || ICE;
-        var base = (s === 'asking' || s === 'blocked') ? c : z.col;
+        var base = (s === 'asking') ? c : z.col;   // 2 Dec 2026: blocked never tints the station or the world, only its small badge
+        if (z.badge) { z.badge.visible = (s === 'blocked'); }
         z.plinth.material.color.setHex(base);
         z.plinth.material.emissive.setHex(base).multiplyScalar(s === 'working' ? 0.7 : s === 'done' ? 0.4 : s === 'asking' ? 0.5 : 0.08);   // emissive so the bloom lifts the active stations only
         if (z.card && z.card.userData.edgeMat) z.card.userData.edgeMat.opacity = (s === 'working' || s === 'asking') ? 1 : 0.3;
@@ -585,11 +754,16 @@ HAMZA_ENV(function (ctx) {
       if (logo) logo.lookAt(cam);
       if (holo) holo.update(dt, t);
       libT += dt; if (libT > 14) { libT = 0; libTick++; wallT = 9; }
+      genT += dt; if (genT > 20) { genT = 0; genPoll(); ppmPoll(); }
+      try { kinTick(dt); } catch (e) {}
+      try { BIG.tick(dt); } catch (e) {}
       wallT += dt; if (wallT > 1.5) { wallT = 0; try { fillWalls(); } catch (e) { console.warn('UNMADE frames: ' + e.message); } }
       walls.forEach(function (w) { var st = stateOf(w.z); w.items.forEach(function (g) { if (g.userData.tick) g.userData.tick(st, t, still); }); });
       walls.forEach(function (w) { w.g.getWorldPosition(wp); w.g.rotation.y = Math.atan2(cam.x - wp.x, cam.z - wp.z); });
     },
     dispose: function () {
+      try { KIN.forEach(function (k) { k.tx.dispose(); }); } catch (e) {}
+      try { BIG.dispose(); } catch (e) {}
       holoGone = true; vids.forEach(function (o) { try { vunsub(o.p, o.on); o.pl.material.dispose(); o.pl.geometry.dispose(); o.cm.material.dispose(); o.cm.geometry.dispose(); o.ct.dispose(); } catch (e) {} }); VP.forEach(function (p) { try { p.v.pause(); p.v.removeAttribute('src'); p.v.load(); p.vt.dispose(); } catch (e) {} }); try { scanTex.dispose(); haloTex.dispose(); } catch (e) {} if (holo) { holo.dispose(); holo = null; }
       walls.forEach(function (w) { w.items.forEach(function (g) { g.userData.dispose(); }); }); Object.keys(texCache).forEach(function (k) { texCache[k].dispose(); });
       disposed = true; if (logoTex) logoTex.dispose();
@@ -628,6 +802,13 @@ HAMZA_ENV(function (ctx) {
         ws.push({ n: i + 1, title: z.t, a: a, b: b, c: wt, phases: z.s.map(function (k) { return k + 1; }) });
       });
       API.walk = window.HamzaCine.film(root, wb, { speed: 1 }); API.walkStations = ws;
+      /* 2 Dec 2026 (39): click any station, the camera glides to it. The stage asks for the shot by step number; the answer is read from the live station position (z.p), so it follows every layout. */
+      API.stationShot = function (num) {
+        var z = null; zones.forEach(function (q) { if (q.s.indexOf(num - 1) >= 0) z = q; }); if (!z) return null;
+        root.updateMatrixWorld(true);
+        var p = z.p, side = z.p0.x < 0 ? 1 : -1;
+        return { pos: root.localToWorld(new T.Vector3(p.x + side * 2.2, 1.6, p.z + 2.2)), look: root.localToWorld(new T.Vector3(p.x, 1.25, p.z - 0.1)), fov: 44 };
+      };
     }).catch(function (e) { console.warn('unmade cine rig not loaded: ' + e.message); });
   })();
   return API;

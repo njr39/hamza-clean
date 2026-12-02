@@ -363,6 +363,7 @@
   // ---------- the stage_show actions this adds ----------
   function hzControl(p){var act=String(p.action||""),op=String(p.op||"");
     if(/^(show_hands?|spin_around|spin|bounce|drag|spin_faster|spin_slower|spin_speed|spin_stop|bounce_high|bounce_small|bounce_twice|more|less|faster|slower|speed_up|speed_down|speed_more|speed_less|speed_set|speed_level|speed_status|speed_max|speed_min|speed_normal|a_little|a_lot|drag_left|drag_right|drag_up|drag_down|drag_camera_(left|right|up|down))$/.test(act))return hzCamera(act,p.amount);
+    if(act==="approval_ledger"||act==="approvals_ledger"||act==="all_approvals"||act==="approval_history"){try{return window.WSAL?WSAL.go(p):"The approvals ledger is still loading.";}catch(_){return "The approvals ledger could not open.";}}   // 2 Dec 2026 WS
     if(act==="approvals"||act==="approval_list"||act==="open_approvals")return wsapVoice(p);
     if(act==="pm_tools"||act==="project_tools"||act==="job_register"||act==="decision_log"||act==="status_board"){if(act==="job_register")p.item="register";else if(act==="decision_log")p.item="log";else if(act==="status_board")p.item="status";return wspmVoice(p);}   // 1 Dec 2026 WS
     if(act==="projects_board"||act==="projects"||act==="project_progress"){return wspjVoice(p);}   // 1 Dec 2026 WS: voice reach for the Projects board

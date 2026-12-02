@@ -1333,7 +1333,7 @@
         clientTools:{stage_show:function(p){try{return stageCommand(p);}catch(e){return "Could not do that on the stage: "+e.message;}}},   // v2.0 one final, renderer-confirmed status (51-stage-results.js)
         onConnect:function(p){if(run!==HZ.run)return;try{if(p&&p.conversationId)send({type:"hamza_conv",id:p.conversationId});}catch(_){}setTimeout(prdTellHamza,700);hzSet("listening","Hamza · listening");hzAddLine("call",L("CALL STARTED ","بدأت المكالمة ")+new Date().toTimeString().slice(0,5),true);hzRelay("call","Call started");try{hzMuteApply();}catch(e){}},
         onDisconnect:function(){if(run!==HZ.run)return;HZ.run++;HZ.conv=null;hzAddLine("call",L("CALL ENDED ","خلصت المكالمة ")+new Date().toTimeString().slice(0,5),true);hzRelay("call","Call ended");hzSet("off");},
-        onMessage:function(m){if(run!==HZ.run)return;var who=(m.role||m.source)==="user"?"you":"hamza";ORB.think=(who==="you");try{hzOrb();}catch(e){}if(who==="you")try{var wsc=window.HamzaScene&&HamzaScene.parse(m.message);if(wsc)HamzaScene.set(wsc);}catch(_){}hzAddLine(who,m.message,true);hzRelay(who,m.message,true);},
+        onMessage:function(m){if(run!==HZ.run)return;var who=(m.role||m.source)==="user"?"you":"hamza";ORB.think=(who==="you");clearTimeout(ORB.thT);if(ORB.think)ORB.thT=setTimeout(function(){ORB.think=false;try{hzOrb();}catch(e){}},25000);   /* 2 Dec WS: a Thinking label can never stick if no reply comes */try{hzOrb();}catch(e){}if(who==="you")try{var wsc=window.HamzaScene&&HamzaScene.parse(m.message);if(wsc)HamzaScene.set(wsc);}catch(_){}hzAddLine(who,m.message,true);hzRelay(who,m.message,true);},
         onError:function(m){if(run===HZ.run)toast("Hamza: "+(m&&m.message||m||"connection problem"));},
         onAudioAlignmentPlayback:function(ev){if(run!==HZ.run)return;try{wscapAlign(ev);}catch(_){}},   // 26 Nov: the exact time each word of Hamza's voice plays, for the captions (58-ws-captions.js)
         onModeChange:function(m){if(run!==HZ.run||HZ.state==="off")return;if(m.mode==="speaking")ORB.think=false;hzSet(m.mode==="speaking"?"speaking":"listening",m.mode==="speaking"?"Hamza · speaking":"Hamza · listening");}});})
@@ -1725,7 +1725,7 @@
   function camBeat(){clearInterval(CAMT);CAMF=0;CAMT=setInterval(function(){if(!HANDS){clearInterval(CAMT);CAMT=null;return;}var v=HANDS.video||{};var hs=$("hstat");
     camLog("beat",{running:!!HANDS.running,step:HANDS.step,status:HANDS.status,error:HANDS.error,delegate:HANDS.delegate||null,vw:v.videoWidth||0,vh:v.videoHeight||0,ready:v.readyState,paused:!!v.paused,inDom:!!(v.isConnected),frames:CAMF,hands:handList.length,
       hstat:hs?String(hs.textContent||"").slice(0,160):"",hstatShown:hs?getComputedStyle(hs).display+"/"+getComputedStyle(hs).visibility+"/"+getComputedStyle(hs).opacity:"",dev:camDev()});CAMF=0;},4000);}
-  addEventListener("error",function(e){if(HANDS||CAMT)camLog("error",{msg:String(e&&e.message||e).slice(0,300),file:String(e&&e.filename||"").split("/").pop(),line:e&&e.lineno});});
+  addEventListener("error",function(e){if(HANDS||CAMT)camLog("error",{msg:String(e&&e.message||e).slice(0,300),file:String(e&&e.filename||"").split("/").pop(),line:e&&e.lineno,col:e&&e.colno,stack:String(e&&e.error&&e.error.stack||"").slice(0,900)});});
   addEventListener("unhandledrejection",function(e){if(HANDS||CAMT)camLog("rejection",{msg:String(e&&e.reason&&(e.reason.message||e.reason)||"").slice(0,300)});});
   function handsToggle(){
     var st=$("hstat");st.style.display="block";
@@ -1830,6 +1830,7 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
         else if(HZORB){try{envFilmStop();}catch(_){}HZORB.ph=Math.min(1.5,Math.max(.12,HZORB.ph+(wsUp?.3:-.3)*bnSpdF()));gest("tilt");cool("tilt");}
         else{if(mode!=="free"){closeCard();goFree();}cam.tPhi=Math.min(2.7,Math.max(.35,cam.tPhi+(wsUp?.35:-.35)*bnSpdF()));gest("tilt");cool("tilt");}}
       else if(Math.abs(dx)>innerWidth*.2&&window.WSUX&&WSUX.isOpen&&WSUX.swipe(dx<0?1:-1)){hst.palm=[];gest(dx<0?"next screen":"previous screen");cool(dx<0?"next screen":"previous screen");}   // 1 Dec 2026 WS: UX Validation strip
+      else if(Math.abs(dx)>innerWidth*.2&&window.WSAL&&WSAL.state&&WSAL.state.open&&(function(){var e=document.elementFromPoint(x,y);return e&&e.closest&&e.closest(".hzg .hzg-apr");})()&&WSAL.step(dx<0?1:-1)){hst.palm=[];gest(dx<0?"next approvals filter":"previous approvals filter");cool(dx<0?"next approvals filter":"previous approvals filter");}   // 2 Dec 2026 WS: a swipe over the approvals ledger steps its filter; it never approves
       else if(Math.abs(dx)>innerWidth*.2&&window.WSRT&&(function(){var e=document.elementFromPoint(x,y);return e&&e.closest&&e.closest(".hzg .hzg-tabs, .hzg .hzr-pane");})()&&WSRT.step(dx<0?1:-1)){hst.palm=[];gest(dx<0?"next room tab":"previous room tab");cool(dx<0?"next room tab":"previous room tab");}   // 2 Dec 2026 WS Batch L: a swipe over the widget walks its tabs
       else if(Math.abs(dx)>innerWidth*.2&&typeof wsxSwipe==="function"&&wsxSwipe(dx<0?1:-1)){hst.palm=[];gest(dx<0?"next tab":"previous tab");cool(dx<0?"next tab":"previous tab");}   // v1.39 (Wasla): with the Workspace open, a swipe walks its tabs
       else if(Math.abs(dx)>innerWidth*.2&&HZORB){hst.palm=[];try{envFilmStop();var en=hzEnvList().find(function(e){return (e.id||e.name)===HZORB.id;}),n=(en&&en.workflow||[]).length||1,cur=(hst.envStep||0),nx=(cur+(dx<0?1:-1)+n)%n;hst.envStep=nx;envPhaseOpen(en,{nums:[nx+1],meta:{}});gest(dx<0?"next station":"previous station");cool(dx<0?"next station":"previous station");}catch(_){}}   // v1.27 inside a world a swipe walks the stations
@@ -2016,7 +2017,7 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     if(e.type==="world")applyWorld(e.world);if(e.type==="world")try{window.dispatchEvent(new CustomEvent("hz-world",{detail:e.world}));}catch(_){}try{if(!window.__hzRtLoaded){window.__hzRtLoaded=1;bnHotOnEvent({type:"hot_patch",files:["vendor/env/hot/hz-room-tabs.js"]});}}catch(_){}   // 2 Dec 2026 BN Batch L: the room-tab registry (vendor/env/hot/hz-room-tabs.js) reads world.json tabs from this same push, no reload
     if(e.type==="stage_widget")try{hamzaWidget(e.widget,e.op,e.item);}catch(_){}
     if(e.type==="karsa_stage_show")try{window.__hamza.stageShow(e.p||{});}catch(_){}   // Karsa drives the stage with the very same function Hamza's stage_show tool runs
-    try{hqEvent(e);}catch(_){}try{hzPreview(e);}catch(_){}try{wslbOnEvent(e);}catch(_){}try{wsapOnEvent(e);}catch(_){}
+    try{hqEvent(e);}catch(_){}try{hzPreview(e);}catch(_){}try{wslbOnEvent(e);}catch(_){}try{wsapOnEvent(e);}catch(_){}try{walOnEvent(e);}catch(_){}
     if(e.type==="hamza_inbox")try{hzInboxLine(e.item);}catch(_){}
     if(/^whatsapp_/.test(e.type))try{hzWhatsapp(e);}catch(_){}
     if(e.type&&e.type.indexOf("refs_")===0)onRefs(e);
@@ -3489,6 +3490,7 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
   // ---------- the stage_show actions this adds ----------
   function hzControl(p){var act=String(p.action||""),op=String(p.op||"");
     if(/^(show_hands?|spin_around|spin|bounce|drag|spin_faster|spin_slower|spin_speed|spin_stop|bounce_high|bounce_small|bounce_twice|more|less|faster|slower|speed_up|speed_down|speed_more|speed_less|speed_set|speed_level|speed_status|speed_max|speed_min|speed_normal|a_little|a_lot|drag_left|drag_right|drag_up|drag_down|drag_camera_(left|right|up|down))$/.test(act))return hzCamera(act,p.amount);
+    if(act==="approval_ledger"||act==="approvals_ledger"||act==="all_approvals"||act==="approval_history"){try{return window.WSAL?WSAL.go(p):"The approvals ledger is still loading.";}catch(_){return "The approvals ledger could not open.";}}   // 2 Dec 2026 WS
     if(act==="approvals"||act==="approval_list"||act==="open_approvals")return wsapVoice(p);
     if(act==="pm_tools"||act==="project_tools"||act==="job_register"||act==="decision_log"||act==="status_board"){if(act==="job_register")p.item="register";else if(act==="decision_log")p.item="log";else if(act==="status_board")p.item="status";return wspmVoice(p);}   // 1 Dec 2026 WS
     if(act==="projects_board"||act==="projects"||act==="project_progress"){return wspjVoice(p);}   // 1 Dec 2026 WS: voice reach for the Projects board
@@ -3694,8 +3696,10 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
   // bloom left to the render loop's own cap. With these limits the void (BN_VOID, 02-scene.js) moves by about one step in 255 between the
   // core view and any world (by arithmetic, not measured). The scene files (vendor/env/*.js) are not edited; their grade rows are read and capped.
   function bnGradeCap(g){if(!g)return null;var c=function(v,d,lo,hi){v=(typeof v==="number"&&isFinite(v))?v:d;return Math.max(lo,Math.min(hi,v));};
+    /* 2 Dec 2026 (39: "real things regardless of our colours"): a world whose grade row says cinema:true keeps a real film grade (wider caps) and the void does not neutralise it */
+    if(g.cinema)return {warm:c(g.warm,0,-.35,.35),contrast:c(g.contrast,1,.9,1.3),sat:c(g.sat,1,.75,1.2),lift:c(g.lift,0,-.05,.05),vig:c(g.vig,1,.6,1.4),grain:c(g.grain,.04,0,.08),bloom:g.bloom!=null?c(g.bloom,0,0,1):null,capped:true,cinema:true};
     return {warm:c(g.warm,0,-.1,.1),contrast:c(g.contrast,1,1,1.06),sat:c(g.sat,1,.94,1.06),lift:0,vig:1,grain:g.grain!=null?c(g.grain,.025,0,.035):null,bloom:g.bloom!=null?c(g.bloom,0,0,1):null,capped:true};}
-  function envGrade(){if(!HZORB)return null;var a=ENVLIVE[HZORB.id],g=bnGradeCap(a&&a.grade||null);if(g&&BN_SKY_VOID){g.warm=0;g.contrast=1;g.sat=1;}return g;}   // v1.48: in the obsidian void a world keeps only its grain and bloom; colour grade is neutral, so the backdrop never shifts on entering one (wsVoidLock, 35-scene-controller.js, holds clear colour, fog, sky and reel tint)
+  function envGrade(){if(!HZORB)return null;var a=ENVLIVE[HZORB.id],g=bnGradeCap(a&&a.grade||null);if(g&&BN_SKY_VOID&&!g.cinema){g.warm=0;g.contrast=1;g.sat=1;}return g;}   // v1.48: in the obsidian void a world keeps only its grain and bloom; colour grade is neutral, so the backdrop never shifts on entering one (wsVoidLock, 35-scene-controller.js, holds clear colour, fog, sky and reel tint)
   function envTemplate(name,ctx,opts){var n=String(name||"").replace(/[^a-z0-9-]/gi,"");return (TEMPLATES[n]?Promise.resolve():envScript("vendor/env/_templates/"+n+".js?v="+ENVBOOT)).then(function(){
       if(!TEMPLATES[n])throw new Error("No template called "+n);return TEMPLATES[n](ctx,opts||{});});}
   // workflow step states for an environment, from the live checkpoints of its project
@@ -3727,7 +3731,8 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
   function envFilmStop(force){if(!ENVFILM)return;if(ENVFILM.walk&&!force)return;var f=ENVFILM;ENVFILM=null;envFilmLand(f.id);}   // 30 Nov 2026: a walk is locked against touch; only stop, pause or leaving ends it
   function envFilmLand(id){var a=ENVLIVE[id];if(!HZORB||!a)return;var d=camPos.clone().sub(HZORB.P),r=Math.max(3,Math.min(40,d.length()));d.normalize();
     HZORB.r=r;HZORB.th=Math.atan2(d.z,d.x);HZORB.ph=Math.min(1.5,Math.max(.12,Math.acos(Math.max(-1,Math.min(1,d.y)))));HZORB.ly=a.focusY||.3;}
-  function envFilmApply(dt){if(!ENVFILM)return null;var a=ENVLIVE[ENVFILM.id],F=a&&(ENVFILM.walk?a.walk:a.film);if(!HZORB||HZORB.id!==ENVFILM.id||!F){ENVFILM=null;return null;}
+  function envFilmApply(dt){if(!ENVFILM)return null;if(ENVFILM.glide){var G=ENVFILM.glide;ENVFILM.t+=dt;var u=Math.min(1,ENVFILM.t/G.d),e=u*u*u*(u*(u*6-15)+10),gf={pos:G.p0.clone().lerp(G.p1,e),look:G.l0.clone().lerp(G.l1,e),fov:G.f0+(G.f1-G.f0)*e,roll:0};if(u>=1){var gid=ENVFILM.id;ENVFILM=null;camPos.copy(gf.pos);camLook.copy(gf.look);envFilmLand(gid);}return gf;}   // 2 Dec 2026 (BN): click-to-station glide, any touch hands the camera back (envFilmStop)
+    var a=ENVLIVE[ENVFILM.id],F=a&&(ENVFILM.walk?a.walk:a.film);if(!HZORB||HZORB.id!==ENVFILM.id||!F){ENVFILM=null;return null;}
     if(!ENVFILM.paused)ENVFILM.t+=dt;if(ENVFILM.stopAt!=null&&ENVFILM.t>=ENVFILM.stopAt)ENVFILM.t=ENVFILM.stopAt;
     var f=F.at(Math.min(ENVFILM.t,F.duration));if(ENVFILM.t>=F.duration){var id=ENVFILM.id;ENVFILM=null;camPos.copy(f.pos);camLook.copy(f.look);envFilmLand(id);return f;}return f;}
   /* 30 Nov 2026 (39): the narrated WALK inside a world. start = glides through every station by itself; step = glides to a station and waits for next. */
@@ -3760,9 +3765,11 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     // the environment's own wrapper group (no scene yet): find which env the hit belongs to
     for(var j=0;j<hits.length;j++){var en=hzEnvList().find(function(x){var p=hits[j].object;while(p){if(p===x.g)return true;p=p.parent;}return false;});if(en)return {kind:"env",env:en.id||en.name,distance:hits[j].distance};}
     return null;}
+  function envGlideTo(id,num){try{var a=ENVLIVE[id];if(!a||!a.stationShot||REDUCED||!HZORB||HZORB.id!==id)return false;var sh=a.stationShot(num);if(!sh)return false;
+    ENVFILM={id:id,t:0,glide:{d:1.7,p0:camPos.clone(),l0:camLook.clone(),p1:sh.pos,l1:sh.look,f0:camera.fov,f1:sh.fov||44}};return true;}catch(_){return false;}}   // 2 Dec 2026 (BN): eased glide from wherever the camera is to the clicked station
   function envPicked(h){var en=hzEnvList().find(function(x){return (x.id||x.name)===h.env;});if(!en)return;try{if(typeof bnHap!=="undefined"&&bnHap)bnHap.tap();}catch(_){}
     if(!HZORB||HZORB.id!==(en.id||en.name)){if(en.scene)hzOrbEnter(en);else hzFly(en.name);}
-    if(h.kind==="phase")envPhaseOpen(en,h.phase);}
+    if(h.kind==="phase"){try{envGlideTo(en.id||en.name,(h.phase.nums||[])[0]);}catch(_){}envPhaseOpen(en,h.phase);}}
   function envEl(id,cls){var el=$(id);if(!el){el=document.createElement("div");el.id=id;el.className=cls||"";document.body.append(el);}return el;}
   function envHudShow(o){var el=envEl("envhud");el.classList.remove("show");return;   /* 30 Nov 2026 (39): the world header card (name, progress, Back, "Tap a station") never shows in any environment. Leave with the Worlds menu, a palm swipe or "leave". */
     if(!o){el.classList.remove("show");return;}
@@ -3821,9 +3828,9 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
   function envPhaseOpen(en,ph){if(en.id==="elbatron-talent"&&window.__hamza&&__hamza.batronGame){try{__hamza.batronGame({op:"open",phase:(ph.nums||[])[0]});var o=$("envph");if(o)o.classList.remove("show");return;}catch(_){}}   // 29 Nov 2026 WS: El Batron stations open the game screens, not the text panel
   var el=envEl("envph","mw hq"),cp=ENVCP[en.id||en.name],wf=en.workflow||[],m=ph.meta||{};
     var refRequest=++ENVREFREQ;
-    var word={done:L("Done","خلص"),working:L("Working","شغال"),asking:L("Needs you","محتاجك"),stopped:L("Stopped","وقف"),next:L("Next","الجاي")};
+    var word={done:L("Done","خلص"),working:L("Working","شغال"),asking:L("Needs you","محتاجك"),stopped:L("Stopped","وقف"),blocked:L("Blocked","معطّل"),next:L("Next","الجاي")};
     var rows=ph.nums.map(function(n){var w=wf[n-1]||{},s=cp&&cp.steps?cp.steps[n-1]:null,state=s?s.state:"next";
-      return '<div class="pr k-'+state+'"><div class="th">'+(s&&s.thumb?'<img alt="" src="'+hqE(withT(BASE+s.thumb))+'">':'<i>'+n+'</i>')+'</div><div class="tx"><b>'+hqE(w.title||("Step "+n))+'</b><small>'+hqE((w.agent?w.agent+" · ":"")+word[state])+'</small>'+
+      return '<div class="pr k-'+state+'"><div class="th">'+(s&&s.thumb?'<img alt="" src="'+hqE(withT(BASE+s.thumb))+'">':'<i>'+n+'</i>')+'</div><div class="tx"><b>'+hqE(w.title||("Step "+n))+'</b><small>'+hqE((w.agent?w.agent+" · ":"")+(word[state]||word.next))+'</small>'+
         (s&&s.headline?'<p>'+hqE(s.headline)+'</p>':w.detail?'<p>'+hqE(w.detail)+'</p>':'')+(s&&s.pdf?'<button type="button" class="hqbtn op" data-pdf="'+hqE(s.pdf)+'">'+L("Open the output","افتح الشغل")+'</button>':'')+'</div></div>';}).join("");
     var pct=cp&&cp.total?Math.round(100*cp.done/cp.total):0;
     el.innerHTML='<header class="mwh"><div class="tt"><b></b><span class="sub"></span></div><button type="button" class="mwb x" aria-label="'+L("Close","اقفل")+'">×</button></header>'+
@@ -6435,8 +6442,8 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
      Read-only over the stage: nothing here changes a 3D model, a camera, or an approval. The state is the agents' own (ENVCP / stepState), polled each second.
      Voice: stageShow action "env_ui" (ops select, enter, leave, next, prev, close) so the ElevenLabs layer drives it. Gesture: every control is a real button,
      so the hand pinch-click in 17-hands.js presses it; thumbs and fist behaviour are untouched. No WebGL: cards dock in a column and the tether is hidden. */
-  var WSEC={ids:["eea-awards-sphere","cistern-hall"],   /* 25 Nov 2026 Tarek removed Film Studio, Wonderlab, Young and Human and Arc Showcase */layer:null,svg:null,cards:{},sel:null,step:0,last:{},v:GL_OK?new THREE.Vector3():null,t:0};
-  var WSEC_N={"eea-awards-sphere":["EEA Awards","جوائز EEA"],"cistern-hall":["The Cistern","الصهريج"]};
+  var WSEC={ids:["eea-awards-sphere","cistern-hall","elbatron-pitch"],   /* 25 Nov 2026 Tarek removed Film Studio, Wonderlab, Young and Human and Arc Showcase */layer:null,svg:null,cards:{},sel:null,step:0,last:{},v:GL_OK?new THREE.Vector3():null,t:0};
+  var WSEC_N={"eea-awards-sphere":["EEA Awards","جوائز EEA"],"cistern-hall":["The Cistern","الصهريج"],"elbatron-pitch":["El Batron Talent (Pitch copy)","البطرون تالنت (نسخة البيتش)"]};
   var WSEC_B={on:{},ph:["T-2 preview","Stations","Brief to workflow"]};
   function wsecEsc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   function wsecEnv(id){return (window.__envList||[]).filter(function(e){return e.id===id;})[0]||null;}
@@ -7033,7 +7040,8 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
   // build (or rebuild) the tier for one host world
   function lwAttach(e,g){if(!GL_OK||!g)return;var host=e.id||e.name,old=g.getObjectByName("lwCards");
     if(old){g.remove(old);old.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});}
-    delete LW.sets[host];var list=(e.linked||[]).filter(function(x){return x&&x.workflow&&x.workflow.length;});if(!list.length)return;
+    delete LW.sets[host];if(window.HZ_LINKED_TIER!==true)return;   /* 2 Dec 2026, 12:37 (39, screenshot): the raised arc of 14 El Generator step cards over UNMADE is off; set window.HZ_LINKED_TIER=true to bring it back */
+    var list=(e.linked||[]).filter(function(x){return x&&x.workflow&&x.workflow.length;});if(!list.length)return;
     var lk=list[0],wf=lk.workflow,N=wf.length,grp=new THREE.Group();grp.name="lwCards";g.add(grp);
     var set={host:host,id:lk.id,code:(wf[0]&&wf[0].code&&lk.id==="elgenerator")?"EG":(lk.id.slice(0,2).toUpperCase()),cards:[],grp:grp,g:g};
     wf.forEach(function(w,i){var n=i+1,a=(LW_A0+(LW_A1-LW_A0)*(N>1?i/(N-1):.5))*Math.PI/180,st=lwState(lk.id,n);
@@ -7845,20 +7853,20 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
      and, after the one cheap draft, holds 39's Go. Source: stage events gen_output / gen_blocked / gen_go from the brain.
      Go is a real click only (event.isTrusted): a gesture, a swipe or a script never sends it. The brain refuses every other shot until Go is recorded.
      Files are served read-only from /wfile/generations/<run>/. Nothing here spends; the brain's gated tool does. */
-  var BNG={el:null,chain:null,items:[],blocked:"",go:false,cap:0,spent:0};
+  var BNGC={el:null,chain:null,items:[],blocked:"",go:false,cap:0,spent:0};
   function bngEsc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   function bngUsd(n){return "$"+(Math.round(Number(n||0)*10000)/10000);}
   function bngDraw(){
-    if(!BNG.el){var d=document.createElement("section");d.id="bngen";d.setAttribute("aria-label","Generation");document.body.appendChild(d);BNG.el=d;}
-    var el=BNG.el,hasDraft=BNG.items.some(function(i){return i.mode==="draft";}),waiting=hasDraft&&!BNG.go;
-    var h='<header><b>U9 · GENERATION</b><em>'+(BNG.cap?bngUsd(BNG.spent)+' / '+bngUsd(BNG.cap):'')+'</em><button type="button" class="bngx" aria-label="Close">×</button></header>';
-    if(BNG.blocked)h+='<p class="bngb" role="status">'+bngEsc(BNG.blocked)+'</p>';
-    h+='<div class="bngl">'+BNG.items.map(function(i){return '<figure><a href="'+bngEsc(i.url)+'" target="_blank" rel="noopener"><img src="'+bngEsc(i.url)+'" alt="'+bngEsc("Shot "+i.shot_id+", generated image")+'" loading="lazy"></a><figcaption><b>Shot '+bngEsc(i.shot_id)+' · '+bngEsc(i.mode)+'</b><span>AI-generated · est '+bngUsd(i.estimated_cost_usd)+' · billed '+bngUsd(i.billed_cost_usd)+'</span></figcaption></figure>';}).join("")+'</div>';
+    if(!BNGC.el){var d=document.createElement("section");d.id="bngen";d.setAttribute("aria-label","Generation");document.body.appendChild(d);BNGC.el=d;}
+    var el=BNGC.el,hasDraft=BNGC.items.some(function(i){return i.mode==="draft";}),waiting=hasDraft&&!BNGC.go;
+    var h='<header><b>U9 · GENERATION</b><em>'+(BNGC.cap?bngUsd(BNGC.spent)+' / '+bngUsd(BNGC.cap):'')+'</em><button type="button" class="bngx" aria-label="Close">×</button></header>';
+    if(BNGC.blocked)h+='<p class="bngb" role="status">'+bngEsc(BNGC.blocked)+'</p>';
+    h+='<div class="bngl">'+BNGC.items.map(function(i){return '<figure><a href="'+bngEsc(i.url)+'" target="_blank" rel="noopener"><img src="'+bngEsc(i.url)+'" alt="'+bngEsc("Shot "+i.shot_id+", generated image")+'" loading="lazy"></a><figcaption><b>Shot '+bngEsc(i.shot_id)+' · '+bngEsc(i.mode)+'</b><span>AI-generated · est '+bngUsd(i.estimated_cost_usd)+' · billed '+bngUsd(i.billed_cost_usd)+'</span></figcaption></figure>';}).join("")+'</div>';
     if(waiting)h+='<div class="bnga"><span>The draft is ready. Nothing else is generated until you say go.</span><button type="button" class="bngg">Go</button></div>';
     else if(hasDraft)h+='<div class="bnga"><span>Go given. The rest of the approved shots are running.</span></div>';
     el.innerHTML=h;el.classList.toggle("on",true);
     var x=el.querySelector(".bngx");if(x)x.onclick=function(){el.classList.remove("on");};
-    var g=el.querySelector(".bngg");if(g)g.onclick=function(ev){if(!ev.isTrusted)return;try{ws.send(JSON.stringify({type:"gen_go",chainId:BNG.chain}));g.disabled=true;g.textContent="…";}catch(_){}};
+    var g=el.querySelector(".bngg");if(g)g.onclick=function(ev){if(!ev.isTrusted)return;try{ws.send(JSON.stringify({type:"gen_go",chainId:BNGC.chain}));g.disabled=true;g.textContent="…";}catch(_){}};
   }
   /* 1 Dec 2026: the Spend Gate asks 39 for the cap. The brain refuses an approval that has no cap (event cap_needed); this asks for it and sends the same
      decision again with cap_usd. A real click only (isTrusted), like Go. The brain checks the number again (above zero, under the limit). */
@@ -7885,9 +7893,9 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
   function hgOnEvent(e){
     if(!e||!e.type)return;
     if(e.type==="cap_needed"){bngCap(e);return;}
-    if(e.type==="gen_output"){if(BNG.chain!==e.chainId){BNG.chain=e.chainId;BNG.items=[];BNG.go=false;}BNG.items.push(e);BNG.cap=e.cap_usd||BNG.cap;BNG.spent=e.spent_usd||BNG.spent;BNG.blocked="";bngDraw();}
-    else if(e.type==="gen_blocked"){BNG.chain=e.chainId;BNG.blocked="BLOCKED: "+e.why+". Nothing was generated for this step.";bngDraw();}
-    else if(e.type==="gen_go"&&e.chainId===BNG.chain){BNG.go=true;if(e.state){BNG.spent=e.state.spent_usd;BNG.cap=e.state.cap_usd||BNG.cap;}bngDraw();}
+    if(e.type==="gen_output"){if(BNGC.chain!==e.chainId){BNGC.chain=e.chainId;BNGC.items=[];BNGC.go=false;}BNGC.items.push(e);BNGC.cap=e.cap_usd||BNGC.cap;BNGC.spent=e.spent_usd||BNGC.spent;BNGC.blocked="";bngDraw();}
+    else if(e.type==="gen_blocked"){BNGC.chain=e.chainId;BNGC.blocked="BLOCKED: "+e.why+". Nothing was generated for this step.";bngDraw();}
+    else if(e.type==="gen_go"&&e.chainId===BNGC.chain){BNGC.go=true;if(e.state){BNGC.spent=e.state.spent_usd;BNGC.cap=e.state.cap_usd||BNGC.cap;}bngDraw();}
   }
 
 /* 64-ws-live-bind.js */
@@ -8977,6 +8985,11 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   function go(q){q=String(q||"").trim().toLowerCase();if(!q)return "Say which tab: group chat, crew, status or files.";if(/^(next|التالي|اللي بعده)$/.test(q))return step(1)?"Next tab.":"No tabs here yet.";if(/^(previous|back|prev|السابق|اللي قبله)$/.test(q))return step(-1)?"Previous tab.":"No tabs here yet.";
     var l=list(),slot=AR[q]||EN[q],b=l.filter(function(x){return String(x.textContent).trim().toLowerCase()===q||(slot&&x.dataset.t===slot);})[0];return press(b)?"Opened "+b.textContent+".":"This room has no tab called "+q+".";}
   window.WSRT={go:go,step:step,list:function(){return list().map(function(b){return b.textContent;});}};
+})();
+/* 2 Dec 2026 WS: voice and hand reach for the review controls in the Decisions room. Voice: like, dislike, next, previous (EN/AR). Hand: next/previous only; a gesture never likes or approves. */
+(function(){var AR={"اعجبني":"like","عجبني":"like","لايك":"like","معجبنيش":"dislike","ما عجبنيش":"dislike","التالي":"next","السابق":"previous"};
+  function norm(a){a=String(a||"").trim().toLowerCase();return AR[a]||a;}
+  window.WSRV={go:function(a,hand){var d=window.HZGLASS_DEC;if(!d||!d.review)return "Review is not loaded yet.";try{d.open&&d.open();}catch(_){}return d.review(norm(a),!!hand);}};
 })();
 
 })();

@@ -13,3 +13,7 @@ UNMADE role contract (from 39's UNMADE Crew Plan, 29 Nov 2026). Format: UNMADE O
 10. Spend and external authority: none. Spend waits for 39's yes at G3.
 11. Hands to: Sound designer (Samna), HAMZA. Works in: U8 (plan), U9 (assembly).
 12. Escalate when: ffmpeg not installed; missing shots.
+
+MIZAN v2.0 (2 Dec 2026), your part (HR Haraka / PO Post Producer): Read `cutplan.md` and `cue-sheet.md`; you write `cut-list.json` with shot ids exactly as `render-plan.json`. Fix NON-COMPLIANT masters before G4a.
+
+CLIENT LOGO RULE (39, 2 Dec 2026): the client logo comes from the client website link in the brief: official header/press mark, dark and light transparent PNG under runs/<runId>/brand/, source URL recorded. Never redraw or invent it. No link = slot empty, missing, owner 39. See contracts/unmade/ppm/_ppm-rules.md.

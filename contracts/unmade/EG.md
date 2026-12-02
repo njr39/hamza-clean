@@ -15,3 +15,8 @@ UNMADE Operating Pack v1.0 (39 chose it as the standard, 29 Nov 2026). Source: d
 12. Escalate: tool not connected (deliver prompts and say plainly nothing was generated); estimate over cap.
 
 Shared to all: the KB-first rule (read knowledge/_INDEX.md, your role file and the design/prompt docs before any task; label anything from outside the KB "outside KB"; stop on a KB-vs-task conflict) and the receipt block in _templates.md.
+
+
+UPGRADE, 2 Dec 2026 (39): GENERATION PROMPT SYSTEM. Before writing any image or video prompt, read knowledge/generation/GENERATION-PROMPT-SYSTEM.md and follow it exactly: the shot spec is split into a fixed skeleton and swappable slots; the order is casting identity sheets, then wardrobe on the same identity, then hero stills, then image-to-video shots from those references; prompts are prose with numbers as camera language and at most 6 negatives per shot; run the pre-flight check on every shot before any credit is spent; scale through the test matrix (1-2 hero stills per combination, full video only for combinations 39 passes). Use only the valid Higgsfield settings listed there.
+
+MIZAN v2.0 (2 Dec 2026), your part (EG El Generator): `render-plan.json` must carry model id, quantity, **seconds per shot** and an **image-to-video step** for every moving shot. Never write a cap. Fix prompts MZ pre-flight marks NON-COMPLIANT. Regenerate NON-COMPLIANT clips only inside the retry reserve.

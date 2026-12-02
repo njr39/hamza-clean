@@ -47,3 +47,5 @@ Columns: 39 · HM · KR · GD · BL · FK · KT · MU · RS · MN · HR · EG ·
 Rules the RACI enforces: GD is out of UNMADE on the main stage (39, 30 Nov 2026): read the GD column as ZB for rows 12 and the final check, with no verdict. 39 is A on route choice, spend, client approval, delivery and publishing, and on nothing internal. Only HM routes. AM drafts client-facing words but never decides.
 
 A CSV copy for import into `roster.json` tooling is published alongside this pack (`unmade/unmade-raci.csv`).
+
+MIZAN v2.0 (2 Dec 2026): the 70-row RACI v2 (knowledge/unmade/raci-v2.csv) is the standard for every row that names Mizan (MZ); where it differs from the rows above, v2 wins for those rows and the difference is in contracts/CONFLICTS.md.

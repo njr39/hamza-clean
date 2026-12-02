@@ -6,7 +6,7 @@
 
 meta.title = 
 meta.client = 
-# Partner logos (transparent PNG; dark = for black and petrol slides, light = for paper slides). NOJARA is locked and added by the builder. Leave empty when there is no partner.
+# Partner logos (transparent PNG; dark = for black and petrol slides, light = for paper slides). CLIENT LOGO RULE (39, 2 Dec 2026): taken from the client website link in the brief, source URL recorded, never invented. NOJARA is locked and added by the builder. Leave empty when there is no partner.
 logo.p1.name = 
 logo.p1.dark = 
 logo.p1.light = 

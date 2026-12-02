@@ -139,3 +139,5 @@ Rule in one line: update the content, never the whole environment. No page reloa
 ==================================================================
 WASLA OWNS (interface side): panel.mount, panel.update, panel.unmount and ui.config.update through a registered component system with an allowlisted schema. The back end may never inject HTML or JavaScript. Unaffected panels keep their state; mobile-first and Arabic right-to-left stay correct; approved typography, logos and tokens are never overwritten.
 ORDER OF WORK, one job card each, after Banna's inventory: (1) the component registry and schema; (2) panel.mount and panel.update without rebuilding the dashboard; (3) panel.unmount with cleanup. DONE only when TEST 04 and TEST 09 pass with logs, plus screenshots at 1440 and 390.
+
+MIZAN v2.0 (2 Dec 2026), your part (BN Banna / WS Wasla): Supply measured performance data for spatial checks; never let Mizan claim an integration works. Banna owns all code changes to Mizan (row X13).

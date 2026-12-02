@@ -1,0 +1,2 @@
+All textures and the HDRI in this folder are CC0 1.0 (public domain) from Poly Haven, https://polyhaven.com, downloaded 2 Dec 2026, 1K.
+floor = concrete_floor_painted, wall = fabric_pattern_07, steel = metal_plate_02, abs = rubber_tiles, mdf = plywood, studio_1k.hdr = photo_studio_loft_hall.

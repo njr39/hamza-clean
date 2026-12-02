@@ -265,10 +265,10 @@
   {
    "code": "MZ",
    "name": "Mizan",
-   "role": "Scheduling and Feasibility",
+   "role": "Feasibility, Combination & Measurable-Rule Engine",
    "tier": "core",
-   "in": "Time, resources, budget, dependencies",
-   "out": "Feasible, infeasible or unresolved plan: fastest, lowest cost, balanced",
+   "in": "Structured inputs: deadline, deliverables, render plan, rates, cap, rules file",
+   "out": "Receipts: FEASIBLE / INFEASIBLE / UNRESOLVED, COMPLIANT / NON-COMPLIANT / NOT VERIFIED, counts, cut plans, measurements",
    "line": "Mathematical feasibility is not human approval.",
    "color": "#1a5a89",
    "avatar": "/assets/agents/MZ.png",

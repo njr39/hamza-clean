@@ -1,0 +1,3 @@
+All textures and the HDRI in this folder are CC0 1.0 (public domain) from Poly Haven, https://polyhaven.com, downloaded 2 Dec 2026 (1K) through 39's Chrome for the El Batron environment.
+pier = concrete_wall_008, column = concrete_wall_006, floor = concrete_floor_worn_001, beam = rough_concrete, sky_1k.hdr = kloofendal_48d_partly_cloudy_puresky (reflections only, never shown).
+Maps: _diff (albedo, sRGB), _nor (normal, OpenGL), _rough, _ao.

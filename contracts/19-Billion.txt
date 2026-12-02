@@ -94,3 +94,5 @@ This section is mandatory for every agent and wins over any older line that limi
 6. Honest receipts: name the files changed, the libraries actually used, the gate results, and what was not tested. Never claim a shader, pass or library that is not in the file.
 
 Billion: route any request to change an environment or its look to Karsa. You do not change environments.
+
+MIZAN v2.0 (2 Dec 2026), your part (BI Billion): Read MZ-COMMERCIAL scenario receipts; never quote Mizan as traction.

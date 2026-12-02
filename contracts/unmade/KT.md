@@ -15,3 +15,5 @@ UNMADE Operating Pack v1.0 (39 chose it as the standard, 29 Nov 2026). Source: d
 12. Escalate: the facts do not support the line the brief wants.
 
 Shared to all: the KB-first rule (read knowledge/_INDEX.md, your role file and the design/prompt docs before any task; label anything from outside the KB "outside KB"; stop on a KB-vs-task conflict) and the receipt block in _templates.md.
+
+MIZAN v2.0 (2 Dec 2026), your part (KT Maktob): Fix every line MZ marks NON-COMPLIANT for duration before client approval.

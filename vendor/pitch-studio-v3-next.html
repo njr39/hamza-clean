@@ -7867,7 +7867,7 @@ var SX_AGENTS=[["GD","Grandy"],["BL","Bilal"],["EG","El Generator"],["MN","Mansy
  ["MU","Musa"],["RS","Rasma"],["SM","Samna"],["DW","DAWWAR"],["HR","Haraka"],["WS","Wasla"],["AM","Account Manager"],["HS","Hesab"],["BI","Billion"],["MZ","Mizan"]];
 var SX_ACOL={KR:0xd4af37,GD:0xe9eef5,BL:0x4c8dff,EG:0xff7a3d,MN:0x2ec4b6,DR:0x7bd88f,FK:0xffd23f,KT:0xf4a261,BN:0x8ecae6,ZB:0xc7f464,MU:0x00b4d8,RS:0xff9ecd,SM:0xffb703,DW:0x90be6d,HR:0xff6b6b,WS:0x06d6a0,AM:0xe76f51,HS:0xa7c957,BI:0xb08d57,MZ:0x6ec9ff};
 /* 2 Dec 2026 (39: "publish it"): the worlds are the four on the main stage (world.json). Dialogue Table had no scene file, so it is out. */ var SX_WORLDS=[{id:"unmade",name:"UNMADE",palette:"ice"},{id:"elbatron-talent",name:"El Batron Talent",palette:"mono"},{id:"camera-crane",name:"Camera Crane",palette:"ice"},{id:"cistern-hall",name:"The Cistern",palette:"ice"}];
-var SX_COPIES=[{id:"unmade-pitch",name:"UNMADE (Pitch copy)",palette:"ice"}];
+var SX_COPIES=[{id:"unmade-pitch",name:"UNMADE (Pitch copy)",palette:"ice"},{id:"elbatron-pitch",name:"El Batron Talent (Pitch copy)",palette:"mono"}];
 var SX_PAL={atrium:["#5ee1ff","#ffb454"],ember:["#ff8a3d","#ff5a64"],ice:["#dff6ff","#5ee1ff"],gold:["#ffd27a","#b8862e"],mono:["#eaf0ff","#8d9ab5"],jade:["#59f0a0","#2fa37a"],ocean:["#4f9dff","#223C73"]};
 var hexCss=function(h){return "#"+("000000"+h.toString(16)).slice(-6);};
 function sxRadius(){return reach(S.spreadA)+.55;}            // agents: just outside the pitch nodes, open or closed
@@ -7897,7 +7897,7 @@ var sxGlobes=[];function sxMakeGlobe(w,i){var pal=SX_PAL[w.palette]||SX_PAL.ice,
  return {w:w,pal:pal,hue:hue,dir:dir,g:group,heart:heart,glow:glow,lab:lab,wire:wire,built:built,p:V(),pick:0};}
 SX_WORLDS.forEach(function(w,i){sxGlobes.push(sxMakeGlobe(w,i));});
 /* live list: add every stage world that has no globe yet, drop globes whose world left the stage, re-space the ring. Polled, so a future environment appears with no reload. */
-function sxWorldsSync(list){try{window.__hzWorldMeta=window.__hzWorldMeta||{};list.forEach(function(e){window.__hzWorldMeta[e.id]=e;});window.__hzWorldMeta["unmade-pitch"]=window.__hzWorldMeta["unmade-pitch"]||{interior:"full"};var want=list.map(function(e){return {id:e.id,name:e.name||e.id,palette:e.palette||"ice"};});SX_COPIES.forEach(function(c){if(!want.some(function(w){return w.id===c.id;}))want.push(c);});
+function sxWorldsSync(list){try{window.__hzWorldMeta=window.__hzWorldMeta||{};list.forEach(function(e){window.__hzWorldMeta[e.id]=e;});window.__hzWorldMeta["unmade-pitch"]=window.__hzWorldMeta["unmade-pitch"]||{interior:"full"};window.__hzWorldMeta["elbatron-pitch"]=window.__hzWorldMeta["elbatron-pitch"]||{interior:"full"};var want=list.map(function(e){return {id:e.id,name:e.name||e.id,palette:e.palette||"ice"};});SX_COPIES.forEach(function(c){if(!want.some(function(w){return w.id===c.id;}))want.push(c);});
  if(!want.length||WORLD)return;var same=want.length===sxGlobes.length&&want.every(function(w,i){return sxGlobes[i].w.id===w.id;});if(same)return;
  var keep={};sxGlobes.forEach(function(g){keep[g.w.id]=g;});var next=[];
  want.forEach(function(w,i){var g=keep[w.id];if(g){delete keep[w.id];g.w=w;}else g=sxMakeGlobe(w,i);next.push(g);});
@@ -7908,7 +7908,7 @@ function sxWorldsSync(list){try{window.__hzWorldMeta=window.__hzWorldMeta||{};li
    Templates are never shown as worlds. If the registry is not there yet (brain not restarted), fall back to /api/world, then to the built-in list. */
 function sxWorldsPoll(){if(location.protocol==="file:")return;
  fetch("/api/env-registry",{cache:"no-store",credentials:"include"}).then(function(r){return r.ok?r.json():null;}).then(function(j){
-  if(j&&j.environments){var l=j.environments.filter(function(e){return e.status!=="template"&&e.entry;}).map(function(e){var o={id:e.id,name:e.status==="draft"?e.name+" (draft)":e.name,palette:e.palette||"ice",status:e.status,steps:e.steps};if(e.status==="draft")o.interior="preview";return o;});if(l.length){sxWorldsSync(l);return;}}
+  if(j&&j.environments){var l=j.environments.filter(function(e){return e.status!=="template"&&e.entry&&(e.status==="live"||SX_COPIES.some(function(c){return c.id===e.id;}));})/* 2 Dec 2026 (39): only real, full worlds; drafts and leftover scene files are not listed */.map(function(e){var cp=SX_COPIES.filter(function(c){return c.id===e.id;})[0];var o={id:e.id,name:cp?cp.name:(e.status==="draft"?e.name+" (draft)":e.name),palette:cp?cp.palette:(e.palette||"ice"),status:cp?"live":e.status,steps:e.steps};if(cp)o.interior="full";else if(e.status==="draft")o.interior="preview";return o;/* 2 Dec 2026 (Banna): Pitch copies are full worlds, not drafts */});if(l.length){sxWorldsSync(l);return;}}
   return fetch("/api/world",{cache:"no-store",credentials:"include"}).then(function(r){return r.ok?r.json():null;}).then(function(w){if(w&&w.environments)sxWorldsSync(w.environments);});
  }).catch(function(){});}
 sxWorldsPoll();setInterval(sxWorldsPoll,8000);
@@ -7918,13 +7918,13 @@ if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load("500 56p
 /* the stage's world contract (29-env-scenes.js), short form: what the four scene files use */
 var ENVFN={},TEMPLATES=window.HAMZA_TEMPLATES=window.HAMZA_TEMPLATES||{},SCRIPTS={};
 window.HAMZA_ENV=function(fn){var s=document.currentScript,id=s&&s.getAttribute("data-env");if(id&&typeof fn==="function")ENVFN[id]=fn;};
-var LIBS={GLTFLoader:"three-r128/loaders/GLTFLoader.js",DRACOLoader:"three-r128/loaders/DRACOLoader.js",Reflector:"three-r128/objects/Reflector.js",Refractor:"three-r128/objects/Refractor.js",
+var LIBS={GLTFLoader:"three-r128/loaders/GLTFLoader.js",DRACOLoader:"three-r128/loaders/DRACOLoader.js",RGBELoader:"three-r128/loaders/RGBELoader.js",EXRLoader:"three-r128/loaders/EXRLoader.js",FBXLoader:"three-r128/loaders/FBXLoader.js",OBJLoader:"three-r128/loaders/OBJLoader.js",Reflector:"three-r128/objects/Reflector.js",Refractor:"three-r128/objects/Refractor.js",
  RoundedBoxGeometry:"three-r128/geometries/RoundedBoxGeometry.js",ImprovedNoise:"three-r128/math/ImprovedNoise.js",Sky:"three-r128/objects/Sky.js",Lensflare:"three-r128/objects/Lensflare.js",
  Line2:["three-r128/lines/LineSegmentsGeometry.js","three-r128/lines/LineGeometry.js","three-r128/lines/LineMaterial.js","three-r128/lines/LineSegments2.js","three-r128/lines/Line2.js"]};
 function envScript(src,attrs){if(SCRIPTS[src]&&!attrs)return SCRIPTS[src];var p=new Promise(function(ok,no){var s=document.createElement("script");s.src=src;s.async=false;
   if(attrs)Object.keys(attrs).forEach(function(k){s.setAttribute(k,attrs[k]);});s.onload=function(){ok(src);};s.onerror=function(){no(new Error("Could not load "+src));};document.head.append(s);});
  if(!attrs)SCRIPTS[src]=p;return p;}
-function envNeed(list){var files=[];(list||[]).forEach(function(n){if(n==="GLTFLoader"&&THREE.GLTFLoader)return;var f=LIBS[n]||n;(Array.isArray(f)?f:[f]).forEach(function(x){if(/^[\w./-]+\.js$/.test(x)&&x.indexOf("..")<0)files.push("vendor/lib/"+x);});});
+function envNeed(list){var files=[];(list||[]).forEach(function(n){if(n==="GLTFLoader"&&THREE.GLTFLoader)return;if(!LIBS[n]&&THREE[n])return;var f=LIBS[n]||(/^[A-Z]\w+Loader$/.test(n)?"three-r128/loaders/"+n+".js":/^[A-Z]\w+Pass$/.test(n)?"three-r128/postprocessing/"+n+".js":n);   /* 2 Dec 2026 (39: UNMADE in Pitch Studio closed at once): RGBELoader and other named three loaders resolve as on the stage */(Array.isArray(f)?f:[f]).forEach(function(x){if(/^[\w./-]+\.js$/.test(x)&&x.indexOf("..")<0)files.push("vendor/lib/"+x);});});
  return files.reduce(function(p,f){return p.then(function(){return envScript(f);});},Promise.resolve());}
 function envFit(obj,size){var b=new THREE.Box3().setFromObject(obj),s=b.getSize(V()),c=b.getCenter(V()),m=Math.max(s.x,s.y,s.z)||1,k=size/m;obj.scale.multiplyScalar(k);obj.position.sub(c.multiplyScalar(k));return obj;}
 var ENVDRACO=null;
@@ -7959,7 +7959,7 @@ function bnFibreDrop(mesh){if(!mesh)return;var i=bnLiveMats.indexOf(mesh.materia
 /* flying into a world and back */
 var WORLD=null;   // {i, id, name, g (scene group), inner (built world), api, p (0..1 fly), dir (+1 in, -1 out), k (fit scale), yaw, pitch, zoom, loading}
 var WRAD=4.4;     // the stage's world radius (ctx.radius)
-function sxFitK(r){return Math.min(VW,VH)*.92/(2*(r||WRAD*1.25));}
+function sxFitK(r){return Math.min(VW,VH)*.92*(sxWantTowers()?.62:1)/(2*(r||WRAD*1.25));}
 /* each world is fitted to its own measured size (El Batron is built far larger than the stage radius): its bounding box is read once it is built
    and again when slow parts (textures, models) have landed, and the world is centred on its middle */
 function sxMeasure(Wd){if(!Wd||WORLD!==Wd)return;var inr=Wd.inner,par=inr.parent;par.remove(inr);inr.position.set(0,0,0);inr.updateMatrixWorld(true);   // measured on its own, not through the fly group
@@ -7981,26 +7981,33 @@ function enterWorld(i){if(WORLD||mode==="studio")return;var gl=sxGlobes[i],w=gl.
  Promise.all([fetch("vendor/env/"+w.id+".workflow.json").then(function(r){return r.ok?r.json():{};}).catch(function(){return {};}),envScript("vendor/env/"+w.id+".js?v="+Date.now(),{"data-env":w.id})])
  .then(function(res){if(WORLD!==tag)return;var wf=res[0]||{},fn=ENVFN[w.id];if(!fn)throw new Error("the scene file did not call HAMZA_ENV");
   var ctx={THREE:THREE,group:inner,camera:camera,env:{id:w.id,name:w.name,purpose:wf.purpose||"",workflow:wf.steps||wf.workflow||[]},palette:{main:gl.pal[0],accent:gl.pal[1]},radius:WRAD,
-   need:envNeed,model:envModel,phase:function(obj,nums,meta){obj.userData.hzPhase={env:w.id,nums:[].concat(nums||[]),meta:meta||{}};},checkpoint:function(){return null;},
-   media:function(u){return u||"";},card:envCard,glass:envGlass,fit:envFit,stepState:function(){return "next";},template:function(n,o){return envTemplate(n,ctx,o);},
+   need:envNeed,model:envModel,phase:function(obj,nums,meta){obj.userData.hzPhase={env:w.id,nums:[].concat(nums||[]),meta:meta||{}};},checkpoint:function(){return SXCP[w.id]||null;},
+   media:function(u){return u||"";},card:envCard,glass:envGlass,fit:envFit,stepState:function(k){var cp=SXCP[w.id],st=cp&&cp.steps&&cp.steps[(k|0)-1];return st&&st.state||"next";},template:function(n,o){return envTemplate(n,ctx,o);},
    bnShell:function(front){return glassShellMaterial(front);},bnShellDrop:function(m){var j=glassMats.indexOf(m);if(j>=0)glassMats.splice(j,1);try{m.dispose();}catch(_){}},
    bnFibre:function(curve,radius,hue){return bnFibreMesh(curve,radius,hue);},bnFibreState:function(m,st,hue){return bnTetherState(m,st,hue);},bnFibreDrop:bnFibreDrop};
-  return Promise.resolve(fn(ctx)).then(function(api){if(WORLD!==tag){try{api&&api.dispose&&api.dispose();}catch(_){}return;}WORLD.api=api||{};WORLD.loading=false;var Wd=WORLD;sxMeasure(Wd);setTimeout(function(){sxMeasure(Wd);},1800);});})
+  return Promise.resolve(fn(ctx)).then(function(api){if(WORLD!==tag){try{api&&api.dispose&&api.dispose();}catch(_){}return;}WORLD.api=api||{};WORLD.loading=false;sxCpStart(w.id);var Wd=WORLD;sxMeasure(Wd);setTimeout(function(){sxMeasure(Wd);},1800);});})
  .catch(function(err){console.warn("World "+w.name+": "+err.message);if(WORLD===tag){sxSay(w.name+" could not open: "+err.message);exitWorld();}});}
-function exitWorld(){if(!WORLD)return;WORLD.dir=-1;}
+/* Batch N (2 Dec 2026, 39: "finish it now"): a world opened here is the full build, as on the stage: its live run (checkpoint), each station's real step state,
+   its real outputs (agent pages, client deck, generated stills via /api/reg/genstills) and its own materials. It no longer spins by itself; you turn it. */
+var SXCP={},SXCPT=null;
+function sxCpPoll(id){fetch("/api/reg/envcp?env="+encodeURIComponent(id),{cache:"no-store",credentials:"same-origin"}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&(j.steps||j.chainId))SXCP[id]=j;}).catch(function(){});}
+function sxCpStart(id){sxCpStop();sxCpPoll(id);SXCPT=setInterval(function(){sxCpPoll(id);},5000);}
+function sxCpStop(){if(SXCPT){clearInterval(SXCPT);SXCPT=null;}}
+function exitWorld(){if(!WORLD)return;WORLD.dir=-1;sxCpStop();}
 function dropWorld(){if(!WORLD)return;var W0=WORLD;WORLD=null;try{W0.api&&W0.api.dispose&&W0.api.dispose();}catch(e){console.warn(e);}
  scene.remove(W0.g);W0.g.traverse(function(o){if(o.geometry)try{o.geometry.dispose();}catch(_){}if(o.material)[].concat(o.material).forEach(function(m){try{if(m.map)m.map.dispose();m.dispose();}catch(_){}});});
  asm.visible=true;towersOn=sxTowersWas;}
 var sxTowersWas=towersOn;
+function sxWantTowers(){return !!(sxTowersWas||innerWidth>=730);}   /* mount job 2 Dec 2026: the two media towers stand left and right of an opened world (phones keep them off) */
 function worldFrame(dt,t){if(!WORLD)return;var Wd=WORLD;
  Wd.p=cl(Wd.p+dt/(reduced?.25:.9)*Wd.dir,0,1);var e=sxEase(Wd.p);
  if(Wd.dir<0&&Wd.p<=0){dropWorld();return;}
  var gl=sxGlobes[Wd.i];gl.g.getWorldPosition(T1);Wd.from.copy(T1);
  Wd.g.position.lerpVectors(Wd.from,V(0,0,0),e);
  var startK=U*.95*S.zoomA/(Wd.r||WRAD),k=Wd.k*Wd.zoom;Wd.g.scale.setScalar(lerp(startK,k,e));
- if(!reduced&&!anyHeld()&&!Wd.loading)Wd.yaw+=dt*.08;
+ /* Batch N: no self-spin; the world holds still until you turn it */
  Wd.g.rotation.set(Wd.pitch*e,Wd.yaw,0,"YXZ");
- asm.visible=e<.55;towersOn=e<.3?sxTowersWas:false;   // the Core and the towers step aside while you are inside a world
+ asm.visible=e<.55;towersOn=sxWantTowers();   // 2 Dec 2026 (Banna, mount job): towers always flank an open world on desktop and iPad, even from Cinema mode. Earlier note: the towers stay beside the open world (only the Core steps aside); the world is fitted between them
  if(Wd.api&&Wd.api.update)try{Wd.api.update(dt,t);}catch(err){console.warn("World "+Wd.name+": "+err.message);Wd.api.update=null;}}
 function anyHeld(){return tracks().some(function(t){return t.down&&t.grab;});}
 

@@ -26,7 +26,7 @@
     if(e.type==="world")applyWorld(e.world);if(e.type==="world")try{window.dispatchEvent(new CustomEvent("hz-world",{detail:e.world}));}catch(_){}try{if(!window.__hzRtLoaded){window.__hzRtLoaded=1;bnHotOnEvent({type:"hot_patch",files:["vendor/env/hot/hz-room-tabs.js"]});}}catch(_){}   // 2 Dec 2026 BN Batch L: the room-tab registry (vendor/env/hot/hz-room-tabs.js) reads world.json tabs from this same push, no reload
     if(e.type==="stage_widget")try{hamzaWidget(e.widget,e.op,e.item);}catch(_){}
     if(e.type==="karsa_stage_show")try{window.__hamza.stageShow(e.p||{});}catch(_){}   // Karsa drives the stage with the very same function Hamza's stage_show tool runs
-    try{hqEvent(e);}catch(_){}try{hzPreview(e);}catch(_){}try{wslbOnEvent(e);}catch(_){}try{wsapOnEvent(e);}catch(_){}
+    try{hqEvent(e);}catch(_){}try{hzPreview(e);}catch(_){}try{wslbOnEvent(e);}catch(_){}try{wsapOnEvent(e);}catch(_){}try{walOnEvent(e);}catch(_){}
     if(e.type==="hamza_inbox")try{hzInboxLine(e.item);}catch(_){}
     if(/^whatsapp_/.test(e.type))try{hzWhatsapp(e);}catch(_){}
     if(e.type&&e.type.indexOf("refs_")===0)onRefs(e);

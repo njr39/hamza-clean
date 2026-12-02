@@ -39,8 +39,17 @@
   "html.hz-one .hzd-q{font:400 13px/1.45 'Vonca','GE',sans-serif;color:#dfeaf2;margin:0;padding:8px 10px;border-radius:10px;background:rgba(255,180,84,.08);border:1px solid rgba(255,180,84,.3)}",
   "html.hz-one .hzd-cp{max-width:100%;overflow-x:auto}",
   "html.hz-one .hzd-card textarea{width:100%;box-sizing:border-box;min-height:44px;resize:vertical;border-radius:12px;border:1px solid rgba(180,221,255,.2);background:rgba(5,9,14,.55);color:#eef4f7;font:400 13px/1.4 'Vonca','GE',sans-serif;padding:8px 10px}",
+  "html.hz-one .hzd-reg{font:600 11px 'JetBrains Mono',monospace;color:#9fb3c2;letter-spacing:.04em;margin:2px 0 6px}",
+  "html.hz-one .hzd-judge{margin:4px 0 8px;font:500 12px 'Vonca','GE',sans-serif;color:#b4ddff}",
+  "html.hz-one .hzd-rev{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}",
+  "html.hz-one .hzd-rev[hidden]{display:none}",
+  "html.hz-one .hzd-rev b{flex:1 0 100%;font:600 12px 'Vonca','GE',sans-serif;color:#eef4f7}",
+  "html.hz-one .hzd-rev button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid rgba(180,221,255,.25);background:rgba(255,255,255,.06);color:#eef4f7;font:600 12px 'Vonca','GE',sans-serif;cursor:pointer}",
+  "html.hz-one .hzd-rev button.on{border-color:#5EE1FF;background:rgba(94,225,255,.16)}",
+  "html.hz-one .hzd-card:focus-visible,html.hz-one .hzd-rev button:focus-visible,html.hz-one .hzd-acts button:focus-visible{outline:2px solid #5EE1FF;outline-offset:2px}",
+  "html[dir=rtl].hz-one .hzd-acts{justify-content:flex-start}",
   "html.hz-one .hzd-acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}",
-  "html.hz-one .hzd-acts button{min-height:38px;padding:0 14px;border-radius:99px;border:1px solid rgba(180,221,255,.25);background:rgba(255,255,255,.06);color:#eef4f7;font:600 12px 'Vonca','GE',sans-serif;cursor:pointer}",
+  "html.hz-one .hzd-acts button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid rgba(180,221,255,.25);background:rgba(255,255,255,.06);color:#eef4f7;font:600 12px 'Vonca','GE',sans-serif;cursor:pointer}",
   "html.hz-one .hzd-acts .ok{border:0;background:linear-gradient(135deg,#3A6FB0,#5EE1FF);color:#04121a}",
   "html.hz-one .hzd-acts .back{border-color:rgba(255,125,134,.55);color:#ffd9dc}",
   "html.hz-one .hzd-done{font:600 12px 'Vonca','GE',sans-serif;color:#5ee1ff}",
@@ -122,12 +131,24 @@
    box.appendChild(chips);
    order.forEach(function(g){if(D.filter!=="all"&&D.filter!==g)return;var h=document.createElement("div");h.className="hzd-grp";h.textContent=g;box.appendChild(h);groups[g].forEach(function(it){box.appendChild(card(it));});});
    if(D.focus){var f=box.querySelector('[data-chain="'+CSS.escape(D.focus)+'"]');if(f){f.classList.add("focus");f.scrollIntoView({block:"center"});}D.focus=null;}}
+  function JUDGE(it){var t=(title(it)+" "+String((it.gate&&it.gate.title)||"")+" "+String(it.output||"")).toLowerCase();
+   if(/pdf|deck|ppm|document|report/.test(t))return "page order, fonts, and whether every claim has a source.";
+   if(/image|frame|poster|graphic|storyboard|design|logo/.test(t))return "fonts, colours, composition, and whether it is labelled as generated.";
+   if(/ui|ux|panel|widget|screen|stage|layout/.test(t))return "UI, colour contrast, spacing, and how it feels by touch and voice.";
+   if(/copy|script|caption|text|headline/.test(t))return "tone, wording, Arabic and English, and anything invented.";
+   return "does it answer what you asked, and is anything missing or invented.";}
+  function CHECK(it){var t=(title(it)+" "+String(it.output||"")).toLowerCase(),base=["Not what I asked","Something is missing","Too long or too dense"];
+   if(/image|frame|poster|graphic|design|logo|pdf|deck|ui|panel|stage/.test(t))base=["Fonts","Colours","Layout","Contrast","Not on brand"];
+   else if(/copy|script|caption|text/.test(t))base=["Tone","Wording","Arabic","Too long","Something invented"];
+   return base.concat(["Other, I will write it"]).slice(0,6);}
   function card(it){var g=it.gate||{},q=g.kind==="question"||!!it.q,w=who(it),c=document.createElement("div");c.className="hzd-card";c.setAttribute("data-chain",it.chainId);
-   c.innerHTML='<div class="hzd-who"><i class="hzd-av"></i><b></b><span></span></div><div class="hzd-k"></div><p class="hzd-t"></p>'+(q?'<p class="hzd-q"></p>':'')+'<div class="hzd-cp"></div><textarea rows="2"></textarea><div class="hzd-acts"></div>';
+   c.innerHTML='<div class="hzd-who"><i class="hzd-av"></i><b></b><span></span></div><div class="hzd-k"></div><div class="hzd-reg" role="status"></div><p class="hzd-t"></p><p class="hzd-judge"></p>'+(q?'<p class="hzd-q"></p>':'')+'<div class="hzd-cp"></div><div class="hzd-rev" hidden></div><textarea rows="2"></textarea><div class="hzd-acts"></div>';
    var av=c.querySelector(".hzd-av");if(w.face)av.style.backgroundImage="url("+w.face+")";else av.textContent=w.code||"";
    c.querySelector(".hzd-who b").textContent=w.name;c.querySelector(".hzd-who span").textContent=ago(it.waiting_since||it.at);
    c.querySelector(".hzd-k").textContent=(q?"NEEDS YOUR ANSWER":"FOR YOUR APPROVAL")+(it.revision?" · REVISION "+it.revision:"")+(g.title?" · "+String(g.title).toUpperCase():"");
    c.querySelector(".hzd-t").textContent=title(it);
+   c.querySelector(".hzd-reg").textContent="Register · "+(q?"Waiting on your answer":"Awaiting approval")+(it.revision?" · Revision "+it.revision+" of 3":"")+(it.solo?" · Single task":" · Chain")+(ago(it.waiting_since||it.at)?" · "+ago(it.waiting_since||it.at)+" waiting":"");
+   c.querySelector(".hzd-judge").textContent="Judge: "+JUDGE(it);
    if(q)c.querySelector(".hzd-q").textContent=String((it.q&&it.q.question)||g.question||"").slice(0,900);
    try{B().cp(c.querySelector(".hzd-cp"),it);}catch(_){}
    var ta=c.querySelector("textarea"),acts=c.querySelector(".hzd-acts");ta.placeholder=q?"Your answer":"Comment, or what should change";ta.addEventListener("keydown",function(e){e.stopPropagation();});
@@ -135,13 +156,30 @@
    function done(msg){acts.innerHTML='<span class="hzd-done"></span>';acts.firstChild.textContent=msg;ta.disabled=true;setTimeout(load,1500);}
    if(q){btn("Answer","ok",function(){var v=ta.value.trim();if(!v){ta.focus();return;}if(B().answer(it.q&&it.q.id,v))done("Answer sent to "+((it.q&&it.q.name)||w.name)+".");});}
    else{
+    var gated=/spend|money|cost|budget|price|route|publish|live|client|send|email|deploy|pay/i.test(String(g.title||"")+" "+String(g.kind||""));
+    var rv=c.querySelector(".hzd-rev"),picked={};
+    function dislike(){rv.hidden=false;rv.innerHTML="";var h=document.createElement("b");h.textContent="Revisit: tap what you did not like";rv.appendChild(h);
+     CHECK(it).forEach(function(t){var x=document.createElement("button");x.type="button";x.textContent=t;x.setAttribute("aria-pressed","false");x.onclick=function(e){e.stopPropagation();picked[t]=!picked[t];x.setAttribute("aria-pressed",String(!!picked[t]));x.classList.toggle("on",!!picked[t]);};rv.appendChild(x);});
+     ta.placeholder="Add a line, or just send the ticked items back";ta.focus();
+     if(!c.querySelector(".hzd-acts .go")){var go=btn("Send back with these","back go",function(){var ks=Object.keys(picked).filter(function(k){return picked[k];}),v=ta.value.trim();if(!ks.length&&!v){ta.focus();return;}
+       var note=(ks.length?"Revisit: "+ks.join("; ")+". ":"")+v;if(B().decide(it.chainId,"send_back",note))done("Sent back. "+w.name+" will redo it and it returns here.");});}}
     btn("Comment","",function(){var v=ta.value.trim();if(!v){ta.focus();return;}if(w.code&&B().send(w.code,"Comment from 39 on \""+title(it)+"\": "+v)){ta.value="";var n=document.createElement("span");n.className="hzd-done";n.textContent="Comment sent to "+w.name+". Still waiting on your decision.";acts.prepend(n);setTimeout(function(){n.remove();},4000);}});
-    btn("Send back","back",function(){var v=ta.value.trim();if(!v){ta.placeholder="Write what should change, then Send back";ta.focus();return;}if(B().decide(it.chainId,"send_back",v))done("Sent back with your note.");});
-    btn("Approve","ok",function(){if(B().decide(it.chainId,"approve"))done("Approved.");});}
+    btn("Dislike","back dis",dislike);
+    btn(gated?"Approve (spoken approve needed)":"Like","ok like",function(){if(!gated||window.confirm("This touches spend, a route or going live. Only your own approve counts. Approve now?")){if(B().decide(it.chainId,"approve"))done(gated?"Approved.":"Liked. Accepted, nothing is sent or published.");}});
+    c._ws={dislike:dislike,like:function(){if(gated){c.classList.add("focus");return false;}return !!B().decide(it.chainId,"approve")&&(done("Liked. Accepted, nothing is sent or published."),true);}};}
+   c.tabIndex=0;
    return c;}
   window.addEventListener("hz-dec-dirty",function(){clearTimeout(D.t);D.t=setTimeout(load,800);});
   setInterval(load,60000);load();
-  window.HZGLASS_DEC={open:function(chain,group){try{window.HZGLASS&&HZGLASS.open(true);}catch(_){}D.focus=chain||null;if(group)D.filter=group;setOn(true);},refresh:load,count:function(g){if(!g)return D.items.length;var k=String(g).toLowerCase();return D.items.filter(function(it){return group(it).toLowerCase()===k;}).length;}};
+  function cur(){var cs=[].slice.call(box.querySelectorAll(".hzd-card"));return box.querySelector(".hzd-card.focus")||cs[0]||null;}
+  function mark(c){[].forEach.call(box.querySelectorAll(".hzd-card.focus"),function(x){x.classList.remove("focus");});if(c){c.classList.add("focus");c.scrollIntoView({block:"center",behavior:"smooth"});}}
+  /* voice and hand: next/previous move the focus (a hand may do this); dislike opens the checklist; like is voice only and refuses spend, route and live items. A gesture never likes or approves. */
+  function wsReview(a,viaHand){var cs=[].slice.call(box.querySelectorAll(".hzd-card")),c=cur(),i=cs.indexOf(c);if(!cs.length)return "Nothing is waiting for review.";
+   if(a==="next"||a==="previous"){mark(cs[(i+(a==="next"?1:-1)+cs.length)%cs.length]);return a==="next"?"Next item.":"Previous item.";}
+   if(a==="dislike"&&c&&c._ws){c._ws.dislike();return "Tick what you did not like, then say or press send back.";}
+   if(a==="like"){if(viaHand)return "A gesture cannot like. Say it or press Like.";if(c&&c._ws)return c._ws.like()?"Liked.":"That one touches spend, a route or going live, so it needs your spoken approve.";}
+   return "Say like, dislike, next or previous.";}
+  window.HZGLASS_DEC={review:wsReview,open:function(chain,group){try{window.HZGLASS&&HZGLASS.open(true);}catch(_){}D.focus=chain||null;if(group)D.filter=group;setOn(true);},refresh:load,count:function(g){if(!g)return D.items.length;var k=String(g).toLowerCase();return D.items.filter(function(it){return group(it).toLowerCase()===k;}).length;}};
  }
 
  /* ---- Environment rooms: one group chat per world. Core = PMO; UNMADE = the crew unit led by El Generator, with Hamza and Karsa in the room. ---- */
@@ -168,8 +206,12 @@
    [].forEach.call(rooms.children,function(b){b.classList.toggle("on",b===R.tabs[id]);});try{B().fly(r.fly);}catch(_){}draw(true);}
   function close(){R.cur=null;root.classList.remove("hz-envroom");Object.keys(R.tabs).forEach(function(k){R.tabs[k].classList.remove("on");});}
   rooms.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".hzg-rm");if(b&&!b.classList.contains("hze-tab"))close();},true);
-  function feed(d){var out=[];d.members.forEach(function(c){var h=[];try{h=c==="HM"?(B().hamza()||[]):(B().hist(c)||[]);}catch(_){}var nm=R.cur&&R.cur.id!=="core"?String(R.cur.name).toLowerCase():"";h.slice(-12).forEach(function(m){if(nm&&(c==="HM"||c==="KR")&&String(m.t||"").toLowerCase().indexOf(nm)<0)return;out.push({c:c,me:m.me,t:m.t,ts:m.ts||0});});});
-   out.sort(function(a,b){return a.ts-b.ts;});return out.slice(-40);}
+  function feed(d){var out=[];d.members.filter(function(c,i,A){return A.indexOf(c)===i;}).forEach(function(c){var h=[];try{h=c==="HM"?(B().hamza()||[]):(B().hist(c)||[]);}catch(_){}var nm=R.cur&&R.cur.id!=="core"?String(R.cur.name).toLowerCase():"";h.slice(-12).forEach(function(m){if(nm&&(c==="HM"||c==="KR")&&String(m.t||"").toLowerCase().indexOf(nm)<0)return;out.push({c:c,me:m.me,t:m.t,ts:m.ts||0});});});
+   out.sort(function(a,b){return a.ts-b.ts;});
+   /* 2 Dec 2026, 12:34 (39: "I don't need to see the crew and agents duplicated each time"): one line per message. The same text from the same sender
+      (or 39's own line, stored in every member's history) within 10 s is shown once. */
+   var seen={},clean=[];out.forEach(function(x){var k=(x.me?"ME":x.c)+"|"+String(x.t||"").replace(/\s+/g," ").trim().slice(0,240);var t=seen[k];if(t!=null&&Math.abs((x.ts||0)-t)<10000)return;seen[k]=x.ts||0;clean.push(x);});
+   return clean.slice(-40);}
   function draw(scroll){if(!R.cur)return;var r=R.cur,d=def(r),lm=meta(d.lead);box.textContent="";
    var hd=document.createElement("div");hd.className="hze-head";hd.innerHTML="<b></b><span></span><button type='button'>Go there</button>";hd.querySelector("b").textContent=r.id==="core"?"Core · PMO":r.name;
    hd.querySelector("span").textContent=r.id==="core"?"Hamza and Karsa run the house":"Lead: "+lm.name+(d.lead!=="KR"?" · with Hamza and Karsa":"");hd.querySelector("button").onclick=function(){try{B().fly(r.fly);}catch(_){}};box.appendChild(hd);
@@ -206,10 +248,45 @@
     r.style.setProperty("--h",h+"px");r.style.setProperty("--w",w+"px");
   }
   function hook(){var r=document.querySelector(".hzg");if(!r)return setTimeout(hook,800);
-    var want=function(){return r.classList.contains("hz-dec")||r.classList.contains("hz-envroom");},last=null;
+    var want=function(){return r.classList.contains("hz-dec")||r.classList.contains("hz-envroom")||r.classList.contains("hz-apr");},last=null;
     var check=function(){var on=want();if(on!==last){last=on;fit(r,on);}};
     new MutationObserver(check).observe(r,{attributes:true,attributeFilter:["class"]});
     addEventListener("resize",function(){if(last){fit(r,false);fit(r,true);}});
     check();}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",hook);else hook();
 })();
+
+/* 2 Dec 2026, 12:30 (39: "inside UNMADE I can't see the text box, the widget is scattered"). In an environment room the glass becomes three fixed bands:
+   room header + crew (top, compact), the feed (middle, the only part that scrolls), and the message box (bottom, always visible, never pushed off).
+   The widget never grows past the screen: its height is capped to the space between the top bar and the dock. */
+(function(){
+  var css=[
+   "html.hz-one .hzg.hz-envroom .hzg-in{display:flex!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}",
+   "html.hz-one .hzg.hz-envroom .hzg-h{flex:0 0 auto}",
+   "html.hz-one .hzg.hz-envroom .hzg-envr{flex:1 1 0!important;min-height:0!important;overflow:hidden!important;margin-top:8px!important}",
+   "html.hz-one .hzg.hz-envroom .hze-head,html.hz-one .hzg.hz-envroom .hze-crew,html.hz-one .hzg.hz-envroom .hze-note,html.hz-one .hzg.hz-envroom .hze-dec{flex:0 0 auto}",
+   "html.hz-one .hzg.hz-envroom .hze-crew{flex-wrap:nowrap!important;max-height:44px}",
+   "html.hz-one .hzg.hz-envroom .hze-feed{flex:1 1 0!important;min-height:60px!important;overflow-y:auto!important}",
+   "html.hz-one .hzg.hz-envroom .hzg-cmd{display:block!important;position:relative!important;flex:0 0 auto!important;margin-top:8px!important;z-index:6;order:99}",
+   "html.hz-one .hzg.hz-envroom .hzg-cmd #wsD{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;inset:auto!important;transform:none!important;width:100%!important;max-width:100%!important}",
+   "html.hz-one .hzg.hz-envroom{max-height:calc(100dvh - 76px - 92px)!important}"
+  ].join("\n");
+  function add(){if(document.getElementById("hzg-roomcmd-css"))return;var s=document.createElement("style");s.id="hzg-roomcmd-css";s.textContent=css;document.head.appendChild(s);}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",add);else add();
+})();
+
+/* 2 Dec 2026, 12:32: the stage rebuilds its command bar (#wsD) when the HUD is switched off and on (for example on entering a world). The rebuilt bar landed
+   on the page body, outside the glass, so the glass had no text box and a loose bar floated on screen. Whenever #wsD is outside the glass, put it back in. */
+(function(){
+  function adopt(){var D=document.getElementById("wsD"),box=document.querySelector(".hzg .hzg-cmd");if(D&&box&&D.parentNode!==box){box.appendChild(D);var ph=document.getElementById("wscmd");if(ph&&!ph.placeholder)ph.placeholder="Message Hamza, or @ an agent";}}
+  function start(){adopt();new MutationObserver(function(){adopt();}).observe(document.body,{childList:true});setInterval(adopt,1500);}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+})();
+
+/* 2 Dec 2026, 12:34 (39: "clean it up"): an environment room shows only the room line (name, lead, Go there), the messages and the text box.
+   The crew avatar strip and the helper notes are hidden; the crew still work and still report in the feed. */
+(function(){var css=["html.hz-one .hzg.hz-envroom .hze-crew,html.hz-one .hzg.hz-envroom .hze-note{display:none!important}",
+ "html.hz-one .hzg.hz-envroom .hze-head{flex-wrap:nowrap!important}html.hz-one .hzg.hz-envroom .hze-head span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}",
+ "html.hz-one .hzg.hz-envroom .hze-l .a{flex:0 0 28px;width:28px;height:28px}"].join("\n");
+ function add(){if(document.getElementById("hzg-roomclean-css"))return;var st=document.createElement("style");st.id="hzg-roomclean-css";st.textContent=css;document.head.appendChild(st);}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",add);else add();})();

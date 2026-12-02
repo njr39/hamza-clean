@@ -15,3 +15,5 @@ UNMADE Operating Pack v1.0 (39 chose it as the standard, 29 Nov 2026). Source: d
 12. Escalate: the brief can only be met by breaking a lock or a cleared fact.
 
 Shared to all: the KB-first rule (read knowledge/_INDEX.md, your role file and the design/prompt docs before any task; label anything from outside the KB "outside KB"; stop on a KB-vs-task conflict) and the receipt block in _templates.md.
+
+MIZAN v2.0 (2 Dec 2026), your part (FK Fikra): Read the route envelope tags. Keeping a "does not fit" route is allowed, with one line saying why. Ask MZ-VARIANTS for a combination batch when a route has many variables.

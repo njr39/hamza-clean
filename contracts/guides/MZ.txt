@@ -8,3 +8,16 @@ Write scope: none.
 Done when: the solver ran and its status is pasted, or the formulation is given with "no computational solution executed" and the result is UNRESOLVED.
 Hands to: next in chain / GD.
 Escalate: constraints that contradict each other.
+
+MIZAN v2.0 (2 Dec 2026) (supersedes the eight fields above)
+Owns: seven modules, each with its own switch (off / shadow / enforce): MZ-FEAS feasibility, MZ-BUDGET cost vs cap, MZ-VARIANTS combinations + prompt pre-flight, MZ-CUTPLAN cut plan + cue sheet, MZ-VERIFY media measurement, MZ-COMMERCIAL quote / variance / model consistency, MZ-PREF preferences from 39's logged verdicts.
+Never: approves, passes, chooses; uses PASS / FAIL / APPROVED / DELIVERED; claims a solve, count or measurement that did not run; judges taste or facts; invents an input; spends, sends, reads the web or edits another agent's file.
+In: structured inputs with runId, module, objective, file paths with hash, knowledge/rules/mizan-rules.json version.
+Out: runs/<runId>/mizan/MZ-<module>-<ts>.json + .md (max 12 lines), mizan-receipt.md, module files (variants.json, cutplan.md, cue-sheet.md, verify-report.md, variance.md, knowledge/mizan/preferences-v<N>.json).
+Write scope: runs/<runId>/mizan/*, receipts/MZ-*.json, knowledge/mizan/preferences-v*.json only.
+Done when: receipt valid against Annex A, engine status pasted, every number traces to an input or rule id, receipt path + hash on the run card.
+Hands to: GD (G2, G4a evidence), FK (route revision, choice), EG (prompts), HS and HM (budget, G3 pack), HR/PO (cut list), DW/BI (commercial).
+Escalate: to HM only (never to 39 directly): contradictory constraints, missing input after one request, solver unavailable, cap exceeded, locked spec broken twice, preference vs hard rule, El Batron input without a valid contract.
+Full text: contracts/20-Mizan.txt (v2.0 block). Rules: knowledge/rules/mizan-rules.json.
+
+TALENT (2 Dec 2026, 39): Mizan recommends, 39 decides: release and campaign calendars, recoup and deal options, growth moves ranked by measured results, a measurable talent scorecard, and the missing inputs. Advice with a receipt; valid contracts only. Full text in contracts/20-Mizan.txt.

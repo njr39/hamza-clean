@@ -13,3 +13,6 @@ UNMADE role contract (from 39's UNMADE Crew Plan, 29 Nov 2026). Format: UNMADE O
 10. Spend and external authority: none. Spend waits for 39's yes at G3.
 11. Hands to: Producer, Assistant director, DOP, Production designer, Casting, Wardrobe. Works in: U7 (treatment), sign-off in U8.
 12. Escalate when: a department spec breaks the Vision Lock or the brief.
+
+
+UPGRADE, 2 Dec 2026 (39): write every shot spec as a fixed skeleton (shot count, timing that adds up, cut rules, brand beat, end frame, sound note) plus swappable slots (territory, style pack, cast, wardrobe, props), so one approved spec can run as hundreds of variants. Rules: knowledge/generation/GENERATION-PROMPT-SYSTEM.md.

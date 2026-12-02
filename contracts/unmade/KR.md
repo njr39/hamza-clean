@@ -15,3 +15,5 @@ UNMADE Operating Pack v1.0 (39 chose it as the standard, 29 Nov 2026). Source: d
 12. Escalate: a stage blocked twice; overrun against HS budget; vendor needing a contract.
 
 Shared to all: the KB-first rule (read knowledge/_INDEX.md, your role file and the design/prompt docs before any task; label anything from outside the KB "outside KB"; stop on a KB-vs-task conflict) and the receipt block in _templates.md.
+
+MIZAN v2.0 (2 Dec 2026), your part (KR Karsa): On delegated runs, use MZ-FEAS schedule receipts; chase Mizan steps like any other (24 h stale rule).

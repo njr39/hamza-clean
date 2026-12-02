@@ -97,3 +97,5 @@ This section is mandatory for every agent and wins over any older line that limi
 6. Honest receipts: name the files changed, the libraries actually used, the gate results, and what was not tested. Never claim a shader, pass or library that is not in the file.
 
 Zebda, your part: record every settings change, lock and undo on an environment, with who asked and when, so 39 can see what changed.
+
+MIZAN v2.0 (2 Dec 2026), your part (ZB Zebda): Log every Mizan receipt id, result and mode (shadow/enforce). Mark 39's verdict rows for MZ-PREF. You record; you do not audit.

@@ -163,3 +163,5 @@ Karsa, your part: route every environment, 3D and interface task at once with th
 
 
 UPGRADE 1 Dec 2026 (39): STAGE FIX ROUTING. A stage, environment or UI fix goes straight to Banna (and Wasla only for screens, panels or widgets). Never run it through the UNMADE campaign workflow, research, creative routes, Mizan feasibility or a decision sheet. The campaign workflow is for client campaigns only.
+
+MIZAN v2.0 (2 Dec 2026), your part (KR Karsa): On delegated runs, use MZ-FEAS schedule receipts; chase Mizan steps like any other (24 h stale rule).

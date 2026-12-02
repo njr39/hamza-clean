@@ -1,0 +1,41 @@
+/* 80 WS approvals ledger (2 Dec 2026): inside the glass chat. Locked tokens: surface #142632, ice #b4ddff, cyan #5ee1ff, amber only for waiting on 39, red #ff7d86 for sent back. */
+html.hz-one .hzg-apr-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0 12px;border-radius:99px;border:1px solid rgba(180,221,255,.28);background:rgba(180,221,255,.08);color:#eef4f7;font:600 12px 'Vonca','GE',sans-serif;cursor:pointer;margin-inline-start:auto;flex:0 0 auto;position:relative}
+html.hz-one .hzg-apr-btn+.hzg-call{margin-inline-start:8px}
+html.hz-one .hzg-apr-btn.on,html.hz-one .hzg-apr-btn[aria-expanded=true]{border-color:#5ee1ff;background:rgba(94,225,255,.14)}
+html.hz-one .hzg-apr-btn .bd{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ffb454;color:#05090e;font:700 11px/20px 'JetBrains Mono',monospace;text-align:center}
+html.hz-one .hzg-apr-btn .bd[hidden]{display:none}
+html.hz-one .hzg-apr-btn:focus-visible,html.hz-one .hzg-apr button:focus-visible{outline:2px solid #5ee1ff;outline-offset:2px}
+html.hz-one .hzg.hz-apr :is(.hzg-tabs,.hzg-body,.hzg-strip,.hzg-cmd,.hzg-pill,.hzg-rmnote,.hzg-dec,.hzg-envr){display:none!important}
+html.hz-one .hzg-apr{display:none}
+html.hz-one .hzg.hz-apr .hzg-apr{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0;overflow-y:auto;margin-top:10px;padding-inline-end:2px;pointer-events:auto;overscroll-behavior:contain;animation:walIn .22s ease-out}
+@keyframes walIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.wal-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wal-sum{display:flex;align-items:baseline;gap:8px;margin-inline-end:auto}.wal-sum b{font:700 26px 'JetBrains Mono',monospace;color:#ffb454}.wal-sum span{font:500 12.5px 'Vonca','GE',sans-serif;color:#9fb3c2}
+.wal-sw,.wal-bk,.wal-chip,.wal-open{min-height:44px;border-radius:99px;border:1px solid rgba(180,221,255,.22);background:rgba(10,18,30,.5);color:#dfeaf2;font:600 12px 'Vonca','GE',sans-serif;cursor:pointer;padding:0 14px}
+.wal-sw{display:inline-flex;align-items:center;gap:10px}.wal-sw i{width:34px;height:20px;border-radius:10px;background:rgba(180,221,255,.18);position:relative;transition:background .2s}
+.wal-sw i:after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:16px;height:16px;border-radius:50%;background:#eef4f7;transition:transform .2s}
+.wal-sw[aria-checked=true]{border-color:#ffb454;color:#f4f7fb}.wal-sw[aria-checked=true] i{background:#ffb454}.wal-sw[aria-checked=true] i:after{transform:translateX(14px)}
+html[dir=rtl] .wal-sw[aria-checked=true] i:after{transform:translateX(-14px)}
+.wal-chips{display:flex;gap:6px;flex-wrap:wrap}.wal-chip i{font:600 11px 'JetBrains Mono',monospace;font-style:normal;color:#89cff0;margin-inline-start:4px}
+.wal-chip.on{border-color:rgba(94,225,255,.7);background:rgba(94,225,255,.14);color:#f4f7fb}
+.wal-list{display:flex;flex-direction:column;gap:8px}
+.wal-r{border-radius:16px;border:1px solid rgba(180,221,255,.16);border-inline-start:3px solid #b4ddff;background:rgba(10,18,30,.55);padding:11px 12px;display:flex;flex-direction:column;gap:5px}
+.wal-r.s-pending,.wal-r.s-stale{border-inline-start-color:#ffb454}.wal-r.s-sent_back{border-inline-start-color:#ff7d86}.wal-r.s-closed{border-inline-start-color:rgba(159,179,194,.5)}
+.wal-t{display:flex;gap:10px;align-items:flex-start}.wal-t b{flex:1;font:600 13.5px/1.35 'Vonca','GE',sans-serif;color:#f4f7fb}
+.wal-c{flex:0 0 auto;padding:2px 10px;border-radius:12px;border:1px solid currentColor;font:600 11px 'Vonca','GE',sans-serif;color:#b4ddff}
+.s-pending .wal-c,.s-stale .wal-c{color:#ffb454}.s-sent_back .wal-c{color:#ff7d86}.s-closed .wal-c{color:#9fb3c2}
+.wal-m{display:flex;flex-wrap:wrap;gap:4px 12px;font:500 11px 'JetBrains Mono',monospace;color:#9fb3c2}.wal-m .wal-id{color:#89cff0}
+.wal-w{font:600 12px 'Vonca','GE',sans-serif;color:#dfeaf2}.s-pending .wal-w,.s-stale .wal-w{color:#ffb454}
+.wal-s{font:500 12px 'Vonca','GE',sans-serif;color:#9fb3c2}
+.wal-n{font:400 12px/1.4 'Vonca','GE',sans-serif;color:#dfeaf2;padding:6px 9px;border-radius:10px;background:rgba(180,221,255,.06)}.s-sent_back .wal-n{background:rgba(255,125,134,.08)}
+.wal-open{align-self:flex-start;border-color:rgba(94,225,255,.5);background:rgba(94,225,255,.1);color:#5ee1ff}
+.wal-empty{padding:26px 8px;text-align:center;color:#b4ddff;font:500 13px 'Vonca','GE',sans-serif}
+.wal-foot{font:400 11px/1.4 'Vonca','GE',sans-serif;color:#9fb3c2;padding:2px 2px 6px}
+html.hz-one .hzg-apr-btn .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html.hz-one .hzg-apr-btn{padding:0 10px}
+@media(prefers-reduced-motion:reduce){html.hz-one .hzg.hz-apr .hzg-apr{animation:none}.wal-sw i,.wal-sw i:after{transition:none}}
+/* keep the header on one row: tighter gaps and a slimmer Call when the Approvals button sits beside it */
+html.hz-one .hzg-h{gap:7px}
+html.hz-one .hzg-h .hzg-apr-btn{margin-inline-start:auto;padding:0 8px;min-width:48px;justify-content:center}
+html.hz-one .hzg-h .hzg-apr-btn+.hzg-call{margin-inline-start:0;padding:0 11px;min-width:48px}
+html.hz-one .hzg-h .hzg-call+.hzg-x{margin-inline-start:0}

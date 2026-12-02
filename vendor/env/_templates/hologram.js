@@ -32,6 +32,10 @@
       parts.forEach(function (q) { var m = new T.Mesh(own(q[0]), holoMat); m.position.set(q[1], q[2], q[3]); g.add(m); });
       return g;
     }
+    var glbRig = null;
+    // 2 Dec 2026 (39): clips from any rig are found by name pattern, so Meshy names ("Armature|Idle|baselayer", "Armature|Stand_and_Chat|...") work too
+    function glbFind(n) { if (!glbRig) return null; var re = { Idle: /idle/i, Interact: /chat|talk|gesture|interact|use_item/i, Walk: /walk/i }[n]; if (!re) return null; for (var k in glbRig.acts) if (re.test(k)) return glbRig.acts[k]; return null; }
+    function glbSet(n) { if (!glbRig) return; var want = glbRig.acts[n] || glbRig.acts[{ Idle: 'Unarmed_Idle', Interact: 'Use_Item', Walk: 'Walking_B' }[n]] || glbFind(n); if (!want || glbRig.cur === n) return; var prev = glbRig.acts[glbRig.cur] || glbRig.acts[{ Idle: 'Unarmed_Idle' }[glbRig.cur]]; glbRig.cur = n; want.reset().setLoop(T.LoopRepeat, Infinity).fadeIn(0.3).play(); if (prev && prev !== want) prev.fadeOut(0.3); }
     var figure = built(), video = null, vidTex = null, vidMat = null, vidPlane = null; body.add(figure);
     if (o.video) figure.visible = false;   // v1.27 a filmed person never shows the stand-in figure: until the video plays, nothing is drawn
     if (o.video) {
@@ -81,6 +85,28 @@
       var swapIn = function () { if (figure === vidPlane) return; body.remove(figure); figure = vidPlane; body.add(vidPlane); start(); };
       ["loadeddata", "canplay", "playing"].forEach(function (ev) { video.addEventListener(ev, swapIn); });
       document.addEventListener("pointerdown", start, { once: true }); start();
+    } else if (o.glb) {
+      // 2 Dec 2026 (Banna): a REAL rigged 3D human, solid front and back. opts.glb = url of a skinned GLB with Idle / Interact / Walking clips. Hologram look on the mesh: fresnel rim #5ee1ff, scanlines 2% moving up, body 60% opacity with depth write ON.
+      var gU = { uTime: { value: 0 }, uRim: { value: new T.Color(0x5ee1ff) } }, gMat = own(new T.MeshStandardMaterial({ color: 0x2a7f9a, roughness: 0.6, metalness: 0.0, transparent: true, opacity: 0.6, depthWrite: true, side: T.FrontSide }));
+      gMat.onBeforeCompile = function (sh) { sh.uniforms.uTime = gU.uTime; sh.uniforms.uRim = gU.uRim;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vHoloY;').replace('#include <project_vertex>', '#include <project_vertex>\nvHoloY = (modelMatrix * vec4(transformed, 1.0)).y;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHoloY; uniform float uTime; uniform vec3 uRim;')
+          .replace('#include <dithering_fragment>', 'float hf = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.2); float hs = 0.98 + 0.02 * step(0.5, fract(vHoloY * 46.0 - uTime * 0.9)); gl_FragColor.rgb = (gl_FragColor.rgb * 0.9 + uRim * hf * 1.15) * hs; gl_FragColor.a = clamp(0.6 + hf * 0.22, 0.55, 0.82);\n#include <dithering_fragment>'); };
+      ctx.need(['GLTFLoader']).then(function () { return new Promise(function (res, rej) { new T.GLTFLoader().load(o.glb, res, undefined, rej); }); }).then(function (gl) {
+        var m = gl.scene, hide = o.hide || [];
+        m.traverse(function (x) { if (hide.indexOf(x.name) >= 0) x.visible = false; if (x.isMesh && x.visible) { x.frustumCulled = false;
+          if (o.realMat && x.material) { var rm = x.material; own(rm); x.castShadow = true; rm.envMapIntensity = 0.35; /* 2 Dec 2026, 16:00 (39: "pull it and match the contrast"): the beige rig read near-white under the stage lights; exposure pulled to 58% and contrast lifted in the shader below */ rm.onBeforeCompile = function (sh) { sh.uniforms.uTime = gU.uTime; sh.uniforms.uRim = gU.uRim;   // 2 Dec 2026 (39: "realistic, the real character"): his own textures stay, a thin cyan rim marks him as the hologram
+              sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTime; uniform vec3 uRim;').replace('#include <dithering_fragment>', 'float hf = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 3.0); vec3 hc = gl_FragColor.rgb * 0.58; hc = (hc - 0.16) * 1.22 + 0.16; gl_FragColor.rgb = max(hc, 0.0) + uRim * hf * 0.45;\n#include <dithering_fragment>'); }; rm.needsUpdate = true; }
+          else { x.material = gMat; x.castShadow = false; } } });
+        var box = new T.Box3().setFromObject(m), bh = box.max.y - box.min.y;
+        if (bh < 0.3) {   // 2 Dec 2026: a skinned GLB (Meshy rig, Armature scale 0.01) reports its bind-space box, about 100x too small; measure the skeleton instead (origin at the feet)
+          m.updateMatrixWorld(true); var bb = new T.Box3(), bv = new T.Vector3(); m.traverse(function (x) { if (x.isBone) { x.getWorldPosition(bv); bb.expandByPoint(bv); } });
+          if (!bb.isEmpty() && bb.max.y > 0.3) m.scale.setScalar((o.height || 1.75) / (bb.max.y * 1.02)); }
+        else { var sc = (o.height || 1.75) / Math.max(0.01, bh); m.scale.setScalar(sc); box.setFromObject(m); m.position.y -= box.min.y; }
+        body.remove(figure); figure = m; body.add(m); glbRig = { mixer: new T.AnimationMixer(m), acts: {}, cur: '', U: gU };
+        (gl.animations || []).forEach(function (c) { glbRig.acts[c.name] = glbRig.mixer.clipAction(c); });
+        (o.clips || []).forEach(function (u) { new T.GLTFLoader().load(u, function (g2) { if (!glbRig) return; (g2.animations || []).forEach(function (c) { if (!glbRig.acts[c.name]) glbRig.acts[c.name] = glbRig.mixer.clipAction(c); }); }, undefined, function (e) { console.warn('hologram clip: ' + (e && e.message || e)); }); });   // 2 Dec 2026: gesture and walk clips from the same rig
+        glbSet('Idle'); }, function (e) { console.warn('hologram glb: ' + (e && e.message || e)); });
     } else ctx.model(o.model || "astronaut", 1.15).then(function (m) {
       m.traverse(function (x) { if (x.isMesh) { x.material = holoMat; } });
       var box = new T.Box3().setFromObject(m); m.position.y -= box.min.y; body.remove(figure); figure = m; body.add(m);
@@ -137,13 +163,14 @@
         else if (moving && !still) { var step = Math.min(d, dt * 0.9); root.position.addScaledVector(tmp.normalize(), step); body.rotation.y = Math.atan2(tmp.x, tmp.z); }
         else if (moving && still) { root.position.copy(want); }
         if (o.video) { body.position.y = 0; if (!moving && vidMat) { hop.inT = Math.min(1, hop.inT + dt / 0.6); vidMat.uniforms.uAlpha.value = 0.95 * hop.inT; } }
+        else if (glbRig) { body.position.y = 0; glbRig.U.uTime.value = t; /* 2 Dec 2026 (39): his 15-second loop */ glbSet(moving && !still ? 'Walk' : (o.loop ? ((t % o.loop) >= o.loop * 0.4 && (t % o.loop) < o.loop * 0.8 ? 'Interact' : 'Idle') : (tgt && !moving ? 'Interact' : 'Idle'))); glbRig.mixer.update(still ? 0 : dt); }
         else body.position.y = still ? 0 : (moving ? Math.abs(Math.sin(t * 7)) * 0.03 : Math.sin(t * 1.5) * 0.015);
         if (!moving && tgt) { tmp.copy(tgt).sub(root.position); body.rotation.y = Math.atan2(tmp.x, tmp.z); }
         // building at the station: beam from the hands to the station, particles flowing along it
         var workAt = tgt || (o.video && stations.length ? stations[patrol] : null);   // always at work: at the working phase, or checking the next station on his round
         var building = !moving && (mode === "build" || (o.video && !!workAt));
         var asking = o.asking ? o.asking() : false;
-        holoMat.uniforms.uColor.value.copy(asking ? AMBER : CYAN);
+        holoMat.uniforms.uColor.value.copy(asking ? AMBER : CYAN); if (glbRig) glbRig.U.uRim.value.copy(asking ? AMBER : CYAN);
         if (building) {
           hand.set(0, o.video ? 1.0 : 0.8, 0.18).applyAxisAngle(new T.Vector3(0, 1, 0), body.rotation.y).add(root.position);
           var a = beamGeo.attributes.position; a.setXYZ(0, hand.x, hand.y, hand.z); a.setXYZ(1, workAt.x, 0.35, workAt.z); a.needsUpdate = true;

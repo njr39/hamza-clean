@@ -58,8 +58,10 @@
   // bloom left to the render loop's own cap. With these limits the void (BN_VOID, 02-scene.js) moves by about one step in 255 between the
   // core view and any world (by arithmetic, not measured). The scene files (vendor/env/*.js) are not edited; their grade rows are read and capped.
   function bnGradeCap(g){if(!g)return null;var c=function(v,d,lo,hi){v=(typeof v==="number"&&isFinite(v))?v:d;return Math.max(lo,Math.min(hi,v));};
+    /* 2 Dec 2026 (39: "real things regardless of our colours"): a world whose grade row says cinema:true keeps a real film grade (wider caps) and the void does not neutralise it */
+    if(g.cinema)return {warm:c(g.warm,0,-.35,.35),contrast:c(g.contrast,1,.9,1.3),sat:c(g.sat,1,.75,1.2),lift:c(g.lift,0,-.05,.05),vig:c(g.vig,1,.6,1.4),grain:c(g.grain,.04,0,.08),bloom:g.bloom!=null?c(g.bloom,0,0,1):null,capped:true,cinema:true};
     return {warm:c(g.warm,0,-.1,.1),contrast:c(g.contrast,1,1,1.06),sat:c(g.sat,1,.94,1.06),lift:0,vig:1,grain:g.grain!=null?c(g.grain,.025,0,.035):null,bloom:g.bloom!=null?c(g.bloom,0,0,1):null,capped:true};}
-  function envGrade(){if(!HZORB)return null;var a=ENVLIVE[HZORB.id],g=bnGradeCap(a&&a.grade||null);if(g&&BN_SKY_VOID){g.warm=0;g.contrast=1;g.sat=1;}return g;}   // v1.48: in the obsidian void a world keeps only its grain and bloom; colour grade is neutral, so the backdrop never shifts on entering one (wsVoidLock, 35-scene-controller.js, holds clear colour, fog, sky and reel tint)
+  function envGrade(){if(!HZORB)return null;var a=ENVLIVE[HZORB.id],g=bnGradeCap(a&&a.grade||null);if(g&&BN_SKY_VOID&&!g.cinema){g.warm=0;g.contrast=1;g.sat=1;}return g;}   // v1.48: in the obsidian void a world keeps only its grain and bloom; colour grade is neutral, so the backdrop never shifts on entering one (wsVoidLock, 35-scene-controller.js, holds clear colour, fog, sky and reel tint)
   function envTemplate(name,ctx,opts){var n=String(name||"").replace(/[^a-z0-9-]/gi,"");return (TEMPLATES[n]?Promise.resolve():envScript("vendor/env/_templates/"+n+".js?v="+ENVBOOT)).then(function(){
       if(!TEMPLATES[n])throw new Error("No template called "+n);return TEMPLATES[n](ctx,opts||{});});}
   // workflow step states for an environment, from the live checkpoints of its project
@@ -91,7 +93,8 @@
   function envFilmStop(force){if(!ENVFILM)return;if(ENVFILM.walk&&!force)return;var f=ENVFILM;ENVFILM=null;envFilmLand(f.id);}   // 30 Nov 2026: a walk is locked against touch; only stop, pause or leaving ends it
   function envFilmLand(id){var a=ENVLIVE[id];if(!HZORB||!a)return;var d=camPos.clone().sub(HZORB.P),r=Math.max(3,Math.min(40,d.length()));d.normalize();
     HZORB.r=r;HZORB.th=Math.atan2(d.z,d.x);HZORB.ph=Math.min(1.5,Math.max(.12,Math.acos(Math.max(-1,Math.min(1,d.y)))));HZORB.ly=a.focusY||.3;}
-  function envFilmApply(dt){if(!ENVFILM)return null;var a=ENVLIVE[ENVFILM.id],F=a&&(ENVFILM.walk?a.walk:a.film);if(!HZORB||HZORB.id!==ENVFILM.id||!F){ENVFILM=null;return null;}
+  function envFilmApply(dt){if(!ENVFILM)return null;if(ENVFILM.glide){var G=ENVFILM.glide;ENVFILM.t+=dt;var u=Math.min(1,ENVFILM.t/G.d),e=u*u*u*(u*(u*6-15)+10),gf={pos:G.p0.clone().lerp(G.p1,e),look:G.l0.clone().lerp(G.l1,e),fov:G.f0+(G.f1-G.f0)*e,roll:0};if(u>=1){var gid=ENVFILM.id;ENVFILM=null;camPos.copy(gf.pos);camLook.copy(gf.look);envFilmLand(gid);}return gf;}   // 2 Dec 2026 (BN): click-to-station glide, any touch hands the camera back (envFilmStop)
+    var a=ENVLIVE[ENVFILM.id],F=a&&(ENVFILM.walk?a.walk:a.film);if(!HZORB||HZORB.id!==ENVFILM.id||!F){ENVFILM=null;return null;}
     if(!ENVFILM.paused)ENVFILM.t+=dt;if(ENVFILM.stopAt!=null&&ENVFILM.t>=ENVFILM.stopAt)ENVFILM.t=ENVFILM.stopAt;
     var f=F.at(Math.min(ENVFILM.t,F.duration));if(ENVFILM.t>=F.duration){var id=ENVFILM.id;ENVFILM=null;camPos.copy(f.pos);camLook.copy(f.look);envFilmLand(id);return f;}return f;}
   /* 30 Nov 2026 (39): the narrated WALK inside a world. start = glides through every station by itself; step = glides to a station and waits for next. */
@@ -124,9 +127,11 @@
     // the environment's own wrapper group (no scene yet): find which env the hit belongs to
     for(var j=0;j<hits.length;j++){var en=hzEnvList().find(function(x){var p=hits[j].object;while(p){if(p===x.g)return true;p=p.parent;}return false;});if(en)return {kind:"env",env:en.id||en.name,distance:hits[j].distance};}
     return null;}
+  function envGlideTo(id,num){try{var a=ENVLIVE[id];if(!a||!a.stationShot||REDUCED||!HZORB||HZORB.id!==id)return false;var sh=a.stationShot(num);if(!sh)return false;
+    ENVFILM={id:id,t:0,glide:{d:1.7,p0:camPos.clone(),l0:camLook.clone(),p1:sh.pos,l1:sh.look,f0:camera.fov,f1:sh.fov||44}};return true;}catch(_){return false;}}   // 2 Dec 2026 (BN): eased glide from wherever the camera is to the clicked station
   function envPicked(h){var en=hzEnvList().find(function(x){return (x.id||x.name)===h.env;});if(!en)return;try{if(typeof bnHap!=="undefined"&&bnHap)bnHap.tap();}catch(_){}
     if(!HZORB||HZORB.id!==(en.id||en.name)){if(en.scene)hzOrbEnter(en);else hzFly(en.name);}
-    if(h.kind==="phase")envPhaseOpen(en,h.phase);}
+    if(h.kind==="phase"){try{envGlideTo(en.id||en.name,(h.phase.nums||[])[0]);}catch(_){}envPhaseOpen(en,h.phase);}}
   function envEl(id,cls){var el=$(id);if(!el){el=document.createElement("div");el.id=id;el.className=cls||"";document.body.append(el);}return el;}
   function envHudShow(o){var el=envEl("envhud");el.classList.remove("show");return;   /* 30 Nov 2026 (39): the world header card (name, progress, Back, "Tap a station") never shows in any environment. Leave with the Worlds menu, a palm swipe or "leave". */
     if(!o){el.classList.remove("show");return;}
@@ -185,9 +190,9 @@
   function envPhaseOpen(en,ph){if(en.id==="elbatron-talent"&&window.__hamza&&__hamza.batronGame){try{__hamza.batronGame({op:"open",phase:(ph.nums||[])[0]});var o=$("envph");if(o)o.classList.remove("show");return;}catch(_){}}   // 29 Nov 2026 WS: El Batron stations open the game screens, not the text panel
   var el=envEl("envph","mw hq"),cp=ENVCP[en.id||en.name],wf=en.workflow||[],m=ph.meta||{};
     var refRequest=++ENVREFREQ;
-    var word={done:L("Done","خلص"),working:L("Working","شغال"),asking:L("Needs you","محتاجك"),stopped:L("Stopped","وقف"),next:L("Next","الجاي")};
+    var word={done:L("Done","خلص"),working:L("Working","شغال"),asking:L("Needs you","محتاجك"),stopped:L("Stopped","وقف"),blocked:L("Blocked","معطّل"),next:L("Next","الجاي")};
     var rows=ph.nums.map(function(n){var w=wf[n-1]||{},s=cp&&cp.steps?cp.steps[n-1]:null,state=s?s.state:"next";
-      return '<div class="pr k-'+state+'"><div class="th">'+(s&&s.thumb?'<img alt="" src="'+hqE(withT(BASE+s.thumb))+'">':'<i>'+n+'</i>')+'</div><div class="tx"><b>'+hqE(w.title||("Step "+n))+'</b><small>'+hqE((w.agent?w.agent+" · ":"")+word[state])+'</small>'+
+      return '<div class="pr k-'+state+'"><div class="th">'+(s&&s.thumb?'<img alt="" src="'+hqE(withT(BASE+s.thumb))+'">':'<i>'+n+'</i>')+'</div><div class="tx"><b>'+hqE(w.title||("Step "+n))+'</b><small>'+hqE((w.agent?w.agent+" · ":"")+(word[state]||word.next))+'</small>'+
         (s&&s.headline?'<p>'+hqE(s.headline)+'</p>':w.detail?'<p>'+hqE(w.detail)+'</p>':'')+(s&&s.pdf?'<button type="button" class="hqbtn op" data-pdf="'+hqE(s.pdf)+'">'+L("Open the output","افتح الشغل")+'</button>':'')+'</div></div>';}).join("");
     var pct=cp&&cp.total?Math.round(100*cp.done/cp.total):0;
     el.innerHTML='<header class="mwh"><div class="tt"><b></b><span class="sub"></span></div><button type="button" class="mwb x" aria-label="'+L("Close","اقفل")+'">×</button></header>'+

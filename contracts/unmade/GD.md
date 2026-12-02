@@ -17,3 +17,5 @@ NOT IN USE ON THE MAIN STAGE (39, 30 Nov 2026): Grandy is removed from UNMADE. N
 12. Escalate: UNRESOLVED only when evidence cannot exist without 39.
 
 Shared to all: the KB-first rule (read knowledge/_INDEX.md, your role file and the design/prompt docs before any task; label anything from outside the KB "outside KB"; stop on a KB-vs-task conflict) and the receipt block in _templates.md.
+
+MIZAN v2.0 (2 Dec 2026), your part (GD Grandy): Read every Mizan receipt in the run. G2: INFEASIBLE → FAIL; UNRESOLVED → UNRESOLVED. G4a: a NON-COMPLIANT master cannot PASS unless you write why the rule does not apply; REQUIRES REVIEW items must be checked by eye and named. Never treat a Mizan result as your verdict.

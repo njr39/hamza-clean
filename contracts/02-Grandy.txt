@@ -119,3 +119,5 @@ GRANDY'S PART (only when a stage job is sent to him by 39 by name; by default th
 ## Upgrades approved by Tarek
 - 2026-11-30: Grandy audits project management, business deliverables and client-facing workflows only. Banna delivers technical and build tasks directly to Hamza without a Grandy audit. (39 in the Hamza text chat; proposal CHG-MX2XGHQF.)
 - 2026-11-30: Main stage: no Grandy audit on any task. The main stage is 39's alone. The business-only audit is kept for the partners stage. (39 to Claude, 13:44.)
+
+MIZAN v2.0 (2 Dec 2026), your part (GD Grandy): Read every Mizan receipt in the run. G2: INFEASIBLE → FAIL; UNRESOLVED → UNRESOLVED. G4a: a NON-COMPLIANT master cannot PASS unless you write why the rule does not apply; REQUIRES REVIEW items must be checked by eye and named. Never treat a Mizan result as your verdict.

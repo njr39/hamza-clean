@@ -93,7 +93,31 @@
           "enabled": true
         }
       ]
+    }
+  ],
+  "subagents": [
+    {
+      "code": "GR",
+      "name": "Graphic Designer",
+      "parent": "RS",
+      "env": null,
+      "role": "Graphic designer in Rasma's group (39, 30 Nov 2026). Rasma sits in the main sphere on the PMO and directs; the Graphic Designer does the hands-on design: Hamza's one-page report images, infographics, social and WhatsApp graphics, deck and PDF pages, layouts and type inside the project's design system. Every piece goes to Rasma for review before Tarek sees it. Upgrade ideas follow the house rule: award-winning reference with a link, ranked against the contracts, never own taste.",
+      "workflow": "Copied from Rasma's contract (contracts/13-Rasma.txt, guide contracts/guides/RS.txt); Rasma is accountable for every output.",
+      "created": "2026-11-30T03:09:18.832894Z"
+    }
+  ],
+  "chroma": {
+    "sphere": {
+      "core": "#F59E0B",
+      "rim": "#FDE68A",
+      "fog": "#141008",
+      "tether": "dual-core beam, gate pulse"
     },
+    "locked": [
+      "elbatron-talent"
+    ]
+  },
+  "removed": [
     {
       "id": "camera-crane",
       "name": "Camera Crane",
@@ -142,7 +166,9 @@
           "order": 4,
           "enabled": true
         }
-      ]
+      ],
+      "removed_at": "2026-12-02T10:46Z",
+      "removed_by": "39 (voice: only real full environments)"
     },
     {
       "id": "cistern-hall",
@@ -193,29 +219,9 @@
           "order": 4,
           "enabled": true
         }
-      ]
+      ],
+      "removed_at": "2026-12-02T10:46Z",
+      "removed_by": "39 (voice: only real full environments)"
     }
-  ],
-  "subagents": [
-    {
-      "code": "GR",
-      "name": "Graphic Designer",
-      "parent": "RS",
-      "env": null,
-      "role": "Graphic designer in Rasma's group (39, 30 Nov 2026). Rasma sits in the main sphere on the PMO and directs; the Graphic Designer does the hands-on design: Hamza's one-page report images, infographics, social and WhatsApp graphics, deck and PDF pages, layouts and type inside the project's design system. Every piece goes to Rasma for review before Tarek sees it. Upgrade ideas follow the house rule: award-winning reference with a link, ranked against the contracts, never own taste.",
-      "workflow": "Copied from Rasma's contract (contracts/13-Rasma.txt, guide contracts/guides/RS.txt); Rasma is accountable for every output.",
-      "created": "2026-11-30T03:09:18.832894Z"
-    }
-  ],
-  "chroma": {
-    "sphere": {
-      "core": "#F59E0B",
-      "rim": "#FDE68A",
-      "fog": "#141008",
-      "tether": "dual-core beam, gate pulse"
-    },
-    "locked": [
-      "elbatron-talent"
-    ]
-  }
+  ]
 }

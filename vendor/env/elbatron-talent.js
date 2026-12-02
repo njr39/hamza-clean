@@ -31,7 +31,7 @@ HAMZA_ENV(function (ctx) {
     g.setAttribute('color', new T.BufferAttribute(col, 3)); return g;
   }
   var M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), S1 = new T.Vector3(1, 1, 1);
-  var parts = { concrete: [], steel: [], sand: [] };
+  var parts = { concrete: [], pier: [], steel: [], sand: [] };   // 2 Dec 2026: the pier is its own kind (own concrete maps, the painted logo)
   function put(kind, g, x, y, z, rx, ry, rz) { E.set(rx || 0, ry || 0, rz || 0); Q.setFromEuler(E); M.compose(new T.Vector3(x, y, z), Q, S1); g.applyMatrix4(M); parts[kind].push(bake(g, kind === 'steel' ? STEEL : kind === 'sand' ? SAND : CONCRETE)); }
   function box(kind, w, h, d, x, y, z, ry) { put(kind, new T.BoxGeometry(w, h, d), x, y, z, 0, ry || 0, 0); }
   function merge(list) {
@@ -51,7 +51,7 @@ HAMZA_ENV(function (ctx) {
   put('sand', new T.PlaneGeometry(18, 22, 18, 22), 0, 0, 0, -Math.PI / 2, 0, 0);   // 28 Nov 2026: floor larger than the walls
   box('sand', 18, 0.6, 22, 0, -0.31, 0);   // and a solid slab under it, so no gap shows from any angle
   COLS_X.forEach(function (x) { COLS_Z.forEach(function (z) { if (Math.abs(x) < 3 && z >= -0.4 && z <= 3.6) return; if (ST_CLEAR(x, z)) return; box('concrete', 0.55, H, 0.55, x, H / 2, z); }); });   // the forest
-  box('concrete', 2.4, H - 0.6, 2.4, 0, (H - 0.6) / 2, 1.2);   // the great pier
+  box('pier', 2.4, H - 0.6, 2.4, 0, (H - 0.6) / 2, 1.2);   // the great pier
   // deep beams under the front roof, and the X crossing over the pier
   COLS_Z.filter(function (z) { return z >= 0; }).forEach(function (z) { box('concrete', 16, 0.6, 0.4, 0, H - 0.6, z); });
   COLS_X.forEach(function (x) { box('concrete', 0.4, 0.6, 8.4, x, H - 0.6, 4.2); });
@@ -101,7 +101,43 @@ HAMZA_ENV(function (ctx) {
       ' if (n.y < 0.6) c *= 0.5 + 0.5 * smoothstep(0.0, 1.4, vP.y);' +
       ' c = mix(c, uFog, smoothstep(3.0, uFar, vD) * (vP.y > 8.3 ? 0.25 : 0.8));' +
       ' gl_FragColor = vec4(c, 1.0); }' }));
-  Object.keys(parts).forEach(function (k) { if (parts[k].length) root.add(new T.Mesh(merge(parts[k]), matV)); });
+  Object.keys(parts).forEach(function (k) { if (parts[k].length) { var mm = new T.Mesh(merge(parts[k]), matV); mm.userData.kind = k; root.add(mm); } });
+  // ---------- 2 Dec 2026, 15:20 (39: "fix the materials of El Batron, make it realistic, the shaders and the lighting, same as UNMADE"): REAL MATERIALS, REAL LIGHT, REAL LOGO ----------
+  // CC0 Poly Haven 1K maps in vendor/env/elbatron-tex (LICENSE.txt there): pier = concrete_wall_008, columns = concrete_wall_006, floor = concrete_floor_worn_001, beams/steel = rough_concrete.
+  // The baked vertex light is switched off on these meshes: real lights do that work now. The HDRI is for reflections only. The architecture, stations, hooks and the camera film are untouched.
+  var EBT = 'vendor/env/elbatron-tex/', ebl = new T.TextureLoader(), ebTex = [], ebMats = [], MOB = Math.min(innerWidth, innerHeight) < 700, ebFog = C(0x14110e);
+  function ebTx(fn, srgb, rep) { var t = ebl.load(EBT + fn); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; if (srgb) t.encoding = T.sRGBEncoding; if (rep) t.repeat.set(rep, rep); ebTex.push(t); return t; }
+  function ebUV(g, scale) { var p = g.attributes.position, nr = g.attributes.normal, uv = new Float32Array(p.count * 2), i, ax, ay, az;
+    for (i = 0; i < p.count; i++) { ax = Math.abs(nr.getX(i)); ay = Math.abs(nr.getY(i)); az = Math.abs(nr.getZ(i));
+      if (ay >= ax && ay >= az) { uv[i * 2] = p.getX(i) * scale; uv[i * 2 + 1] = p.getZ(i) * scale; } else if (ax >= az) { uv[i * 2] = p.getZ(i) * scale; uv[i * 2 + 1] = p.getY(i) * scale; } else { uv[i * 2] = p.getX(i) * scale; uv[i * 2 + 1] = p.getY(i) * scale; } }
+    g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setAttribute('uv2', new T.BufferAttribute(uv, 2)); }
+  function ebMat(set, rough, tint, nrm) { var m = new T.MeshStandardMaterial({ color: tint, map: ebTx(set + '_diff.jpg', true), normalMap: ebTx(set + '_nor.jpg'), normalScale: new T.Vector2(nrm, nrm), roughnessMap: ebTx(set + '_rough.jpg'), aoMap: ebTx(set + '_ao.jpg'), aoMapIntensity: 0.9, roughness: rough, metalness: 0, envMapIntensity: 0.35 });
+    m.onBeforeCompile = function (sh) { sh.uniforms.uFogC = { value: ebFog }; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vEbD; varying float vEbY;').replace('#include <project_vertex>', '#include <project_vertex>\nvEbD = -mvPosition.z; vEbY = (modelMatrix * vec4(transformed, 1.0)).y;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vEbD; varying float vEbY; uniform vec3 uFogC;').replace('#include <dithering_fragment>', 'gl_FragColor.rgb = mix(gl_FragColor.rgb, uFogC, smoothstep(5.0, 24.0, vEbD) * (vEbY > 8.3 ? 0.25 : 0.65));\n#include <dithering_fragment>'); };
+    own(m); ebMats.push(m); return m; }
+  var EBM = { concrete: ebMat('column', 0.9, 0x9a948c, 0.9), pier: ebMat('pier', 0.88, 0xa39d94, 1.0), steel: ebMat('beam', 0.95, 0x6f6a63, 0.8), sand: ebMat('floor', 0.92, 0x8e877c, 0.6) };
+  root.children.forEach(function (mesh) { var k = mesh.userData && mesh.userData.kind; if (!k || !EBM[k]) return; ebUV(mesh.geometry, k === 'sand' ? 0.33 : 0.5); mesh.material = EBM[k]; mesh.castShadow = k !== 'sand'; mesh.receiveShadow = true; });
+  // real lights (local to the building): one shadow-casting golden-hour sun through the crown, cool sky fill through the broken roof, the cathedral shafts as spots, tungsten practicals at the stations, warm bounce under the pier
+  var sun = new T.DirectionalLight(0xffc58a, 1.6); sun.position.set(-14, 10.5, 6); sun.target.position.set(0, 2, 0); root.add(sun); root.add(sun.target);
+  sun.castShadow = true; sun.shadow.mapSize.set(MOB ? 1024 : 2048, MOB ? 1024 : 2048); sun.shadow.camera.left = -14; sun.shadow.camera.right = 14; sun.shadow.camera.top = 14; sun.shadow.camera.bottom = -14; sun.shadow.camera.near = 1; sun.shadow.camera.far = 42; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03; sun.shadow.radius = 4;
+  root.add(new T.HemisphereLight(0x9fb6cc, 0x3a3229, 0.35));
+  var bounce = new T.PointLight(0xffb98a, 0.35, 9, 2); bounce.position.set(0, 1.0, 3.6); root.add(bounce);
+  var ebLights = [sun, bounce];
+  [[-4, -1.2], [0, -1.6], [-4.5, -4], [1.5, -3.6]].forEach(function (p) { var sp = new T.SpotLight(0xe8eff5, 0.55, 15, 0.38, 0.7, 1.5); sp.position.set(p[0], H + 0.1, p[1]); sp.target.position.set(p[0] + 0.55 * 8.1, 0, p[1] - 0.25 * 8.1); root.add(sp); root.add(sp.target); ebLights.push(sp); });
+  var bulbMat = own(new T.MeshBasicMaterial({ color: 0xffd9a0, toneMapped: false })), standMat = own(new T.MeshStandardMaterial({ color: 0x1c1a17, roughness: 0.5, metalness: 0.8 }));
+  STP.forEach(function (p) { var sx = p[0] + 0.95, sz = p[1] + 0.95;
+    var st = new T.Mesh(own(new T.CylinderGeometry(0.02, 0.025, 2.1, 8)), standMat); st.position.set(sx, 1.05, sz); root.add(st);
+    var bl = new T.Mesh(own(new T.SphereGeometry(0.06, 10, 8)), bulbMat); bl.position.set(sx, 2.14, sz); root.add(bl);
+    if (!MOB) { var pl = new T.PointLight(0xffb46b, 0.7, 6.5, 2); pl.position.set(sx, 2.1, sz); root.add(pl); ebLights.push(pl); } });
+  // the real El Batron wordmark: painted on the pier's front face in white mineral paint (the file itself, never redrawn), and a black steel cut-out in the crown, backlit by the sun
+  var logoW = ebl.load('vendor/env/elbatron-logo-white.png', function (t) { t.encoding = T.sRGBEncoding; t.anisotropy = 8; t.needsUpdate = true; }); ebTex.push(logoW);
+  var paint = new T.Mesh(own(new T.PlaneGeometry(2.1, 2.1)), own(new T.MeshStandardMaterial({ map: logoW, transparent: true, color: 0xeeeae2, roughness: 0.78, metalness: 0, normalMap: EBM.pier.normalMap, normalScale: new T.Vector2(0.6, 0.6), envMapIntensity: 0.2, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })));
+  paint.position.set(0, 4.15, 2.4 + 0.015); paint.receiveShadow = true; root.add(paint); ebMats.push(paint.material);
+  var logoK = ebl.load('vendor/env/elbatron-logo-black.png'); ebTex.push(logoK);
+  var cut = new T.Mesh(own(new T.PlaneGeometry(4, 4)), own(new T.MeshBasicMaterial({ map: logoK, transparent: true, color: 0x0b0a09, side: T.DoubleSide, toneMapped: false })));
+  cut.position.set(0, H + 2.5, 1.2); root.add(cut);
+  var spill = new T.PointLight(0xffc58a, 0.6, 6, 2); spill.position.set(0, H + 2.5, -0.6); root.add(spill); ebLights.push(spill);
+  try { ctx.need(['RGBELoader']).then(function () { new T.RGBELoader().load(EBT + 'sky_1k.hdr', function (tx) { if (disposed) { tx.dispose(); return; } tx.mapping = T.EquirectangularReflectionMapping; ebTex.push(tx); ebMats.forEach(function (m) { m.envMap = tx; m.needsUpdate = true; }); }, undefined, function () { console.warn('El Batron: sky HDRI not loaded'); }); }).catch(function () {}); } catch (e3) {}
   // real CC0 concrete from Poly Haven when scripts/get-textures.mjs has fetched it; until then the procedural grain carries it
   var concTex = null; try { new T.TextureLoader().load('vendor/env/tex/concrete.jpg', function (tx) { if (disposed) { tx.dispose(); return; } concTex = tx; tx.wrapS = tx.wrapT = T.RepeatWrapping; /* 28 Nov 2026: concrete.jpg carries a pattern of ring marks (tactile paving); not applied to the walls */ tx.dispose(); }, undefined, function () {}); } catch (et) {}
 
@@ -253,7 +289,7 @@ HAMZA_ENV(function (ctx) {
       var wl = WALLX - 0.175 - M; if (l.z > BACKZ - 3 && l.z < 10 && Math.abs(l.x) > wl && Math.abs(l.x) < WALLX + 0.4) { l.x = (l.x < 0 ? -1 : 1) * wl; moved = true; }
       return moved ? root.localToWorld(l) : null;
     },
-    grade: { warm: 0.75, contrast: 1.2, sat: 0.9, lift: -0.02, grain: 0.06, vig: 1.3, bloom: 0.6 },
+    grade: { cinema: true, warm: 0.3, contrast: 1.15, sat: 0.95, lift: -0.02, grain: 0.05, vig: 1.2, bloom: 0.35 },   // 2 Dec 2026: real-light grade (was the baked warm 0.75 / 1.2)
     focusY: 4,
     update: function (dt, t) {
       ctx.camera.getWorldPosition(camW); camL.copy(camW); root.worldToLocal(camL);
@@ -276,7 +312,7 @@ HAMZA_ENV(function (ctx) {
     },
     dispose: function () {
       disposed = true; walls.forEach(function (w) { w.items.forEach(function (g) { g.userData.dispose(); }); }); Object.keys(texCache).forEach(function (k) { texCache[k].dispose(); });
-      city.forEach(function (tx) { tx.dispose(); }); winT.dispose(); if (concTex) concTex.dispose();
+      city.forEach(function (tx) { tx.dispose(); }); winT.dispose(); if (concTex) concTex.dispose(); ebTex.forEach(function (t) { t.dispose(); }); ebLights.forEach(function (l) { if (l.shadow && l.shadow.map) l.shadow.map.dispose(); });
       ctx.group.remove(root);
       root.traverse(function (o) { if (o.material && o.material.map) o.material.map.dispose(); if (o.material && o.material.dispose && mats.indexOf(o.material) < 0) o.material.dispose(); if (o.geometry && geos.indexOf(o.geometry) < 0) o.geometry.dispose(); });
       geos.forEach(function (g) { g.dispose(); }); mats.forEach(function (m) { m.dispose(); });

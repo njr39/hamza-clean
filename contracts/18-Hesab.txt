@@ -93,3 +93,5 @@ This section is mandatory for every agent and wins over any older line that limi
 6. Honest receipts: name the files changed, the libraries actually used, the gate results, and what was not tested. Never claim a shader, pass or library that is not in the file.
 
 Hesab: when a library or asset has a licence cost, say what it costs and who pays before Banna uses it. Route any environment change to Karsa.
+
+MIZAN v2.0 (2 Dec 2026), your part (HS Hesab): Supply rates with source and date and the actuals for variance. MZ-BUDGET receipts are inputs to `budget.xlsx`; you still own the budget.

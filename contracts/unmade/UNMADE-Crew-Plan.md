@@ -176,3 +176,5 @@ Post is designed first, so everything generated already fits the finished film.
 7. Install ffmpeg; connect Higgsfield with a spend limit.
 8. Internal tests: the 3D artist on the stage and Pitch Studio, casting on the first 50 faces, the post producer on the Vimeo showreel.
 9. First client brief, end to end, with 39 approving each gate.
+
+2 Dec 2026: the partners unit crew is contracts/unmade/PARTNERS-Unit-Crew-v0.1.md (Sardy leads, assumptions labelled for 39).

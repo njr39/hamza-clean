@@ -10,3 +10,8 @@
     var l=list(),slot=AR[q]||EN[q],b=l.filter(function(x){return String(x.textContent).trim().toLowerCase()===q||(slot&&x.dataset.t===slot);})[0];return press(b)?"Opened "+b.textContent+".":"This room has no tab called "+q+".";}
   window.WSRT={go:go,step:step,list:function(){return list().map(function(b){return b.textContent;});}};
 })();
+/* 2 Dec 2026 WS: voice and hand reach for the review controls in the Decisions room. Voice: like, dislike, next, previous (EN/AR). Hand: next/previous only; a gesture never likes or approves. */
+(function(){var AR={"اعجبني":"like","عجبني":"like","لايك":"like","معجبنيش":"dislike","ما عجبنيش":"dislike","التالي":"next","السابق":"previous"};
+  function norm(a){a=String(a||"").trim().toLowerCase();return AR[a]||a;}
+  window.WSRV={go:function(a,hand){var d=window.HZGLASS_DEC;if(!d||!d.review)return "Review is not loaded yet.";try{d.open&&d.open();}catch(_){}return d.review(norm(a),!!hand);}};
+})();

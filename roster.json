@@ -305,9 +305,9 @@
       "code": "MZ",
       "name": "Mizan",
       "role": "Deterministic decision intelligence, creative feasibility and spatial environment optimization",
-      "contract": "Turns validated constraints into verified feasibility results through private solver tools (OR-Tools CP-SAT), never invents numbers, and hands environment plans to Banna and Wasla; advisory only, Tarek approves every commitment.",
+      "contract": "Turns validated constraints into verified feasibility results through private solver tools (OR-Tools CP-SAT), never invents numbers, and hands environment plans to Banna and Wasla; advisory only, Tarek approves every commitment. v2.0 (2 Dec 2026): seven modules (FEAS, BUDGET, VARIANTS, CUTPLAN, VERIFY, COMMERCIAL, PREF), each switch off until built; measures, never approves; Grandy audits, Zebda records.",
       "file": "20-Mizan.txt",
-      "title": "Feasibility & Constraint Solver",
+      "title": "Feasibility, Combination & Measurable-Rule Engine",
       "guide": "contracts/guides/MZ.txt",
       "writeScope": [],
       "defaultHandsTo": "GD"

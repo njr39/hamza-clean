@@ -150,3 +150,5 @@ HAMZA-CORE-RUNTIME-001: GLOBAL LIVE RUNTIME AND MEDIA CONTRACT (installed 29 Nov
 Rule in one line: update the content, never the whole environment. No page reload, no renderer rebuild, no camera or hand-tracking restart to show new content.
 ==================================================================
 HARAKA'S PART: motion for inserted, replaced and removed assets and panels (fade-in, swap, fade-out timings with easing and a reduced-motion version), so live updates feel deliberate, never a hard pop.
+
+MIZAN v2.0 (2 Dec 2026), your part (HR Haraka / PO Post Producer): Read `cutplan.md` and `cue-sheet.md`; you write `cut-list.json` with shot ids exactly as `render-plan.json`. Fix NON-COMPLIANT masters before G4a.

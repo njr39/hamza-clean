@@ -2378,3 +2378,7 @@ html.look-glass body.hzopen .wdg#hzw.show:not(.moved),html.look-glass body.hzope
 @media (prefers-reduced-motion:reduce){#hzw .wsdots{animation:none}}
 /* 30 Nov 2026 (39): the world header card never shows in any environment */
 #envhud{display:none!important}
+
+/* 2 Dec 2026 (WS): UNMADE station panel, blocked carries no status tint; the word on the row is the only signal */
+#envph .pr.k-blocked{color:var(--hz-ice)!important;border-color:rgba(180,221,255,.22)!important;background:rgba(20,38,50,.18)!important}
+#envph .pr.k-blocked small{color:var(--hz-dim)}

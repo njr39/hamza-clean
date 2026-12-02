@@ -16,7 +16,8 @@
   // build (or rebuild) the tier for one host world
   function lwAttach(e,g){if(!GL_OK||!g)return;var host=e.id||e.name,old=g.getObjectByName("lwCards");
     if(old){g.remove(old);old.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});}
-    delete LW.sets[host];var list=(e.linked||[]).filter(function(x){return x&&x.workflow&&x.workflow.length;});if(!list.length)return;
+    delete LW.sets[host];if(window.HZ_LINKED_TIER!==true)return;   /* 2 Dec 2026, 12:37 (39, screenshot): the raised arc of 14 El Generator step cards over UNMADE is off; set window.HZ_LINKED_TIER=true to bring it back */
+    var list=(e.linked||[]).filter(function(x){return x&&x.workflow&&x.workflow.length;});if(!list.length)return;
     var lk=list[0],wf=lk.workflow,N=wf.length,grp=new THREE.Group();grp.name="lwCards";g.add(grp);
     var set={host:host,id:lk.id,code:(wf[0]&&wf[0].code&&lk.id==="elgenerator")?"EG":(lk.id.slice(0,2).toUpperCase()),cards:[],grp:grp,g:g};
     wf.forEach(function(w,i){var n=i+1,a=(LW_A0+(LW_A1-LW_A0)*(N>1?i/(N-1):.5))*Math.PI/180,st=lwState(lk.id,n);

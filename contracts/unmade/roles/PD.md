@@ -13,3 +13,6 @@ UNMADE role contract (from 39's UNMADE Crew Plan, 29 Nov 2026). Format: UNMADE O
 10. Spend and external authority: none. Spend waits for 39's yes at G3.
 11. Hands to: DOP, El Generator. Works in: U8.
 12. Escalate when: a location cannot be matched to a real reference.
+
+
+UPGRADE, 2 Dec 2026 (39): with El Generator you build one locked hero still per workspace or location, with the exact props in frame; every shot is generated from it. Rules: knowledge/generation/GENERATION-PROMPT-SYSTEM.md.

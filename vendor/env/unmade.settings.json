@@ -98,6 +98,363 @@
    "value": 1,
    "min": 0,
    "max": 3
+  },
+  {
+   "id": "grade.bloom",
+   "type": "number",
+   "label": "Bloom strength (post pass)",
+   "default": 0.55,
+   "value": 0.55,
+   "min": 0,
+   "max": 2
+  },
+  {
+   "id": "grade.grain",
+   "type": "number",
+   "label": "Film grain",
+   "default": 0.035,
+   "value": 0.035,
+   "min": 0,
+   "max": 0.15
+  },
+  {
+   "id": "grade.vig",
+   "type": "number",
+   "label": "Vignette",
+   "default": 0.25,
+   "value": 0.25,
+   "min": 0,
+   "max": 0.8
+  },
+  {
+   "id": "grade.warm",
+   "type": "number",
+   "label": "Warmth of grade",
+   "default": 0.45,
+   "value": 0.45,
+   "min": 0,
+   "max": 1
+  },
+  {
+   "id": "grade.contrast",
+   "type": "number",
+   "label": "Contrast",
+   "default": 1.16,
+   "value": 1.16,
+   "min": 0.8,
+   "max": 1.5
+  },
+  {
+   "id": "grade.sat",
+   "type": "number",
+   "label": "Saturation",
+   "default": 0.92,
+   "value": 0.92,
+   "min": 0.5,
+   "max": 1.4
+  },
+  {
+   "id": "ad.enabled",
+   "type": "toggle",
+   "label": "Ad player on",
+   "default": true,
+   "value": true
+  },
+  {
+   "id": "ad.beatSeconds",
+   "type": "number",
+   "label": "Seconds per beat",
+   "default": 5,
+   "value": 5,
+   "min": 2,
+   "max": 12
+  },
+  {
+   "id": "ad.loop",
+   "type": "toggle",
+   "label": "Loop the ad",
+   "default": false,
+   "value": false
+  },
+  {
+   "id": "ad.title",
+   "type": "text",
+   "label": "Ad title",
+   "default": "اتعمل قدامك · Made in front of you",
+   "value": "اتعمل قدامك · Made in front of you"
+  },
+  {
+   "id": "ad.label",
+   "type": "text",
+   "label": "Honest label",
+   "default": "GENERATED DEMO · not client work · frames pending approval",
+   "value": "GENERATED DEMO · not client work · frames pending approval"
+  },
+  {
+   "id": "ad.tagline.ar",
+   "type": "text",
+   "label": "Tagline (AR)",
+   "default": "اتعمل قدامك.",
+   "value": "اتعمل قدامك."
+  },
+  {
+   "id": "ad.tagline.en",
+   "type": "text",
+   "label": "Tagline (EN)",
+   "default": "Made in front of you.",
+   "value": "Made in front of you."
+  },
+  {
+   "id": "ad.b1.shot",
+   "type": "text",
+   "label": "Beat 1 shot",
+   "default": "Dawn, the door opens",
+   "value": "Dawn, the door opens"
+  },
+  {
+   "id": "ad.b1.lens",
+   "type": "text",
+   "label": "Beat 1 lens and move",
+   "default": "35mm, slow push-in",
+   "value": "35mm, slow push-in"
+  },
+  {
+   "id": "ad.b1.ar",
+   "type": "text",
+   "label": "Beat 1 line (AR)",
+   "default": "الصبح بدري. الباب بيتفتح.",
+   "value": "الصبح بدري. الباب بيتفتح."
+  },
+  {
+   "id": "ad.b1.en",
+   "type": "text",
+   "label": "Beat 1 line (EN)",
+   "default": "Early morning. The door opens.",
+   "value": "Early morning. The door opens."
+  },
+  {
+   "id": "ad.b1.stage",
+   "type": "text",
+   "label": "Beat 1 station code",
+   "default": "U1",
+   "value": "U1"
+  },
+  {
+   "id": "ad.b1.step",
+   "type": "text",
+   "label": "Beat 1 making step",
+   "default": "Brief",
+   "value": "Brief"
+  },
+  {
+   "id": "ad.b2.shot",
+   "type": "text",
+   "label": "Beat 2 shot",
+   "default": "Wood dust in the sunbeam",
+   "value": "Wood dust in the sunbeam"
+  },
+  {
+   "id": "ad.b2.lens",
+   "type": "text",
+   "label": "Beat 2 lens and move",
+   "default": "85mm, locked",
+   "value": "85mm, locked"
+  },
+  {
+   "id": "ad.b2.ar",
+   "type": "text",
+   "label": "Beat 2 line (AR)",
+   "default": "كل حاجة بتبدأ بحتة خشب.",
+   "value": "كل حاجة بتبدأ بحتة خشب."
+  },
+  {
+   "id": "ad.b2.en",
+   "type": "text",
+   "label": "Beat 2 line (EN)",
+   "default": "Everything starts with a piece of wood.",
+   "value": "Everything starts with a piece of wood."
+  },
+  {
+   "id": "ad.b2.stage",
+   "type": "text",
+   "label": "Beat 2 station code",
+   "default": "U4",
+   "value": "U4"
+  },
+  {
+   "id": "ad.b2.step",
+   "type": "text",
+   "label": "Beat 2 making step",
+   "default": "Idea",
+   "value": "Idea"
+  },
+  {
+   "id": "ad.b3.shot",
+   "type": "text",
+   "label": "Beat 3 shot",
+   "default": "Sketch, measure, pencil",
+   "value": "Sketch, measure, pencil"
+  },
+  {
+   "id": "ad.b3.lens",
+   "type": "text",
+   "label": "Beat 3 lens and move",
+   "default": "50mm, top-down slide",
+   "value": "50mm, top-down slide"
+  },
+  {
+   "id": "ad.b3.ar",
+   "type": "text",
+   "label": "Beat 3 line (AR)",
+   "default": "قيس مرتين. اقطع مرة.",
+   "value": "قيس مرتين. اقطع مرة."
+  },
+  {
+   "id": "ad.b3.en",
+   "type": "text",
+   "label": "Beat 3 line (EN)",
+   "default": "Measure twice. Cut once.",
+   "value": "Measure twice. Cut once."
+  },
+  {
+   "id": "ad.b3.stage",
+   "type": "text",
+   "label": "Beat 3 station code",
+   "default": "U7",
+   "value": "U7"
+  },
+  {
+   "id": "ad.b3.step",
+   "type": "text",
+   "label": "Beat 3 making step",
+   "default": "Script",
+   "value": "Script"
+  },
+  {
+   "id": "ad.b4.shot",
+   "type": "text",
+   "label": "Beat 4 shot",
+   "default": "Hands test the joint",
+   "value": "Hands test the joint"
+  },
+  {
+   "id": "ad.b4.lens",
+   "type": "text",
+   "label": "Beat 4 lens and move",
+   "default": "100mm macro, locked",
+   "value": "100mm macro, locked"
+  },
+  {
+   "id": "ad.b4.ar",
+   "type": "text",
+   "label": "Beat 4 line (AR)",
+   "default": "الإيد بتعرف قبل العين.",
+   "value": "الإيد بتعرف قبل العين."
+  },
+  {
+   "id": "ad.b4.en",
+   "type": "text",
+   "label": "Beat 4 line (EN)",
+   "default": "The hand knows before the eye.",
+   "value": "The hand knows before the eye."
+  },
+  {
+   "id": "ad.b4.stage",
+   "type": "text",
+   "label": "Beat 4 station code",
+   "default": "U8",
+   "value": "U8"
+  },
+  {
+   "id": "ad.b4.step",
+   "type": "text",
+   "label": "Beat 4 making step",
+   "default": "Frames",
+   "value": "Frames"
+  },
+  {
+   "id": "ad.b5.shot",
+   "type": "text",
+   "label": "Beat 5 shot",
+   "default": "The finished piece, window light",
+   "value": "The finished piece, window light"
+  },
+  {
+   "id": "ad.b5.lens",
+   "type": "text",
+   "label": "Beat 5 lens and move",
+   "default": "35mm, slow orbit",
+   "value": "35mm, slow orbit"
+  },
+  {
+   "id": "ad.b5.ar",
+   "type": "text",
+   "label": "Beat 5 line (AR)",
+   "default": "والحتة دي اللي بتفضل.",
+   "value": "والحتة دي اللي بتفضل."
+  },
+  {
+   "id": "ad.b5.en",
+   "type": "text",
+   "label": "Beat 5 line (EN)",
+   "default": "And this is the piece that stays.",
+   "value": "And this is the piece that stays."
+  },
+  {
+   "id": "ad.b5.stage",
+   "type": "text",
+   "label": "Beat 5 station code",
+   "default": "U9",
+   "value": "U9"
+  },
+  {
+   "id": "ad.b5.step",
+   "type": "text",
+   "label": "Beat 5 making step",
+   "default": "Motion",
+   "value": "Motion"
+  },
+  {
+   "id": "ad.b6.shot",
+   "type": "text",
+   "label": "Beat 6 shot",
+   "default": "He steps back, wipes his hands",
+   "value": "He steps back, wipes his hands"
+  },
+  {
+   "id": "ad.b6.lens",
+   "type": "text",
+   "label": "Beat 6 lens and move",
+   "default": "24mm wide, end card",
+   "value": "24mm wide, end card"
+  },
+  {
+   "id": "ad.b6.ar",
+   "type": "text",
+   "label": "Beat 6 line (AR)",
+   "default": "خلصت. تعالى شوف.",
+   "value": "خلصت. تعالى شوف."
+  },
+  {
+   "id": "ad.b6.en",
+   "type": "text",
+   "label": "Beat 6 line (EN)",
+   "default": "Done. Come and see.",
+   "value": "Done. Come and see."
+  },
+  {
+   "id": "ad.b6.stage",
+   "type": "text",
+   "label": "Beat 6 station code",
+   "default": "U10",
+   "value": "U10"
+  },
+  {
+   "id": "ad.b6.step",
+   "type": "text",
+   "label": "Beat 6 making step",
+   "default": "Edit",
+   "value": "Edit"
   }
  ],
  "roomTabs": {

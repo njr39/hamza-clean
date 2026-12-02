@@ -15,3 +15,5 @@ UNMADE Operating Pack v1.0 (39 chose it as the standard, 29 Nov 2026). Source: d
 12. Escalate: rights holder unknown or terms unknown.
 
 Shared to all: the KB-first rule (read knowledge/_INDEX.md, your role file and the design/prompt docs before any task; label anything from outside the KB "outside KB"; stop on a KB-vs-task conflict) and the receipt block in _templates.md.
+
+MIZAN v2.0 (2 Dec 2026), your part (SM Samna): Deliver VO/music with lengths; fix audio Mizan marks NON-COMPLIANT. Valid contracts only for El Batron.
