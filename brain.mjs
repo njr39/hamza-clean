@@ -976,7 +976,7 @@ const PPM_CREW = {   // 29 Nov 2026 (39: "the crew must use the ppm"): who fills
   PD: "slides 13 to 19 (ACT 03: source to scene, reconstruction, tone, the world, materials, the key set, the hero prop)",
   CA: "slide 22 (faces) and the face slots of slides 20 and 35", WD: "slides 21 and 37 (wardrobe)", CH: "slides 20 and 23 (one identity, two sides)",
   PH: "slides 24 to 26 (camera, camera arc, light)", PO: "slides 27 and 28 (sound and the edit)", AD: "slides 29 to 33 (the shooting board)",
-  EG: "every image slot (s..i..): PENDING with the frame description before generation, the generated file after it. At U8 you MERGE every crew sheet into ONE full sheet (all 397 slots)",
+  EG: "every image slot (s..i..): PENDING with the frame description before generation, the generated file after it. At 09 The Plan (UNMADE pipeline v2, 4 Dec 2026; was U8) you MERGE every crew sheet into ONE full sheet (all 397 slots). The PPM's own 46 slides and 9 acts keep their locked numbers",
   RS: "visual QA of the built PPM: fix any slot that breaks the master's length or tone, and send the corrected lines",
 };
 const UNMADE_CREW_CODES = ["DI", "DP", "PR", "AD", "PH", "PD", "CA", "WD", "CH", "PO", "EX", "SO", "LG"];

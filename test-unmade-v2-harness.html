@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- UNMADE pipeline v2 headless harness (Karsa, build 4 Dec 2026). Loads vendor/env/<env>.js with a minimal stage ctx (same shape as src/js/29-env-scenes.js),
+     builds the world, runs 30 update + render frames, and writes a JSON result into #result. Used by test-unmade-v2.mjs through headless Chrome. -->
+<html><head><meta charset="utf-8"><title>unmade-v2-harness</title></head>
+<body><pre id="result">PENDING</pre>
+<script>
+window.__errs = [];
+window.addEventListener('error', function (e) { window.__errs.push('error: ' + (e.message || e.type) + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : '')); });
+window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + (e.reason && e.reason.message || e.reason)); });
+</script>
+<script src="vendor/three.min.js"></script>
+<script>
+(function () {
+  var envId = (location.search.match(/env=([\w-]+)/) || [, 'unmade'])[1];
+  var out = document.getElementById('result');
+  function done(o) { out.textContent = JSON.stringify(o); }
+  var ENVFN = null, LIBS = { RGBELoader: 'three-r128/loaders/RGBELoader.js', Reflector: 'three-r128/objects/Reflector.js', GLTFLoader: 'three-r128/loaders/GLTFLoader.js', DRACOLoader: 'three-r128/loaders/DRACOLoader.js' };
+  window.HAMZA_ENV = function (fn) { ENVFN = fn; };
+  window.HAMZA_TEMPLATES = window.HAMZA_TEMPLATES || {};
+  var SCR = {};
+  function script(src) { if (SCR[src]) return SCR[src]; return SCR[src] = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.async = false; s.onload = function () { ok(src); }; s.onerror = function () { no(new Error('Could not load ' + src)); }; document.head.append(s); }); }
+  function need(list) { return (list || []).reduce(function (p, n) { var f = LIBS[n] || n; return p.then(function () { return script('vendor/lib/' + f); }); }, Promise.resolve()); }
+  function card(title, detail, o) { o = o || {}; var w = o.w || 2.2, h = o.h || 1.28, c = document.createElement('canvas'); c.width = 768; c.height = 448; var x = c.getContext('2d');
+    x.fillStyle = '#14263a'; x.fillRect(0, 0, 768, 448); x.fillStyle = '#fff'; x.font = '600 40px sans-serif'; x.fillText(String(title || ''), 36, 118);
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+    m.userData.cardTitle = String(title || ''); m.userData.cardKicker = String(o.kicker || ''); m.userData.repaint = function () {}; return m; }
+  var W = 640, H = 360, renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); } catch (e) { return done({ ok: false, webgl: false, errors: ['WebGL: ' + e.message] }); }
+  renderer.setSize(W, H); document.body.appendChild(renderer.domElement);
+  var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, W / H, 0.05, 200); camera.position.set(0, 3, 16); camera.lookAt(0, 1, 0); scene.add(camera);
+  var group = new THREE.Group(); scene.add(group);
+  fetch('vendor/env/' + (envId === 'unmade-pitch' ? 'unmade-pitch' : 'unmade') + '.workflow.json').then(function (r) { return r.json(); }).then(function (wf) {
+    return script('vendor/env/' + envId + '.js').then(function () {
+      if (!ENVFN) throw new Error('scene file did not call HAMZA_ENV');
+      var ctx = { THREE: THREE, group: group, camera: camera, env: { id: envId, name: 'UNMADE', purpose: 'test', workflow: wf.steps, settings: null }, palette: { main: 0x5ee1ff, accent: 0xb4ddff }, radius: 4.4,
+        need: need, phase: function (obj, nums, meta) { obj.userData.hzPhase = { nums: nums, meta: meta }; }, checkpoint: function () { return null; }, media: function (u) { return u; }, card: card, glass: null,
+        stepState: function () { return 'next'; },
+        template: function (n, o) { return script('vendor/env/_templates/' + n + '.js').then(function () { if (!window.HAMZA_TEMPLATES[n]) throw new Error('No template ' + n); return window.HAMZA_TEMPLATES[n](ctx, o || {}); }); } };
+      return Promise.resolve(ENVFN(ctx)).then(function (api) {
+        var t = 0, frames = 0;
+        function tick() {
+          try { api.update(1 / 30, t); renderer.render(scene, camera); } catch (e) { window.__errs.push('update: ' + e.message + ' ' + String(e.stack || '').split('\n')[1]); }
+          t += 1 / 30; frames++;
+          if (frames < 30) return setTimeout(tick, 33);
+          var stations = [], zoneLabels = [];
+          group.traverse(function (o) { if (o.userData && o.userData.cardKicker) { if (/^(STATION|STOP)/.test(o.userData.cardKicker)) stations.push(o.userData.cardKicker + ' | ' + o.userData.cardTitle); if (/^ZONE/.test(o.userData.cardKicker)) zoneLabels.push(o.userData.cardKicker + ' | ' + o.userData.cardTitle); } });
+          var gl = renderer.getContext(), px = new Uint8Array(4); gl.readPixels(W >> 1, H >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+          done({ ok: window.__errs.length === 0, env: envId, frames: frames, stations: stations, zoneLabels: zoneLabels, meshes: (function () { var n = 0; group.traverse(function (o) { if (o.isMesh) n++; }); return n; })(), centrePixel: Array.from(px), errors: window.__errs });
+          try { api.dispose && api.dispose(); } catch (e) {}
+        }
+        tick();
+      });
+    });
+  }).catch(function (e) { window.__errs.push('build: ' + e.message); done({ ok: false, env: envId, errors: window.__errs }); });
+})();
+</script></body></html>
