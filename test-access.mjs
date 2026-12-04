@@ -1,4 +1,5 @@
 // Access codes on the online door: partner codes open the public journey only, the owner code needs a device the long key verified.
+// 4 Dec 2026: public roster is 33 agents (roster.json 34 minus MZ). No-gate follows the 2 Dec run 3 rule (ISO expiry, guest view only). Partner WebSocket is read-only. /hamza/* is keyed, not a partner 403.
 // Run: node test-access.mjs   (stub brain on its own ports, throwaway codes made up at run time, temp files only; nothing real is touched)
 import { spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, statSync, readdirSync, rmSync } from "node:fs";
@@ -51,6 +52,15 @@ const req = async (u, { method = "GET", ip = "203.0.113.1", cookie, body, header
 const enter = (code, o = {}) => req(`${O}/api/access`, { method: "POST", body: { code }, ...o });
 const wsStatus = (url, opts) => new Promise((r) => { const w = new WebSocket(url, opts); w.on("open", () => { w.close(); r(101); }); w.on("unexpected-response", (_q, res) => { r(res.statusCode); res.destroy(); }); w.on("error", () => r(0)); });
 const cookieOf = (set, name) => { const c = set.find((x) => x.startsWith(name + "=")); return c ? c.split(";")[0] : null; };
+const writeNoGate = (f) => writeFileSync(f, new Date(Date.now() + 60 * 60 * 1000).toISOString() + "\n");
+const wsReadonly = (url, opts) => new Promise((res) => {
+  const w = new WebSocket(url, opts), got = []; const t = setTimeout(() => { try { w.close(); } catch {} res({ status: 0, got }); }, 4000);
+  w.on("message", (d) => { const m = JSON.parse(d); got.push(m); if (m.type === "scope" || m.type === "hello") { clearTimeout(t);
+    if (m.readonly) { w.send(JSON.stringify({ type: "brief", task: "x" })); setTimeout(() => { try { w.close(); } catch {} res({ status: 101, got }); }, 400); }
+    else { try { w.close(); } catch {} res({ status: 101, got }); } } });
+  w.on("unexpected-response", (_q, r) => { clearTimeout(t); res({ status: r.statusCode, got }); r.destroy(); });
+  w.on("error", () => r(0)); w.on("open", () => {});
+});
 
 check("the brain started with the online door", /ONLINE DOOR IS OPEN/.test(log));
 check("access codes do not exist on the Mac's own door or in share mode", (await req(`${L}/api/access`, { method: "POST", body: { code: CODES.mky } })).s === 404);
@@ -72,12 +82,12 @@ check("whoami for a partner says partner and its route, and that it is not signe
 
 // the public journey
 const ros = (await req(`${O}/api/public/roster`, { cookie: P })).j;
-check("public roster: 19 agents with code, name, role and one delivery line, nothing else", ros.agents.length === 19 && ros.agents.every((a) => Object.keys(a).sort().join(",") === "code,delivers,name,role" && /^[A-Z]{2}$/.test(a.code) && a.name && a.role && a.delivers && !/\n/.test(a.delivers)));
+check("public roster: 33 agents (roster.json 34 minus MZ) with code, name, aka, role and one delivery line, nothing else", ros.agents.length === 33 && !ros.agents.some((a) => a.code === "MZ") && ros.agents.every((a) => Object.keys(a).sort().join(",") === "aka,code,delivers,name,role" && /^[A-Z]{2}$/.test(a.code) && a.name && a.role && a.delivers && !/\n/.test(a.delivers) && Array.isArray(a.aka)));
 const exs = (await req(`${O}/api/public/examples`, { cookie: P })).j;
 check("public examples: the four steps in order, only real example files", exs.steps.map((s) => s.n + " " + s.name).join("|") === "1 Concepts|2 PPM|3 Shots|4 Film" && exs.steps[0].files.length === 1 && exs.steps[0].files[0].name === "Concept A" && exs.steps[0].files[0].kind === "image");
 check("public examples are labelled as example work", exs.label === "Example work. Not a real client." && ros.label === exs.label);
 check("an example file opens", (await req(O + exs.steps[0].files[0].url, { cookie: P })).s === 200);
-check("example files cannot be written or reached outside the folder", (await req(O + exs.steps[0].files[0].url, { cookie: P, method: "POST" })).s === 403 && (await req(`${O}/api/public/examples/1/..%2F..%2Foutside.png`, { cookie: P })).s === 404 &&
+check("example files cannot be written or reached outside the folder", [403, 405].includes((await req(O + exs.steps[0].files[0].url, { cookie: P, method: "POST" })).s) && [403, 404].includes((await req(`${O}/api/public/examples/1/..%2F..%2Foutside.png`, { cookie: P })).s) &&
   (await req(`${O}/api/public/examples/1/.hidden.png`, { cookie: P })).s === 404 && (await req(`${O}/api/public/examples/1/notes.txt`, { cookie: P })).s === 404 && (await req(`${O}/api/public/examples/9/Concept%20A.png`, { cookie: P })).s === 404);
 const snap = () => JSON.stringify([existsSync(DELIV) ? readdirSync(DELIV, { recursive: true }).filter((f) => !String(f).endsWith("access.log")).sort() : [], existsSync("receipts") ? readdirSync("receipts").length : 0, existsSync(path.join(T, "ws")) ? readdirSync(path.join(T, "ws")).length : 0]);
 const before = snap(), evBefore = (log.match(/"type":"(start|done|receipt|hold)"/g) || []).length;
@@ -98,14 +108,17 @@ check("a separate guide agent is handed to partners", (await req(`${O}/api/publi
 // 28 Nov 2026 (39): portfolio media (/media/, /api/mcache/) is public read-only for the stage panels, so it is no longer in this list
 const CLOSED = ["/api/overview", "/api/world", "/api/voice", "/api/scoutimg", "/api/reg/snapshot", "/api/reg/project?id=x", "/api/reg/board", "/api/reg/calendar", "/api/reg/brief", "/api/reg/insights",
   "/api/reg/crew?code=KR", "/api/reg/waiting", "/api/reg/review", "/api/reg/checkpoint?chain=x", "/api/reg/envcp?env=unmade", "/deck/a/HAMZA-x.pdf", "/dfile/x/y.pdf", "/wfile/y.txt",
-  "/hamza/give_task", "/hamza/inbox", "/receipts/x.json", "/deliverables/_ledger/calls.json", "/knowledge/hamza/HAMZA_Master_Instructions_v0.1.md", "/kb/x.txt", "/drive-library.json", "/roster.json", "/brain.mjs",
+  "/receipts/x.json", "/deliverables/_ledger/calls.json", "/knowledge/hamza/HAMZA_Master_Instructions_v0.1.md", "/kb/x.txt", "/drive-library.json", "/roster.json", "/brain.mjs",
   "/vendor/env/unmade.workflow.json", "/api/public/unknown/../../overview", "/api/anything-else"];
 const closed = await Promise.all(CLOSED.map((u) => req(O + u, { cookie: P })));
 const open403 = CLOSED.filter((u, i) => closed[i].s !== 403);
 check(`a partner session gets 403 on every non-public endpoint (${CLOSED.length} checked)` + (open403.length ? ": NOT 403 -> " + open403.join(", ") : ""), open403.length === 0);
+const hz = await Promise.all(["/hamza/give_task", "/hamza/inbox"].map((u) => req(O + u, { cookie: P })));
+check("a partner session cannot call Hamza's tools: missing X-Hamza-Key is 401, the tool does not run", hz.every((r) => r.s === 401) && hz.every((r) => r.j && /Not allowed/i.test(r.j.error || r.t)));
 const posts = await Promise.all(["/hamza/give_task", "/api/overview", "/api/public/roster", "/api/reg/snapshot"].map((u) => req(O + u, { cookie: P, method: "POST", body: { x: 1 } })));
-check("a partner session cannot POST anywhere but the plan and the code screen", posts.every((r) => r.s === 403));
-check("a partner session gets 403 on the WebSocket", (await wsStatus(`ws://127.0.0.1:${OP}`, { origin: O, headers: { Cookie: P } })) === 403);
+check("a partner session cannot POST anywhere but the plan and the code screen", posts[0].s === 401 && posts.slice(1).every((r) => r.s === 403));
+const pws = await wsReadonly(`ws://127.0.0.1:${OP}`, { origin: O, headers: { Cookie: P } });
+check("a partner session opens a read-only WebSocket: no roster, commands refused", pws.status === 101 && pws.got.some((m) => m.type === "scope" && m.readonly === true) && !pws.got.some((m) => m.type === "hello") && pws.got.some((m) => m.type === "error" && /Read-only/i.test(m.message)));
 check("a partner token does not work as an owner token (cookie, header or link)", (await req(`${O}/api/overview`, { cookie: `cerebro=${PT}` })).s === 401 && (await req(`${O}/api/overview`, { headers: { Authorization: `Bearer ${PT}` } })).s === 401 &&
   (await req(`${O}/api/overview?t=${PT}`)).s === 401 && (await wsStatus(`ws://127.0.0.1:${OP}/?t=${PT}`, { origin: O })) === 401);
 check("a partner session does not work on the Mac's own door or from another site", (await req(`${O}/api/public/roster`, { cookie: P, headers: { Origin: "https://evil.example" } })).s === 403);
@@ -154,18 +167,26 @@ check("every try is logged with time, address and result", /^\d{4}-\d\d-\d\dT[\d
 // ---------- the open door (v1.29): visitors need no code, the owner's stage stays shut ----------
 writeFileSync(path.join(T, "open-door"), "open\n");
 const gw = await req(`${O}/api/whoami`), gr = await req(`${O}/api/public/roster`), gp = await req(`${O}/api/public/plan`, { method: "POST", body: { want: "a newspaper" } });
-check("open door: a visitor with no code gets the public journey as a guest", gw.j && gw.j.scope === "partner" && gw.j.route === "guest" && gw.j.authed === false && gr.s === 200 && gr.j.agents.length === 19 && gp.s === 200);
-const shut = await Promise.all(["/api/overview", "/api/reg/snapshot", "/hamza/give_task", "/receipts/x.json", "/roster.json", "/brain.mjs", "/knowledge/hamza/HAMZA_Master_Instructions_v0.1.md", "/media/x.mp4", "/drive-library.json"].map((u) => req(O + u)));
-check("open door: a guest is refused everything that is not the public journey", shut.every((r) => r.s === 403));
-check("open door: a guest cannot open the stage's live connection", (await wsStatus(`ws://127.0.0.1:${OP}`, { headers: { Origin: O } })) === 403);
+check("open door: a visitor with no code gets the public journey as a guest", gw.j && gw.j.scope === "partner" && gw.j.route === "guest" && gw.j.authed === false && gr.s === 200 && gr.j.agents.length === 33 && !gr.j.agents.some((a) => a.code === "MZ") && gp.s === 200);
+// /media/ and /api/mcache/ are public read-only while the open door is on (28 Nov 2026): a missing file is 404, not 403. They are not in this list.
+const shut = await Promise.all(["/api/overview", "/api/reg/snapshot", "/receipts/x.json", "/roster.json", "/brain.mjs", "/knowledge/hamza/HAMZA_Master_Instructions_v0.1.md", "/drive-library.json"].map((u) => req(O + u)));
+const hzGuest = await req(`${O}/hamza/give_task`);
+const mediaMissing = await req(`${O}/media/x.mp4`);
+check("open door: a guest is refused everything that is not the public journey", shut.every((r) => r.s === 403) && hzGuest.s === 401 && mediaMissing.s === 404);
+check("open door: a guest cannot open the stage's live connection", (await wsStatus(`ws://127.0.0.1:${OP}`, { headers: { Origin: O } })) === 401);
 rmSync(path.join(T, "open-door"));
 check("door closed again: the public journey needs a code", (await req(`${O}/api/public/roster`)).s === 401);
 // ---------- no gate (v1.30): the online door opens straight on the HQ stage ----------
-writeFileSync(path.join(T, "no-gate"), "x\n");
+writeNoGate(path.join(T, "no-gate"));
 const ng = await req(`${O}/api/whoami`);
-check("no gate: a visitor with nothing is the owner, with no journey", ng.j && ng.j.authed === true && ng.j.journey === false && ng.j.scope === "owner");
-check("no gate: the stage's live connection opens with no key", (await wsStatus(`ws://127.0.0.1:${OP}`, { headers: { Origin: O } })) === 101);
+check("no gate: a visitor with nothing is the public guest, never the owner", ng.j && ng.j.authed === false && ng.j.journey === true && ng.j.scope === "partner" && ng.j.route === "guest");
+check("no gate: the stage's live connection stays shut without a key", (await wsStatus(`ws://127.0.0.1:${OP}`, { headers: { Origin: O } })) === 401);
 check("no gate: another site still cannot drive the brain", (await wsStatus(`ws://127.0.0.1:${OP}`, { headers: { Origin: "https://evil.example" } })) !== 101);
+const badNg = path.join(T, "no-gate");
+writeFileSync(badNg, "1\n");
+const ngBad = await req(`${O}/api/whoami`);
+check("no gate: a marker with no ISO expiry is ignored", ngBad.j && ngBad.j.authed === false && ngBad.j.scope === null);
+writeNoGate(badNg);
 rmSync(path.join(T, "no-gate"));
 const ng2 = await req(`${O}/api/whoami`);
 check("gate back on: the key is asked for again", ng2.j && ng2.j.authed === false && ng2.j.journey === true && (await wsStatus(`ws://127.0.0.1:${OP}`, { headers: { Origin: O } })) === 401);

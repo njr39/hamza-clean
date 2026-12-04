@@ -257,10 +257,10 @@ check("Karsa dispatch: MZ named three ways is dispatched exactly once (the rest 
 check("dispatch policy: MZ is not in NEVER_DISPATCHED; KR, DR, GD still are", !NEVER_DISPATCHED.has("MZ") && ["KR", "DR", "GD"].every((c) => NEVER_DISPATCHED.has(c)));
 check("dispatch: the contract step carries done criteria and locked elements for MZ's job", /Done criteria/.test(dd.assign[0]) && /Locked elements/.test(dd.assign[0]));
 const brainSrc = readFileSync(path.join(HERE, "brain.mjs"), "utf8");
-check("brain: NO_PLAN still excludes only KR, DR, GD", /const NO_PLAN = new Set\(\["KR", "DR", "GD"\]\)/.test(brainSrc));
+check("brain: NO_PLAN excludes KR, DR, GD and HM (Hamza is the master, never a planned worker)", /const NO_PLAN = new Set\(\["KR", "DR", "GD", "HM"\]\)/.test(brainSrc));
 check("brain: MZ has no file-tool fallback and no web tools (source-level guard)", /const fileTools = agent\.code === "MZ" \? \[\]/.test(brainSrc) && /const tools = isMZ \? \[\]/.test(brainSrc) && /const web = !isMZ && WEB_AGENTS/.test(brainSrc) && !/WEB_AGENTS = new Set\([^)]*"MZ"/.test(brainSrc));
 check("brain: MZ's canUseTool branch runs first and denies everything but its own tools", brainSrc.indexOf("if (isMZ) {   // MZ: exactly the six solver tools") > 0 && brainSrc.indexOf("if (isMZ) {   // MZ: exactly") < brainSrc.indexOf("const c = checkTool(toolName, input, WORK_ROOT"));
-check("brain: the roster drops MZ unless MIZAN_ENABLED=1 and the public roster never lists it", /if \(!mizanFlags\(\)\.enabled\) roster\.agents = roster\.agents\.filter/.test(brainSrc) && /roster\.agents\.filter\(\(a\) => a\.code !== "MZ"\)\.map\(\(a\) => \(\{ code: a\.code, name: a\.name, role: a\.role, delivers/.test(brainSrc));
+check("brain: the roster drops MZ unless MIZAN_ENABLED=1 and the public roster never lists it", /if \(!mizanFlags\(\)\.enabled\) roster\.agents = roster\.agents\.filter/.test(brainSrc) && /roster\.agents\.filter\(\(a\) => a\.code !== "MZ"\)\.map\(\(a\) => \(\{ code: a\.code, name: a\.name, aka:/.test(brainSrc));
 check("no credential-like strings in MIZAN source files", readdirSync(path.join(HERE, "mizan")).filter((f) => /\.(mjs|py)$/.test(f)).every((f) => !/(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,})/.test(readFileSync(path.join(HERE, "mizan", f), "utf8"))));
 
 // ============ 4 Dec 2026: per-environment module switch (mizan-switch.json), defaults OFF ============

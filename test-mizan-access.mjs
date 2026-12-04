@@ -1,4 +1,5 @@
 // MIZAN access and roster behaviour on a real (stub) brain, on its own ports and temp folders. Nothing real is touched.
+// 4 Dec 2026: no-gate follows the 2 Dec run 3 rule (ISO expiry, guest view only, never owner). Partner WebSocket is read-only.
 // Run: node test-mizan-access.mjs
 // 4 Dec 2026: agent counts follow roster.json (34 in "agents", line 28; MZ at line 305; HM is "master", line 647, not in the list). MIZAN off = 33.
 import { spawn } from "node:child_process";
@@ -33,6 +34,16 @@ const wsHello = (url, opts) => new Promise((res) => { const w = new WebSocket(ur
 const wsChain = (url, agents, task) => new Promise((res) => { const w = new WebSocket(url), got = []; const t = setTimeout(() => { try { w.close(); } catch {} res(got); }, 8000);
   w.on("open", () => w.send(JSON.stringify({ type: "chain", agents, task }))); w.on("message", (d) => { const m = JSON.parse(d); got.push(m); if (m.type === "done" && m.code === agents[agents.length - 1]) { clearTimeout(t); w.close(); res(got); } if (m.type === "error" || m.type === "blocked") { clearTimeout(t); w.close(); res(got); } }); w.on("error", () => {}); });
 const cookieOf = (set) => (set.find((x) => x.startsWith("hamza_partner=")) || "").split(";")[0];
+// 2 Dec 2026 (run 3): the no-gate marker only counts with a future ISO-8601 UTC expiry, max 24 h. Even then it opens the public guest view, never owner.
+const writeNoGate = (f) => writeFileSync(f, new Date(Date.now() + 60 * 60 * 1000).toISOString() + "\n");
+const wsReadonly = (url, opts) => new Promise((res) => {
+  const w = new WebSocket(url, opts), got = []; const t = setTimeout(() => { try { w.close(); } catch {} res({ status: 0, got }); }, 4000);
+  w.on("open", () => { /* wait for the scope frame */ });
+  w.on("message", (d) => { const m = JSON.parse(d); got.push(m); if (m.type === "scope" || m.type === "hello") { clearTimeout(t);
+    if (m.readonly) { w.send(JSON.stringify({ type: "chain", agents: ["MZ"], task: "no" })); setTimeout(() => { try { w.close(); } catch {} res({ status: 101, got }); }, 400); }
+    else { try { w.close(); } catch {} res({ status: 101, got }); } } });
+  w.on("unexpected-response", (_q, r) => { clearTimeout(t); res({ status: r.statusCode, got }); r.destroy(); }); w.on("error", () => {});
+});
 
 // ---------- A. flags OFF (the default): nothing changes ----------
 const A = await boot("off", {}, 8971);
@@ -62,25 +73,26 @@ const partner = await req(`${B.O}/api/access`, { method: "POST", body: { code: B
   check("partner session: /api/mizan/receipt is refused (403)", (await req(`${B.O}/api/mizan/receipt?id=x`, { cookie: PC })).s === 403);
   const pr = await req(`${B.O}/api/public/roster`, { cookie: PC });
   check("partner public roster lists the 33 non-MZ agents and never MZ", pr.s === 200 && pr.j.agents.length === 33 && !pr.j.agents.some((a) => a.code === "MZ"));
-  check("partner session cannot open the stage WebSocket", [401, 403].includes((await wsHello(`ws://127.0.0.1:${B.OP}`, { headers: { Cookie: PC, "X-Forwarded-For": "203.0.113.30" } })).status));
+  const pws = await wsReadonly(`ws://127.0.0.1:${B.OP}`, { headers: { Cookie: PC, "X-Forwarded-For": "203.0.113.30" } });
+  check("partner session opens a read-only WebSocket: no agent roster, commands refused", pws.status === 101 && pws.got.some((m) => m.type === "scope" && m.readonly === true && m.scope === "guest") && !pws.got.some((m) => m.type === "hello") && pws.got.some((m) => m.type === "error" && /Read-only/i.test(m.message)), JSON.stringify(pws.got.map((m) => m.type)));
   check("guest (no code, no cookie) on the online door: /api/mizan/status is 401", (await req(`${B.O}/api/mizan/status`)).s === 401);
   check("a public-prefixed path is never a MIZAN route", [401, 403, 404].includes((await req(`${B.O}/api/public/mizan/status`, { cookie: PC })).s));
   // no-gate mode (isolated fixture file in this test's own temp folder)
-  writeFileSync(B.NG, "1"); await sleep(300);
+  writeNoGate(B.NG); await sleep(300);
   const w = await req(`${B.O}/api/whoami`);
-  check("no-gate fixture is active: an online visitor with no code is treated as signed in (the bypass MIZAN must survive)", w.j && w.j.authed === true, w.t.slice(0, 120));
+  check("no-gate fixture is active: an online visitor with no code is the public guest, never the owner (MIZAN must stay denied)", w.j && w.j.authed === false && w.j.scope === "partner" && w.j.route === "guest" && w.j.journey === true, w.t.slice(0, 160));
   const ng1 = await req(`${B.O}/api/mizan/status`), ng2 = await req(`${B.L}/api/mizan/status`), ng3 = await req(`${B.O}/api/mizan/receipt?id=x`);
   check("no-gate: /api/mizan/status and /receipt are DENIED (403) for the online visitor", ng1.s === 403 && ng3.s === 403, ng1.s + " " + ng3.s);
   check("no-gate: MIZAN is denied on the Mac's own door too (conservative)", ng2.s === 403);
   const h2 = await wsHello(`ws://127.0.0.1:${B.OP}`, { headers: { "X-Forwarded-For": "203.0.113.31" } });
-  check("no-gate: MZ is not offered on the stage roster", h2.status === 101 && !h2.agents.some((a) => a.code === "MZ"), h2.status + " " + (h2.agents || []).length);
+  check("no-gate: a cookie-less visitor cannot open the stage WebSocket, so MZ is not offered", h2.status === 401, h2.status + " " + (h2.agents || []).length);
   const c2 = await wsChain(`ws://127.0.0.1:${B.LP}`, ["MZ"], "no gate run");
   check("no-gate: a task addressed to MZ is refused without computing", c2.some((m) => (m.type === "done" && /not available|denied/i.test(m.output || "")) || m.type === "error"), JSON.stringify(c2.map((m) => m.type)));
   rmSync(B.NG); await sleep(300);
   check("gate back on: the owner route works again (the fixture file was only this test's)", (await req(`${B.L}/api/mizan/status`)).s === 200); }
 // ---------- C. no-gate file present but the online door is NOT open (npm start): the file alone exposes nothing, so MIZAN works on the Mac's own door ----------
 { const C = await boot("local", { MIZAN_ENABLED: "1", MIZAN_STAGE_VISIBLE: "1", CEREBRO_ONLINE: "0" }, 9190);
-  writeFileSync(C.NG, "1"); await sleep(300);
+  writeNoGate(C.NG); await sleep(300);
   check("local-only brain with the no-gate file: /api/mizan/status works for the owner (200)", (await req(`${C.L}/api/mizan/status`, { ip: "127.0.0.1" })).s === 200);
   const hc = await wsHello(`ws://127.0.0.1:${C.LP}`);
   check("local-only brain with the no-gate file: MZ is listed with the other agents (34)", hc.status === 101 && hc.agents.some((a) => a.code === "MZ") && hc.agents.length === 34, hc.status + " " + (hc.agents || []).length);
