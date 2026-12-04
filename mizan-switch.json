@@ -1,0 +1,156 @@
+{
+  "schema": "mizan-switch.v1",
+  "note": "Per-environment MIZAN module switches (4 Dec 2026 build). off | shadow | enforce. Read by mizan/core.mjs moduleMode(). If this file is absent, unreadable, or an environment/module is not listed, the mode is off. Every mode is off while MIZAN_ENABLED is off. An env var MZ_<MODULE>_<ENV> or MZ_<MODULE> (e.g. MZ_FEAS=off) wins over this file. Shadow results are labelled SHADOW and never used as a reason to proceed; shadow to enforce only on 39's own 'ENFORCE <module>'.",
+  "modes": [
+    "off",
+    "shadow",
+    "enforce"
+  ],
+  "modules": [
+    "MZ-FEAS",
+    "MZ-BUDGET",
+    "MZ-VARIANTS",
+    "MZ-CUTPLAN",
+    "MZ-VERIFY",
+    "MZ-COMMERCIAL",
+    "MZ-PREF"
+  ],
+  "source": {
+    "modules": "knowledge/unmade/MZ-contract-v2.md section 3",
+    "environments": "world.json environments (live) + vendor/env/<id>.js scenes (draft, same rule as /api/env-registry in brain.mjs) + elgenerator workflow; camera-crane and cistern-hall are left out because world.json lists them under removed (39, 2 Dec 2026); materials is not a world"
+  },
+  "environments": {
+    "unmade": {
+      "status": "live (world.json)",
+      "modules": {
+        "MZ-FEAS": "shadow",
+        "MZ-BUDGET": "shadow",
+        "MZ-VARIANTS": "shadow",
+        "MZ-CUTPLAN": "shadow",
+        "MZ-VERIFY": "shadow",
+        "MZ-COMMERCIAL": "shadow",
+        "MZ-PREF": "shadow"
+      }
+    },
+    "elbatron-talent": {
+      "status": "live (world.json)",
+      "modules": {
+        "MZ-FEAS": "shadow",
+        "MZ-BUDGET": "shadow",
+        "MZ-VARIANTS": "shadow",
+        "MZ-CUTPLAN": "shadow",
+        "MZ-VERIFY": "shadow",
+        "MZ-COMMERCIAL": "shadow",
+        "MZ-PREF": "shadow"
+      }
+    },
+    "campaign-os": {
+      "status": "draft scene (vendor/env)",
+      "modules": {
+        "MZ-FEAS": "shadow",
+        "MZ-BUDGET": "shadow",
+        "MZ-VARIANTS": "shadow",
+        "MZ-CUTPLAN": "shadow",
+        "MZ-VERIFY": "shadow",
+        "MZ-COMMERCIAL": "shadow",
+        "MZ-PREF": "shadow"
+      }
+    },
+    "dr-wonder": {
+      "status": "draft scene (vendor/env)",
+      "modules": {
+        "MZ-FEAS": "shadow",
+        "MZ-BUDGET": "shadow",
+        "MZ-VARIANTS": "shadow",
+        "MZ-CUTPLAN": "shadow",
+        "MZ-VERIFY": "shadow",
+        "MZ-COMMERCIAL": "shadow",
+        "MZ-PREF": "shadow"
+      }
+    },
+    "elbatron-pitch": {
+      "status": "draft scene (vendor/env)",
+      "modules": {
+        "MZ-FEAS": "shadow",
+        "MZ-BUDGET": "shadow",
+        "MZ-VARIANTS": "shadow",
+        "MZ-CUTPLAN": "shadow",
+        "MZ-VERIFY": "shadow",
+        "MZ-COMMERCIAL": "shadow",
+        "MZ-PREF": "shadow"
+      }
+    },
+    "hamza-runtime": {
+      "status": "draft scene (vendor/env)",
+      "modules": {
+        "MZ-FEAS": "shadow",
+        "MZ-BUDGET": "shadow",
+        "MZ-VARIANTS": "shadow",
+        "MZ-CUTPLAN": "shadow",
+        "MZ-VERIFY": "shadow",
+        "MZ-COMMERCIAL": "shadow",
+        "MZ-PREF": "shadow"
+      }
+    },
+    "pitch-studio": {
+      "status": "draft scene (vendor/env)",
+      "modules": {
+        "MZ-FEAS": "shadow",
+        "MZ-BUDGET": "shadow",
+        "MZ-VARIANTS": "shadow",
+        "MZ-CUTPLAN": "shadow",
+        "MZ-VERIFY": "shadow",
+        "MZ-COMMERCIAL": "shadow",
+        "MZ-PREF": "shadow"
+      }
+    },
+    "showclock": {
+      "status": "draft scene (vendor/env)",
+      "modules": {
+        "MZ-FEAS": "shadow",
+        "MZ-BUDGET": "shadow",
+        "MZ-VARIANTS": "shadow",
+        "MZ-CUTPLAN": "shadow",
+        "MZ-VERIFY": "shadow",
+        "MZ-COMMERCIAL": "shadow",
+        "MZ-PREF": "shadow"
+      }
+    },
+    "unmade-pitch": {
+      "status": "draft scene (vendor/env)",
+      "modules": {
+        "MZ-FEAS": "shadow",
+        "MZ-BUDGET": "shadow",
+        "MZ-VARIANTS": "shadow",
+        "MZ-CUTPLAN": "shadow",
+        "MZ-VERIFY": "shadow",
+        "MZ-COMMERCIAL": "shadow",
+        "MZ-PREF": "shadow"
+      }
+    },
+    "yah-boy": {
+      "status": "draft scene (vendor/env)",
+      "modules": {
+        "MZ-FEAS": "shadow",
+        "MZ-BUDGET": "shadow",
+        "MZ-VARIANTS": "shadow",
+        "MZ-CUTPLAN": "shadow",
+        "MZ-VERIFY": "shadow",
+        "MZ-COMMERCIAL": "shadow",
+        "MZ-PREF": "shadow"
+      }
+    },
+    "elgenerator": {
+      "status": "workflow only (vendor/env/elgenerator.workflow.json, no scene)",
+      "modules": {
+        "MZ-FEAS": "shadow",
+        "MZ-BUDGET": "shadow",
+        "MZ-VARIANTS": "shadow",
+        "MZ-CUTPLAN": "shadow",
+        "MZ-VERIFY": "shadow",
+        "MZ-COMMERCIAL": "shadow",
+        "MZ-PREF": "shadow"
+      }
+    }
+  }
+}
