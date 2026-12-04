@@ -242,7 +242,10 @@ check("claim guard: 'OPTIMAL' with no receipt is flagged; with an OPTIMAL receip
 // ============ 9. roster, contract, aliases, Karsa dispatch ============
 const roster = JSON.parse(readFileSync(path.join(HERE, "roster.json"), "utf8"));
 const mz = roster.agents.find((x) => x.code === "MZ");
-check("roster: MZ / Mizan / 20-Mizan.txt with the specified role; the other 19 are untouched and in place", mz && mz.name === "Mizan" && mz.file === "20-Mizan.txt" && mz.role === "Deterministic decision intelligence, creative feasibility and spatial environment optimization" && roster.agents.length === 20 && roster.agents.slice(0, 19).every((x) => x.code !== "MZ"));
+// 4 Dec 2026: roster.json "agents" (line 28) holds 34 entries: the 19 house agents (GD line 30 .. BI line 292), MZ at index 19 (line 305),
+// then the 13 UNMADE crew roles (DI line 316 .. LG) and PP (line 628). Hamza (HM) is "master" (line 647), outside the list. MIZAN off = 33.
+const ROSTER_TOTAL = 34, ROSTER_BEFORE_MZ = 19;
+check("roster: MZ / Mizan / 20-Mizan.txt with the specified role; 34 agents in roster.json, the 19 before MZ untouched and in place", mz && mz.name === "Mizan" && mz.file === "20-Mizan.txt" && mz.role === "Deterministic decision intelligence, creative feasibility and spatial environment optimization" && roster.agents.length === ROSTER_TOTAL && roster.agents.slice(0, ROSTER_BEFORE_MZ).every((x) => x.code !== "MZ") && roster.agents[ROSTER_BEFORE_MZ].code === "MZ" && roster.agents.filter((x) => x.code === "MZ").length === 1, roster.agents.length);
 const packC = "/home/claude/mizan/pack/contracts/20-Mizan.txt", mine = path.join(HERE, "contracts/20-Mizan.txt");
 check("contract: 20-Mizan.txt is the pack contract verbatim", !existsSync(packC) || createHash("sha256").update(readFileSync(packC)).digest("hex") === createHash("sha256").update(readFileSync(mine)).digest("hex"));
 check("all 20 contract files exist", roster.agents.every((x) => existsSync(path.join(HERE, "contracts", x.file))));
@@ -260,5 +263,20 @@ check("brain: MZ's canUseTool branch runs first and denies everything but its ow
 check("brain: the roster drops MZ unless MIZAN_ENABLED=1 and the public roster never lists it", /if \(!mizanFlags\(\)\.enabled\) roster\.agents = roster\.agents\.filter/.test(brainSrc) && /roster\.agents\.filter\(\(a\) => a\.code !== "MZ"\)\.map\(\(a\) => \(\{ code: a\.code, name: a\.name, role: a\.role, delivers/.test(brainSrc));
 check("no credential-like strings in MIZAN source files", readdirSync(path.join(HERE, "mizan")).filter((f) => /\.(mjs|py)$/.test(f)).every((f) => !/(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,})/.test(readFileSync(path.join(HERE, "mizan", f), "utf8"))));
 
+// ============ 4 Dec 2026: per-environment module switch (mizan-switch.json), defaults OFF ============
+{ const { moduleMode, switchTable, MZ_MODULES, readSwitch } = await import("./mizan/core.mjs");
+  const SW = path.join(HERE, "mizan-switch.json"), t = readSwitch({ HAMZA_MIZAN_SWITCH_FILE: SW });
+  const envIds = t ? Object.keys(t.environments) : [];
+  check("switch: mizan-switch.json lists the 7 contract modules and every environment is shadow on every module", !!t && JSON.stringify(t.modules) === JSON.stringify(MZ_MODULES) && MZ_MODULES.length === 7 && envIds.length > 0 && envIds.every((e) => MZ_MODULES.every((m) => t.environments[e].modules[m] === "shadow")), envIds.join(","));
+  const wj = JSON.parse(readFileSync(path.join(HERE, "world.json"), "utf8"));
+  check("switch: every live world.json environment has a row", (wj.environments || []).every((e) => envIds.includes(e.id)));
+  const ON1 = { MIZAN_ENABLED: "1", HAMZA_MIZAN_SWITCH_FILE: SW };
+  check("switch: MIZAN off -> every module off even with the file present", envIds.every((e) => MZ_MODULES.every((m) => moduleMode(e, m, { HAMZA_MIZAN_SWITCH_FILE: SW }) === "off")));
+  check("switch: MIZAN on -> unmade MZ-FEAS is shadow from the file", moduleMode("unmade", "MZ-FEAS", ON1) === "shadow");
+  check("switch: file absent -> off (defaults unchanged)", moduleMode("unmade", "MZ-FEAS", { MIZAN_ENABLED: "1", HAMZA_MIZAN_SWITCH_FILE: path.join(TMP, "no-such-switch.json") }) === "off");
+  check("switch: unknown environment or module -> off", moduleMode("no-such-env", "MZ-FEAS", ON1) === "off" && moduleMode("unmade", "MZ-NOPE", ON1) === "off");
+  check("switch: env var wins (MZ_BUDGET=off, MZ_FEAS_UNMADE=enforce)", moduleMode("unmade", "MZ-BUDGET", { ...ON1, MZ_BUDGET: "off" }) === "off" && moduleMode("unmade", "MZ-FEAS", { ...ON1, MZ_FEAS_UNMADE: "enforce" }) === "enforce" && moduleMode("elbatron-talent", "MZ-FEAS", { ...ON1, MZ_FEAS_UNMADE: "enforce" }) === "shadow");
+  check("switch: nothing in the committed file is enforce", envIds.every((e) => Object.values(t.environments[e].modules).every((v) => v !== "enforce")));
+  check("switch: switchTable reports all off when MIZAN is off", Object.values(switchTable({ HAMZA_MIZAN_SWITCH_FILE: SW })).every((r) => Object.values(r).every((v) => v === "off"))); }
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

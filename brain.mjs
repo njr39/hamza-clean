@@ -33,7 +33,7 @@ import { runCreditGate } from "./creditgate.mjs";   // 2 Dec 2026 (39, Batch F):
 import { assembleFilm, deptImages } from "./assemble.mjs";   // 2 Dec 2026 (39, Batch G/H): ffmpeg assembly as a brain step, department images
 import { applyAudit } from "./audit-policy.mjs";   // 30 Nov 2026 (39): Grandy audits project management for businesses only
 import { makeDispatcher, DISPATCH_TOOL } from "./dispatch.mjs";   // 21 Nov 2026 Karsa direct dispatch
-import { flags as mizanFlags, mizanAccess, resolveAgentKey } from "./mizan/core.mjs";   // MIZAN (candidate): owner-only decision-intelligence agent, every flag defaults OFF
+import { flags as mizanFlags, mizanAccess, resolveAgentKey, switchTable as mizanSwitches } from "./mizan/core.mjs";   // MIZAN (candidate): owner-only decision-intelligence agent, every flag defaults OFF
 import { createSolverService } from "./mizan/solver.mjs";
 import { buildMizanServer, mizanCanUse, guardClaims, MZ_ALLOWED } from "./mizan/tools.mjs";
 import { makeScout } from "./scout.mjs";
@@ -711,7 +711,7 @@ async function mizanApi(req, res, what) {
   const q = new URL(req.url, "http://x").searchParams, f = mizanFlags();
   if (what === "status") { const v = f.solver ? await MIZAN.probe() : { available: false, note: "solver flag off" };
     const recent = [...(MIZAN._store.get("owner") || new Map()).values()].slice(-10).reverse().map((r) => ({ receipt_id: r.receipt.receipt_id, tool: r.receipt.tool, status: r.receipt.status, problem_id: r.receipt.problem_id, at: r.receipt.at, source_state: r.receipt.source_state }));
-    return out(200, { enabled: f.enabled, solver: f.solver, stage_visible: f.stageVisible, engine: v, queue: MIZAN.active, recent, read_only: true }); }
+    return out(200, { enabled: f.enabled, solver: f.solver, stage_visible: f.stageVisible, engine: v, queue: MIZAN.active, recent, switches: mizanSwitches(), read_only: true }); }   // switches: 4 Dec 2026, per-environment module modes from mizan-switch.json (all off while MIZAN is off)
   if (what === "receipt") { const r = MIZAN.recall("owner", String(q.get("id") || "")); return r ? out(200, { receipt: r.receipt, response: r.response }) : out(404, { error: "No such receipt for this session" }); }
   return out(404, { error: "No such MIZAN route" });
 }
