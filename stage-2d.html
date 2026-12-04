@@ -577,6 +577,10 @@ var PERS_INLINE=[{"code":"HM","name":"Hamza","role":"Executive Producer","tier":
     switch(e.type){
     case"hello":build(e.agents||[],e.master);$("connt").textContent="Connected";loadHistory();loadProjects();loadWa();break;
     case"hamza_line":if(/^(you|tarek|user|39)$/i.test(e.who||""))hmStep(0);else hmStep(Math.max(1,st("HM").idx));if(e.text)st("HM").peek=String(e.text).slice(0,160);paint("HM");break;
+    case"brief_received":
+      if(e.task){hmStep(0);st("HM").peek=String(e.task).slice(0,160);st("HM").task=String(e.task).slice(0,200);paint("HM");
+        st("KR").task=String(e.task).slice(0,200);showHold("Brief received by Karsa: "+String(e.task).slice(0,160)+(String(e.task).length>160?"…":""),false);}
+      break;
     case"brief_start":heldChain=null;plan=[];hands=[];chainT0=Date.now();chainTEnd=0;hmStep(Math.max(1,st("HM").idx));advance("HM",2,"working");reset("KR");advance("KR",0,"working");
       st("KR").task="Planning the brief";showHold("Hamza handed the brief to Karsa. Karsa is building the crew plan.",false);break;
     case"brief_plan":var pa=e.agents||[];$("holdtxt").textContent="Karsa's plan: "+pa.join(" then ");advance("KR",2,"working");break;

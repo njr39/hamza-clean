@@ -2048,6 +2048,15 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     if(e.type==="file"&&nodes[e.code])nodes[e.code].out=(nodes[e.code].out+"\nWrote: "+e.path).trim();
     if(e.type==="file_denied"&&nodes[e.code])nodes[e.code].out=(nodes[e.code].out+"\nDenied: "+e.message).trim();
     if(e.type==="deliverable"){var f=$("folder");f.style.display="block";f.textContent="Saved to: "+e.folder;}
+    if(e.type==="brief_received"){
+      // 4 Dec 2026: consume backstage/2D Brief-box messages on the shared socket before planning starts.
+      var briefTask=String(e.task||"").trim();
+      if(briefTask){
+        try{var kr=nodes.KR;if(kr)kr.task=briefTask;}catch(_){}
+        holdBox.style.display="block";
+        holdTxt.textContent="Brief received by Karsa: "+briefTask.slice(0,160)+(briefTask.length>160?"…":"");
+      }
+    }
     if(e.type==="brief_start"){heldChain=null;actions.style.display="none";holdBox.style.display="block";holdTxt.textContent="Karsa is planning the work for your brief...";bnResetSettled();}   // v1.40 (Q2): a new brief clears finished and blocked agents only; an agent on a direct task keeps working on the stage
     if(e.type==="brief_plan")holdTxt.textContent="Karsa's plan: "+e.agents.join(" then ");
     if(e.type==="brief_stopped"){holdBox.style.display="block";holdTxt.textContent="Brief stopped: "+e.reason;}
@@ -4519,6 +4528,16 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     wsLocal({kind:"eyes",code:code,text:wsLines(a.out,2),file:wsFile(code,m[1])||wsHtmlIn(code,a.out),at:Date.now()});}
   function wsOnEvent(e){if(!WSH.on||!e||!e.type)return;var t=e.type,a,ch,roll=!!(e.chainId&&String(e.chainId).indexOf("ROLL-")===0);
     if(t==="hello"){wsRenderAll();return;}
+    if(t==="brief_received"){
+      var bt=String(e.task||"").trim();
+      if(bt){
+        a=wsAg("KR");
+        if(a.state==="idle"||a.state==="done"||a.state==="blocked"){a.state="working";a.since=Date.now();a.end=0;}
+        a.task=bt;
+        a.peek=L("Brief received from backstage","وصل brief من الـ backstage");
+        wsHAdd("KR","me",bt.length>4000?bt.slice(0,4000)+"…":bt,"karsa");
+      }
+    }
     if(t==="chain_start"&&e.chainId&&!roll){var codes=(e.names||[]).map(function(n){return findCode(n);}).filter(Boolean);WSH.chains[e.chainId]={codes:codes,task:e.task||"",hold:false};
       codes.forEach(function(c){var x=wsAg(c);if(x.state!=="working"){x.state="queued";x.since=Date.now();x.end=0;x.chain=e.chainId;x.task=e.task||x.task;x.out="";x.peek="";x.files=[];x.receipt="";x.roll=false;}});}
     if(t==="start"&&e.code){a=wsAg(e.code);a.state="working";a.since=e.since||Date.now();a.end=0;a.task=e.task||"";a.peek="";a.out="";a.q="";a.files=[];a.receipt="";a.chain=e.chainId||"";a.roll=roll;}
@@ -8412,7 +8431,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
      Read-only mirror of brain events into PM Group (decisions, chain, holds), Group 1 (work, handoffs, files), Group 2 (audits, builds, mail). Writes only localStorage hz-glass-room-<id>; approves nothing. */
   var WRF={seen:{}};
   function wrfRoom(e){var t=e.type;
-    if(t==="chain_start"||t==="chain_stopped"||t==="hold"||t==="approved"||t==="sent_back"||t==="question"||t==="answered"||t==="brief_plan"||t==="brief_start"||t==="brief_stopped"||t==="rollcall_done")return "pm";
+    if(t==="chain_start"||t==="chain_stopped"||t==="hold"||t==="approved"||t==="sent_back"||t==="question"||t==="answered"||t==="brief_received"||t==="brief_plan"||t==="brief_start"||t==="brief_stopped"||t==="rollcall_done")return "pm";
     if(t==="start"||t==="done"||t==="blocked"||t==="file"||t==="deliverable"||t==="checkpoint")return "g1";
     if(t==="audit"||t==="proposal"||t==="build_landed"||t==="hot_patch"||t==="world"||t==="deck_ready"||t==="deck_failed"||t==="mail_sent"||t==="mail_failed")return "g2";
     return "";}
@@ -8435,7 +8454,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     if(t==="sent_back")return "Sent back to "+n+".";
     if(t==="question")return n+" asks: "+s(String(e.question||"").split("\n")[0]);
     if(t==="answered")return n+" question answered.";
-    if(t==="brief_plan"||t==="brief_start")return "Karsa brief: "+s(e.task||e.say||e.plan);
+    if(t==="brief_received"||t==="brief_plan"||t==="brief_start")return "Karsa brief: "+s(e.task||e.say||e.plan);
     if(t==="brief_stopped")return "Brief stopped.";
     if(t==="rollcall_done")return "Roll call finished.";
     if(t==="deck_ready")return "Deck ready.";if(t==="deck_failed")return "Deck failed.";

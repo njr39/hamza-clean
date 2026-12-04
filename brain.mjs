@@ -2007,7 +2007,12 @@ function onConnection(socket, req) {
     if (msg.type === "refs_build") return SCOUT.build(msg);
     if (msg.type === "refs_decision") return;
     if (msg.type === "chain") runChain(msg);
-    else if (msg.type === "brief") runBrief(msg);
+    else if (msg.type === "brief") {
+      // Shared-socket mirror: every screen (2D, 3D, backstage) sees the same incoming brief line immediately.
+      const task = String(msg.task || "").trim().slice(0, 4000);
+      send({ type: "brief_received", task, at: new Date().toISOString() });
+      runBrief(msg);
+    }
     else if (msg.type === "rollcall") runRollCall();
     else if (msg.type === "decision") decide(msg);
     else if (msg.type === "answer") answerQuestion(msg);

@@ -54,6 +54,15 @@
     if(e.type==="file"&&nodes[e.code])nodes[e.code].out=(nodes[e.code].out+"\nWrote: "+e.path).trim();
     if(e.type==="file_denied"&&nodes[e.code])nodes[e.code].out=(nodes[e.code].out+"\nDenied: "+e.message).trim();
     if(e.type==="deliverable"){var f=$("folder");f.style.display="block";f.textContent="Saved to: "+e.folder;}
+    if(e.type==="brief_received"){
+      // 4 Dec 2026: consume backstage/2D Brief-box messages on the shared socket before planning starts.
+      var briefTask=String(e.task||"").trim();
+      if(briefTask){
+        try{var kr=nodes.KR;if(kr)kr.task=briefTask;}catch(_){}
+        holdBox.style.display="block";
+        holdTxt.textContent="Brief received by Karsa: "+briefTask.slice(0,160)+(briefTask.length>160?"…":"");
+      }
+    }
     if(e.type==="brief_start"){heldChain=null;actions.style.display="none";holdBox.style.display="block";holdTxt.textContent="Karsa is planning the work for your brief...";bnResetSettled();}   // v1.40 (Q2): a new brief clears finished and blocked agents only; an agent on a direct task keeps working on the stage
     if(e.type==="brief_plan")holdTxt.textContent="Karsa's plan: "+e.agents.join(" then ");
     if(e.type==="brief_stopped"){holdBox.style.display="block";holdTxt.textContent="Brief stopped: "+e.reason;}
