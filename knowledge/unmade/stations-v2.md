@@ -1,47 +1,50 @@
-## 5. UNMADE stations: from marketing to the final edited video
+## 5. UNMADE stations: pipeline v2, 12 stations in 4 zones (build 4 Dec 2026)
 
-The live UNMADE world has 9 stations (Brief, Research, Strategy, Creative routes, Script and treatment, Production planning, Review, Outputs, Delivery). The operating pack has 11 stages (U1–U11). Your request goes further: from **marketing** (before there is a client) to the **final edited video**. That is **24 stations**, grouped so the stage can still light 9–12 zones.
+UNMADE produces video ads. This list replaces every earlier UNMADE pipeline: Operating Pack U1–U11, Mizan S01–S24, the 25-step world workflow and UNMADE-WORKFLOW-12-v1.
+Source: HANDOFF_BUILD_RUN_4DEC2026 (from 39, routed by Hamza, 4 Dec 2026), plus 39's change on the call at 05:36 Cairo (no pricing inside UNMADE in this run).
+The live stage reads the same list from `vendor/env/unmade.workflow.json` (`stages`, `zones`, `gates`).
 
-**Legend.** Mizan role: **R** does the work · **C** consulted · **I** informed · **–** not involved. "Holds" = what Mizan's result can stop.
+**Legend.** Mizan role: **R** does the work · **C** consulted · **I** informed · **–** not involved. "Holds" = what Mizan's result can stop. Mizan reports FEASIBLE / INFEASIBLE / UNRESOLVED; he never approves.
 
-| # | Station | Stage zone (live 9) | Owner (A) | Mizan role | Module | Mizan input → output | Holds | Mizan must NOT |
-|---|---|---|---|---|---|---|---|---|
-| S01 | **Demand / lead** (inbound DM, referral, outbound) | — (pre-run) | HM (AM replies) | – | — | — | — | Reply to a lead or quote a price |
-| S02 | **Qualify and scope** | — | HM | **C** | MZ-COMMERCIAL (quick) | requested deadline + deliverables + current calendar → `capacity-check.md` (FEASIBLE / INFEASIBLE / UNRESOLVED) | Nothing; HM tells 39 if INFEASIBLE | Say yes or no to the client |
-| S03 | **Quote** (cost, price, proposal) | — | HS (cost) · DW (price) · HM (proposal) | **R** for the feasibility receipt | MZ-COMMERCIAL | HS cost, DW price, crew capacity, payment terms → `MZ-COMMERCIAL-*.json`: margin vs floor, capacity, cash timing, three options | Proposal send (39 sees the receipt before saying yes) | Set the price (DW) or approve it (39) |
-| S04 | **Sign and deposit** | — | 39 | I | — | — | — | — |
-| S05 | **Brief intake + G1 Brief Lock** | Brief | HM | **C** | (field check) | brief.json → "Mizan-ready" check: deadline, deliverables with durations, cap_usd, resources present? Missing fields listed for HM | G1 only through HM | Assume a cap or deadline |
-| S06 | **Client dossier and market** | Research | BL | – | — | — | — | Read research |
-| S07 | **Research and insight** | Research | BL | – | — | — | — | Judge an insight |
-| S08 | **Creative strategy** | Strategy | FK | I | — | — | — | — |
-| S09 | **Creative concept: three routes** | Creative routes | FK | **R** (tags) · C | MZ-FEAS quick, MZ-VARIANTS (on request) | each route's shots, talent, locations, effects → envelope tag **fits / tight / does not fit** with the reason; on request `variants.json` with counted options | Nothing (advice to FK). FK may keep a "does not fit" route but must say so | Rank routes by quality, pick a route, rewrite an idea |
-| S10 | **Validation Gate G2** (BL → MZ → GD) | Creative routes → gate | GD | **R** (part 2) | MZ-FEAS | chosen route(s), deliverables, deadline, budget ceiling, resources → `mizan-receipt.md` + `MZ-FEAS-*.json` | **G2:** INFEASIBLE → GD FAIL → FK; UNRESOLVED → GD UNRESOLVED → one question to 39 | Issue the verdict |
-| S11 | **Script and treatment** | Script and treatment | KT (script) · RS (layout) | **R** (duration check) | MZ-VERIFY (text) | `script.md` scenes, VO EN/AR, durations → words-per-second and scene-sum check, COMPLIANT / NON-COMPLIANT per line | Nothing; KT fixes NON-COMPLIANT lines before client approval | Edit the script |
-| S12 | **Production planning** (package, shot list, render plan, budget, schedule) | Production planning | EG (plan) · HS (budget) · KR (schedule) | **R** (budget, pre-flight) · C (schedule) | MZ-BUDGET, MZ-VARIANTS pre-flight, MZ-FEAS | `render-plan.json` (model id, quantity, seconds per shot), rates with date, cap → `MZ-BUDGET-*.json`; each prompt vs house + provider rules → pre-flight list | Prompts NON-COMPLIANT go back to EG | Change a shot, raise a cap |
-| S13 | **Spend Gate G3** | Production planning → gate | 39 | C | MZ-BUDGET | the receipt is page 1 of the G3 pack | **G3:** NON-COMPLIANT or NOT VERIFIED = no spend | Approve spend |
-| S14 | **Stills generation** | Production | EG | I | — | — | — | Call a provider |
-| S15 | **Draft clip → 39 looks → Go** | Production | 39 | **C** | MZ-BUDGET re-check | draft's real cost from `cost-log.json` vs estimate | **Go:** over tolerance → re-price first | Type Go |
-| S16 | **Image-to-video per shot** | Production | EG | **R** (verify) | MZ-VERIFY | each clip → duration, resolution, fps, aspect vs render plan | Clip NON-COMPLIANT → EG regenerates within the retry reserve | Regenerate itself |
-| S17 | **Cut plan** | Production → Review | HR / PO (cut-list) | **R** (recommendation) | MZ-CUTPLAN | shot ids + lengths + target durations per ratio + music BPM/beats + VO timings → `cutplan.md` + `cue-sheet.md` (PROPOSED) | Nothing; HR/PO writes `cut-list.json` with ids exactly as `render-plan.json` | Write `cut-list.json` |
-| S18 | **Sound: music, VO, sound design** | Production | SM | C | MZ-VERIFY (audio) | VO and music files → length vs picture, loudness | — | Choose or clear music |
-| S19 | **Edit assembly and finishing** (assemble.mjs / ffmpeg) | Review | HR / PO | – | — | — | — | Edit |
-| S20 | **Masters and cut-downs** 16:9 · 9:16 · 1:1 | Outputs | HR / PO | **R** (verify) | MZ-VERIFY | each master → specs, audio length, loudness, cut positions within 1 frame of `cut-list.json` → `verify-report.md` | NON-COMPLIANT → HR fixes before G4a. REQUIRES REVIEW → listed for GD | Pass the master |
-| S21 | **Internal review** (continuity, brand) | Review | RS · MN | I | — | RS/MN get `verify-report.md` | — | Judge the look |
-| S22 | **Final audit G4a** | Review → gate | GD | C | MZ-VERIFY (evidence) | — | GD may not PASS a master that MZ-VERIFY marked NON-COMPLIANT unless GD writes why the rule does not apply | Issue PASS |
-| S23 | **Delivery G4b, send, invoice, close** | Delivery | 39 (yes) · HM (close) | **R** (variance) | MZ-COMMERCIAL | `cost-log.json`, HS actuals, quote, plan → `variance.md`: hours, spend, margin vs quote | Nothing; feeds DW pricing and HM's report | Invoice or send |
-| S24 | **Learn** | — (after close) | MZ (records) | **R** | MZ-PREF | ZB log rows with 39's verdicts → `preferences-v<N>.json` | Nothing; ranking context only | Override a rule or a lock |
+### 5.0 The 4 zones
+| Zone | Stations |
+|---|---|
+| **Win** | 01 The Deal · 02 The Brief · 03 The Market |
+| **Think** | 04 The Insight · 05 The Strategy · 06 The Routes |
+| **Decide** | 07 The Verdict · 08 The Script · 09 The Plan |
+| **Ship** | 10 The Shoot · 11 The Final Cut · 12 The Premiere |
 
-**Station map to the live stage (for Banna/Wasla, after run 4):** Brief = S05 · Research = S06–S07 · Strategy = S08 · Creative routes = S09–S10 (G2 badge shows the Mizan receipt id) · Script and treatment = S11 · Production planning = S12–S13 (G3 badge shows MZ-BUDGET total vs cap) · Production = S14–S18 · Review = S19, S21–S22 · Outputs = S20 · Delivery = S23. S01–S04 and S24 sit off-stage in Sardy's and Zebda's panels. Light each station from the run's `env` id, not the project name (creative-technology audit F5.5).
+### 5.1 The 12 stations
+| # | Station | Zone | Client output | Owner (A) | Gate | Work inside the station (old station) | Mizan role | Module | Holds | Mizan must NOT |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 01 | **The Deal** | Win | proposal + agreement | 39 (G0) · HM (proposal) | **G0 Deal (39)** | lead, qualify and scope, proposal and agreement (S01, S02, S04) | **C** | MZ-COMMERCIAL (quick capacity check only) | Nothing; HM tells 39 if INFEASIBLE | Reply to a lead, say yes or no to the client |
+| 02 | **The Brief** | Win | locked brief, with the client's logo from its website on a transparent background | HM | **G1 Brief Lock (HAMZA)** | brief intake, Mizan-ready field check (S05) | **C** | (field check) | G1 only through HM | Assume a deadline |
+| 03 | **The Market** | Win | market snapshot | BL | — | client dossier and market (S06) | – | — | — | Read research |
+| 04 | **The Insight** | Think | insight slide | BL | — | research and insight, claim ledger, music intelligence (S07) | – | — | — | Judge an insight |
+| 05 | **The Strategy** | Think | one-page strategy | FK | — | creative strategy (S08) | I | — | — | — |
+| 06 | **The Routes** | Think | routes deck | FK | — | three creative routes (S09) | **R** (tags) · C | MZ-FEAS quick, MZ-VARIANTS (on request) | Nothing (advice to FK) | Rank routes by quality, pick a route, rewrite an idea |
+| 07 | **The Verdict** | Decide | route confirmation | 39 or client (route) · ZB (decision sheet) | **G2 Route (39 or client)** | claim check, feasibility receipt, decision sheet, route choice, Vision Lock (S10) | **R** (part 2) | MZ-FEAS | **G2:** INFEASIBLE → back to FK; UNRESOLVED → one question to 39 | Issue the verdict |
+| 08 | **The Script** | Decide | treatment + script, EN and AR | 39 (client approval) · KT (script) | **Client approval of the script** | director's treatment, treatment plan, script and copy EN/AR, duration check, layout (S11) | **R** (duration check) | MZ-VERIFY (text) | Nothing; KT fixes NON-COMPLIANT lines before client approval | Edit the script |
+| 09 | **The Plan** | Decide | Master PPM | EG | — | casting, wardrobe, locations, camera and light, shot list, post plan, package, render plan, Master PPM, schedule (S12) | **R** (pre-flight) · C (schedule) | MZ-VARIANTS pre-flight, MZ-FEAS, MZ-BUDGET (information only) | Prompts NON-COMPLIANT go back to EG | Change a shot |
+| 10 | **The Shoot** | Ship | review gallery | EG | — | stills, image-to-video per shot, clip verification, visual QA (S14, S16) | **R** (verify) | MZ-VERIFY | Clip NON-COMPLIANT → EG regenerates within the retry reserve | Regenerate itself |
+| 11 | **The Final Cut** | Ship | film in every ordered size | HR / PO | — | cut plan, sound, edit and finishing, masters and cut-downs, clearances, brand check (S17–S21) | **R** (cut plan, verify) | MZ-CUTPLAN, MZ-VERIFY | NON-COMPLIANT master → HR fixes before G4 | Write `cut-list.json`, pass the master |
+| 12 | **The Premiere** | Ship | delivery folder | 39 (G4) · ZB (record) · HM (close) | **G4 Delivery (Zebda's record, then 39)** | delivery record, send or publish, file, close, learn (S22–S24) | C (evidence) · **R** (preferences) | MZ-VERIFY (evidence), MZ-PREF | 39 may not be shown a master MZ-VERIFY marked NON-COMPLIANT without the reason | Issue a pass, send |
 
-### 5.1 Worked example: the Shark Tank film (11 shots), what Mizan says at each gate
-_Illustrative; rates are Higgsfield's published API rates checked 2 Dec 2026; confirm on console.higgsfield.ai before the run._
+**Gates (5).** G0 Deal (39) · G1 Brief Lock (HAMZA; 39 if a new client) · G2 Route (39 or the client) · client approval of the script · G4 Delivery (Zebda's record, then 39). The production-planning stop and the draft-clip stop are removed: generation follows 09 The Plan directly.
 
-- **S12 MZ-BUDGET.** Stills 11 × US$0.0032 = US$0.04. Video Kling 2.6: 11 × 5 s × US$0.07 = US$3.85. Retry reserve 20%: (3.85 + 0.04) × 1.2 = US$4.67. Draft clip first: + US$0.35. **Total US$5.02.**
-  - With today's cap of **US$1** → **NON-COMPLIANT** (over by US$4.02). G3 holds. This is the honest version of today's silent lock failure.
-  - With the recommended **US$10** cap → **COMPLIANT**, headroom US$4.98.
-  - With no cap set → cap = 0 → **NON-COMPLIANT**, and HM asks you for a cap at the gate.
-- **S10 MZ-FEAS.** Deliverables: 1 film, 3 ratios. If the deadline is 3 days and VO is not yet recorded → the solver returns a plan only if VO lands by day 2; sensitivity line says so. If the deadline is earlier than the shortest plan → INFEASIBLE, with the fastest alternative (e.g. drop the 1:1 cut-down).
-- **S20 MZ-VERIFY.** A 9:16 master rendered at 1920×1080 → NON-COMPLIANT (aspect 16:9). A master with VO 2.3 s longer than picture → NON-COMPLIANT. Colour grade looks off → REQUIRES REVIEW (a machine can't judge it; GD and RS look).
+**No pricing in UNMADE in this run (39, 4 Dec 2026, 05:36 Cairo).** No UNMADE client output carries a price, a quote, a cost line or an invoice; that includes 01 The Deal and 12 The Premiere. The AI production quotation is the next upgrade. Other environments still price, based on the request, its SOP and its intent.
+
+### 5.2 ASSUMPTIONS (owner 39)
+- ASSUMPTION (owner 39): what G0 Deal approves without a quote: scope, deliverables, sizes and deadline only.
+- ASSUMPTION (owner 39): the agreement at 01 carries no commercial terms in this run.
+- ASSUMPTION (owner 39): generation is still logged per shot (credits used) for internal records, and the run stops by itself only if it would pass a cap 39 has set. Mizan's budget receipt stays as information, not a gate.
+- ASSUMPTION (owner 39): no invoice at 12 The Premiere in this run.
+- ASSUMPTION (owner 39): the client gets a real output at all 12 stations, including 03 to 05.
+- ASSUMPTION (owner 39): which old station's work sits inside which new station (the "Work inside the station" column) and the Owner (A) per station are Karsa's mapping, not 39's words.
+
+### 5.3 Worked example: the Shark Tank film (11 shots), what Mizan says at each gate
+_Illustrative._
+- **07 MZ-FEAS.** Deliverables: 1 film, 3 ratios. If the deadline is 3 days and VO is not yet recorded → the solver returns a plan only if VO lands by day 2; the sensitivity line says so. If the deadline is earlier than the shortest plan → INFEASIBLE, with the fastest alternative (e.g. drop the 1:1 cut-down).
+- **11 MZ-VERIFY.** A 9:16 master rendered at 1920×1080 → NON-COMPLIANT (aspect 16:9). A master with VO 2.3 s longer than picture → NON-COMPLIANT. Colour grade looks off → REQUIRES REVIEW (a machine can't judge it; RS looks).
 
 ---
-

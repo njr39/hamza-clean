@@ -1,213 +1,340 @@
 {
+  "version": "UNMADE pipeline v2 (build 4 Dec 2026)",
   "orchestrator": "EG",
-  "orchestrator_note": "HAMZA (Hamza HQ) owns every UNMADE run and is the only one who talks to 39. El Generator owns production: the package, the render plan and the generations. Nothing that spends credits runs before 39's yes at the Spend Gate. UNMADE Operating Pack v1.0, 29 Nov 2026.",
+  "orchestrator_note": "HAMZA (Hamza HQ) owns every UNMADE run and is the only one who talks to 39. UNMADE produces video ads. El Generator owns production: the package, the render plan and the generations. Generation follows 09 The Plan directly.",
+  "source_note": "Source: HANDOFF_BUILD_RUN_4DEC2026 (39, routed by Hamza, 4 Dec 2026) + 39's change on the call, 4 Dec 2026 05:36 Cairo. This replaces Operating Pack U1-U11, Mizan S01-S24, the 25-step world workflow and UNMADE-WORKFLOW-12-v1. Station names, zones, gates and client outputs are from the handoff; the placement of each department sub-step under a station is ASSUMPTION (owner 39).",
   "linked_workflows": [
     "elgenerator"
   ],
   "linked_note": "UNMADE also shows El Generator's 14 production steps as a second set of cards, read from elgenerator.workflow.json (25 Nov 2026, Tarek).",
+  "zones": [
+    {
+      "name": "Win",
+      "stations": [
+        "01",
+        "02",
+        "03"
+      ]
+    },
+    {
+      "name": "Think",
+      "stations": [
+        "04",
+        "05",
+        "06"
+      ]
+    },
+    {
+      "name": "Decide",
+      "stations": [
+        "07",
+        "08",
+        "09"
+      ]
+    },
+    {
+      "name": "Ship",
+      "stations": [
+        "10",
+        "11",
+        "12"
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "id": "G0",
+      "name": "G0 Deal",
+      "who": "39",
+      "at": "01",
+      "passes_when": "39 says yes to the proposal and the agreement before the brief opens."
+    },
+    {
+      "id": "G1",
+      "name": "G1 Brief Lock",
+      "who": "HAMZA (39 if a new client)",
+      "at": "02",
+      "passes_when": "Objective is measurable; audience, final use, formats, language, references and what each controls, locked vs flexible, deadline and owner are all filled; assumptions have owners.",
+      "if_not": "Back to the requester with exact missing fields."
+    },
+    {
+      "id": "G2",
+      "name": "G2 Route",
+      "who": "Zebda's decision sheet (no verdict), then 39 or the client picks the route",
+      "at": "07",
+      "passes_when": "No contradicted claim; no unsupported claim in a route; insight not contradicted; Mizan not INFEASIBLE; no market-compliance blocker (KSA profile when active).",
+      "if_not": "FAIL to Fikra with reasons; UNRESOLVED: one question to 39."
+    },
+    {
+      "id": "SCRIPT",
+      "name": "Client approval of the script",
+      "who": "39 (client runs: the client via Sardy, after 39's yes)",
+      "at": "08",
+      "passes_when": "Approved script and treatment, both languages, brand check pass. Max 2 client rounds."
+    },
+    {
+      "id": "G4",
+      "name": "G4 Delivery",
+      "who": "Zebda's delivery record, then 39",
+      "at": "12",
+      "passes_when": "Every acceptance line met with evidence; client approval logged where needed.",
+      "if_not": "Back to the failing station; never shown as approved or pending."
+    }
+  ],
+  "pricing_note": "No pricing inside UNMADE in this run (39, 4 Dec 2026, 05:36 Cairo). No price, quote, cost line or invoice appears in any UNMADE client output, including 01 The Deal and 12 The Premiere. The AI production quotation is the next upgrade and is not in this run. Other environments still price, based on the request, its SOP and its intent.",
+  "assumptions": [
+    "ASSUMPTION (owner 39): what G0 Deal approves without a quote (scope, deliverables, sizes and deadline only).",
+    "ASSUMPTION (owner 39): the agreement at 01 is signed with no price or payment terms in it; commercial terms return with the AI production quotation upgrade.",
+    "ASSUMPTION (owner 39): every generation is still logged per shot (credits used) for internal records, and the run stops by itself only if it would pass a cap 39 has set. Mizan's budget receipt stays as information, not a gate.",
+    "ASSUMPTION (owner 39): there is no invoice at 12 The Premiere in this run.",
+    "ASSUMPTION (owner 39): the client gets a real output at all 12 stations, including 03 to 05.",
+    "ASSUMPTION (owner 39): the placement of each department sub-step under its station, and the 4-zone grouping of sub-steps, follow the old stage they came from.",
+    "ASSUMPTION (owner 39): the Producer (PR) has no step in this run; its only step was the budget and the spend stop, both removed."
+  ],
   "steps": [
     {
-      "title": "U1 Brief intake",
-      "detail": "HAMZA (HM) owns U1 and G1. Sardy captures the client facts (RACI row 2), Hesab the budget envelope, Driver past files. Output card.json and brief.md (template 8.1). Exit: G1 Brief Lock.",
+      "title": "01 The Deal: proposal and agreement",
+      "detail": "Sardy drafts the proposal and the agreement for an AI video ad: who the client is, what the film is for, the deliverables and every ordered size, the deadline, and what the client receives at each of the 12 stations. HAMZA (HM) checks it. G0 Deal: 39 says yes before the brief opens. Client output: proposal + agreement.",
       "agent": "Sardy",
-      "code": "AM"
+      "code": "AM",
+      "gate": "approval",
+      "gate_id": "G0"
     },
     {
-      "title": "U2 Client dossier and market",
-      "detail": "Contributors: Sardy (AM), Mansy (brand assets). Output dossier.md. Exit: 5 or more dated sources, unknowns list, market set (EG / KSA / UAE / none).",
+      "title": "02 The Brief: brief intake and G1 Brief Lock",
+      "detail": "HAMZA (HM) owns 02 and G1. Sardy captures the client facts, Driver pulls past files. The client's logo is taken from the client's website on a transparent background. Output card.json and brief.md (template 8.1). Exit: G1 Brief Lock (HAMZA). Client output: locked brief with the client's logo.",
+      "agent": "Sardy",
+      "code": "AM",
+      "gate_id": "G1"
+    },
+    {
+      "title": "03 The Market: client dossier and market",
+      "detail": "Contributors: Sardy (AM), Mansy (brand assets). Output dossier.md. Exit: 5 or more dated sources, unknowns list, market set (EG / KSA / UAE / none). Client output: market snapshot.",
       "agent": "Bolbol",
       "code": "BL"
     },
     {
-      "title": "U3 Research and insight",
-      "detail": "Contributors: Samna (music/talent), Musa (reference scan). Output research.md, claim-ledger.md. Exit: every question answered or 'not found'.",
+      "title": "04 The Insight: research and insight",
+      "detail": "Contributors: Samna (music/talent), Musa (reference scan). Output research.md, claim-ledger.md. Exit: every question answered or 'not found'. Client output: insight slide.",
       "agent": "Bolbol",
       "code": "BL"
     },
     {
-      "title": "U4 Creative strategy",
-      "detail": "Contributors: Maktob (proposition line), Sardy (audience), Hesab (envelope). Output strategy.md: problem, audience, insight, proposition, mandatories.",
+      "title": "05 The Strategy: creative strategy",
+      "detail": "Contributors: Maktob (proposition line), Sardy (audience). Output strategy.md: problem, audience, insight, proposition, mandatories. Client output: one-page strategy.",
       "agent": "Fikra",
       "code": "FK"
     },
     {
-      "title": "U5 Creative routes",
-      "detail": "Contributors: Maktob (lines), Musa (refs), Samna (sound idea). Output routes.md: three routes, each with refs and a one-line idea.",
+      "title": "06 The Routes: three creative routes",
+      "detail": "Contributors: Maktob (lines), Musa (refs), Samna (sound idea). Output routes.md: three routes, each with refs and a one-line idea. Client output: routes deck.",
       "agent": "Fikra",
       "code": "FK"
     },
     {
-      "title": "U6 Validation Gate: claim check",
-      "detail": "G2 part 1 (RACI row 10). Re-check every claim in the routes: verified / single-source / unsupported / contradicted. Output claim-ledger.md.",
+      "title": "07 The Verdict: claim check",
+      "detail": "G2 part 1. Re-check every claim in the routes: verified / single-source / unsupported / contradicted. Output claim-ledger.md.",
       "agent": "Bolbol",
       "code": "BL"
     },
     {
-      "title": "U6 Validation Gate: feasibility",
-      "detail": "G2 part 2 (RACI row 11). Output mizan-receipt.md.",
+      "title": "07 The Verdict: feasibility",
+      "detail": "G2 part 2. Output mizan-receipt.md. Mizan reports FEASIBLE / INFEASIBLE / UNRESOLVED; he does not approve.",
       "agent": "Mizan",
       "code": "MZ"
     },
     {
-      "title": "U6 Validation Gate: decision sheet",
-      "detail": "G2 decision sheet, no verdict. Each route with Bolbol's claim statuses and Mizan's result. Output receipts/VALIDATION-<run>.json. The run stops: 39 (or the client via Sardy) picks the route, then Fikra writes vision-lock.md.",
+      "title": "07 The Verdict: decision sheet and G2 Route",
+      "detail": "G2 decision sheet, no verdict. Each route with Bolbol's claim statuses and Mizan's result. Output receipts/VALIDATION-<run>.json. The run stops: 39 (or the client via Sardy) picks the route, then Fikra writes vision-lock.md. Client output: route confirmation.",
       "agent": "Zebda",
       "code": "ZB",
-      "gate": "approval"
+      "gate": "approval",
+      "gate_id": "G2"
     },
     {
-      "title": "U7 Director's treatment",
+      "title": "08 The Script: director's treatment",
       "detail": "Vision Lock for the chosen route and the director's treatment: idea, tone, references and what each controls, look, flow beat by beat, department notes.",
       "agent": "Director",
       "code": "DI"
     },
     {
-      "title": "U7 Treatment production plan",
+      "title": "08 The Script: treatment production plan",
       "detail": "What each scene needs, how it is made, its risk and fallback.",
       "agent": "Director's Producer",
       "code": "DP"
     },
     {
-      "title": "U7 Script and copy EN/AR",
-      "detail": "script.md (scene, VO EN, VO AR, supers, duration) and copy.md. Correct dialect for the market. Every claim maps to a ledger row.",
+      "title": "08 The Script: script and copy EN/AR, client approval",
+      "detail": "script.md (scene, VO EN, VO AR, supers, duration) and copy.md. Correct dialect for the market. Every claim maps to a ledger row. The run stops for the client's approval of the script (client runs: via Sardy after 39's yes, max 2 rounds). Client output: treatment + script, EN and AR.",
       "agent": "Maktob",
-      "code": "KT"
+      "code": "KT",
+      "gate": "approval",
+      "gate_id": "SCRIPT"
     },
     {
-      "title": "U8 Casting",
+      "title": "09 The Plan: casting",
       "detail": "Generated faces only: a profile sheet and booking status per role.",
       "agent": "Casting Director",
       "code": "CA"
     },
     {
-      "title": "U8 Wardrobe",
+      "title": "09 The Plan: wardrobe",
       "detail": "Look sheets per character with hex values and the competitor no-go list.",
       "agent": "Wardrobe Stylist",
       "code": "WD"
     },
     {
-      "title": "U8 Locations and props",
+      "title": "09 The Plan: locations and props",
       "detail": "Locations bare and dressed, props per frame, country lock, no AI slop.",
       "agent": "Production Designer",
       "code": "PD"
     },
     {
-      "title": "U8 Camera and light",
+      "title": "09 The Plan: camera and light",
       "detail": "Per shot: size, lens in mm, height, angle, move, light, colour temperature.",
       "agent": "DOP",
       "code": "PH"
     },
     {
-      "title": "U8 Shot list and continuity",
+      "title": "09 The Plan: shot list and continuity",
       "detail": "Numbered shots with continuity anchors and the generation order.",
       "agent": "Assistant Director",
       "code": "AD"
     },
     {
-      "title": "U8 Post plan before generation",
+      "title": "09 The Plan: post plan before generation",
       "detail": "Shot lengths, transitions, grade numbers and sync points, so every generated shot fits the finished film.",
       "agent": "Post Producer",
       "code": "PO"
     },
     {
-      "title": "U8 Production package and render plan",
-      "detail": "package.md and render-plan.json from all locked specs, in house style, with cost per shot.",
+      "title": "09 The Plan: production package, render plan and Master PPM",
+      "detail": "package.md and render-plan.json from all locked specs, in house style, and the Master PPM for the client. Generation follows The Plan directly. Client output: Master PPM.",
       "agent": "El Generator",
       "code": "EG"
     },
     {
-      "title": "U8 Budget and Spend Gate",
-      "detail": "Every line priced and traced; the Spend Gate pack (item, model, quantity, unit estimate, total, cap); first paid action is one cheap draft. The run stops for 39's yes.",
-      "agent": "Producer",
-      "code": "PR",
-      "gate": "approval"
-    },
-    {
-      "title": "U9 Generation",
-      "detail": "Generates the approved shots exactly as planned; logs the shot text, estimate and billed cost. If the generation tool is not connected, say BLOCKED: no generation tool, and generate nothing.",
+      "title": "10 The Shoot: generation",
+      "detail": "Generates the planned shots exactly as planned; logs the shot text and the credits used per shot. If the generation tool is not connected, say BLOCKED: no generation tool, and generate nothing.",
       "agent": "El Generator",
       "code": "EG"
     },
     {
-      "title": "U9 Assembly and grade",
-      "detail": "Assembles the master with ffmpeg: grade, music, captions, logo; exports every ordered size.",
+      "title": "10 The Shoot: visual QA",
+      "detail": "Continuity of identity, wardrobe and location against the locked frames; formats; no AI slop. Client output: review gallery.",
+      "agent": "Rasma",
+      "code": "RS"
+    },
+    {
+      "title": "11 The Final Cut: assembly and grade",
+      "detail": "Assembles the master with ffmpeg: grade, music, captions, logo; exports every ordered size. Client output: the film in every ordered size.",
       "agent": "Post Producer",
       "code": "PO"
     },
     {
-      "title": "U9 Clearances",
+      "title": "11 The Final Cut: clearances",
       "detail": "Clearance sheet: every track, face and claim with status, territory and term.",
       "agent": "Legal",
       "code": "LG"
     },
     {
-      "title": "U9 Visual QA",
-      "detail": "Continuity of identity, wardrobe and location against the locked frames; formats; no AI slop.",
-      "agent": "Rasma",
-      "code": "RS"
-    },
-    {
-      "title": "U9 Brand check",
+      "title": "11 The Final Cut: brand check",
       "detail": "Every brand lock checked and every violation located.",
       "agent": "Mansy",
       "code": "MN"
     },
     {
-      "title": "U10 Delivery record",
-      "detail": "Output audit.md: every acceptance line with its evidence path, or marked missing. No verdict. Hamza presents it. Then U11 Delivery and close: 39's yes (G4b), Sardy sends or publishes, Driver files, Hesab invoices, Zebda logs.",
+      "title": "12 The Premiere: delivery record and G4 Delivery",
+      "detail": "Output audit.md: every acceptance line with its evidence path, or marked missing. No verdict. Hamza presents it and the run stops for 39's yes (G4 Delivery). Then Sardy sends or publishes, Driver files the delivery folder, Zebda logs the close. Client output: delivery folder.",
       "agent": "Zebda",
-      "code": "ZB"
+      "code": "ZB",
+      "gate": "approval",
+      "gate_id": "G4"
     }
   ],
-  "agent_map_note": "UNMADE Operating Pack v1.0 section 3 with 39's Crew Plan roles (29 Nov 2026). Character Designer (CH), Experiences Executive (EX) and Social (SO) join only on jobs that need them (characters, activations, social batches). U11 Delivery happens after the run ends, on 39's approval.",
-  "stages_note": "Stage names and the two stops are from UNMADE Operating Pack v1.0 section 3 (contracts/unmade/UNMADE-Operating-Pack-v1.0.md, 29 Nov 2026). vendor/env/unmade.js reads this list at run time: one station per stage, steps joined by their U-code. U11 has no step in this file yet; it waits for 39's approval and shows as a station with no steps.",
+  "agent_map_note": "UNMADE Operating Pack v1.0 section 3 with 39's Crew Plan roles (29 Nov 2026), realigned to pipeline v2 (4 Dec 2026). Character Designer (CH), Experiences Executive (EX) and Social (SO) join only on jobs that need them.",
+  "stages_note": "12 stations in 4 zones (Win, Think, Decide, Ship), from the 4 Dec 2026 handoff. vendor/env/unmade.js reads this list at run time: one station per stage, steps joined by the two-digit station number at the start of each step title. Stops: G0 Deal (01), G2 Route (07), client approval of the script (08), G4 Delivery (12). G1 Brief Lock (02) is HAMZA's and does not hold the run for 39.",
   "stages": [
     {
-      "code": "U1",
-      "name": "Brief intake"
+      "code": "01",
+      "name": "The Deal",
+      "zone": "Win",
+      "client_output": "proposal + agreement",
+      "stop": "STOP: G0 Deal, 39 says yes",
+      "gate": "G0 Deal (39)"
     },
     {
-      "code": "U2",
-      "name": "Client dossier and market"
+      "code": "02",
+      "name": "The Brief",
+      "zone": "Win",
+      "client_output": "locked brief, with the client's logo from its website on a transparent background",
+      "gate": "G1 Brief Lock (HAMZA)"
     },
     {
-      "code": "U3",
-      "name": "Research and insight"
+      "code": "03",
+      "name": "The Market",
+      "zone": "Win",
+      "client_output": "market snapshot"
     },
     {
-      "code": "U4",
-      "name": "Creative strategy"
+      "code": "04",
+      "name": "The Insight",
+      "zone": "Think",
+      "client_output": "insight slide"
     },
     {
-      "code": "U5",
-      "name": "Creative routes"
+      "code": "05",
+      "name": "The Strategy",
+      "zone": "Think",
+      "client_output": "one-page strategy"
     },
     {
-      "code": "U6",
-      "name": "Validation Gate",
-      "stop": "STOP: 39 chooses the route"
+      "code": "06",
+      "name": "The Routes",
+      "zone": "Think",
+      "client_output": "routes deck"
     },
     {
-      "code": "U7",
-      "name": "Script and treatment"
+      "code": "07",
+      "name": "The Verdict",
+      "zone": "Decide",
+      "client_output": "route confirmation",
+      "stop": "STOP: G2 Route, 39 or the client picks",
+      "gate": "G2 Route (39 or client)"
     },
     {
-      "code": "U8",
-      "name": "Production planning",
-      "stop": "STOP: G3 Spend Gate"
+      "code": "08",
+      "name": "The Script",
+      "zone": "Decide",
+      "client_output": "treatment + script, EN and AR",
+      "stop": "STOP: client approval of the script",
+      "gate": "Client approval of the script"
     },
     {
-      "code": "U9",
-      "name": "Production and internal review"
+      "code": "09",
+      "name": "The Plan",
+      "zone": "Decide",
+      "client_output": "Master PPM"
     },
     {
-      "code": "U10",
-      "name": "Final audit"
+      "code": "10",
+      "name": "The Shoot",
+      "zone": "Ship",
+      "client_output": "review gallery"
     },
     {
-      "code": "U11",
-      "name": "Delivery and close",
-      "note": "on 39's approval"
+      "code": "11",
+      "name": "The Final Cut",
+      "zone": "Ship",
+      "client_output": "film in every ordered size"
+    },
+    {
+      "code": "12",
+      "name": "The Premiere",
+      "zone": "Ship",
+      "client_output": "delivery folder",
+      "stop": "STOP: G4 Delivery, Zebda's record then 39",
+      "gate": "G4 Delivery (Zebda's record, then 39)"
     }
   ]
 }
