@@ -37,7 +37,7 @@ import { flags as mizanFlags, mizanAccess, resolveAgentKey, switchTable as mizan
 import { createSolverService } from "./mizan/solver.mjs";
 import { buildMizanServer, mizanCanUse, guardClaims, MZ_ALLOWED } from "./mizan/tools.mjs";
 import { makeScout } from "./scout.mjs";
-import { HF_SERVER, hfCanUse, buildHiggsfieldServer, hfSnapshotPlan, hfRecordGo, hfState, HF_GATE_STEP, HF_GEN_STEP, HF_CAP_MAX, hfRunDir, hfRunRemaining, hfRemainingShots, hfGenerate } from "./higgsfield.mjs";   // 29 Nov 2026 (BN): El Generator's one gated generation tool, UNMADE only
+import { HF_SERVER, hfCanUse, buildHiggsfieldServer, hfSnapshotPlan, hfState, hfScriptApproved, HF_APPROVAL_STEP, HF_PLAN_STEP, HF_GEN_STEP, HF_CAP_MAX, hfRunDir, hfRunRemaining, hfRemainingShots, hfGenerate } from "./higgsfield.mjs";   // 29 Nov 2026 (BN): El Generator's one gated generation tool, UNMADE only
 import { makeRegister } from "./register.mjs";
 import { makeChannels, OWNER_FILE } from "./channels.mjs";
 import { makeGcal } from "./gcal.mjs";
@@ -927,45 +927,43 @@ TAREK ONLY DECIDES WHAT HE CAN SEE (v1.26, applies to every agent). Every stop i
 - If you must stop for Tarek (HOLD), the first line names the one thing you need in under 25 words, and the line after says which file or page he should look at to decide. Never ask him to approve or answer something that is only described: make the draft, the frame, the board or the table first, then ask.`
 // 29 Nov 2026 (39): UNMADE Operating Pack v1.0 is the standard. Every step of an UNMADE run gets the house rules, the agent's
 // UNMADE contract, the pipeline (with 39's house rules) and the templates, read fresh from contracts/ on each step.
-// 29 Nov 2026 (BN): El Generator's generations. hfNotify puts each file into the run's output list (and the stage); hfGoMsg is 39's "go" after the draft.
+// 29 Nov 2026 (BN): El Generator's generations. hfNotify puts each file into the run's output list (and the stage).
 function hfNotify(e) {
   try { if (e.file && e.chainId) (filesByChain.get(e.chainId) || filesByChain.set(e.chainId, new Set()).get(e.chainId)).add(e.file);
     console.log(`[higgsfield] ${e.type} ${e.chainId}${e.rel ? " " + e.rel : ""}${e.why ? " :: " + e.why : ""}${e.estimated_cost_usd != null ? " est $" + e.estimated_cost_usd : ""}`);
     const t = trail.get(e.chainId); if (t && e.type === "gen_output") writeIndex(t.dir, { task: t.task, chainId: e.chainId, revision: t.revision, status: "running", steps: t.steps, files: [...(filesByChain.get(e.chainId) || [])] }); } catch {}
   send(e.type === "gen_output" ? { ...e, file: undefined, url: "/wfile/" + e.rel, label: "AI-generated" } : e);
 }
-// 1 Dec 2026 (fix 4): Go used to only write GO-<run>.json; nothing ran the other shots. Now Go records the go, then the brain runs El Generator's
-// gated tool for every approved shot that has no final yet (same gates, cap and cost log), keeps the run held at step 20 until they are done,
-// and only then lets the chain go on to assembly. A refusal or a block stops it, says why, and Go can be pressed again.
+// 4 Dec 2026 (UNMADE pipeline v2): there is no Go and no draft clip. ASSUMPTION (owner 39): 39's "Generation allowed once I approved" (05:53 Cairo) means the client
+// script approval at 08 (workflow step 12). Once 10 The Shoot (El Generator) is done, the brain runs El Generator's gated tool for every planned shot that has no file yet
+// (same gates in higgsfield.mjs: UNMADE, 08 approved, locked plan hash, cap, cost log), then the department images and the film assembly. A refusal or a block stops it,
+// says why, and holds the run at step 20 so 39 can approve a retry or send it back. Without the 08 approval every call is refused.
 const GEN_RUNNING = new Set();
-async function hfGoRun(chainId, h) {
+async function unmadeGenerate(chainId) {
   const dirs = { chainId, workRoot: WORK_ROOT, receipts: pathResolve("receipts") };
-  if (GEN_RUNNING.has(chainId)) return send({ type: "error", chainId, message: "The rest of the shots for this run are already being generated." });
-  const r = hfRecordGo(dirs);
-  if (!r.ok) { console.log(`[higgsfield] go ${chainId}: ${r.why}`); return send({ type: "error", chainId, message: "No go recorded: " + r.why }); }
-  console.log(`[higgsfield] go ${chainId}: recorded, generating the remaining approved shots`);
+  if (GEN_RUNNING.has(chainId)) return { failed: true, msg: "The shots for this run are already being generated." };
+  if (!hfRemainingShots(dirs)) { console.log(`[higgsfield] ${chainId}: no locked render plan, nothing generated`); return null; }
+  console.log(`[higgsfield] ${chainId}: generating the planned shots (08 script approval on file: ${hfScriptApproved(dirs)})`);
   GEN_RUNNING.add(chainId);
-  send({ type: "gen_go", chainId, state: hfState(dirs) });
-  send({ type: "working", agent: "El Generator", code: "EG", step: "generate", peek: "Go given: generating the rest of the approved shots" });
+  send({ type: "working", agent: "El Generator", code: "EG", step: "generate", peek: "Script approved: generating the planned shots" });
   let res; try { res = await hfRunRemaining({ ...dirs, env: "UNMADE", notify: hfNotify }); } catch (e) { res = { ok: false, why: String((e && e.message) || e).slice(0, 160), done: [], failed: null }; } finally { GEN_RUNNING.delete(chainId); }
-  send({ type: "gen_go", chainId, state: hfState(dirs) });
-  if (!res.ok) { console.log(`[higgsfield] go ${chainId}: stopped at ${res.failed || "?"}: ${res.why}`); return send({ type: "error", chainId, message: `Generation stopped${res.failed ? " at shot " + res.failed : ""}: ${res.why}. ${res.done.length} shot${res.done.length === 1 ? "" : "s"} done. Press Go to continue, or send it back.` }); }
-  console.log(`[higgsfield] go ${chainId}: ${res.done.length} shot(s) generated`);
+  if (!res.ok) { console.log(`[higgsfield] ${chainId}: stopped at ${res.failed || "?"}: ${res.why}`); return { failed: true, msg: `Generation stopped${res.failed ? " at shot " + res.failed : ""}: ${res.why}. ${res.done.length} shot${res.done.length === 1 ? "" : "s"} done. Approve to try the rest again, or send it back.` }; }
+  console.log(`[higgsfield] ${chainId}: ${res.done.length} shot(s) generated`);
   // 2 Dec 2026 (39, Batch G/H): the brain's own steps after generation: department images per room, then the ffmpeg assembly from PO's cut list (+ Samna's music if present)
   try { const rd2 = hfRunDir(WORK_ROOT, chainId); const di = deptImages({ chainId, runDir: rd2 }); if (di.departments.length) send({ type: "dept_images", chainId, departments: di.departments });
     const fc = assembleFilm({ chainId, runDir: rd2 }); console.log(`[assemble] ${chainId}: ${fc.status}${fc.why ? " (" + fc.why + ")" : ""}`); send({ type: "film_card", chainId, card: fc }); } catch (e) { console.log("[assemble] " + e.message); }
-  if (!h || !held.has(chainId)) return;   // an older run with no step-20 hold: the shots are made, there is no chain to carry on
+  return null;
+}
+// Approve on a step-20 hold = try the remaining shots again (same gates), and only then let the run go on.
+async function retryGeneration(chainId, h) {
+  const r = await unmadeGenerate(chainId);
+  if (r && r.failed) { send({ type: "error", chainId, message: r.msg }); return; }
+  if (!held.has(chainId)) return;
   held.delete(chainId); saveHolds();
-  writeFileSync(`receipts/APPROVAL-${chainId}-step${h.gateStep}.json`, JSON.stringify({ chain_id: chainId, decision: "approved", gate: h.gateTitle, step: h.gateStep, by: "Tarek", at: new Date().toISOString(), approved_receipt: h.lastReceipt, revision: h.revision, via: "go" }, null, 2));
+  writeFileSync(`receipts/APPROVAL-${chainId}-step${h.gateStep}.json`, JSON.stringify({ chain_id: chainId, decision: "approved", gate: h.gateTitle, step: h.gateStep, by: "Tarek", at: new Date().toISOString(), approved_receipt: h.lastReceipt, revision: h.revision, via: "generation retry" }, null, 2));
   send({ type: "approved", chainId, receipt: h.lastReceipt, revision: h.revision, gate: true, atStep: h.gateStep, mailTo: [] });
   checkpoint(chainId, { kind: "working" });
   return runChain({ agents: h.agents, task: h.task, assign: h.assign, project: h.project, gates: h.gates, env: h.env, chainId, startAt: h.resumeAt, prior: h.prior, revision: h.revision, dir: h.dir });
-}
-function hfGoMsg(msg) {
-  const chainId = String(msg.chainId || "");
-  if (!/^CH-\d+$/.test(chainId)) return send({ type: "error", message: "Go needs a run id" });
-  const h = held.get(chainId);
-  return hfGoRun(chainId, h && h.gateStep === HF_GEN_STEP && String(h.env || "").toUpperCase() === "UNMADE" ? h : null);
 }
 // 29 Nov 2026, 39's order: "this should be locked as the master outputs, same exact format, mobile first and desktop, two clean versions".
 // Every UNMADE step gets the PPM lock; a step whose task asks for a PPM / treatment / master deck also gets the full fill sheet.
@@ -990,24 +988,24 @@ function ppmLayer(env, task, project, code) {
     (wants ? `\n\nTHE FILL SHEET (contracts/unmade/ppm/PPM-FILL-SHEET.txt, every slot in order; copy it, fill the values, keep every line):\n${rd("contracts/unmade/ppm/PPM-FILL-SHEET.txt")}` : "");
 }
 // 29 Nov 2026 (39: "agents have to hand over to them, make sure no agent stops the work"). Inside an UNMADE run the only stops are the
-// two approval gates (U6 route, U8 Spend Gate). Nothing else stops the run: a gap becomes a labelled placeholder and an open item.
+// approval stops (01 deal, G2 route at 07, the client's script approval at 08, G4 delivery at 12). Nothing else stops the run: a gap becomes a labelled placeholder and an open item.
 function unmadeFlow(env, task, project, code, i, agents, names) {
   if (!isUnmadeRun(env, task, project) || String(env || "").toUpperCase() !== "UNMADE") return "";
   const next = i < agents.length - 1 ? `${names[i + 1]} (${agents[i + 1]})` : "Tarek";
   const crew = UNMADE_CREW_CODES.includes(code);
-  return `\n\nUNMADE RUN, NO STOPS (39, 29 Nov 2026):\n- You never stop this run. Never write HOLD. The only stops are the two approval gates the workflow already has (U6 route choice, U8 Spend Gate).\n- A missing logo, file, fact or approval is never a reason to stop. Use the approved value if it exists, otherwise a clearly labelled placeholder (e.g. "PENDING: NOJARA end-card logo, owner Fikra"). Put each gap under OPEN ITEMS with an owner, and finish your step.\n- Hand over: end with "HANDOVER TO ${next}" and exactly what they need from you.` +
-    (crew ? `\n- You are the UNMADE crew. You own this stage of the work: decide and deliver, do not send it back to the house team.` : `\n- From U7 the UNMADE crew (Director, Director's Producer, Casting, Wardrobe, Production Designer, DOP, Assistant Director, Post Producer, Producer, Legal) owns the production work. Do your step and hand over to them; do not do their jobs.`);
+  return `\n\nUNMADE RUN, NO STOPS (39, 29 Nov 2026):\n- You never stop this run. Never write HOLD. The only stops are the approval gates the workflow already has (G0 deal at 01, G2 route choice at 07, the client's script approval at 08, G4 delivery at 12). Generation opens only after the script approval at 08.\n- A missing logo, file, fact or approval is never a reason to stop. Use the approved value if it exists, otherwise a clearly labelled placeholder (e.g. "PENDING: NOJARA end-card logo, owner Fikra"). Put each gap under OPEN ITEMS with an owner, and finish your step.\n- Hand over: end with "HANDOVER TO ${next}" and exactly what they need from you.` +
+    (crew ? `\n- You are the UNMADE crew. You own this stage of the work: decide and deliver, do not send it back to the house team.` : `\n- From 08 The Script the UNMADE crew (Director, Director's Producer, Casting, Wardrobe, Production Designer, DOP, Assistant Director, Post Producer, Producer, Legal) owns the production work. Do your step and hand over to them; do not do their jobs.`);
 }
 function unmadeLayer(env, code) {
   if (String(env || "").toUpperCase() !== "UNMADE") return "";
   const rd = (f) => { try { return readFileSync(f, "utf8"); } catch { return ""; } };
   const pre = rd("contracts/_preamble.txt"), mine = rd(`contracts/unmade/${code}.md`) || rd(`contracts/unmade/roles/${code}.md`), pipe = rd("contracts/unmade/_pipeline.md"), tpl = rd("contracts/unmade/_templates.md"), map = rd("contracts/unmade/_engine-map.md"), crew = rd("contracts/unmade/UNMADE-Crew-Plan.md");
   console.log(`UNMADE step ${code}: loaded ${[pre && "_preamble.txt", mine && `unmade/${code}.md`, pipe && "unmade/_pipeline.md", tpl && "unmade/_templates.md"].filter(Boolean).join(", ")}`);
-  return `\n\nUNMADE OPERATING PACK v1.0 (39 chose it as the standard on 29 Nov 2026). This run is UNMADE. Follow everything below in full; it wins over any older UNMADE instruction.\n\nRULING, 30 Nov 2026 (39): Grandy (GD) is removed from UNMADE on the main stage. No agent gives a PASS or FAIL verdict. At G2 Zebda (ZB) writes a decision sheet (each route with Bolbol\'s claim statuses and Mizan\'s result, no verdict) and 39 picks the route. At G4a Zebda writes the delivery record (each acceptance line with its evidence path, or marked missing) and 39 decides. Wherever a line still says Grandy, GD or audit, read it this way. HAMZA\'s call overrides any agent\'s in the run; only 39 overrides HAMZA. The route choice, the Spend Gate and delivery still wait for 39\'s approve.` +
+  return `\n\nUNMADE OPERATING PACK v1.0 (39 chose it as the standard on 29 Nov 2026). This run is UNMADE. Follow everything below in full; it wins over any older UNMADE instruction.\n\nRULING, 30 Nov 2026 (39): Grandy (GD) is removed from UNMADE on the main stage. No agent gives a PASS or FAIL verdict. At G2 Zebda (ZB) writes a decision sheet (each route with Bolbol\'s claim statuses and Mizan\'s result, no verdict) and 39 picks the route. At G4 Zebda writes the delivery record (each acceptance line with its evidence path, or marked missing) and 39 decides. Wherever a line still says Grandy, GD or audit, read it this way. HAMZA\'s call overrides any agent\'s in the run; only 39 overrides HAMZA. The route choice, the script approval and delivery still wait for an approve; generation opens only after the script approval (08).` +
     (pre ? `\n\nHOUSE RULES:\n${pre}` : "") +
     `\n\nYOUR UNMADE CONTRACT:\n${mine || "(no UNMADE contract for your code: work under your normal contract and the pipeline below)"}` +
     (pipe ? `\n\nTHE PIPELINE AND THE GATES (pack section 3, as given):\n${pipe}` : "") + (map ? `\n\nTHE STEPS ON THE STAGE:\n${map}` : "") + (crew ? `\n\n39'S UNMADE CREW PLAN (his document, as given; it binds alongside the pack: house rules, reference order, PDF handoff, roles):\n${crew}` : "") + (tpl ? `\n\nTEMPLATES:\n${tpl}` : "") +
-    (code === "EG" ? `\n\nGENERATION TOOL (29 Nov 2026, 39\'s order). Run id: ${CURRENT_CHAIN.id}. At step 18 save render-plan.json to generations/${CURRENT_CHAIN.id}/render-plan.json in your workspace as {"cap_usd": null, "cap_note": "set by 39 at the Spend Gate", "shots":[{"shot_id","still_prompt","model","draft_model","settings":{"resolution","aspect_ratio"},"estimated_cost_usd","draft_estimated_cost_usd","estimated_credits","dept"}]}. Prices are in CREDITS only (no money wording): write estimated_credits from the live price or receipts/CREDIT-PRICES.json, else null. Tag department images with dept "WD" (looks), "PD" (sets) or "CA" (faces, labelled generated); every image counts inside the 10% credit cap. Write cap_usd as null, always: you do not know the cap and you never state, guess or claim one. 39 sets the cap at the Spend Gate, when he approves, and the brain writes it into the plan then. Write real shots only (a prompt, a model and a settings block each); if an earlier step is blocked and there is nothing to shoot, write "shots": [] and say BLOCKED in your step: an empty plan cannot be approved. Models are limited to the documented image endpoints z-image/turbo, higgsfield-ai/soul/v2/standard and recraft/v4.1/text-to-image; quote the live estimate, otherwise write estimated_cost_usd as null, never an invented price. At step 20 you have one tool, mcp__higgsfield__higgsfield_generate(shot_id). It refuses unless this run is UNMADE, 39 approved step 19 (with his cap), the shot is in the approved render-plan.json and the spend stays under the cap. At step 20 make ONE call: one cheap draft of the first shot. Then STOP and tell 39 to press Go on the stage. After his Go the brain generates the other approved shots itself, so you do not call the tool again. Report the result in one line. If the tool says BLOCKED or Refused, say that one line, mark the step BLOCKED and never claim a generation that did not happen.` : "") +
+    (code === "EG" ? `\n\nGENERATION TOOL (29 Nov 2026, 39\'s order). Run id: ${CURRENT_CHAIN.id}. At 09 The Plan (workflow step 19, "09 The Plan: production package, render plan and Master PPM") save render-plan.json to generations/${CURRENT_CHAIN.id}/render-plan.json in your workspace as {"cap_usd": null, "cap_note": "set by the brain when it locks the plan", "shots":[{"shot_id","still_prompt","model","draft_model","settings":{"resolution","aspect_ratio"},"estimated_cost_usd","draft_estimated_cost_usd","estimated_credits","dept"}]}. Prices are in CREDITS only (no money wording): write estimated_credits from the live price or receipts/CREDIT-PRICES.json, else null. Tag department images with dept "WD" (looks), "PD" (sets) or "CA" (faces, labelled generated); every image counts inside the 10% credit cap. Write cap_usd as null, always: you do not know the cap and you never state, guess or claim one. The brain writes the cap into the plan when it locks the plan after 09 The Plan, and only if 39 has approved the script at 08. Write real shots only (a prompt, a model and a settings block each); if an earlier step is blocked and there is nothing to shoot, write "shots": [] and say BLOCKED in your step: an empty plan cannot be locked. Models are limited to the documented image endpoints z-image/turbo, higgsfield-ai/soul/v2/standard and recraft/v4.1/text-to-image; quote the live estimate, otherwise write estimated_cost_usd as null, never an invented price. At 10 The Shoot (workflow step 20) you have one tool, mcp__higgsfield__higgsfield_generate(shot_id). It refuses unless this run is UNMADE, 39 approved the script at 08 (the client script approval), the shot is in the locked render-plan.json and the spend stays under the cap. Make ONE call: the first planned shot. After your step the brain generates the other planned shots itself with the same gates, so you do not call the tool again. Report the result in one line. If the tool says BLOCKED or Refused, say that one line, mark the step BLOCKED and never claim a generation that did not happen.` : "") +
     `\n\nEnd your output with the RECEIPT block from the templates.`;
 }
 const instructionsFor = (agent) => {
@@ -1186,7 +1184,10 @@ async function think(agent, task, dispatchState = null) {
   if (STUB && agent.code === "KR" && String(task).includes(PLAN_MARK))
     return "BL: Check the evidence and claims for this brief\nFK: Write the concept and tone\nKT: Write the copy from the concept\nEG: Write the shot records";
   if (STUB && /\[\[ask\]\]/.test(task) && !/Tarek answered your question/.test(task)) return `HOLD: choose A or B before I go on.\nA keeps the amber. B uses the locked palette.`;   // test hook: a stub agent that stops to ask
-  if (STUB && process.env.CEREBRO_HF_TEST === "1" && agent.code === "EG" && /U9 Generation/i.test(String(task)) && CURRENT_CHAIN.id) {   // test hook: the step-20 draft through the real gated tool, with the network stubbed
+  if (STUB && process.env.CEREBRO_HF_TEST === "1" && process.env.CEREBRO_HF_TEST_PLAN && agent.code === "EG" && /assignment for you: 09 The Plan: production package, render plan/i.test(String(task)) && CURRENT_CHAIN.id) {   // test hook: El Generator saves the render plan at 09 The Plan (test-unmade-generation.mjs)
+    const d = hfRunDir(WORK_ROOT, CURRENT_CHAIN.id); mkdirSync(d, { recursive: true }); writeFileSync(pathResolve(d, "render-plan.json"), process.env.CEREBRO_HF_TEST_PLAN);
+    return `[STUB] ${agent.name}: render plan saved`; }
+  if (STUB && process.env.CEREBRO_HF_TEST === "1" && agent.code === "EG" && /assignment for you: 10 The Shoot: generation/i.test(String(task)) && CURRENT_CHAIN.id) {   // test hook: the step-20 call through the real gated tool, with the network stubbed
     const dirs = { chainId: CURRENT_CHAIN.id, workRoot: WORK_ROOT, receipts: pathResolve("receipts") }, first = (hfRemainingShots(dirs) || [])[0];
     const r = first ? await hfGenerate({ shot_id: first }, { ...dirs, env: CURRENT_CHAIN.env, notify: hfNotify, pollStartMs: 1 }) : { line: "BLOCKED: no locked render plan. Nothing was generated for this step." };
     return `[STUB] ${agent.name}: ${r.line}`; }
@@ -1238,7 +1239,7 @@ async function think(agent, task, dispatchState = null) {
           send({ type: "working", agent: agent.name, code: agent.code, step: "compute", peek: `Computing: ${toolName.replace(/^mcp__mizan__/, "")}` });
           return { behavior: "allow", updatedInput: input };
         }
-        if (hfCtx && hfCanUse(toolName)) { send({ type: "working", agent: agent.name, code: agent.code, step: "generate", peek: "Checking the Spend Gate, then generating one shot" }); return { behavior: "allow", updatedInput: input }; }
+        if (hfCtx && hfCanUse(toolName)) { send({ type: "working", agent: agent.name, code: agent.code, step: "generate", peek: "Checking the script approval, then generating one shot" }); return { behavior: "allow", updatedInput: input }; }
         if (karsaOps && toolName.startsWith(KARSA_OPS_PREFIX) && KARSA_OPS_NAMES.includes(toolName.slice(KARSA_OPS_PREFIX.length))) return { behavior: "allow", updatedInput: input };
         if (karsaTool && toolName === KARSA_TOOL_NAME) { send({ type: "working", agent: agent.name, code: agent.code, step: "dispatch", peek: `Dispatching: ${(Array.isArray(input?.jobs) ? input.jobs.map((j) => j.agent).join(", ") : "")}` }); return { behavior: "allow", updatedInput: input }; }
         if (toolName === "WebSearch" || toolName === "WebFetch") {
@@ -1555,18 +1556,24 @@ async function runChainInner({ agents, task, note = null, revisionOf = null, rev
     input = last.output; done.push({ name: names[i], code: agents[i], receipt: last.receipt_id, output: last.output });
     runningStep(chainId, i + 1, done, trail.get(chainId));   // v1.6 a restart now resumes from here
     // v1.27 an approval gate in the environment's workflow: this exact version waits for Tarek before the next step starts
-    if (gateAt.has(i)) {
+    // 4 Dec 2026 (UNMADE v2): after 09 The Plan the plan is locked (only if 39 approved the script at 08) and after 10 The Shoot every planned shot is generated, with no Go.
+    // The run stops here only if the plan would pass the cap (or 39 has to set one), or if generation stopped and needs a retry. Never for approval.
+    let genHold = null;
+    if (String(env || "").toUpperCase() === "UNMADE") {
+      if (i + 1 === HF_PLAN_STEP) genHold = unmadeLockPlan(chainId, task);
+      else if (i + 1 === HF_GEN_STEP) { const r = await unmadeGenerate(chainId); if (r && r.failed) genHold = { msg: r.msg }; }
+    }
+    if (gateAt.has(i) || genHold) {
       const t = trail.get(chainId), stepTitle = (assign && assign[i] ? String(assign[i]).split(":")[0] : names[i]).slice(0, 80);
       const files = t ? t.steps.map((st) => st.file) : [];
       held.set(chainId, { agents, task, assign, lastReceipt: last.receipt_id, revision, deck: null, deckPromise: null, project, at: new Date().toISOString(),
         env, gates: [...gateAt], resumeAt: i + 1, gateStep: i + 1, gateTitle: stepTitle, dir: t ? t.dir : null,
         prior: done.map((d, k) => ({ ...d, output: String(d.output).slice(0, 12000), file: files[k] || null })) });
       saveHolds();
-      if (String(env || "").toUpperCase() === "UNMADE" && i + 1 === HF_GATE_STEP) setTimeout(() => { try { creditAutoGate(chainId); } catch (e) { console.log("[credit gate] " + e.message); } }, 50);
       if (t) writeIndex(t.dir, { task, chainId, revision, status: `gate: ${stepTitle} waits for Tarek's approval`, steps: t.steps, files: [...(filesByChain.get(chainId) || [])] });
       checkpoint(chainId, { kind: "approval", step: i + 1, gate: stepTitle, resumeAt: i + 1 });
       return send({ type: "hold", chainId, awaiting: "Tarek", lastReceipt: last.receipt_id, revision, gate: true, atStep: i + 1, gateTitle: stepTitle,
-        message: String(env || "").toUpperCase() === "UNMADE" && i + 1 === HF_GEN_STEP ? `The first draft is ready. Nothing else is generated and nothing after it starts until Tarek says Go.` : `${stepTitle} is ready. Nothing after it starts until Tarek approves this exact version.` });
+        message: genHold ? genHold.msg : `${stepTitle} is ready. Nothing after it starts until Tarek approves this exact version.` });
     }
     // a hard hold before the last step stops here: one question to Tarek, the rest of the team waits
     if (!STUB && i < agents.length - 1 && agents[i] !== "GD" && isHardHold(last.output) && String(env || "").toUpperCase() === "UNMADE") {
@@ -1667,39 +1674,48 @@ function decide({ chainId, decision, note, mailTo, cap_usd }) {
 }
 
 
-// 2 Dec 2026 (39, Batch F): the Spend Gate is automatic on credits. Fits the 10% cap on every account -> it passes by itself and logs one line
-// (credits before, planned, after). It comes to 39 only when: over the cap (with the cheapest plan that fits), a balance or price can't be read, or a shot failed twice.
-// Step 19 stays the point where the plan is locked: the pass goes through decideGate, so hfSnapshotPlan still hashes the plan.
-function creditAutoGate(chainId) {
-  const h = held.get(chainId); if (!h || h.gateStep !== HF_GATE_STEP || String(h.env || "").toUpperCase() !== "UNMADE") return null;
-  // 2 Dec 2026: no render plan = no spend. A build or review job passes on its own; a campaign whose EG step saved no plan goes to 39 with the reason.
-  if (!(() => { try { const pl = JSON.parse(readFileSync(pathResolve(hfRunDir(WORK_ROOT, chainId), "render-plan.json"), "utf8")); return Array.isArray(pl.shots) && pl.shots.length > 0; } catch { return false; } })()) {
-    if (!CAMPAIGN_RX.test(String(h.task || ""))) { console.log(`[credit gate] ${chainId}: no render plan or no shots, nothing to spend: passes, generation skipped`); return passNoSpend(chainId, h, "auto: no render plan"); }
-    hamzaLine({ who: "hamza", text: `Spend Gate on ${chainId}: El Generator saved no render plan (or one with no shots) at step 18, so there is nothing to spend. Send it back to step 18, or approve to continue without generation.`, id: `CG${Date.now().toString(36)}` });
+// 4 Dec 2026 (UNMADE v2): the credit check and the plan lock, run when 09 The Plan (step 19) is done. Not a stop and not an approval: generation opens only on 39's
+// script approval at 08 (ASSUMPTION owner 39), and this only locks the plan (hash and cap) once that approval is on file. The check fits the 10% credit cap on
+// every account -> it logs one line (credits before, planned, after) and the run goes on by itself. The run stops only if the plan would pass the cap, a balance or price
+// can't be read, or a shot failed twice (39 then sets a cap or sends it back). Returns null (go on) or { msg } (hold for 39).
+function unmadeLockPlan(chainId, task) {
+  const receipts = pathResolve("receipts"), dirs = hfRunDir(WORK_ROOT, chainId);
+  if (!(() => { try { const pl = JSON.parse(readFileSync(pathResolve(dirs, "render-plan.json"), "utf8")); return Array.isArray(pl.shots) && pl.shots.length > 0; } catch { return false; } })()) {
+    // no render plan = nothing to generate. A build or review job goes on; a campaign whose El Generator step saved no plan is held with the reason.
+    if (!CAMPAIGN_RX.test(String(task || ""))) { console.log(`[plan lock] ${chainId}: no render plan or no shots, nothing to generate`); return null; }
+    const msg = `El Generator saved no render plan (or one with no shots) at 09 The Plan, so there is nothing to generate. Send it back to 09 The Plan, or approve to continue without generation.`;
+    hamzaLine({ who: "hamza", text: `${chainId}: ${msg}`, id: `CG${Date.now().toString(36)}` });
+    return { msg };
+  }
+  if (!hfScriptApproved({ chainId, receipts })) {
+    console.log(`[plan lock] ${chainId}: 39 has not approved the script (08) on this run: the plan is not locked, nothing will be generated`);
+    hamzaLine({ who: "hamza", text: `Generation stays closed on ${chainId}: 39 has not approved the script (08) on this run.`, id: `CG${Date.now().toString(36)}` });
     return null;
   }
-  const dirs = hfRunDir(WORK_ROOT, chainId), failed = (() => { try { const c = JSON.parse(readFileSync(pathResolve(dirs, "cost-log.json"), "utf8")); const n = {}; c.filter((e) => e.status && e.status !== "completed").forEach((e) => { n[e.shot_id] = (n[e.shot_id] || 0) + 1; }); return Object.entries(n).map(([shot_id, fails]) => ({ shot_id, fails })); } catch { return []; } })();
-  const g = runCreditGate({ chainId, planFile: pathResolve(dirs, "render-plan.json"), receipts: pathResolve("receipts"), failed });
+  const failed = (() => { try { const c = JSON.parse(readFileSync(pathResolve(dirs, "cost-log.json"), "utf8")); const n = {}; c.filter((e) => e.status && e.status !== "completed").forEach((e) => { n[e.shot_id] = (n[e.shot_id] || 0) + 1; }); return Object.entries(n).map(([shot_id, fails]) => ({ shot_id, fails })); } catch { return []; } })();
+  const g = runCreditGate({ chainId, planFile: pathResolve(dirs, "render-plan.json"), receipts, failed });
   if (!g.pass) {
-    console.log(`[credit gate] ${chainId}: goes to 39: ${g.why.join("; ")}`);
+    console.log(`[credit check] ${chainId}: goes to 39: ${g.why.join("; ")}`);
     send({ type: "credit_gate", chainId, state: "needs_39", why: g.why, accounts: g.accounts, cheapest: g.cheapest });
-    hamzaLine({ who: "hamza", text: `Spend Gate needs you: ${g.why.join("; ")}.` + (g.cheapest ? ` Cheapest plan that fits keeps ${g.cheapest.keep.length} shots and drops ${g.cheapest.drop.join(", ") || "none"}.` : ""), id: `CG${Date.now().toString(36)}` });
-    return g;
+    const msg = `The credit check needs you: ${g.why.join("; ")}.` + (g.cheapest ? ` Cheapest plan that fits keeps ${g.cheapest.keep.length} shots and drops ${g.cheapest.drop.join(", ") || "none"}.` : "") + " Approve with a cap, or send it back to 09 The Plan.";
+    hamzaLine({ who: "hamza", text: msg, id: `CG${Date.now().toString(36)}` });
+    return { msg };
   }
-  console.log("[credit gate] " + chainId + ": " + g.line);
+  console.log("[credit check] " + chainId + ": " + g.line);
   appendHamzaLog(g.line);
   send({ type: "credit_gate", chainId, state: "passed", line: g.line, accounts: g.accounts });
   const hf = g.accounts.find((a) => a.account === "higgsfield"), cap = Math.min(HF_CAP_MAX, hf ? hf.cap : HF_CAP_MAX);   // cap field in the plan is a credit number here
-  decideGate(chainId, h, "approve", null, cap);
-  return g;
+  const sp = hfSnapshotPlan({ chainId, workRoot: WORK_ROOT, receipts, cap });
+  if (!sp.ok) { const msg = `The plan could not be locked: ${sp.why}. Approve with a cap, or send it back to 09 The Plan.`; hamzaLine({ who: "hamza", text: `${chainId}: ${msg}`, id: `CG${Date.now().toString(36)}` }); return { msg }; }
+  return null;
 }
-// 2 Dec 2026: step 19 with no render plan. Writes the approval (marked no_spend), drops the step-20 Go gate and resumes at step 21.
+// 2 Dec 2026: step 19 with no render plan. Writes the approval (marked no_spend), skips step 20 (generation) and resumes at step 21.
 function passNoSpend(chainId, h, by) {
   held.delete(chainId); saveHolds();
   const at = new Date().toISOString();
   writeFileSync(`receipts/APPROVAL-${chainId}-step${h.gateStep}.json`, JSON.stringify({ chain_id: chainId, decision: "approved", gate: h.gateTitle, step: h.gateStep, by, at, approved_receipt: h.lastReceipt, revision: h.revision, no_spend: true, note: "no render plan: nothing to generate; step 20 skipped" }, null, 2));
   send({ type: "approved", chainId, receipt: h.lastReceipt, revision: h.revision, gate: true, atStep: h.gateStep, mailTo: [], noSpend: true });
-  appendHamzaLog(`Spend Gate ${chainId}: no render plan, no spend (${by}); generation skipped, continues at step ${HF_GEN_STEP + 1}.`);
+  appendHamzaLog(`${chainId}: no render plan, nothing to generate (${by}); generation skipped, continues at step ${HF_GEN_STEP + 1}.`);
   checkpoint(chainId, { kind: "working" });
   const gates = (h.gates || []).filter((g) => g !== HF_GEN_STEP - 1);
   return runChain({ agents: h.agents, task: h.task, assign: h.assign, project: h.project, gates, env: h.env, chainId, startAt: HF_GEN_STEP, prior: h.prior, revision: h.revision, dir: h.dir });
@@ -1711,24 +1727,27 @@ function decideGate(chainId, h, decision, note, capUsd) {
     if (h.revision >= 3) return send({ type: "error", message: "Three revisions already; approve, or start a new chain" });
   }
   const unmade = String(h.env || "").toUpperCase() === "UNMADE";
-  // 1 Dec 2026 (fixes 1 and 2): the Spend Gate. 39's cap is checked and written into the plan, and the plan is locked, BEFORE anything is approved.
+  // 4 Dec 2026: a hold at step 19 only happens when the credit check needs 39 (over the cap, price or balance missing) or when there is no render plan.
+  // 39's cap is checked and written into the plan, and the plan is locked, BEFORE the run goes on; the plan lock itself still needs 39's script approval (08).
   // If that fails there is no approval receipt, no "approved" event and no resume: the hold stays, and the stage is told exactly why.
-  if (decision === "approve" && unmade && h.gateStep === HF_GATE_STEP) {
+  if (decision === "approve" && unmade && h.gateStep === HF_PLAN_STEP) {
     const sp = hfSnapshotPlan({ chainId, workRoot: WORK_ROOT, receipts: pathResolve("receipts"), cap: capUsd });
     // 2 Dec 2026 (39: "why are we still stuck with the Producer"): a run with no render plan has nothing to generate and nothing to spend.
-    // 39's Approve passes step 19 as no-spend, skips step 20 (generation) and its Go gate, and the run goes on from step 21.
+    // 39's Approve passes step 19 as no-spend, skips step 20 (generation), and the run goes on from step 21.
     if (!sp.ok && /no render plan was saved|render plan has no shots/.test(String(sp.why))) return passNoSpend(chainId, h, "Tarek");
     if (!sp.ok) {
       rmSync(`receipts/APPROVAL-${chainId}-step${h.gateStep}.json`, { force: true });
-      console.log(`[higgsfield] step ${HF_GATE_STEP} NOT approved on ${chainId}: ${sp.why}`);
+      console.log(`[higgsfield] step ${HF_PLAN_STEP} NOT approved on ${chainId}: ${sp.why}`);
       send({ type: "error", chainId, message: `Can't approve: ${sp.why}.` });
       if (!/no shots/.test(sp.why)) { let n = 0, est = null; try { const pl = JSON.parse(readFileSync(pathResolve(hfRunDir(WORK_ROOT, chainId), "render-plan.json"), "utf8")); const sh = Array.isArray(pl.shots) ? pl.shots : []; n = sh.length; const e = sh.map((x) => Number(x.estimated_cost_usd)); if (e.length && e.every(Number.isFinite)) est = Math.round(e.reduce((a, b) => a + b, 0) * 100) / 100; } catch {}
         send({ type: "cap_needed", chainId, why: sp.why, max: HF_CAP_MAX, shots: n, est_total_usd: est }); }
       return;
     }
   }
-  // 1 Dec 2026 (fix 4): the step-20 gate. Approve here is 39's Go: it needs the first draft, generates the rest, and only then the run goes on.
-  if (decision === "approve" && unmade && h.gateStep === HF_GEN_STEP) return hfGoRun(chainId, h);
+  // 4 Dec 2026: a hold at step 20 only exists when generation stopped. Approve there tries the remaining shots again (same gates), then the run goes on.
+  if (decision === "approve" && unmade && h.gateStep === HF_GEN_STEP) return retryGeneration(chainId, h);
+  // a script sent back must be approved again before anything can be generated: its approval and any plan lock made from it are removed
+  if (decision === "send_back" && unmade && h.gateStep === HF_APPROVAL_STEP) { rmSync(`receipts/APPROVAL-${chainId}-step${HF_APPROVAL_STEP}.json`, { force: true }); rmSync(`receipts/SPEND-${chainId}.json`, { force: true }); }
   if (decision === "send_back" && unmade && h.gateStep === HF_GEN_STEP && GEN_RUNNING.has(chainId)) return send({ type: "error", chainId, message: "Shots are being generated right now. Wait for them to finish, then send it back." });
   held.delete(chainId); saveHolds();
   const at = new Date().toISOString();
@@ -1806,16 +1825,15 @@ async function runBriefInner({ task, project = null, client = null, onChain = nu
     if (wf && wf.length >= 2 && wf.length <= 30 && wf.every((s) => s.code && roster.agents.some((a) => a.code === s.code))) {
       const codes = wf.map((s) => s.code), assign = wf.map((s) => `${s.title}: ${s.detail || ""}`.trim()),
         gates = wf.map((s, i) => s.gate === "approval" ? i : -1).filter((i) => i >= 0);
-      // 1 Dec 2026 (fix 4): UNMADE holds the run after U9 Generation's first draft, so assembly never starts before 39's Go and the rest of the shots
-      { const gi = String(env.name).toUpperCase() === "UNMADE" ? wf.findIndex((s) => s.code === "EG" && /^U9\b[^\n]*generation/i.test(String(s.title || ""))) : -1;
-        if (gi === HF_GEN_STEP - 1 && !gates.includes(gi)) gates.push(gi); gates.sort((a, b) => a - b); }
       send({ type: "brief_plan", briefId, agents: codes, assign, env: env.name, fixed: true });
       // 29 Nov 2026 (39: "the unmade agents are not wired"): a brief that says "continue from U7" (or "from step 9") runs the same
       // workflow from that stage, with the project's approved work carried in, so the crew (Director, DOP, Casting...) does the next stages
-      // instead of starting over at intake. Step numbers stay absolute, so the gates and the Spend Gate keep their places.
+      // instead of starting over at intake. Step numbers stay absolute, so the gates keep their places.
       const fm = String(task).match(/\b(?:continue|resume|start|pick up|carry on|go on)\b[^\n]{0,60}?\bfrom\s+(?:stage\s+|step\s+)?(U\d{1,2}|\d{1,2})\b/i);
       let startAt = 0;
-      if (fm) { const tok = fm[1].toUpperCase(); startAt = tok.startsWith("U") ? wf.findIndex((s) => new RegExp(`^${tok}\\b`).test(String(s.title || ""))) : Number(tok) - 1; if (!(startAt > 0 && startAt < wf.length)) startAt = 0; }
+      if (fm) { const tok = fm[1].toUpperCase(); startAt = tok.startsWith("U") ? wf.findIndex((s) => new RegExp(`^${tok}\\b`).test(String(s.title || ""))) : Number(tok) - 1;
+      // 4 Dec 2026 (UNMADE v2): the old U-codes name the v2 stations one up (U7 -> 08 The Script, U8 -> 09 The Plan); titles now start with the station number
+      if (fm && tok.startsWith("U") && startAt < 0 && env.name && String(env.name).toUpperCase() === "UNMADE") startAt = wf.findIndex((s) => String(s.title || "").startsWith(String(Number(tok.slice(1)) + 1).padStart(2, "0") + " ")); if (!(startAt > 0 && startAt < wf.length)) startAt = 0; }
       const prior = startAt > 0 ? workflowCarry({ env, project: project || env.name, task, codes, startAt }) : null;
       if (startAt > 0) send({ type: "brief_plan", briefId, agents: codes, assign, env: env.name, fixed: true, fromStep: startAt + 1 });
       onChain?.(); return runChain({ agents: codes, task, assign, project: project || env.name, gates, env: env.name, ...(startAt > 0 ? { startAt, prior } : {}) });
@@ -1968,7 +1986,7 @@ function onConnection(socket, req) {
     if (msg && WS_WRITE.has(msg.type) && socket.__req) accessLog(socket.__req, `ws command ${msg.type}${msg.decision ? " " + String(msg.decision).slice(0, 12) : ""} (owner ${isLocal(socket.__req) ? "local" : "token"}) | ua ${String(socket.__req.headers["user-agent"] || "-").replace(/\s+/g, " ").slice(0, 70)}`);
     if (RTHUB.onMessage(socket, msg)) return;   // runtime control channel (rt.*)
     if (msg.type === "talent_report") return (async () => { const r = await sendTalentReport({ to: msg.to, report: msg.report }); send({ type: "talent_mail", reqId: String(msg.reqId || "").slice(0, 40), ok: r.ok, to: r.to, message: r.ok ? "Sent." : r.reason }); })();   // 29 Nov 2026 WS: El Batron report, only on the person's own Send click
-    if (msg.type === "gen_go") return hfGoMsg(msg);
+    if (msg.type === "gen_go") return send({ type: "error", chainId: String(msg.chainId || ""), message: "There is no Go step in UNMADE v2. Generation opens by itself after 39's script approval (08)." });
     if (msg.type === "hamza_line") return hamzaLine(msg);
     if (msg.type === "reg") return regFromStage(msg);
     if (msg.type === "stage_state") { let snap = null; try { if (msg.snap && typeof msg.snap === "object" && JSON.stringify(msg.snap).length < 60000) snap = msg.snap; } catch {}   // v1.5 the 3D snapshot (44-stage-telemetry.js)

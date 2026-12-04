@@ -363,8 +363,8 @@
     {
       "code": "PR",
       "name": "Producer",
-      "role": "Budget, timeline, quotes and the Spend Gate pack.",
-      "contract": "Budget, timeline, quotes and the Spend Gate pack. Full contract: contracts/unmade/roles/PR.md",
+      "role": "Timeline and production logistics for the job. No budget, quotes or pricing in UNMADE in this run (39, 4 Dec 2026, 05:36 Cairo).",
+      "contract": "Timeline and production logistics for the job. No budget, quotes or pricing in UNMADE in this run (39, 4 Dec 2026, 05:36 Cairo). Full contract: contracts/unmade/roles/PR.md",
       "file": "unmade/roles/PR.md",
       "title": "Producer",
       "guide": "contracts/guides/PR.txt",

@@ -28,8 +28,8 @@ for (const f of WF_FILES) {
   const stops = wf.steps.map((s, i) => s.gate === "approval" ? String(s.title).slice(0, 2) : null).filter(Boolean);
   ok(`${f}: approval stops at 01 (G0), 07 (G2), 08 (script), 12 (G4)`, stops.join(",") === "01,07,08,12", stops.join(","));
   ok(`${f}: gates are G0, G1, G2, client script approval, G4`, wf.gates.map((g) => g.id).join(",") === "G0,G1,G2,SCRIPT,G4");
-  ok(`${f}: step 19 is not a stop (the old spend-stop slot, HF_GATE_STEP in higgsfield.mjs)`, wf.steps[18] && wf.steps[18].gate !== "approval", wf.steps[18] && wf.steps[18].title);
-  ok(`${f}: no step title matches the brain's draft-clip stop rule (/^U9 ... generation/)`, !wf.steps.some((s) => s.code === "EG" && /^U9\b[^\n]*generation/i.test(String(s.title || ""))));
+  ok(`${f}: step 19 is not a stop (the old spend-stop slot, HF_PLAN_STEP in higgsfield.mjs; the approval it needs is 08, step 12)`, wf.steps[18] && wf.steps[18].gate !== "approval", wf.steps[18] && wf.steps[18].title);
+  ok(`${f}: no step title could trigger the removed draft-clip stop (the old /^U9 ... generation/ rule is gone from brain.mjs)`, !wf.steps.some((s) => s.code === "EG" && /^U9\b[^\n]*generation/i.test(String(s.title || ""))));
   ok(`${f}: every step code is a 2-letter agent code`, wf.steps.every((s) => /^[A-Z]{2}$/.test(s.code || "")));
 }
 ok("unmade.workflow.json and unmade-pitch.workflow.json are identical", read(WF_FILES[0]) === read(WF_FILES[1]));
