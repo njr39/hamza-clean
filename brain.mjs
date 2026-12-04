@@ -1959,6 +1959,30 @@ function hamzaText(msg) {
 function hamzaMaster() { let t = null; try { t = readFileSync(pathResolve("contracts/21-Hamza.txt"), "utf8"); } catch {}
   return { code: "HM", name: "Hamza", role: "Master agent: frames 39's intent, hands Karsa the job, reports back", tier: "master", contract: !!t, tools: false, ...contractSummary(t) }; }
 const WS_WRITE = new Set(["decision", "brief", "task", "chain", "gen_go", "answer", "reg", "intake_prd", "intake_clear", "talent_report", "whatsapp_allow", "whatsapp_allow_guest", "refs_scout"]);
+const wsUiOf = (req) => {
+  const src = String((req && (req.headers?.referer || req.url || "")) || "").toLowerCase();
+  if (src.includes("room.html")) return "room2d";
+  if (src.includes("stage-2d.html")) return "stage2d";
+  if (src.includes("stage.html")) return "stage3d";
+  return "unknown";
+};
+const wsMirrorMeta = (msg, socket) => {
+  const task = String(msg?.task || "").trim();
+  if (!task) return null;
+  const chat = msg && typeof msg._chat === "object" ? msg._chat : {};
+  const target = String(chat.targetCode || "KR").toUpperCase().slice(0, 8);
+  const mode = String(chat.mode || "brief");
+  return {
+    type: "chat_mirror",
+    at: new Date().toISOString(),
+    fromClientId: socket.__id || null,
+    ui: wsUiOf(socket.__req),
+    sender: String(chat.sender || "39"),
+    mode,
+    targetCode: target,
+    text: task.slice(0, 4000),
+  };
+};
 function onConnection(socket, req) {
   if (req && req.cerebroReadonly) {   // 2 Dec 2026 (run 3, step 3): a guest-route socket reads nothing and commands nothing
     socket.__ro = true;
@@ -1969,7 +1993,9 @@ function onConnection(socket, req) {
     return;
   }
   socket.__req = req;
+  socket.__id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   socket.send(JSON.stringify({ type: "hello", stub: STUB, master: hamzaMaster(),   // 27 Nov 2026: Hamza, the master agent above Karsa (contracts/21-Hamza.txt); kept out of the roster so the 20-agent count stays locked
+    clientId: socket.__id,
     agents: roster.agents.filter((a) => a.code !== "MZ" || !noGateOpen()).map((a) => ({ code: a.code, name: a.name, role: a.role, contract: !!loadContract(a), tools: !!a.tools?.length, ...contractSummary(loadContract(a)) })) }));
   socket.send(JSON.stringify({ at: new Date().toISOString(), ...statsEvent() }));
   socket.send(JSON.stringify({ at: new Date().toISOString(), ...overviewEvent() }));
@@ -2008,6 +2034,7 @@ function onConnection(socket, req) {
     if (msg.type === "refs_decision") return;
     if (msg.type === "chain") runChain(msg);
     else if (msg.type === "brief") {
+      const mirror = wsMirrorMeta(msg, socket); if (mirror) send(mirror);
       // Shared-socket mirror: every screen (2D, 3D, backstage) sees the same incoming brief line immediately.
       const task = String(msg.task || "").trim().slice(0, 4000);
       send({ type: "brief_received", task, at: new Date().toISOString() });
@@ -2016,7 +2043,13 @@ function onConnection(socket, req) {
     else if (msg.type === "rollcall") runRollCall();
     else if (msg.type === "decision") decide(msg);
     else if (msg.type === "answer") answerQuestion(msg);
-    else runTask(msg);
+    else {
+      if (msg && msg.agentCode && msg.task) {
+        const t = String(msg.task || "").trim();
+        if (t) send({ type: "chat_mirror", at: new Date().toISOString(), fromClientId: socket.__id || null, ui: wsUiOf(socket.__req), sender: "39", mode: "agent", targetCode: String(msg.agentCode || "").toUpperCase().slice(0, 8), text: t.slice(0, 4000) });
+      }
+      runTask(msg);
+    }
   });
 }
 SCOUT = makeScout({ query, send, STUB, runTask, intake: intakeApi, deliverablesRoot: DELIVERABLES_ROOT });
