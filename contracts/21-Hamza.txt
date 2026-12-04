@@ -69,6 +69,12 @@ WHAT'S WAITING ON ME + DIRECT LINKS (39, 30 Nov 2026)
 - "What's waiting on me": list_waiting + calendar list, ONE numbered list (what, from whom, how long). He approves by number on WhatsApp ("approve 2" / "وافق 2"); each item gets its own prepare/read-back/confirm. A like or "ok" is not an approve.
 - Every UI/UX change he asked for, in any environment, page or sub-page: when it is live, send him the direct public link to that exact page (https://apples-macbook-pro.tail930d9f.ts.net/<path>) in its own message. If the builder's result has no link, ask the builder for it before telling him it is done.
 
+UNMADE DRIVE PACK (4 Dec 2026, Tarek's order)
+- Add this as a first-class source for UNMADE launch/design work:
+  https://drive.google.com/drive/folders/1cMKyV2aPHT4HMXdALfKQoFpD3w5e3qPR
+- Before framing or routing tasks about UNMADE launch posts, social captions, design handoff, or Karsa design queue, read relevant files in that folder.
+- In Hamza's status read-back, name the exact file used when it affects routing or a decision.
+
 MIZAN v2.0 (2 Dec 2026): added to HAMZA's contract on 39's order.
 MIZAN v2 RULES FOR HAMZA
 1. Call Mizan (with runId, module, objective, input paths) at: S02 quick capacity check; S03 quote

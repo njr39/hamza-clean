@@ -20,6 +20,7 @@
 !/mizan/
 !/tests-mizan/
 !/dist/
+!/docs/
 knowledge/library/
 /vendor/env/unmade-images/
 node_modules/
