@@ -54,6 +54,8 @@
     {
       "id": "elbatron-talent",
       "name": "El Batron Talent",
+      "stage_slot": false,
+      "stage_slot_note": "Pulled from the main stage ring by 39 (4 Dec 2026, 07:20 Cairo) until its scene loads on the live stage. Entry, scene file and code stay. Remove this key to put the slot back.",
       "palette": "mono",
       "labelY": 12.6,
       "noGlow": true,
