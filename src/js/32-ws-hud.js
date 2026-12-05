@@ -286,7 +286,22 @@
   function wsEyes(code,a){var m=String(a.out).match(/Needs Tarek[’']s eyes:\s*([^\n,]+)/i);if(!m)return;
     wsLocal({kind:"eyes",code:code,text:wsLines(a.out,2),file:wsFile(code,m[1])||wsHtmlIn(code,a.out),at:Date.now()});}
   function wsOnEvent(e){if(!WSH.on||!e||!e.type)return;var t=e.type,a,ch,roll=!!(e.chainId&&String(e.chainId).indexOf("ROLL-")===0);
-    if(t==="hello"){wsRenderAll();return;}
+    if(t==="hello"){WSH.cid=String(e.clientId||"");wsRenderAll();return;}
+    if(t==="chat_mirror"){
+      if(e.fromClientId&&WSH.cid&&e.fromClientId===WSH.cid)return;
+      a=wsAg(String(e.targetCode||"KR").toUpperCase());
+      if(e.text){wsHAdd(a.code,"me",String(e.text).slice(0,4000),"mirror",{ui:String(e.ui||""),sender:String(e.sender||"39"),target:a.code,mode:String(e.mode||"agent")});wsPop(a.code);}
+    }
+    if(t==="brief_received"){
+      var bt=String(e.task||"").trim();
+      if(bt){
+        a=wsAg("KR");
+        if(a.state==="idle"||a.state==="done"||a.state==="blocked"){a.state="working";a.since=Date.now();a.end=0;}
+        a.task=bt;
+        a.peek=L("Brief received from backstage","وصل brief من الـ backstage");
+        wsHAdd("KR","me",bt.length>4000?bt.slice(0,4000)+"…":bt,"karsa");
+      }
+    }
     if(t==="chain_start"&&e.chainId&&!roll){var codes=(e.names||[]).map(function(n){return findCode(n);}).filter(Boolean);WSH.chains[e.chainId]={codes:codes,task:e.task||"",hold:false};
       codes.forEach(function(c){var x=wsAg(c);if(x.state!=="working"){x.state="queued";x.since=Date.now();x.end=0;x.chain=e.chainId;x.task=e.task||x.task;x.out="";x.peek="";x.files=[];x.receipt="";x.roll=false;}});}
     if(t==="start"&&e.code){a=wsAg(e.code);a.state="working";a.since=e.since||Date.now();a.end=0;a.task=e.task||"";a.peek="";a.out="";a.q="";a.files=[];a.receipt="";a.chain=e.chainId||"";a.roll=roll;}
@@ -367,7 +382,7 @@
     var hvis=showAll?hl:hl.slice(-HN);
     hvis.forEach(function(m,ix){var when=m.ts?new Date(m.ts).toLocaleString(LANG==="ar"?"ar-EG":"en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
       if(m.r==="me"){var ln=wsEl("div","wsme");ln.append(wsEl("em",null,L("YOU","إنت")),wsEl("span",null,m.t),
-        wsEl("small",null,(when?when+"  ·  ":"")+(m.how==="answer"?L("Sent to the brain as your answer","اتبعتت للـ brain كإجابة"):m.how==="karsa"?L("Sent to Karsa as a brief","اتبعتت لكارسا كـ brief"):m.how==="chain"?L("Sent to the brain as a chain","اتبعتت للـ brain كسلسلة"):L("Sent to the brain as a new task","اتبعتت للـ brain كمهمة جديدة"))));cb.append(ln);}
+        wsEl("small",null,(when?when+"  ·  ":"")+(m.how==="answer"?L("Sent to the brain as your answer","اتبعتت للـ brain كإجابة"):m.how==="karsa"?L("Sent to Karsa as a brief","اتبعتت لكارسا كـ brief"):m.how==="chain"?L("Sent to the brain as a chain","اتبعتت للـ brain كسلسلة"):m.how==="mirror"?(L("Mirrored from ","متزامنة من ")+(m.ui==="room2d"?"2D room":m.ui==="stage2d"?"2D stage":"another stage")+" → @"+(m.target||code)):L("Sent to the brain as a new task","اتبعتت للـ brain كمهمة جديدة"))));cb.append(ln);}
       else{var bad=m.how==="blocked",ob=wsEl("div","wsd"+(bad?" bad":""));
         ob.append(wsEl("em",null,(bad?L("BLOCKED","واقف"):m.how==="ask"?L("ASKED YOU","سألك"):wsName(code).toUpperCase())+(when?"  ·  "+when:"")));
         var full=wsTrim(m.t),od=wsEl("div","md");   // 28 Nov 2026 (BN): the same reply line + designed card the backstage room shows, from the one shared renderer (vendor/viz/viz.js)
@@ -401,9 +416,9 @@
     if(att){send({type:"hamza_text",text:t?"For "+wsName(code)+": "+t:"For "+wsName(code)+": file attached",attachment:{name:att.name,type:att.type,data:att.data,text:att.text}});t=wsvTaskText(t,att);}   // the file is saved on the Mac, and its words go to the agent
     var a=wsAg(code),it=wsItemFor(code),q=it&&(it.gate||{}).kind==="question";
     if(q&&it.q&&it.q.id!=null){if(ev.isTrusted===false)return;send({type:"answer",id:it.q.id,text:t}); wsTPush(a,{t:t.length>4000?t.slice(0,4000)+"…":t,how:"answer"});}
-    else if(code==="KR"){send({type:"brief",task:t}); wsTPush(a,{t:t.length>4000?t.slice(0,4000)+"…":t,how:"karsa"});}
-    else if(WSH.route[code]==="karsa"){send({type:"brief",task:"For "+wsName(code)+": "+t}); wsTPush(a,{t:t.length>4000?t.slice(0,4000)+"…":t,how:"karsa"});}
-    else{send({agentCode:code,task:t}); wsTPush(a,{t:t.length>4000?t.slice(0,4000)+"…":t,how:"direct"});}
+    else if(code==="KR"){send({type:"brief",task:t,_chat:{mode:"agent",targetCode:"KR",sender:"39"}}); wsTPush(a,{t:t.length>4000?t.slice(0,4000)+"…":t,how:"karsa"});}
+    else if(WSH.route[code]==="karsa"){send({type:"brief",task:"For "+wsName(code)+": "+t,_chat:{mode:"agent",targetCode:code,sender:"39"}}); wsTPush(a,{t:t.length>4000?t.slice(0,4000)+"…":t,how:"karsa"});}
+    else{send({agentCode:code,task:t,_chat:{mode:"agent",targetCode:code,sender:"39"}}); wsTPush(a,{t:t.length>4000?t.slice(0,4000)+"…":t,how:"direct"});}
     inp.value="";try{wsvGrow(inp);}catch(_){}userInput();wsChatRender(true);}
   // the one door for a decision from the HUD. A synthetic click (Hamza's press, a camera pinch) is refused.
   function wsDecide(it,what,note,ev){if(!ev||ev.isTrusted===false)return false;if(!it||!it.chainId||WSH.busy[it.chainId])return false;if(!wsOnline()){wsOff();return false;}
@@ -494,7 +509,7 @@
     // v1.51 direct reply: a plain message to the agent (or the answer, when the agent asked a question). It never approves anything.
     rs.onclick=function(ev){if(ev&&ev.isTrusted===false)return;var v=inp.value.trim();if(!v){inp.focus();return;}if(!wsOnline()){wsOff();return;}
       if(cur.kind==="question"&&it&&it.q&&it.q.id!=null){send({type:"answer",id:it.q.id,text:v});var qid=it.chainId;WSH.busy[qid]="answer";setTimeout(function(){if(WSH.busy[qid]==="answer"){delete WSH.busy[qid];wsBRender(true);}},15000);if(code)wsTPush(wsAg(code),{t:v,how:"answer"});}
-      else if(code){send({agentCode:code,task:v});wsTPush(wsAg(code),{t:v,how:"direct"});toast(L("Sent to ","اتبعتت لـ ")+who);}
+      else if(code){send({agentCode:code,task:v,_chat:{mode:"agent",targetCode:code,sender:"39"}});wsTPush(wsAg(code),{t:v,how:"direct"});toast(L("Sent to ","اتبعتت لـ ")+who);}
       else{toast(L("No agent to reply to on this card.","مفيش agent يتردّ عليه في الكارت ده."));return;}
       inp.value="";inp.placeholder=L("Sent. Reply again or decide below.","اتبعتت. رد تاني أو قرّر تحت.");wsBRender(true);};
     inp.placeholder=cur.kind==="question"?L("Type your answer to ","اكتب إجابتك لـ ")+who:L("Reply to ","رد على ")+who+(cur.kind==="approval"?L(" (or write the note for Send back)"," (أو اكتب ملاحظة الترجيع)"):"");
@@ -574,8 +589,8 @@
     if(!wsOnline()){wsOff();return;}
     var now=Date.now();
     codes.forEach(function(c){var a=wsAg(c);
-      if(c==="KR"){send({type:"brief",task:rest}); wsTPush(a,{t:rest,how:"karsa"});}
-      else{send({agentCode:c,task:rest}); wsTPush(a,{t:rest,how:"direct"});}
+      if(c==="KR"){send({type:"brief",task:rest,_chat:{mode:"agent",targetCode:"KR",sender:"39"}}); wsTPush(a,{t:rest,how:"karsa"});}
+      else{send({agentCode:c,task:rest,_chat:{mode:"agent",targetCode:c,sender:"39"}}); wsTPush(a,{t:rest,how:"direct"});}
       // Zone C: the avatar shows at once. An agent already working, asking or waiting on Tarek keeps its true state.
       if(a.state!=="working"&&a.state!=="asking"&&a.state!=="hold"){a.state="queued";a.since=now;a.sentAt=now;a.end=0;a.task=rest;a.out="";a.peek="";a.q="";a.files=[];a.receipt="";a.chain="";a.roll=false;}});
     WSH.csig="";wsDockRender();

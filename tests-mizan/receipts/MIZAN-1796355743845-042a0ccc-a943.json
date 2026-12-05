@@ -1,0 +1,35 @@
+{
+  "receipt_id": "MIZAN-1796355743845-042a0ccc-a943",
+  "kind": "mizan_solver_receipt",
+  "tool": "solve_production",
+  "tenant": "owner",
+  "problem_id": "unmade_demo_feasible_v1",
+  "problem_hash": "4b8ea5bd0a5871b5e5260cc484d725f2b9d058b3344e1a429db4f11f23e08fe7",
+  "kb_snapshot_hash": "41fe9feb7258a58a8a219339ec523d7e52a7ef28649969f407fdea78a25b9d4c",
+  "solution_hash": "042a0ccc082e45315930a445b0f7594f4cc767708f5e5585fcb49d89ab938d0f",
+  "status": "OPTIMAL",
+  "has_solution": true,
+  "termination_reason": "PROVED_OPTIMAL",
+  "solver": {
+    "engine": "ORTOOLS_CP_SAT",
+    "version": "ortools-9.15.6755",
+    "model_version": "mizan-model-0.1",
+    "elapsed_ms": 182,
+    "seed": 7,
+    "wall_time_limit_ms": 10000
+  },
+  "recheck_result": "PASS",
+  "source_state": "SYNTHETIC",
+  "metrics": {
+    "total_cost_minor": 90000,
+    "makespan_slots": 4,
+    "total_changeovers": 0,
+    "objective_value": 90000,
+    "best_bound": 90000,
+    "gap_fraction": 0
+  },
+  "warnings": 2,
+  "at": "2026-12-04T03:42:23.845Z",
+  "canonicalization": "mizan-canon-1",
+  "hash_is_signature": false
+}

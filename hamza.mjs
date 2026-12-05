@@ -544,13 +544,13 @@ export function makeHamza(ctx) {
       // and if he only writes the plan the brain starts it from his lines.
       // 29 Nov 2026 (39: "the unmade agents are not wired"): UNMADE production runs through the UNMADE workflow and its crew
       // (Director, Director's Producer, Casting, Wardrobe, Production Designer, DOP, AD, Post Producer, Producer, Legal), never one agent and Grandy.
-      // "continue from U7" starts at that stage with the approved work carried in; generation (Higgsfield) only exists inside that run, after the Spend Gate.
+      // "continue from U7" starts at that stage with the approved work carried in; generation (Higgsfield) only exists inside that run, and opens only after 39's client script approval at 08 (UNMADE pipeline v2, 4 Dec 2026; ASSUMPTION owner 39: that is the approval he means by "Generation allowed once I approved").
       if (a && !sub && a.code !== "KR" && /\bunmade\b/i.test(`${project || ""} ${task}`) &&
           (/\b(continue|resume|carry on|pick up|go on)\b[^\n]{0,60}\bfrom\b/i.test(task) || (a.code === "EG" && /\b(generat|video|render|higgsfield|shoot)/i.test(task)))) {
-        const t2 = /\bfrom\s+(stage\s+|step\s+)?U?\d/i.test(task) ? task : `${task}\nContinue from U8.`;
+        const t2 = /\bfrom\s+(stage\s+|step\s+)?U?\d/i.test(task) ? task : `${task}\nContinue from U7.`;
         ctx.logHamza?.(`Hamza sent this UNMADE job into the UNMADE workflow (asked for ${a.name}): ${t2}`);
         ctx.runBrief({ task: t2, project: project || "UNMADE", client: client || null });
-        return { started: "workflow", say: "That runs through the UNMADE crew on the stage, from the stage you named, with the approved work carried in. It stops at the Spend Gate for your go before anything is generated." };
+        return { started: "workflow", say: "That runs through the UNMADE crew on the stage, from the stage you named, with the approved work carried in. It stops at the script approval (08) for your approve, and nothing is generated before it; after it the plan is locked and the shots are generated." };
       }
       if (a && a.code === "KR" && !sub) { ctx.logHamza?.(`Hamza gave Karsa this brief: ${task}`); ctx.runBrief({ task, project: project || null, client: client || null });
         return { started: "brief", say: "Karsa has it as a brief: he plans it and the agents he picks start right away. The result comes straight to you, with no audit step." }; }

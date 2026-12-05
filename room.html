@@ -210,7 +210,7 @@
 
   /* ---------- state ---------- */
   var ORDER=["HM","KR","GD","FK","BL","KT","MU","RS","MN","HR","EG","SM","AM","ZB","DR","BN","WS","DW","HS","BI","MZ"];
-  var roster=ORDER.slice(), live={}, chan="ALL", threads={ALL:[]}, ws=null, held=null, folders={}, pdfs={}, outs={}, seq=0;
+  var roster=ORDER.slice(), live={}, chan="ALL", threads={ALL:[]}, ws=null, held=null, myClientId="", folders={}, pdfs={}, outs={}, seq=0;
   function T(k){return threads[k]||(threads[k]=[])}
   function push(k,item){item.id=++seq;item.at=item.at||Date.now();T(k).push(item);if(chan===k)render(item);return item}
 
@@ -299,7 +299,7 @@
         var att=ok.length?"\n\nATTACHED BY 39 (open and study every file with your Read tool before you answer; look at images and frames, read the text copies; search the web if you need more):\n"+ok.map(function(x){return"- "+x.name+": "+x.abs+(x.extras&&x.extras.length?"\n  also: "+x.extras.slice(0,12).join("\n  also: "):"")}).join("\n"):"";
         go(text+att)});return it}
     go(text);return it;
-    function go(t){var ok=to==="ALL"?send({type:"brief",task:t+STYLE}):send({agentCode:to,task:t+STYLE});
+    function go(t){var ok=to==="ALL"?send({type:"brief",task:t+STYLE,_chat:{mode:"all",targetCode:"KR",sender:"39"}}):send({agentCode:to,task:t+STYLE,_chat:{mode:"agent",targetCode:to,sender:"39"}});
     if(!ok)push(to,{kind:"sys",html:"Not connected to the brain. Your message is kept here; open this page from the brain to send."});
     else if(to==="ALL"){setLive("HM","working","Framing your brief");push("ALL",{kind:"typing",code:"HM",peek:"Framing your brief"})}}}
   /* ---------- attachments: paperclip, drag and drop, paste ---------- */
@@ -350,7 +350,12 @@
   var chainOf={},lastInChain={};
   function onEvent(e){switch(e.type){
     case"whatsapp_msg":var wi=waItem(e);if(wi)push("ALL",wi);break;
-    case"hello":loadHistory();$("conn").classList.add("on");$("connt").textContent="Connected";var codes=(e.agents||[]).map(function(a){return a.code});if(codes.length)roster=ORDER.filter(function(c){return c==="HM"||codes.indexOf(c)>=0});people();break;
+    case"hello":myClientId=String(e.clientId||"");loadHistory();$("conn").classList.add("on");$("connt").textContent="Connected";var codes=(e.agents||[]).map(function(a){return a.code});if(codes.length)roster=ORDER.filter(function(c){return c==="HM"||codes.indexOf(c)>=0});people();break;
+    case"chat_mirror":
+      if(e.fromClientId&&myClientId&&e.fromClientId===myClientId)break;
+      if(!e.text)break;
+      var tgt=(e.mode==="all"?"ALL":String(e.targetCode||"KR").toUpperCase()), src=e.ui==="stage3d"?"3D stage":e.ui==="stage2d"?"2D stage":"stage";
+      push(tgt==="ALL"?"ALL":tgt,{kind:"msg",who:"me",text:"["+src+" → "+(tgt==="ALL"?"ALL":"@"+tgt)+"] "+String(e.text).slice(0,4000)});break;
     case"hamza_line":if(e.text&&!/^(you|tarek|user|39)$/i.test(e.who||"")){dropTyping("HM");push("ALL",{kind:"msg",who:"HM",text:String(e.text).slice(0,400)})}break;
     case"brief_start":dropTyping("HM");push("ALL",{kind:"msg",who:"HM",text:"Got it. I've framed it and handed it to Karsa."});say("HM","Got it. I've framed it and handed it to Karsa.");setLive("HM","done");setLive("KR","working","Building the crew plan");typing("KR","Building the crew plan",true);break;
     case"brief_plan":dropTyping("KR");var pl=(e.agents||[]).map(nm);push("ALL",{kind:"msg",who:"KR",text:"Crew for this one: "+pl.join(", ")+"."});setLive("KR","done");break;

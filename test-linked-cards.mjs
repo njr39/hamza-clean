@@ -1,5 +1,5 @@
 // UNMADE shows El Generator's workflow as a second set of cards (25 Nov 2026). Real brain (stub agents) and real stage in Chromium.
-// Checks: the brain serves the linked workflow from El Generator's own file; UNMADE keeps its 10 stations; 14 cards on a raised tier inside the
+// Checks: the brain serves the linked workflow from El Generator's own file; UNMADE keeps its 12 stations (25 department steps); 14 cards on a raised tier inside the
 // glass sphere and clear of the UNMADE logo; a real mouse click on a card opens that El Generator step without leaving UNMADE; the El Generator
 // world was removed on 25 Nov (its steps live on here); reloading a world never doubles the cards. Needs Playwright; without it the test says so.  Run: node test-linked-cards.mjs
 import { spawn } from "node:child_process";
@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 import { readFileSync, mkdtempSync, rmSync } from "node:fs"; import os from "node:os"; import path from "node:path";
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) { pass++; console.log("ok  ", m); } else { fail++; console.log("FAIL", m); } };
 const EG = JSON.parse(readFileSync("vendor/env/elgenerator.workflow.json", "utf8")), UN = JSON.parse(readFileSync("vendor/env/unmade.workflow.json", "utf8"));
-ok(UN.steps.length === 10 && JSON.stringify(UN.linked_workflows) === '["elgenerator"]', "UNMADE keeps its own 10 steps and links El Generator's workflow");
+ok(UN.steps.length === 25 && (UN.stages || []).length === 12 && (UN.zones || []).length === 4 && JSON.stringify(UN.linked_workflows) === '["elgenerator"]', "UNMADE keeps its own 25 steps in 12 stations and 4 zones, and links El Generator's workflow");
 let chromium; try { ({ chromium } = createRequire(import.meta.url)("playwright")); } catch {}
 if (!chromium) { console.log("SKIP the stage part: Playwright is not installed here (npm i -D playwright)."); console.log(`\n${pass}/${pass + fail} passed`); process.exit(fail ? 1 : 0); }
 

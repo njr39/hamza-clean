@@ -11,11 +11,14 @@
     if(!GL_OK)return;
     (bnRoutes.wsFlows||[]).forEach(function(m){bnFibreDrop(m);});bnRoutes.forEach(function(r){if(r.userData.bnGlow){bnFibreDrop(r.userData.bnGlow);r.userData.bnGlow=null;}bnFibreDrop(r);});bnRoutes=[];   // v1.49 (Wasla): the glow halo layer is dropped with its route   // v1.37: the old routes' shaders stop ticking when the world is rebuilt
     if(envGroup){scene.remove(envGroup);var og=envGroup;beads=beads.filter(function(b){var p=b.m.parent;while(p&&p!==og)p=p.parent;return !p;});}envGroup=new THREE.Group();scene.add(envGroup);envSpin=[];
+    // 4 Dec 2026 (39, stage decision): a world whose entry has stage_slot:false keeps its entry, scene file and code, but takes no slot on the ring and no door, until its scene loads.
+    // To put it back, remove stage_slot from world.json. Today only El Batron Talent carries it.
+    var wEnvs=(w.environments||[]).filter(function(e){return e.stage_slot!==false;});
     var envList=[];window.__envList=envList;
-    try{envLiveIds().forEach(function(k){if(!(w.environments||[]).some(function(e){return (e.id||e.name)===k&&e.scene;}))envDrop(k);});}catch(_){}
-    var envN=(w.environments||[]).length,envRad=(w.environments||[]).some(function(e){return e.scene;})?44:27;
+    try{envLiveIds().forEach(function(k){if(!wEnvs.some(function(e){return (e.id||e.name)===k&&e.scene;}))envDrop(k);});}catch(_){}
+    var envN=wEnvs.length,envRad=wEnvs.some(function(e){return e.scene;})?44:27;
     var subs=w.subagents||[];WORLD_EXT=12.2;var prevIds=window.__envIds||null,nowIds=new Set();
-    (w.environments||[]).forEach(function(e,i){
+    wEnvs.forEach(function(e,i){
       var c=wsSigPal(e)||PAL[e.palette]||PAL.jade,col=new THREE.Color(c[0]),pos=envPos(i,envN,envRad);var g=new THREE.Group();g.position.copy(pos);g.userData.envId=e.id||e.name;g.userData.envName=e.name||e.id;envGroup.add(g);nowIds.add(e.id||e.name);var isNew=prevIds&&!prevIds.has(e.id||e.name),bStart=beads.length,routeMesh=null;
       WORLD_EXT=Math.max(WORLD_EXT,envRad+(GLASS?9:7));
       var hasScene=!!e.scene;

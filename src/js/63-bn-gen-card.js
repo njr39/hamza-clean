@@ -9,7 +9,7 @@
   function bngDraw(){
     if(!BNGC.el){var d=document.createElement("section");d.id="bngen";d.setAttribute("aria-label","Generation");document.body.appendChild(d);BNGC.el=d;}
     var el=BNGC.el,hasDraft=BNGC.items.some(function(i){return i.mode==="draft";}),waiting=hasDraft&&!BNGC.go;
-    var h='<header><b>U9 · GENERATION</b><em>'+(BNGC.cap?bngUsd(BNGC.spent)+' / '+bngUsd(BNGC.cap):'')+'</em><button type="button" class="bngx" aria-label="Close">×</button></header>';
+    var h='<header><b>10 · THE SHOOT · GENERATION</b><em>'+(BNGC.cap?bngUsd(BNGC.spent)+' / '+bngUsd(BNGC.cap):'')+'</em><button type="button" class="bngx" aria-label="Close">×</button></header>';
     if(BNGC.blocked)h+='<p class="bngb" role="status">'+bngEsc(BNGC.blocked)+'</p>';
     h+='<div class="bngl">'+BNGC.items.map(function(i){return '<figure><a href="'+bngEsc(i.url)+'" target="_blank" rel="noopener"><img src="'+bngEsc(i.url)+'" alt="'+bngEsc("Shot "+i.shot_id+", generated image")+'" loading="lazy"></a><figcaption><b>Shot '+bngEsc(i.shot_id)+' · '+bngEsc(i.mode)+'</b><span>AI-generated · est '+bngUsd(i.estimated_cost_usd)+' · billed '+bngUsd(i.billed_cost_usd)+'</span></figcaption></figure>';}).join("")+'</div>';
     if(waiting)h+='<div class="bnga"><span>The draft is ready. Nothing else is generated until you say go.</span><button type="button" class="bngg">Go</button></div>';
@@ -18,7 +18,7 @@
     var x=el.querySelector(".bngx");if(x)x.onclick=function(){el.classList.remove("on");};
     var g=el.querySelector(".bngg");if(g)g.onclick=function(ev){if(!ev.isTrusted)return;try{ws.send(JSON.stringify({type:"gen_go",chainId:BNGC.chain}));g.disabled=true;g.textContent="…";}catch(_){}};
   }
-  /* 1 Dec 2026: the Spend Gate asks 39 for the cap. The brain refuses an approval that has no cap (event cap_needed); this asks for it and sends the same
+  /* 1 Dec 2026: the cap check asks 39 for the cap (4 Dec 2026: there is no Spend Gate; this only opens if a plan would pass a cap). The brain refuses an approval that has no cap (event cap_needed); this asks for it and sends the same
      decision again with cap_usd. A real click only (isTrusted), like Go. The brain checks the number again (above zero, under the limit). */
   function bngCap(e){
     var old=document.getElementById("bngcap");if(old)old.remove();

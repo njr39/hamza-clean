@@ -20,6 +20,7 @@
 !/mizan/
 !/tests-mizan/
 !/dist/
+!/docs/
 knowledge/library/
 /vendor/env/unmade-images/
 node_modules/
@@ -60,3 +61,6 @@ backups-*/
 *.bak-*
 # Tarek's conversations with Hamza and the library text Mizan reads: private runtime data
 mizan/corpus/
+
+# 4 Dec 2026: MIZAN solver venv (ortools + jsonschema), local only, never committed
+/.mizan-venv/

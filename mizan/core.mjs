@@ -15,6 +15,28 @@ export const flags = (env = process.env) => {
   return { enabled, solver: enabled && on("MIZAN_SOLVER_ENABLED", "solver"), stageVisible: enabled && on("MIZAN_STAGE_VISIBLE", "stage") };
 };
 
+// 4 Dec 2026 (build run, Karsa/Hamza PMO): per-environment module switches from mizan-switch.json (off | shadow | enforce).
+// Defaults stay OFF: no file, an unreadable file, an unknown environment or module, or MIZAN_ENABLED off all give "off".
+// An explicit environment variable wins: MZ_<MODULE>_<ENV> (e.g. MZ_FEAS_UNMADE=enforce), then MZ_<MODULE> (e.g. MZ_BUDGET=off).
+export const MZ_MODULES = ["MZ-FEAS", "MZ-BUDGET", "MZ-VARIANTS", "MZ-CUTPLAN", "MZ-VERIFY", "MZ-COMMERCIAL", "MZ-PREF"];   // knowledge/unmade/MZ-contract-v2.md section 3
+export const MZ_MODES = ["off", "shadow", "enforce"];
+export function readSwitch(env = process.env) {
+  try { const f = env.HAMZA_MIZAN_SWITCH_FILE || "mizan-switch.json"; if (!existsSync(f)) return null; const j = JSON.parse(readFileSync(f, "utf8")); return j && typeof j.environments === "object" ? j : null; } catch { return null; }
+}
+const envKey = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]+/g, "_");
+export function moduleMode(environment, module, env = process.env, table = readSwitch(env)) {
+  if (!MZ_MODULES.includes(module) || !flags(env).enabled) return "off";
+  const short = module.replace(/^MZ-/, ""), ok = (v) => (MZ_MODES.includes(String(v || "").toLowerCase()) ? String(v).toLowerCase() : null);
+  const fromEnv = ok(env[`MZ_${short}_${envKey(environment)}`]) || ok(env[`MZ_${short}`]);
+  if (fromEnv) return fromEnv;
+  const row = table && table.environments && table.environments[environment];
+  return ok(row && (row.modules || row)[module]) || "off";
+}
+export function switchTable(env = process.env) {
+  const t = readSwitch(env), ids = Object.keys((t && t.environments) || {});
+  return Object.fromEntries(ids.map((id) => [id, Object.fromEntries(MZ_MODULES.map((m) => [m, moduleMode(id, m, env, t)]))]));
+}
+
 export function canonicalize(v) {
   if (v === null || typeof v !== "object") {
     if (typeof v === "number" && !Number.isFinite(v)) throw new Error("non-finite number cannot be canonicalised");

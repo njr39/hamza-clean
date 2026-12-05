@@ -1,0 +1,28 @@
+{
+  "receipt_id": "MIZAN-1796355744153-d9675d5c-e346",
+  "kind": "mizan_solver_receipt",
+  "tool": "solve_production",
+  "tenant": "owner",
+  "problem_id": "unmade_demo_infeasible_v1",
+  "problem_hash": "d9675d5c19a8417f64bc2e9490175363e21646e0cd8330659c833a17650e9197",
+  "kb_snapshot_hash": "41fe9feb7258a58a8a219339ec523d7e52a7ef28649969f407fdea78a25b9d4c",
+  "solution_hash": null,
+  "status": "INFEASIBLE",
+  "has_solution": false,
+  "termination_reason": "PROVED_INFEASIBLE",
+  "solver": {
+    "engine": "ORTOOLS_CP_SAT",
+    "version": "ortools-9.15.6755",
+    "model_version": "mizan-model-0.1",
+    "elapsed_ms": 184,
+    "seed": 7,
+    "wall_time_limit_ms": 10000
+  },
+  "recheck_result": "NOT_APPLICABLE",
+  "source_state": "SYNTHETIC",
+  "metrics": null,
+  "warnings": 2,
+  "at": "2026-12-04T03:42:24.153Z",
+  "canonicalization": "mizan-canon-1",
+  "hash_is_signature": false
+}

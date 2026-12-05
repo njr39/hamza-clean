@@ -1598,11 +1598,14 @@
     if(!GL_OK)return;
     (bnRoutes.wsFlows||[]).forEach(function(m){bnFibreDrop(m);});bnRoutes.forEach(function(r){if(r.userData.bnGlow){bnFibreDrop(r.userData.bnGlow);r.userData.bnGlow=null;}bnFibreDrop(r);});bnRoutes=[];   // v1.49 (Wasla): the glow halo layer is dropped with its route   // v1.37: the old routes' shaders stop ticking when the world is rebuilt
     if(envGroup){scene.remove(envGroup);var og=envGroup;beads=beads.filter(function(b){var p=b.m.parent;while(p&&p!==og)p=p.parent;return !p;});}envGroup=new THREE.Group();scene.add(envGroup);envSpin=[];
+    // 4 Dec 2026 (39, stage decision): a world whose entry has stage_slot:false keeps its entry, scene file and code, but takes no slot on the ring and no door, until its scene loads.
+    // To put it back, remove stage_slot from world.json. Today only El Batron Talent carries it.
+    var wEnvs=(w.environments||[]).filter(function(e){return e.stage_slot!==false;});
     var envList=[];window.__envList=envList;
-    try{envLiveIds().forEach(function(k){if(!(w.environments||[]).some(function(e){return (e.id||e.name)===k&&e.scene;}))envDrop(k);});}catch(_){}
-    var envN=(w.environments||[]).length,envRad=(w.environments||[]).some(function(e){return e.scene;})?44:27;
+    try{envLiveIds().forEach(function(k){if(!wEnvs.some(function(e){return (e.id||e.name)===k&&e.scene;}))envDrop(k);});}catch(_){}
+    var envN=wEnvs.length,envRad=wEnvs.some(function(e){return e.scene;})?44:27;
     var subs=w.subagents||[];WORLD_EXT=12.2;var prevIds=window.__envIds||null,nowIds=new Set();
-    (w.environments||[]).forEach(function(e,i){
+    wEnvs.forEach(function(e,i){
       var c=wsSigPal(e)||PAL[e.palette]||PAL.jade,col=new THREE.Color(c[0]),pos=envPos(i,envN,envRad);var g=new THREE.Group();g.position.copy(pos);g.userData.envId=e.id||e.name;g.userData.envName=e.name||e.id;envGroup.add(g);nowIds.add(e.id||e.name);var isNew=prevIds&&!prevIds.has(e.id||e.name),bStart=beads.length,routeMesh=null;
       WORLD_EXT=Math.max(WORLD_EXT,envRad+(GLASS?9:7));
       var hasScene=!!e.scene;
@@ -2045,6 +2048,15 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     if(e.type==="file"&&nodes[e.code])nodes[e.code].out=(nodes[e.code].out+"\nWrote: "+e.path).trim();
     if(e.type==="file_denied"&&nodes[e.code])nodes[e.code].out=(nodes[e.code].out+"\nDenied: "+e.message).trim();
     if(e.type==="deliverable"){var f=$("folder");f.style.display="block";f.textContent="Saved to: "+e.folder;}
+    if(e.type==="brief_received"){
+      // 4 Dec 2026: consume backstage/2D Brief-box messages on the shared socket before planning starts.
+      var briefTask=String(e.task||"").trim();
+      if(briefTask){
+        try{var kr=nodes.KR;if(kr)kr.task=briefTask;}catch(_){}
+        holdBox.style.display="block";
+        holdTxt.textContent="Brief received by Karsa: "+briefTask.slice(0,160)+(briefTask.length>160?"…":"");
+      }
+    }
     if(e.type==="brief_start"){heldChain=null;actions.style.display="none";holdBox.style.display="block";holdTxt.textContent="Karsa is planning the work for your brief...";bnResetSettled();}   // v1.40 (Q2): a new brief clears finished and blocked agents only; an agent on a direct task keeps working on the stage
     if(e.type==="brief_plan")holdTxt.textContent="Karsa's plan: "+e.agents.join(" then ");
     if(e.type==="brief_stopped"){holdBox.style.display="block";holdTxt.textContent="Brief stopped: "+e.reason;}
@@ -4515,7 +4527,22 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
   function wsEyes(code,a){var m=String(a.out).match(/Needs Tarek[’']s eyes:\s*([^\n,]+)/i);if(!m)return;
     wsLocal({kind:"eyes",code:code,text:wsLines(a.out,2),file:wsFile(code,m[1])||wsHtmlIn(code,a.out),at:Date.now()});}
   function wsOnEvent(e){if(!WSH.on||!e||!e.type)return;var t=e.type,a,ch,roll=!!(e.chainId&&String(e.chainId).indexOf("ROLL-")===0);
-    if(t==="hello"){wsRenderAll();return;}
+    if(t==="hello"){WSH.cid=String(e.clientId||"");wsRenderAll();return;}
+    if(t==="chat_mirror"){
+      if(e.fromClientId&&WSH.cid&&e.fromClientId===WSH.cid)return;
+      a=wsAg(String(e.targetCode||"KR").toUpperCase());
+      if(e.text){wsHAdd(a.code,"me",String(e.text).slice(0,4000),"mirror",{ui:String(e.ui||""),sender:String(e.sender||"39"),target:a.code,mode:String(e.mode||"agent")});wsPop(a.code);}
+    }
+    if(t==="brief_received"){
+      var bt=String(e.task||"").trim();
+      if(bt){
+        a=wsAg("KR");
+        if(a.state==="idle"||a.state==="done"||a.state==="blocked"){a.state="working";a.since=Date.now();a.end=0;}
+        a.task=bt;
+        a.peek=L("Brief received from backstage","وصل brief من الـ backstage");
+        wsHAdd("KR","me",bt.length>4000?bt.slice(0,4000)+"…":bt,"karsa");
+      }
+    }
     if(t==="chain_start"&&e.chainId&&!roll){var codes=(e.names||[]).map(function(n){return findCode(n);}).filter(Boolean);WSH.chains[e.chainId]={codes:codes,task:e.task||"",hold:false};
       codes.forEach(function(c){var x=wsAg(c);if(x.state!=="working"){x.state="queued";x.since=Date.now();x.end=0;x.chain=e.chainId;x.task=e.task||x.task;x.out="";x.peek="";x.files=[];x.receipt="";x.roll=false;}});}
     if(t==="start"&&e.code){a=wsAg(e.code);a.state="working";a.since=e.since||Date.now();a.end=0;a.task=e.task||"";a.peek="";a.out="";a.q="";a.files=[];a.receipt="";a.chain=e.chainId||"";a.roll=roll;}
@@ -4596,7 +4623,7 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     var hvis=showAll?hl:hl.slice(-HN);
     hvis.forEach(function(m,ix){var when=m.ts?new Date(m.ts).toLocaleString(LANG==="ar"?"ar-EG":"en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
       if(m.r==="me"){var ln=wsEl("div","wsme");ln.append(wsEl("em",null,L("YOU","إنت")),wsEl("span",null,m.t),
-        wsEl("small",null,(when?when+"  ·  ":"")+(m.how==="answer"?L("Sent to the brain as your answer","اتبعتت للـ brain كإجابة"):m.how==="karsa"?L("Sent to Karsa as a brief","اتبعتت لكارسا كـ brief"):m.how==="chain"?L("Sent to the brain as a chain","اتبعتت للـ brain كسلسلة"):L("Sent to the brain as a new task","اتبعتت للـ brain كمهمة جديدة"))));cb.append(ln);}
+        wsEl("small",null,(when?when+"  ·  ":"")+(m.how==="answer"?L("Sent to the brain as your answer","اتبعتت للـ brain كإجابة"):m.how==="karsa"?L("Sent to Karsa as a brief","اتبعتت لكارسا كـ brief"):m.how==="chain"?L("Sent to the brain as a chain","اتبعتت للـ brain كسلسلة"):m.how==="mirror"?(L("Mirrored from ","متزامنة من ")+(m.ui==="room2d"?"2D room":m.ui==="stage2d"?"2D stage":"another stage")+" → @"+(m.target||code)):L("Sent to the brain as a new task","اتبعتت للـ brain كمهمة جديدة"))));cb.append(ln);}
       else{var bad=m.how==="blocked",ob=wsEl("div","wsd"+(bad?" bad":""));
         ob.append(wsEl("em",null,(bad?L("BLOCKED","واقف"):m.how==="ask"?L("ASKED YOU","سألك"):wsName(code).toUpperCase())+(when?"  ·  "+when:"")));
         var full=wsTrim(m.t),od=wsEl("div","md");   // 28 Nov 2026 (BN): the same reply line + designed card the backstage room shows, from the one shared renderer (vendor/viz/viz.js)
@@ -4630,9 +4657,9 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     if(att){send({type:"hamza_text",text:t?"For "+wsName(code)+": "+t:"For "+wsName(code)+": file attached",attachment:{name:att.name,type:att.type,data:att.data,text:att.text}});t=wsvTaskText(t,att);}   // the file is saved on the Mac, and its words go to the agent
     var a=wsAg(code),it=wsItemFor(code),q=it&&(it.gate||{}).kind==="question";
     if(q&&it.q&&it.q.id!=null){if(ev.isTrusted===false)return;send({type:"answer",id:it.q.id,text:t}); wsTPush(a,{t:t.length>4000?t.slice(0,4000)+"…":t,how:"answer"});}
-    else if(code==="KR"){send({type:"brief",task:t}); wsTPush(a,{t:t.length>4000?t.slice(0,4000)+"…":t,how:"karsa"});}
-    else if(WSH.route[code]==="karsa"){send({type:"brief",task:"For "+wsName(code)+": "+t}); wsTPush(a,{t:t.length>4000?t.slice(0,4000)+"…":t,how:"karsa"});}
-    else{send({agentCode:code,task:t}); wsTPush(a,{t:t.length>4000?t.slice(0,4000)+"…":t,how:"direct"});}
+    else if(code==="KR"){send({type:"brief",task:t,_chat:{mode:"agent",targetCode:"KR",sender:"39"}}); wsTPush(a,{t:t.length>4000?t.slice(0,4000)+"…":t,how:"karsa"});}
+    else if(WSH.route[code]==="karsa"){send({type:"brief",task:"For "+wsName(code)+": "+t,_chat:{mode:"agent",targetCode:code,sender:"39"}}); wsTPush(a,{t:t.length>4000?t.slice(0,4000)+"…":t,how:"karsa"});}
+    else{send({agentCode:code,task:t,_chat:{mode:"agent",targetCode:code,sender:"39"}}); wsTPush(a,{t:t.length>4000?t.slice(0,4000)+"…":t,how:"direct"});}
     inp.value="";try{wsvGrow(inp);}catch(_){}userInput();wsChatRender(true);}
   // the one door for a decision from the HUD. A synthetic click (Hamza's press, a camera pinch) is refused.
   function wsDecide(it,what,note,ev){if(!ev||ev.isTrusted===false)return false;if(!it||!it.chainId||WSH.busy[it.chainId])return false;if(!wsOnline()){wsOff();return false;}
@@ -4723,7 +4750,7 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     // v1.51 direct reply: a plain message to the agent (or the answer, when the agent asked a question). It never approves anything.
     rs.onclick=function(ev){if(ev&&ev.isTrusted===false)return;var v=inp.value.trim();if(!v){inp.focus();return;}if(!wsOnline()){wsOff();return;}
       if(cur.kind==="question"&&it&&it.q&&it.q.id!=null){send({type:"answer",id:it.q.id,text:v});var qid=it.chainId;WSH.busy[qid]="answer";setTimeout(function(){if(WSH.busy[qid]==="answer"){delete WSH.busy[qid];wsBRender(true);}},15000);if(code)wsTPush(wsAg(code),{t:v,how:"answer"});}
-      else if(code){send({agentCode:code,task:v});wsTPush(wsAg(code),{t:v,how:"direct"});toast(L("Sent to ","اتبعتت لـ ")+who);}
+      else if(code){send({agentCode:code,task:v,_chat:{mode:"agent",targetCode:code,sender:"39"}});wsTPush(wsAg(code),{t:v,how:"direct"});toast(L("Sent to ","اتبعتت لـ ")+who);}
       else{toast(L("No agent to reply to on this card.","مفيش agent يتردّ عليه في الكارت ده."));return;}
       inp.value="";inp.placeholder=L("Sent. Reply again or decide below.","اتبعتت. رد تاني أو قرّر تحت.");wsBRender(true);};
     inp.placeholder=cur.kind==="question"?L("Type your answer to ","اكتب إجابتك لـ ")+who:L("Reply to ","رد على ")+who+(cur.kind==="approval"?L(" (or write the note for Send back)"," (أو اكتب ملاحظة الترجيع)"):"");
@@ -4803,8 +4830,8 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     if(!wsOnline()){wsOff();return;}
     var now=Date.now();
     codes.forEach(function(c){var a=wsAg(c);
-      if(c==="KR"){send({type:"brief",task:rest}); wsTPush(a,{t:rest,how:"karsa"});}
-      else{send({agentCode:c,task:rest}); wsTPush(a,{t:rest,how:"direct"});}
+      if(c==="KR"){send({type:"brief",task:rest,_chat:{mode:"agent",targetCode:"KR",sender:"39"}}); wsTPush(a,{t:rest,how:"karsa"});}
+      else{send({agentCode:c,task:rest,_chat:{mode:"agent",targetCode:c,sender:"39"}}); wsTPush(a,{t:rest,how:"direct"});}
       // Zone C: the avatar shows at once. An agent already working, asking or waiting on Tarek keeps its true state.
       if(a.state!=="working"&&a.state!=="asking"&&a.state!=="hold"){a.state="queued";a.since=now;a.sentAt=now;a.end=0;a.task=rest;a.out="";a.peek="";a.q="";a.files=[];a.receipt="";a.chain="";a.roll=false;}});
     WSH.csig="";wsDockRender();
@@ -7859,7 +7886,7 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
   function bngDraw(){
     if(!BNGC.el){var d=document.createElement("section");d.id="bngen";d.setAttribute("aria-label","Generation");document.body.appendChild(d);BNGC.el=d;}
     var el=BNGC.el,hasDraft=BNGC.items.some(function(i){return i.mode==="draft";}),waiting=hasDraft&&!BNGC.go;
-    var h='<header><b>U9 · GENERATION</b><em>'+(BNGC.cap?bngUsd(BNGC.spent)+' / '+bngUsd(BNGC.cap):'')+'</em><button type="button" class="bngx" aria-label="Close">×</button></header>';
+    var h='<header><b>10 · THE SHOOT · GENERATION</b><em>'+(BNGC.cap?bngUsd(BNGC.spent)+' / '+bngUsd(BNGC.cap):'')+'</em><button type="button" class="bngx" aria-label="Close">×</button></header>';
     if(BNGC.blocked)h+='<p class="bngb" role="status">'+bngEsc(BNGC.blocked)+'</p>';
     h+='<div class="bngl">'+BNGC.items.map(function(i){return '<figure><a href="'+bngEsc(i.url)+'" target="_blank" rel="noopener"><img src="'+bngEsc(i.url)+'" alt="'+bngEsc("Shot "+i.shot_id+", generated image")+'" loading="lazy"></a><figcaption><b>Shot '+bngEsc(i.shot_id)+' · '+bngEsc(i.mode)+'</b><span>AI-generated · est '+bngUsd(i.estimated_cost_usd)+' · billed '+bngUsd(i.billed_cost_usd)+'</span></figcaption></figure>';}).join("")+'</div>';
     if(waiting)h+='<div class="bnga"><span>The draft is ready. Nothing else is generated until you say go.</span><button type="button" class="bngg">Go</button></div>';
@@ -7868,7 +7895,7 @@ $("glx").onclick=function(){$("glegend").classList.remove("show");};
     var x=el.querySelector(".bngx");if(x)x.onclick=function(){el.classList.remove("on");};
     var g=el.querySelector(".bngg");if(g)g.onclick=function(ev){if(!ev.isTrusted)return;try{ws.send(JSON.stringify({type:"gen_go",chainId:BNGC.chain}));g.disabled=true;g.textContent="…";}catch(_){}};
   }
-  /* 1 Dec 2026: the Spend Gate asks 39 for the cap. The brain refuses an approval that has no cap (event cap_needed); this asks for it and sends the same
+  /* 1 Dec 2026: the cap check asks 39 for the cap (4 Dec 2026: there is no Spend Gate; this only opens if a plan would pass a cap). The brain refuses an approval that has no cap (event cap_needed); this asks for it and sends the same
      decision again with cap_usd. A real click only (isTrusted), like Go. The brain checks the number again (above zero, under the limit). */
   function bngCap(e){
     var old=document.getElementById("bngcap");if(old)old.remove();
@@ -8409,7 +8436,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
      Read-only mirror of brain events into PM Group (decisions, chain, holds), Group 1 (work, handoffs, files), Group 2 (audits, builds, mail). Writes only localStorage hz-glass-room-<id>; approves nothing. */
   var WRF={seen:{}};
   function wrfRoom(e){var t=e.type;
-    if(t==="chain_start"||t==="chain_stopped"||t==="hold"||t==="approved"||t==="sent_back"||t==="question"||t==="answered"||t==="brief_plan"||t==="brief_start"||t==="brief_stopped"||t==="rollcall_done")return "pm";
+    if(t==="chain_start"||t==="chain_stopped"||t==="hold"||t==="approved"||t==="sent_back"||t==="question"||t==="answered"||t==="chat_mirror"||t==="brief_received"||t==="brief_plan"||t==="brief_start"||t==="brief_stopped"||t==="rollcall_done")return "pm";
     if(t==="start"||t==="done"||t==="blocked"||t==="file"||t==="deliverable"||t==="checkpoint")return "g1";
     if(t==="audit"||t==="proposal"||t==="build_landed"||t==="hot_patch"||t==="world"||t==="deck_ready"||t==="deck_failed"||t==="mail_sent"||t==="mail_failed")return "g2";
     return "";}
@@ -8432,7 +8459,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     if(t==="sent_back")return "Sent back to "+n+".";
     if(t==="question")return n+" asks: "+s(String(e.question||"").split("\n")[0]);
     if(t==="answered")return n+" question answered.";
-    if(t==="brief_plan"||t==="brief_start")return "Karsa brief: "+s(e.task||e.say||e.plan);
+    if(t==="chat_mirror")return "39 via "+s(e.ui||"stage")+" → "+(e.mode==="all"?"ALL":"@"+s(e.targetCode||"KR"))+": "+s(e.text);
+    if(t==="brief_received"||t==="brief_plan"||t==="brief_start")return "Karsa brief: "+s(e.task||e.say||e.plan);
     if(t==="brief_stopped")return "Brief stopped.";
     if(t==="rollcall_done")return "Roll call finished.";
     if(t==="deck_ready")return "Deck ready.";if(t==="deck_failed")return "Deck failed.";

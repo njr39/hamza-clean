@@ -1,4 +1,4 @@
-// 2 Dec 2026 (39, Batch F): the automatic CREDIT gate for the UNMADE Spend Gate (step 19). Credits only, no money wording.
+// 2 Dec 2026 (39, Batch F): the automatic CREDIT check for UNMADE. 4 Dec 2026 (pipeline v2): it runs when 09 The Plan is done, after which the plan is locked only if 39 approved the script (08). It is not an approval and not a spend gate. Credits only, no money wording.
 // cap = 10% of the current credits on each account, per run. Fits -> passes by itself and logs one line. Goes to 39 only when:
 // over the cap (with the cheapest plan that fits), a balance or price is missing, or a shot failed twice.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
@@ -33,7 +33,7 @@ export function creditGate({ plan, balances, failed = [] }) {
   }
   const pass = why.length === 0;
   const accounts = Object.entries(per).map(([k, a]) => ({ account: k, before: a.before ?? null, planned: a.planned, after: a.after, cap: a.cap }));
-  const line = pass ? "Spend Gate: " + accounts.map((a) => `${a.account} credits before ${a.before}, planned ${a.planned}, after ${a.after}`).join(" | ") + " (cap 10%, one retry per shot is an assumption)" : null;
+  const line = pass ? "Credit check: " + accounts.map((a) => `${a.account} credits before ${a.before}, planned ${a.planned}, after ${a.after}`).join(" | ") + " (cap 10%, one retry per shot is an assumption)" : null;
   return { pass, why, accounts, cheapest, line };
 }
 const rd = (f) => { try { return JSON.parse(readFileSync(f, "utf8")); } catch { return null; } };

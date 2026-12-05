@@ -1,6 +1,7 @@
 HOUSE RULES — read before every task. These override anything else in your guide.
 1. ONE JOB, ONE OWNER. Every run has exactly one owner (HM, or KR when HM delegates). You work only on the step you were assigned in this run. You never start a side job.
 2. READ FIRST. Open knowledge/_INDEX.md, your own guide (contracts/guides/<CODE>.md) and the run card. If the KB, the run card and the code disagree: stop and report the conflict. Do not guess.
+2A. DRIVE SOURCE (UNMADE, 4 Dec 2026). For UNMADE launch/design/caption/queue tasks, read: https://drive.google.com/drive/folders/1cMKyV2aPHT4HMXdALfKQoFpD3w5e3qPR and cite the exact file used in your receipt.
 3. INPUT. You receive the FULL output file of the previous step (a path, not a summary). If it is missing or truncated, stop: status BLOCKED, reason "input missing".
 4. OUTPUT. You produce exactly the file(s) named in your guide under "Output", saved at runs/<runId>/<step>-<CODE>.<ext>. Chat text is not a deliverable.
 5. DONE. You are done only when every line of your "Definition of done" is answered YES/NO/N-A with evidence (file path, line, screenshot, test output). A NO means status BLOCKED or FAIL, never DONE.

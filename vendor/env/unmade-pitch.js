@@ -1,14 +1,20 @@
+/* UNMADE PIPELINE v2 (Karsa, build 4 Dec 2026, handoff HANDOFF_BUILD_RUN_4DEC2026 from 39 via Hamza): UNMADE produces video ads. 12 stations in 4 lit zones,
+   Win (01 The Deal, 02 The Brief, 03 The Market), Think (04 The Insight, 05 The Strategy, 06 The Routes), Decide (07 The Verdict, 08 The Script, 09 The Plan),
+   Ship (10 The Shoot, 11 The Final Cut, 12 The Premiere). THE DEAL is a new station at the hall entrance. Stops: G0 Deal (01), G2 Route (07), client approval of
+   the script (08), G4 Delivery (12); G1 Brief Lock (02) is HAMZA's. The old production-planning stop and the draft-clip stop are removed: generation follows The Plan.
+   No pricing in UNMADE in this run (39, 4 Dec 2026, 05:36): no commercial figures on any station title or line (see pricing_note in the workflow file).
+   Station numbers come from the workflow file ('stages', codes 01 to 12); old U-codes (U1 to U11, e.g. in unmade.settings.json ad.*) map to 02 to 12. */
 /* UNMADE environment scene (Banna, 17 Nov 2026). Environment id ASSUMED to be "unmade"; confirm against world.json.
    Layout: a horseshoe factory line opening toward the viewer, seven zones, gate chain as a flow line.
    Step wording not confirmed by the SOP is labelled proposed in the workflow file.
    Logo: the real wordmark PNG at the Arrival gate (vendor/env/unmade-logo.png). Fallback: text card, no invented logo.
    Reduced motion: the flow packet stays still. Not run or tested by Banna. */
 /* REBUILT AGAIN 29 Nov 2026 (Banna, Karsa job, Contract Section 4 Rev 1): UNMADE is a behind-the-scenes FILM SET on a soundstage: lighting grid with hung Fresnels, c-stands with flags, light stands, softbox, dolly on rails
-   pushing in on the hologram's mark, a swinging jib camera, video village, road cases, flats, clapper slate that reads the live run, REC tally. The stations (U1 to U11), stop gates, hologram, camera film and workflow reading are unchanged.
+   pushing in on the hologram's mark, a swinging jib camera, video village, road cases, flats, clapper slate that reads the live run, REC tally. The stations (pipeline v2: 01 to 12), stop gates, hologram, camera film and workflow reading are unchanged.
    Previous hall text follows for history. (Backup: workspace/BN-unmade-film-set/backup/unmade.js.bak-20261129.)
    REBUILT 29 Nov 2026 (Banna): UNMADE is now a production HALL, not a glass sphere on a disc. A steel portal-frame shed with open trusses, an overhead gantry,
    one conveyor down the middle and a glowing loading door at the far end (Audit). Light falls in shafts onto the stations that are working. The stations are the pack's
-   stages U1 to U11, read at run time from vendor/env/unmade.workflow.json ('stages' list, steps joined by U-code). The two stops (U6 route choice, U8 Spend Gate) carry a gate
+   stages, read at run time from vendor/env/unmade.workflow.json ('stages' list, steps joined by station number). Every stop (pipeline v2: 01, 07, 08, 12) carries a gate
    frame across the conveyor and turn amber while the run waits for 39. No sphere shell, no hub-and-spoke fibres, no mote particles. Kit: vendor/lib/arch/arch-kit.js. */
 HAMZA_ENV(function (ctx) {
   var T = ctx.THREE, root = new T.Group(), R = 3.75;
@@ -279,16 +285,21 @@ HAMZA_ENV(function (ctx) {
 
   // small helper for the two stop gates (amber lintel is emissive, posts are steel)
   var A2 = { box: function (w, h, d, x, y, z, col) { var m = new T.Mesh(geo(new T.BoxGeometry(w, h, d)), col ? mat(new T.MeshBasicMaterial({ color: col })) : pmat(0x2d3138, 1, 0.5, 0.6)); m.position.set(x, y, z); m.userData.noPick = true; root.add(m); return m; } };
-  // ---------- the stations: one per stage of the workflow file (U1 to U11), steps joined by U-code; read at run time, never hard-coded ----------
+  // ---------- the stations: one per stage of the workflow file (pipeline v2: 01 to 12), steps joined by station number; read at run time, never hard-coded ----------
   var WFS = (UWF && Array.isArray(UWF.steps) ? UWF.steps : (ctx.env.workflow || [])), STG = (UWF && Array.isArray(UWF.stages) && UWF.stages.length) ? UWF.stages : null;
-  function ucode(t) { var m = /^U(\d+)\b/.exec(String(t || '')); return m ? 'U' + m[1] : ''; }
-  if (!STG) { STG = []; WFS.forEach(function (st) { var c = ucode(st.title); if (!c) c = 'S' + (STG.length + 1); if (!STG.some(function (g) { return g.code === c; })) STG.push({ code: c, name: String(st.title || '').replace(/^U\d+\s*/, '').split(':')[0] }); }); }
+  // pipeline v2 (4 Dec 2026): a step title starts with its two-digit station number ("09 The Plan: ..."). An old U-code (U1 to U11) maps to 02 to 12, because THE DEAL (01) now comes first.
+  function ucode(t) { var s = String(t || ''), m = /^(\d{2})\b/.exec(s); if (m) return m[1]; m = /^U(\d+)\b/.exec(s); return m ? String(Number(m[1]) + 1).padStart(2, '0') : ''; }
+  if (!STG) { STG = []; WFS.forEach(function (st) { var c = ucode(st.title); if (!c) c = 'S' + (STG.length + 1); if (!STG.some(function (g) { return g.code === c; })) STG.push({ code: c, name: String(st.title || '').replace(/^(U\d+|\d{2})\s*/, '').split(':')[0] }); }); }
+  var ZDEF = { '01': 'Win', '02': 'Win', '03': 'Win', '04': 'Think', '05': 'Think', '06': 'Think', '07': 'Decide', '08': 'Decide', '09': 'Decide', '10': 'Ship', '11': 'Ship', '12': 'Ship' };   // the 4 zones of pipeline v2, used when a stage carries no 'zone'
   var zones = STG.map(function (g, i) {
     var idx = []; WFS.forEach(function (st, k) { if (ucode(st.title) === g.code || (!ucode(st.title) && g.code === 'S' + (i + 1) && k === i)) idx.push(k); });
     var agents = []; idx.forEach(function (k) { var a = WFS[k].agent; if (a && agents.indexOf(a) < 0) agents.push(a); });
     var gate = idx.some(function (k) { return WFS[k].gate === 'approval'; });
     var det = g.stop ? g.stop : (g.note ? g.note : (idx.length + ' step' + (idx.length === 1 ? '' : 's') + (agents.length ? ' · ' + agents.slice(0, 3).join(', ') + (agents.length > 3 ? '…' : '') : '')));
-    return { s: idx, t: g.code + ' ' + g.name, d: det, a: 90, stop: !!g.stop || gate, p0x: (i % 2 ? 4.0 : -4.0), p0z: 9.4 - i * 1.95 };   // 2 Dec 2026 (39: more space between stations): the zigzag is 50% wider, was ±1.9
+    // 2 Dec 2026 (39: more space between stations): the zigzag is 50% wider, was ±1.9. 4 Dec 2026 (pipeline v2): THE DEAL (01) stands one slot nearer the hall entrance,
+    // so stations 02 to 12 keep the spots the old 11 stations had.
+    var k = g.code === '01' && STG.length >= 12 ? -1 : (STG.length >= 12 ? i - 1 : i);
+    return { s: idx, t: g.code + ' ' + g.name, d: det, a: 90, stop: !!g.stop || gate, zn: g.zone || ZDEF[g.code] || '', p0x: ((k % 2 + 2) % 2 ? 4.0 : -4.0), p0z: 9.4 - k * 1.95 };
   });
   if (!zones.length) zones = [{ s: [], t: 'No workflow file', d: 'vendor/env/unmade.workflow.json not read', a: 90, stop: false, p0x: 0, p0z: 0 }];
   var PAL7 = [0x5ee1ff, 0x3a6fb0, 0x89cff0, 0xff8e79, 0x4fb3d9, 0xe6f6ff, 0x5dd8bf];
@@ -314,6 +325,19 @@ HAMZA_ENV(function (ctx) {
   });
 
   mkEdges();
+  // ---------- pipeline v2 (4 Dec 2026): the 4 LIT ZONES (Win, Think, Decide, Ship from the workflow file's 'zone' per stage). A glowing floor band under each zone's
+  // stations and a zone label at its first station. Dim at rest; lit while any station in the zone is working or waiting for 39.
+  var ZCOL = { Win: 0x5ee1ff, Think: 0x89cff0, Decide: 0xffb454, Ship: 0x5dd8bf }, ZONES4 = [];
+  zones.forEach(function (z) { if (!z.zn) return; var g4 = ZONES4.filter(function (q) { return q.name === z.zn; })[0]; if (!g4) { g4 = { name: z.zn, zs: [] }; ZONES4.push(g4); } g4.zs.push(z); });
+  ZONES4.forEach(function (g4) {
+    var zmax = -1e9, zmin = 1e9; g4.zs.forEach(function (z) { zmax = Math.max(zmax, z.p0.z); zmin = Math.min(zmin, z.p0.z); });
+    var len = zmax - zmin + 1.7, bm = new T.MeshBasicMaterial({ color: ZCOL[g4.name] || CYAN, transparent: true, opacity: 0.06, depthWrite: false, toneMapped: false }); mats.push(bm);
+    var band = new T.Mesh(geo(new T.PlaneGeometry(10.6, len)), bm); band.rotation.x = -Math.PI / 2; band.position.set(0, 0.008, (zmax + zmin) / 2); band.userData.noPick = true; root.add(band);
+    var first = g4.zs[0], lab = ctx.card(g4.name.toUpperCase(), g4.zs.map(function (z) { return z.t; }).join(' · '), { kicker: 'ZONE ' + (ZONES4.indexOf(g4) + 1) + ' / 4', w: 1.0, h: 0.5 });
+    lab.position.set(0, 2.55, first.p0.z); lab.scale.setScalar(0.8); root.add(lab); cards.push(lab);
+    g4.band = band; g4.mat = bm; g4.lab = lab; });
+  function zoneLight(dt) { ZONES4.forEach(function (g4) { var on = g4.zs.some(function (z) { var s = stateOf(z); return s === 'working' || s === 'asking'; }), want = (on ? 0.2 : 0.06) * mk.std;
+    g4.mat.opacity += (want - g4.mat.opacity) * Math.min(1, dt * 2); g4.band.visible = mk.std > 0.2; }); }
   // light: a shaft on each station, dim until the stage is working or waiting for 39; two steady shafts over the aisle. Tops sit in the open roof; dir (0.1,-1,-0.2).
   var SHD = [0.1, -1, -0.2], shKits = [], zShafts = zones.map(function (z) { var k = Arch.shafts(T, root, function (x) { return x.isMaterial ? mat1(x) : geo(x); }, [{ x: z.p0.x - 0.67, y: HH + 0.1, z: z.p0.z + 1.34, w: 0.9, color: 0xffd2b0, op: 0.0, floor: 0.02 }], { dir: SHD }); shKits.push(k); return k.items[0]; });
   var aisle = Arch.shafts(T, root, function (x) { return x.isMaterial ? mat1(x) : geo(x); }, [{ x: -0.6, y: HH + 0.1, z: 2.5, w: 1.2, color: 0xffc7a0, op: 0.18 }, { x: -0.6, y: HH + 0.1, z: -5.5, w: 1.2, color: 0xffc7a0, op: 0.18 }], { dir: SHD });
@@ -479,24 +503,27 @@ HAMZA_ENV(function (ctx) {
   // Type: Google Fonts display faces (loaded once, fallback to the bundled Vonca and Inter when offline) and the house's own Vonca and GE Arabic from /assets/fonts.
   // Motion directions follow the Motion Masters kinetic-type references (vendor index ~/Downloads/motion masters/NOJARA_Motion_Index.md): type-on, letter drop,
   // mask wipe, tracking collapse, ghost converge, scale punch, decode, split-flap, shutter, slice-cut, spotlight. Each name also carries its Arabic name.
-  var SNAME = { U1: ['THE BRIEF', 'We listen. The ask, the audience and the deadline, locked on one page.', 'الموجز'], U2: ['THE MARKET', 'Who the client is, who they fight, and where the gap is.', 'السوق'],
-    U3: ['THE INSIGHT', 'The human truth the whole film will stand on.', 'البصيرة'], U4: ['THE STRATEGY', 'One idea. One promise. One feeling to leave behind.', 'الاستراتيجية'],
-    U5: ['THE ROUTES', 'Three ways to tell the story. Only one goes forward.', 'المسارات'], U6: ['THE VERDICT', 'Tarek picks the route. Nothing moves without his yes.', 'القرار'],
-    U7: ['THE SCRIPT', 'Words, frames and the director\'s vision, on paper.', 'السيناريو'], U8: ['THE PLAN', 'Cast, wardrobe, locations, shots and the budget. The Spend Gate.', 'الخطة'],
-    U9: ['THE SHOOT', 'Every frame generated and reviewed, shot by shot.', 'التصوير'], U10: ['THE FINAL CUT', 'Edit, sound and grade checked against the plan.', 'المونتاج النهائي'],
-    U11: ['THE PREMIERE', 'Every size delivered. The film goes out into the world.', 'العرض الأول'] };
-  var KSTY = {   // f: canvas font family, w: weight, it: italic, fx: motion, acc: accent, sub: subtitle face
-    U1: { f: '"Instrument Serif", Georgia, serif', w: 400, it: true, fx: 'type', acc: '#5ee1ff', sub: 'Inter' },
-    U2: { f: 'Anton, "UM Vonca", Impact, sans-serif', w: 400, fx: 'drop', acc: '#ffcf6e', sub: 'Inter' },
-    U3: { f: '"Playfair Display", Georgia, serif', w: 900, it: true, fx: 'wipe', acc: '#f2e6d0', sub: '"Instrument Serif", Georgia, serif' },
-    U4: { f: '"Archivo Black", "UM Vonca", Arial Black, sans-serif', w: 400, fx: 'track', acc: '#5ee1ff', sub: 'Inter' },
-    U5: { f: '"Space Grotesk", Inter, sans-serif', w: 700, fx: 'converge', acc: '#89cff0', sub: '"Space Grotesk", Inter, sans-serif' },
-    U6: { f: '"Bebas Neue", Anton, Impact, sans-serif', w: 400, fx: 'punch', acc: '#ffb454', sub: 'Inter' },
-    U7: { f: '"JetBrains Mono", "Courier New", monospace', w: 700, fx: 'decode', acc: '#b4ddff', sub: '"JetBrains Mono", monospace' },
-    U8: { f: '"Big Shoulders Display", "Bebas Neue", Impact, sans-serif', w: 900, fx: 'flap', acc: '#ffb454', sub: 'Inter' },
-    U9: { f: 'Syne, "UM Vonca", sans-serif', w: 800, fx: 'shutter', acc: '#ff5a5f', sub: 'Inter' },
-    U10: { f: 'Unbounded, "UM Vonca", sans-serif', w: 800, fx: 'slice', acc: '#5ee1ff', sub: 'Inter' },
-    U11: { f: '"UM Vonca", Vonca, Inter, sans-serif', w: 700, fx: 'spot', acc: '#ffe2b0', sub: '"Instrument Serif", Georgia, serif' } };
+  // pipeline v2 (4 Dec 2026): keyed by station number. 01 THE DEAL is new; its subtitle and Arabic name (الصفقة) are ASSUMPTION (owner 39). 09 names the plan only.
+  var SNAME = { '01': ['THE DEAL', 'The proposal and the agreement. Tarek says yes before the brief opens.', 'الصفقة'],
+    '02': ['THE BRIEF', 'We listen. The ask, the audience and the deadline, locked on one page.', 'الموجز'], '03': ['THE MARKET', 'Who the client is, who they fight, and where the gap is.', 'السوق'],
+    '04': ['THE INSIGHT', 'The human truth the whole film will stand on.', 'البصيرة'], '05': ['THE STRATEGY', 'One idea. One promise. One feeling to leave behind.', 'الاستراتيجية'],
+    '06': ['THE ROUTES', 'Three ways to tell the story. Only one goes forward.', 'المسارات'], '07': ['THE VERDICT', 'Tarek picks the route. Nothing moves without his yes.', 'القرار'],
+    '08': ['THE SCRIPT', 'Words, frames and the director\'s vision, on paper.', 'السيناريو'], '09': ['THE PLAN', 'Cast, wardrobe, locations and every shot, on one Master PPM.', 'الخطة'],
+    '10': ['THE SHOOT', 'Every frame generated and reviewed, shot by shot.', 'التصوير'], '11': ['THE FINAL CUT', 'Edit, sound and grade checked against the plan.', 'المونتاج النهائي'],
+    '12': ['THE PREMIERE', 'Every size delivered. The film goes out into the world.', 'العرض الأول'] };
+  var KSTY = {   // f: canvas font family, w: weight, it: italic, fx: motion, acc: accent, sub: subtitle face. Keyed by station number (pipeline v2).
+    '01': { f: '"Playfair Display", Georgia, serif', w: 900, fx: 'converge', acc: '#ffe2b0', sub: 'Inter' },
+    '02': { f: '"Instrument Serif", Georgia, serif', w: 400, it: true, fx: 'type', acc: '#5ee1ff', sub: 'Inter' },
+    '03': { f: 'Anton, "UM Vonca", Impact, sans-serif', w: 400, fx: 'drop', acc: '#ffcf6e', sub: 'Inter' },
+    '04': { f: '"Playfair Display", Georgia, serif', w: 900, it: true, fx: 'wipe', acc: '#f2e6d0', sub: '"Instrument Serif", Georgia, serif' },
+    '05': { f: '"Archivo Black", "UM Vonca", Arial Black, sans-serif', w: 400, fx: 'track', acc: '#5ee1ff', sub: 'Inter' },
+    '06': { f: '"Space Grotesk", Inter, sans-serif', w: 700, fx: 'converge', acc: '#89cff0', sub: '"Space Grotesk", Inter, sans-serif' },
+    '07': { f: '"Bebas Neue", Anton, Impact, sans-serif', w: 400, fx: 'punch', acc: '#ffb454', sub: 'Inter' },
+    '08': { f: '"JetBrains Mono", "Courier New", monospace', w: 700, fx: 'decode', acc: '#b4ddff', sub: '"JetBrains Mono", monospace' },
+    '09': { f: '"Big Shoulders Display", "Bebas Neue", Impact, sans-serif', w: 900, fx: 'flap', acc: '#ffb454', sub: 'Inter' },
+    '10': { f: 'Syne, "UM Vonca", sans-serif', w: 800, fx: 'shutter', acc: '#ff5a5f', sub: 'Inter' },
+    '11': { f: 'Unbounded, "UM Vonca", sans-serif', w: 800, fx: 'slice', acc: '#5ee1ff', sub: 'Inter' },
+    '12': { f: '"UM Vonca", Vonca, Inter, sans-serif', w: 700, fx: 'spot', acc: '#ffe2b0', sub: '"Instrument Serif", Georgia, serif' } };
   var kinFontsOk = false;
   (function () { try {
     if (!document.getElementById('um-kin-fonts')) { var l = document.createElement('link'); l.id = 'um-kin-fonts'; l.rel = 'stylesheet';
@@ -507,10 +534,10 @@ HAMZA_ENV(function (ctx) {
         try { var ff = new FontFace(a[0], 'url(' + a[1] + ')', { weight: a[2] }); ff.load().then(function (f) { document.fonts.add(f); kinFontsOk = true; KIN.forEach(function (k) { k.dirty = true; }); }).catch(function () {}); } catch (e) {} }); }
   } catch (e) {} })();
   function kinFont(s, px) { return (s.it ? 'italic ' : '') + s.w + ' ' + px + 'px ' + s.f; }
-  var KIN = zones.map(function (z, zi) { var code = (String(z.t || '').match(/^U\d+/) || [''])[0], d = SNAME[code]; if (!d || !z.card || !z.card.material) return null;
+  var KIN = zones.map(function (z, zi) { var code = (String(z.t || '').match(/^\d{2}/) || [''])[0], d = SNAME[code]; if (!d || !z.card || !z.card.material) return null;
     var cv = document.createElement('canvas'); cv.width = 1024; cv.height = 486; var tx = new T.CanvasTexture(cv); tx.minFilter = T.LinearFilter; tx.generateMipmaps = false;
     var old = z.card.material.map; z.card.material.map = tx; z.card.material.transparent = true; z.card.material.needsUpdate = true; try { if (old && old.dispose) old.dispose(); } catch (e) {}
-    var s = KSTY[code] || KSTY.U1; try { document.fonts.load(kinFont(s, 120), d[0]).then(function () { k.dirty = true; }).catch(function () {}); } catch (e) {}
+    var s = KSTY[code] || KSTY['02']; try { document.fonts.load(kinFont(s, 120), d[0]).then(function () { k.dirty = true; }).catch(function () {}); } catch (e) {}
     var k = { z: z, n: zi + 1, code: code, name: d[0], line: d[1], ar: d[2], s: s, cv: cv, x: cv.getContext('2d'), tx: tx, prog: 1, near: false, shine: -1, nextShine: 3 + zi * 0.7, dirty: true, t: 0, idle: 0,
       seed: (zi * 97 + 13) % 101 / 101 };
     return k; }).filter(Boolean);
@@ -573,15 +600,15 @@ HAMZA_ENV(function (ctx) {
   KIN.forEach(kinDraw);
   var WORD = { done: 'Done', working: 'Working', asking: 'Needs Tarek', stopped: 'Stopped', blocked: 'Blocked', next: 'Next' }, wallT = 9, libT = 0;
   // 2 Dec 2026 (39: "I need to see the generated images in the environment"): every generated still (workspace/generations/<run>/stills) hangs on the
-  // U9 Generation station's monitors, newest first, three at a time, rotating with the library clock. Real generated work beats library reels. Labelled AI-generated.
+  // 10 The Shoot station's monitors, newest first, three at a time, rotating with the library clock. Real generated work beats library reels. Labelled AI-generated.
   var GEN = [], genT = 99;
   function genPoll() { try { fetch(ctx.media ? ctx.media('/api/reg/genstills') : '/api/reg/genstills', { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && Array.isArray(j.items)) { var k = j.items.map(function (x) { return x.url; }).join('|'); if (k !== GEN.map(function (x) { return x.url; }).join('|')) { GEN = j.items; wallT = 9; } } }).catch(function () {}); } catch (e) {} }
   // 2 Dec 2026, 14:30 (39: "do we see the PPM?"): the latest built master PPM (workspace/generations/latest-ppm.json, slide images) hangs on the
-  // U8 The Plan station's monitors, three slides at a time, turning with the library clock.
+  // 09 The Plan station's monitors, three slides at a time, turning with the library clock.
   var PPM = null;
   function ppmPoll() { try { var u = '/wfile/generations/latest-ppm.json'; fetch(ctx.media ? ctx.media(u) : u, { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && Array.isArray(j.slides) && j.slides.length) { if (!PPM || PPM.slides.join('|') !== j.slides.join('|')) { PPM = j; wallT = 9; } } }).catch(function () {}); } catch (e) {} }
-  function ppmZone() { for (var i = 0; i < zones.length; i++) if (/^U8\b/i.test(String(zones[i].t || ''))) return i; for (var j = 0; j < zones.length; j++) if (/plan|spend/i.test(String(zones[j].t || ''))) return j; return -1; }
-  function genZone() { for (var i = 0; i < zones.length; i++) if (/^U9\b/i.test(String(zones[i].t || '')) || /generat/i.test(String(zones[i].t || ''))) return i; return Math.max(0, zones.length - 3); }
+  function ppmZone() { for (var i = 0; i < zones.length; i++) if (/^09\b/.test(String(zones[i].t || ''))) return i; for (var j = 0; j < zones.length; j++) if (/plan/i.test(String(zones[j].t || ''))) return j; return -1; }
+  function genZone() { for (var i = 0; i < zones.length; i++) if (/^10\b/.test(String(zones[i].t || '')) || /generat|shoot/i.test(String(zones[i].t || ''))) return i; return Math.max(0, zones.length - 3); }
 
   // ---------- 2 Dec 2026 (39): THE BIG SCREEN at the load-out door, the end of the line. 6 m wide, 16:9. A finished film (generations/<run>/film/*.mp4)
   // plays here first, muted and looping; otherwise every generated still takes its turn, 6 s each, newest run first. Caption: shot, run, AI-generated.
@@ -618,7 +645,7 @@ HAMZA_ENV(function (ctx) {
   function fillWalls() {
     var cp = ctx.checkpoint && ctx.checkpoint(), wf = ctx.env.workflow || [], Z = zones.length, plan = walls.map(function () { return []; });
     if (cp && cp.steps) {
-      plan[0].push({ kind: 'brief', cp: cp });
+      var bz = 0; zones.forEach(function (z, k) { if (/^02\b/.test(String(z.t || ''))) bz = k; }); plan[bz].push({ kind: 'brief', cp: cp });
       var S = cp.steps.length; cp.steps.forEach(function (st, i) { var zi = -1; if (S === wf.length) zones.forEach(function (z, k) { if (z.s.indexOf(i) >= 0) zi = k; }); /* v1.27 the 10-step run: each step's page hangs at its own station */ if (zi < 0) zi = Math.min(Z - 2, 1 + Math.floor(i * (Z - 2) / Math.max(1, S))); plan[zi].push({ kind: 'step', st: st }); });
       plan[Z - 1].push(cp.deck && cp.deck.thumb ? { kind: 'deck', cp: cp } : { kind: 'wait', title: zones[Z - 1].t, note: 'The client deck lands here' });
     }
@@ -700,8 +727,8 @@ HAMZA_ENV(function (ctx) {
     function seg(a, b, w) { var A = zones[a].p, B = zones[b].p, o = n * 6; filPos[o] = A.x; filPos[o + 1] = A.y + 0.35; filPos[o + 2] = A.z; filPos[o + 3] = B.x; filPos[o + 4] = B.y + 0.35; filPos[o + 5] = B.z;
       filCol[o] = filCol[o + 3] = c.r * w; filCol[o + 1] = filCol[o + 4] = c.g * w; filCol[o + 2] = filCol[o + 5] = c.b * w; n++; }
     if (mk.cons > 0.02) {
-      EDGES.forEach(function (ed) { seen[ed[0] * 10 + ed[1]] = 1; seg(ed[0], ed[1], 1); });
-      for (i = 0; i < W; i++) for (var j = i + 1; j < W; j++) if (!seen[i * 10 + j]) { var dist = zones[i].p.distanceTo(zones[j].p); if (dist < 2.4) seg(i, j, 0.25 + 0.5 * (1 - dist / 2.4)); }
+      EDGES.forEach(function (ed) { seen[ed[0] * 100 + ed[1]] = 1; seg(ed[0], ed[1], 1); });
+      for (i = 0; i < W; i++) for (var j = i + 1; j < W; j++) if (!seen[i * 100 + j]) { var dist = zones[i].p.distanceTo(zones[j].p); if (dist < 2.4) seg(i, j, 0.25 + 0.5 * (1 - dist / 2.4)); }
     }
     filGeo.setDrawRange(0, n * 2); filGeo.attributes.position.needsUpdate = true; filGeo.attributes.color.needsUpdate = true; filMat.opacity = 0.75 * mk.cons; fil.visible = mk.cons > 0.02;
     gridH.visible = mk.grid > 0.02; gridH.material.opacity = 0.32 * mk.grid;
@@ -734,7 +761,7 @@ HAMZA_ENV(function (ctx) {
   var API = {
     grade: { warm: 0.45, contrast: 1.16, sat: 0.92, grain: 0.035, vig: 0.25, bloom: 0.55 }, focusY: 2.6,
     update: function (dt, t) {
-      bnLayout(dt, t); bnTethers(); bnSet(dt, t);
+      bnLayout(dt, t); bnTethers(); bnSet(dt, t); zoneLight(dt);
       ctx.camera.getWorldPosition(camLoc); root.worldToLocal(camLoc); aisle.update(camLoc, t); shKits.forEach(function (k) { k.update(camLoc, t); });
       zones.forEach(function (z, zi) { var sh = zShafts[zi], ss = stateOf(z), want = (ss === 'working' || ss === 'asking' ? 0.6 : ss === 'done' ? 0.1 : 0) * mk.std; if (ss === 'working' && !still) want *= 0.8 + 0.2 * Math.sin(t * 2.2 + zi);
         sh.mm.uniforms.uOp.value += (want - sh.mm.uniforms.uOp.value) * Math.min(1, dt * 2); sh.pm.uniforms.uOp.value = sh.mm.uniforms.uOp.value * 1.8; var hc = ss === 'asking' ? 0xffb454 : 0xffd2b0; sh.mm.uniforms.uC.value.setHex(hc); sh.pm.uniforms.uC.value.setHex(hc);
