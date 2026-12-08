@@ -50,6 +50,42 @@
 #stations .station::before{content:counter(stn,decimal-leading-zero);font:500 10px/1 "JetBrains Mono",ui-monospace,monospace;opacity:.6;margin-right:6px}
 #stations .station.gate::after{content:"";display:inline-block;width:6px;height:6px;margin-left:7px;background:#ffb454;transform:rotate(45deg);vertical-align:middle}
 #stations .station[aria-current=step]{border-color:#5ee1ff;color:#eef4f7;background:rgba(20,38,50,.92);box-shadow:0 0 16px -3px rgba(94,225,255,.35)}
+
+/* 8 Dec 2026 (39): menu trimmed (Screening Area, Citadel site details, Character, Mizan are off the menu); Backstage added. */
+#display,#site-details,#hologram,#mizan{display:none!important}
+#um-backstage{display:flex;align-items:center;text-decoration:none;border-color:rgba(94,225,255,.45)}
+/* 8 Dec 2026 (39): onboarding cards while the studio loads, then the access code. */
+#um-onb{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:radial-gradient(120% 90% at 50% 0%,#142632 0%,#0a1218 62%,#05090e 100%);color:#eef4f7;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .5s ease}
+#um-onb[data-out]{opacity:0;pointer-events:none}
+#um-onb .um-card{width:min(520px,100%);background:rgba(20,38,50,.88);border:1px solid rgba(180,221,255,.22);border-radius:18px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:26px 24px 20px;box-shadow:0 30px 80px -30px rgba(0,0,0,.7)}
+#um-onb .um-brand{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:22px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9fb3c2}
+#um-onb .um-brand b{color:#b4ddff;font-weight:600}
+#um-onb .um-count{font:500 12px/1 "JetBrains Mono",ui-monospace,monospace;color:#5ee1ff;font-variant-numeric:tabular-nums}
+#um-onb .um-slides{position:relative;min-height:168px}
+#um-onb .um-slide{position:absolute;inset:0;opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
+#um-onb .um-slide[data-on]{opacity:1;transform:none;pointer-events:auto}
+#um-onb h2{margin:0 0 10px;font:700 clamp(22px,5.4vw,28px)/1.15 Inter,system-ui,sans-serif;color:#eef4f7;text-wrap:balance}
+#um-onb p{margin:0;font-size:15px;line-height:1.55;color:#c9d6de;max-width:46ch}
+#um-onb .um-dots{display:flex;gap:6px;margin:18px 0 16px}
+#um-onb .um-dots button{width:26px;height:4px;padding:0;border:0;border-radius:2px;background:rgba(180,221,255,.22);cursor:pointer}
+#um-onb .um-dots button[aria-current=true]{background:#5ee1ff}
+#um-onb .um-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid rgba(180,221,255,.16);padding-top:14px}
+#um-onb .um-status{display:flex;align-items:center;gap:10px;font-size:13px;color:#9fb3c2;min-width:0}
+#um-onb .um-bar{width:74px;height:3px;border-radius:2px;background:rgba(180,221,255,.18);overflow:hidden;flex:none}
+#um-onb .um-bar i{display:block;width:40%;height:100%;background:#5ee1ff;animation:umbar 1.4s ease-in-out infinite}
+@keyframes umbar{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+#um-onb .um-btn{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid rgba(180,221,255,.22);background:transparent;color:#eef4f7;font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
+#um-onb .um-btn.um-go{background:#5ee1ff;border-color:#5ee1ff;color:#05090e}
+#um-onb .um-btn:disabled{opacity:.45;cursor:default}
+#um-onb .um-btn:focus-visible,#um-onb input:focus-visible,#um-onb .um-dots button:focus-visible{outline:2px solid #5ee1ff;outline-offset:2px}
+#um-onb form{display:none;gap:10px;margin-top:4px;flex-wrap:wrap}
+#um-onb[data-step=code] form{display:flex}
+#um-onb[data-step=code] .um-slides,#um-onb[data-step=code] .um-dots,#um-onb[data-step=code] .um-foot{display:none}
+#um-onb input{flex:1 1 180px;min-width:0;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(180,221,255,.22);background:rgba(5,9,14,.6);color:#eef4f7;font:500 16px/1 "JetBrains Mono",ui-monospace,monospace}
+#um-onb .um-err{flex-basis:100%;min-height:20px;font-size:13px;color:#ffb454}
+#um-onb .um-codehead{display:none}
+#um-onb[data-step=code] .um-codehead{display:block;margin-bottom:16px}
+@media (prefers-reduced-motion:reduce){#um-onb,#um-onb .um-slide{transition:none}#um-onb .um-bar i{animation:none;width:100%;opacity:.5}}
 </style>
 <main id="stage" aria-label="UNMADE LED Volume at Al-Mahka Theatre"><span class="target" id="target" hidden></span></main>
 <header class="top studio-toolbar" aria-label="Studio toolbar">
@@ -68,6 +104,7 @@
       <button class="btn" id="hologram" disabled>Character</button>
       <button class="btn" id="mizan" disabled>Mizan</button>
       <button class="btn" id="help">Studio help</button>
+      <a class="btn" id="um-backstage" href="/team.html">Backstage</a>
     </div>
   </details>
   <button class="btn icon" id="fullscreen" aria-label="Full screen" title="Full screen" aria-pressed="false">
@@ -79,6 +116,59 @@
 </header>
 <aside class="panel" id="panel" aria-labelledby="panel-title" hidden><div class="panel-head"><div><p class="eyebrow" id="panel-label"></p><h1 id="panel-title"></h1></div><button class="btn" id="close" aria-label="Close details">Close</button></div><div class="panel-body" id="panel-body"></div></aside>
 <footer class="bar dock"><nav class="stations" id="stations" aria-label="Workflow stations"></nav></footer>
+<div id="um-onb" role="dialog" aria-modal="true" aria-label="Before you enter the UNMADE studio">
+  <div class="um-card">
+    <div class="um-brand"><b>UNMADE</b><span class="um-count" id="um-count">01 / 05</span></div>
+    <div class="um-slides" id="um-slides" aria-live="polite">
+      <div class="um-slide" data-on><h2>You are about to walk into the UNMADE studio</h2><p>It is a virtual production floor, set at Al-Mahka Theatre inside the Cairo Citadel. Take a moment here while it loads.</p></div>
+      <div class="um-slide"><h2>Eleven stations, one film</h2><p>The floor follows a job from Client Brief to Delivery and Launch. Every station has one screen showing work and one display that names the step.</p></div>
+      <div class="um-slide"><h2>The big screen</h2><p>The LED wall at the back plays UNMADE work. In the menu, Dolly A view shows it the way the camera sees it.</p></div>
+      <div class="um-slide"><h2>Moving around</h2><p>Drag to look around. Scroll or pinch to zoom. Click or tap a spot to glide to it, or walk with the arrow keys. The station names along the bottom take you straight there.</p></div>
+      <div class="um-slide"><h2>Where to start</h2><p>Open the menu at the top right. Station tour walks you through all eleven stops, Reset view brings you back, and Step outside takes you to the Citadel.</p></div>
+    </div>
+    <div class="um-dots" id="um-dots"></div>
+    <div class="um-codehead"><h2>Enter your access code</h2><p>The studio is ready. Your code opens the door.</p></div>
+    <form id="um-code" autocomplete="off"><input id="um-code-in" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Access code"><button class="um-btn um-go" id="um-code-go">Open the studio</button><div class="um-err" id="um-err" role="alert"></div></form>
+    <div class="um-foot"><div class="um-status" id="um-status"><span class="um-bar"><i></i></span><span id="um-status-t">Loading the studio</span></div><button class="um-btn um-go" id="um-enter" disabled>Enter the studio</button></div>
+  </div>
+</div>
+<script>
+(function () {
+  var onb = document.getElementById('um-onb'), q = new URLSearchParams(location.search);
+  var DOOR = 'https://apples-macbook-pro.tail930d9f.ts.net';                       // the Backstage door (Cerebro, online)
+  var viaDoor = /^\/citadel(\/|$)/.test(location.pathname);                       // served by Cerebro: already behind its own code gate
+  var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
+  var bs = document.getElementById('um-backstage'); if (bs && !viaDoor) { bs.href = DOOR + '/team.html'; bs.target = '_blank'; bs.rel = 'noopener'; }
+  window.addEventListener('DOMContentLoaded', function () { var inj = document.getElementById('hz-backstage'); if (inj && bs) inj.remove(); });
+  if (q.has('verify')) { onb.remove(); return; }
+  var needCode = !viaDoor && !local, opened = false;
+  try { opened = sessionStorage.getItem('um-open') === '1'; } catch (e) {}
+  var slides = [].slice.call(onb.querySelectorAll('.um-slide')), dots = document.getElementById('um-dots'), count = document.getElementById('um-count');
+  var enter = document.getElementById('um-enter'), st = document.getElementById('um-status'), stT = document.getElementById('um-status-t');
+  var i = 0, timer = 0, ready = false;
+  function show(n, manual) { i = (n + slides.length) % slides.length; slides.forEach(function (s, k) { if (k === i) s.setAttribute('data-on', ''); else s.removeAttribute('data-on'); });
+    [].forEach.call(dots.children, function (d, k) { d.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+    count.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0'); if (manual) { clearInterval(timer); timer = 0; } }
+  slides.forEach(function (s, k) { var d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', 'Card ' + (k + 1)); d.onclick = function () { show(k, true); }; dots.appendChild(d); });
+  show(0); timer = setInterval(function () { show(i + 1); }, 4600);
+  function close() { try { sessionStorage.setItem('um-open', '1'); } catch (e) {} onb.setAttribute('data-out', ''); clearInterval(timer); setTimeout(function () { onb.remove(); }, 600); }
+  function toCode() { onb.setAttribute('data-step', 'code'); count.textContent = ''; clearInterval(timer); var inp = document.getElementById('um-code-in'); setTimeout(function () { inp.focus(); }, 50); }
+  enter.onclick = function () { if (!ready) return; if (needCode && !opened) toCode(); else close(); };
+  document.getElementById('um-code').onsubmit = function (ev) { ev.preventDefault();
+    var inp = document.getElementById('um-code-in'), go = document.getElementById('um-code-go'), err = document.getElementById('um-err'), c = inp.value.trim(); if (!c) return;
+    go.disabled = true; err.textContent = '';
+    fetch(DOOR + '/api/stage-check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: c }), credentials: 'omit' })
+      .then(function (r) { if (r.ok) { opened = true; inp.value = ''; close(); return; } err.textContent = r.status === 429 ? 'Too many tries. Try again in 15 minutes.' : 'That code did not open it. Check it and try again.'; inp.select(); })
+      .catch(function () { err.textContent = 'The door is not answering right now. Try again in a few minutes.'; })
+      .then(function () { go.disabled = false; }); };
+  function onReady() { if (ready) return; ready = true; st.querySelector('.um-bar').remove(); stT.textContent = 'The studio is ready'; enter.disabled = false; if (opened) close(); }
+  var load = document.getElementById('loading');
+  new MutationObserver(function () {
+    if (document.documentElement.dataset.unmade === 'ready') return onReady();
+    if (load && !load.hidden && !/^Loading/.test(load.textContent || '')) { onb.remove(); }      // the studio could not start: let its own message show
+  }).observe(document.documentElement, { attributes: true, subtree: true, childList: true, characterData: true, attributeFilter: ['data-unmade', 'hidden'] });
+})();
+</script>
 <div class="notice" id="notice" role="status">Loading LED Volume</div><div class="load" id="loading" role="status">Loading UNMADE assets…</div>
 <div id="hands-status" class="hand-status" role="status" hidden></div><div id="hand-cursor" class="hand-cursor" aria-hidden="true" hidden></div>
 <input id="import" type="file" accept="application/json,.json" hidden>
