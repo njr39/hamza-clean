@@ -13090,4 +13090,333 @@ MediaPipe Tasks Vision 0.10.21 and MediaPipe Hand Landmarker (Apache-2.0).
    END OF TERMS AND CONDITIONS
 
 -->
+<script>
+/* 9 Dec 2026 (39): sister pavilion, a copy of the UNMADE environment built from the reference design.
+   It stands 20 m across the courtyard from the studio's front wall, its side portal facing the studio door.
+   The white canopy with its space-frame and columns, and the volcanic mound with its oculus, are built in code;
+   a 30% copy of the LED volume (the same screens and stations) sits inside the crater. Glows warm white at night only. */
+(function () {
+  var CENTER = [0, 0, 46];                       // 20 m clear courtyard gap from the studio front (z ~ 16)
+  var PLINTH = 0.12, TOP = 8.6, VOL = 0.3, MZ = 1.15;
+  var PROF = [[12, 0], [11, 0.6], [9.4, 1.6], [7.6, 2.8], [6.6, 3.8], [5.9, 4.6], [4.6, 6.0], [3.5, 7.2], [3.1, 7.6]];
+  var WARM = 0xffd9ad;                           // 3500-4000 K neutral warm white
+  function night() { try { var h = +new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Africa/Cairo' }).format(new Date()); return h >= 18 || h < 6; } catch (e) { return false; } }
+  function roof(x, z) { return TOP + 0.35 * Math.cos(x * 0.21) * Math.cos(z * 0.27); }
+  function rAt(h) { for (var i = 1; i < PROF.length; i++) if (h <= PROF[i][1]) { var a = PROF[i - 1], b = PROF[i], t = (h - a[1]) / (b[1] - a[1]); return a[0] + (b[0] - a[0]) * t; } return PROF[PROF.length - 1][0]; }
+  function build(T, root) {
+    var g = new T.Group(); g.name = 'Sister pavilion'; g.position.set(CENTER[0], 0, CENTER[2]); root.add(g);
+    var lit = night();
+    var stone = new T.MeshStandardMaterial({ color: 0xd8cfbb, roughness: 0.85, metalness: 0 });
+    var plinth = new T.Mesh(new T.BoxGeometry(32, PLINTH, 22), stone); plinth.position.y = PLINTH / 2; g.add(plinth);
+    // translucent membrane canopy
+    var MW = 30, MD = 20;
+    var mg = new T.PlaneGeometry(MW, MD, 40, 26); mg.rotateX(-Math.PI / 2);
+    var pos = mg.attributes.position; for (var i = 0; i < pos.count; i++) pos.setY(i, roof(pos.getX(i), pos.getZ(i)) + PLINTH);
+    mg.computeVertexNormals();
+    var mat = new T.MeshStandardMaterial({ color: 0xf0ece3, roughness: 0.9, metalness: 0, side: T.DoubleSide, emissive: new T.Color(WARM), emissiveIntensity: lit ? 0.75 : 0 });
+    var membrane = new T.Mesh(mg, mat); g.add(membrane);
+    // perimeter fascia band
+    var fmat = new T.MeshStandardMaterial({ color: 0xe9e4d8, roughness: 0.8, emissive: new T.Color(WARM), emissiveIntensity: lit ? 1.0 : 0 });
+    function bar(w, d, x, z) { var m = new T.Mesh(new T.BoxGeometry(w, 0.9, d), fmat); m.position.set(x, TOP - 0.2 + PLINTH, z); g.add(m); }
+    bar(MW + 0.6, 0.3, 0, MD / 2); bar(MW + 0.6, 0.3, 0, -MD / 2); bar(0.3, MD, MW / 2, 0); bar(0.3, MD, -MW / 2, 0);
+    // space-frame: triangulated lattice under the membrane
+    var DX = 2.5, DZ = 2.5, nx = Math.round(MW / DX), nz = Math.round(MD / DZ), L = [];
+    function under(x, z) { return roof(x, z) - 0.3 + PLINTH; }
+    for (var a = 0; a <= nx; a++) for (var b = 0; b <= nz; b++) {
+      var px = -MW / 2 + a * DX, pz = -MD / 2 + b * DZ;
+      if (a < nx) L.push(px, under(px, pz), pz, px + DX, under(px + DX, pz), pz);
+      if (b < nz) L.push(px, under(px, pz), pz, px, under(px, pz + DZ), pz + DZ);
+      if (a < nx && b < nz) L.push(px, under(px, pz), pz, px + DX, under(px + DX, pz + DZ), pz + DZ);
+    }
+    var lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(L, 3));
+    g.add(new T.LineSegments(lg, new T.LineBasicMaterial({ color: 0x9aa3a8, transparent: true, opacity: 0.85 })));
+    // slender steel columns on a 3 m module, 70 mm outside diameter
+    var cols = []; for (var cx = -13.5; cx <= 13.51; cx += 3) for (var cz = -9; cz <= 9.01; cz += 3) cols.push([cx, cz]);
+    var inst = new T.InstancedMesh(new T.CylinderGeometry(0.035, 0.035, 1, 8), new T.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.35, metalness: 0.8 }), cols.length);
+    var M = new T.Matrix4(), Q = new T.Quaternion(), S = new T.Vector3(1, 1, 1), P = new T.Vector3();
+    cols.forEach(function (c, k) { var top = under(c[0], c[1]), h = top - PLINTH; P.set(c[0], PLINTH + h / 2, c[1]); S.set(1, h, 1); M.compose(P, Q, S); inst.setMatrixAt(k, M); });
+    inst.instanceMatrix.needsUpdate = true; g.add(inst);
+    // the mound: an open volcanic shell with an oculus at the crown
+    var pts = PROF.map(function (p) { return new T.Vector2(p[0], p[1]); });
+    pts.push(new T.Vector2(2.6, 7.6)); pts.push(new T.Vector2(2.6, 6.9));
+    var mound = new T.Mesh(new T.LatheGeometry(pts, 96), new T.MeshStandardMaterial({ color: 0xe6e1d6, roughness: 0.92, side: T.DoubleSide }));
+    mound.scale.set(1, 1, MZ); mound.position.y = PLINTH; mound.castShadow = false; g.add(mound);
+    // side portal, facing the studio door (-z)
+    var PH = 2.2, zp = -rAt(PH) * MZ - 0.05;
+    var ring = new T.Mesh(new T.TorusGeometry(1.6, 0.12, 12, 48), new T.MeshStandardMaterial({ color: 0xe9e4d8, emissive: new T.Color(WARM), emissiveIntensity: lit ? 1.0 : 0 }));
+    ring.position.set(0, PLINTH + PH, zp); g.add(ring);
+    var door = new T.Mesh(new T.CircleGeometry(1.5, 40), new T.MeshBasicMaterial({ color: 0x0b0d10, side: T.DoubleSide }));
+    door.position.set(0, PLINTH + PH, zp - 0.02); door.rotation.y = Math.PI; g.add(door);
+    // the UNMADE volume, copied at 30% inside the crater
+    var src = null; root.children.forEach(function (c) { if (c.name && c.name.indexOf('UNMADE · LED Volume') === 0) src = c; });
+    if (src) {
+      var copy = src.clone(true); copy.name = 'Sister copy · UNMADE LED Volume';
+      copy.position.set(0, 0, 0); copy.rotation.set(0, 0, 0); copy.scale.setScalar(VOL); g.add(copy);
+      g.updateMatrixWorld(true);
+      var bb = new T.Box3().setFromObject(copy), c0 = bb.getCenter(new T.Vector3());
+      copy.position.x -= c0.x - CENTER[0]; copy.position.z -= c0.z - CENTER[2]; copy.position.y += PLINTH - bb.min.y;
+    }
+    // warm light from under the canopy, at night only
+    var lamp = new T.PointLight(WARM, lit ? 18 : 0, 46, 2); lamp.position.set(0, 6.4 + PLINTH, 0); g.add(lamp);
+    return { membrane: membrane, fmat: fmat, ring: ring, lamp: lamp, mat: mat };
+  }
+  function setNight(s, on) {
+    s.mat.emissiveIntensity = on ? 0.75 : 0; s.fmat.emissiveIntensity = on ? 1.0 : 0; s.ring.material.emissiveIntensity = on ? 1.0 : 0; s.lamp.intensity = on ? 18 : 0;
+  }
+  function start() {
+    var T = window.THREE, S = window.UNMADE_SPATIAL; if (!T || !S || !S.citadel) return;
+    var root; try { root = S.citadel().exterior; while (root.parent) root = root.parent; } catch (e) { return; }
+    try { var s = build(T, root); window.UM_SISTER = s; setInterval(function () { setNight(s, night()); }, 60000); } catch (e) { console.warn('sister pavilion', e); }
+  }
+  if (document.documentElement.dataset.unmade === 'ready') start();
+  else { var mo = new MutationObserver(function () { if (document.documentElement.dataset.unmade === 'ready') { mo.disconnect(); start(); } }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-unmade'] }); }
+})();
+</script>
+<script>
+/* 9 Dec 2026 (39): refactor pass, architecture and lighting. Scratchpad build only, not deployed.
+   A: green floor markers removed, stepped steel-trimmed plinth above the courtyard datum, matte concrete deck,
+      grid helpers removed, Citadel wall washers softened to 2800K, bollard lights aligned into a colonnade with contact shadows,
+      studio roof given a layered truss.
+   D: Backstage production LED wall on truss towers outside the glass threshold, with the 11-stage pipeline matrix.
+      Its chat panel reads window.UM_BACKSTAGE_FEED() when a source is connected; until then it says so. */
+(function () {
+  var OBS = 0x05090e, CARD = 0x101d27, GLASS = 0x142632, COBALT = '#3a6fb0', CYAN = '#5ee1ff', ICE = '#b4ddff', TEXT = '#eef4f7', DIM = '#9fb3c2';
+  var W = 22.9, D = 29.4, CZ = 0.1;
+  var STAGES = ['Client Brief', 'Market Study', 'Audience Insight', 'Creative Strategy', 'Creative Concepts', 'Concept Selection', 'Script and Treatment', 'Pre-Production', 'The Shoot', 'The Final Cut', 'The Premiere'];
+  var GATES = { 5: 'Verdict', 9: 'Final Cut' };   // stage index (0-based) -> gate label
+  function canvasTex(T, w, h, paint) { var c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d'); var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; t._paint = function () { paint(x, w, h); t.needsUpdate = true; }; t._paint(); return t; }
+  function concrete(x, w, h) {
+    x.fillStyle = '#05090e'; x.fillRect(0, 0, w, h);
+    for (var i = 0; i < 9000; i++) { var a = Math.random() * 0.05; x.fillStyle = Math.random() < 0.5 ? 'rgba(180,221,255,' + a + ')' : 'rgba(0,0,0,' + a * 2 + ')'; x.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2); }
+    for (var j = 0; j < 14; j++) { var cx = Math.random() * w, cy = Math.random() * h, r = 120 + Math.random() * 260; x.strokeStyle = 'rgba(180,221,255,0.035)'; x.lineWidth = 6 + Math.random() * 10; x.beginPath(); x.arc(cx, cy, r, Math.random() * 3, Math.random() * 3 + 1.6); x.stroke(); }
+  }
+  function wallPaint(x, w, h) {
+    x.fillStyle = '#05090e'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#142632'; x.fillRect(0, 0, w, 120);
+    x.fillStyle = ICE; x.font = '600 54px Sora, Inter, sans-serif'; x.fillText('HAMZA BACKSTAGE', 40, 80);
+    x.fillStyle = DIM; x.font = '28px "JetBrains Mono", monospace'; x.textAlign = 'right'; x.fillText('LIVE · 11-STAGE PIPELINE', w - 40, 80); x.textAlign = 'left';
+    // agent conversation
+    x.fillStyle = '#101d27'; x.fillRect(40, 150, 1180, 740); x.strokeStyle = 'rgba(180,221,255,0.22)'; x.lineWidth = 2; x.strokeRect(40, 150, 1180, 740);
+    var feed = []; try { feed = (window.UM_BACKSTAGE_FEED && window.UM_BACKSTAGE_FEED()) || []; } catch (e) {}
+    x.fillStyle = TEXT; x.font = '600 36px Sora, Inter, sans-serif'; x.fillText('Agent conversation', 80, 215);
+    if (!feed.length) { x.fillStyle = DIM; x.font = '30px Inter, sans-serif'; x.fillText('Backstage feed not connected.', 80, 285); x.fillText('Connect a source to window.UM_BACKSTAGE_FEED to stream agent messages here.', 80, 330); }
+    else { var y = 285; feed.slice(-9).forEach(function (m) { x.fillStyle = CYAN; x.font = '26px "JetBrains Mono", monospace'; x.fillText(String(m.agent || 'agent').toUpperCase(), 80, y); x.fillStyle = TEXT; x.font = '28px Inter, sans-serif'; x.fillText(String(m.text || '').slice(0, 96), 80, y + 40); y += 82; }); }
+    // pipeline matrix
+    var active = +window.UM_ACTIVE_STAGE || 0, names = (window.UM_STAGE_NAMES && window.UM_STAGE_NAMES.length === 11) ? window.UM_STAGE_NAMES : STAGES;
+    var cw = (w - 80 - 10 * 16) / 11;
+    for (var i = 0; i < 11; i++) {
+      var px = 40 + i * (cw + 16), py = 930, on = i === active - 1, gate = GATES[i] !== undefined;
+      x.fillStyle = on ? COBALT : '#142632'; x.fillRect(px, py, cw, 110);
+      x.strokeStyle = gate ? CYAN : 'rgba(180,221,255,0.22)'; x.lineWidth = gate ? 3 : 2; x.strokeRect(px, py, cw, 110);
+      x.fillStyle = on ? TEXT : DIM; x.font = '600 26px "JetBrains Mono", monospace'; x.fillText(String(i + 1).padStart(2, '0'), px + 12, py + 36);
+      x.fillStyle = on ? TEXT : '#eef4f7aa'; x.font = '20px Inter, sans-serif'; var words = names[i].split(' '), line = '', ly = py + 70;
+      words.forEach(function (wd) { var t = line ? line + ' ' + wd : wd; if (x.measureText(t).width > cw - 20) { x.fillText(line, px + 12, ly); ly += 26; line = wd; } else line = t; }); x.fillText(line, px + 12, ly);
+      if (gate) { x.fillStyle = CYAN; x.font = '600 18px "JetBrains Mono", monospace'; x.fillText('GATE · ' + GATES[i].toUpperCase(), px + 12, py + 104); }
+    }
+  }
+  function lattice(T, parent, sx, sz, y0, y1, dx) {
+    var L = [], nx = Math.round(sx / dx), nz = Math.round(sz / dx);
+    function p(a, b, up) { return [-sx / 2 + a * dx, up ? y1 : y0, -sz / 2 + b * dx]; }
+    for (var a = 0; a <= nx; a++) for (var b = 0; b <= nz; b++) {
+      var t = p(a, b, true), u = p(a, b, false);
+      if (a < nx) L.push.apply(L, t.concat(p(a + 1, b, true)));
+      if (b < nz) L.push.apply(L, t.concat(p(a, b + 1, true)));
+      L.push.apply(L, u.concat(t));                                  // vertical web
+      if (a < nx && b < nz) L.push.apply(L, p(a, b, true).concat(p(a + 1, b + 1, false)));
+    }
+    var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(L, 3));
+    var m = new T.LineSegments(g, new T.LineBasicMaterial({ color: 0x3a4a56, transparent: true, opacity: 0.9 })); parent.add(m); return m;
+  }
+  function go() {
+    var T = window.THREE, S = window.UNMADE_SPATIAL; if (!T || !S || !S.citadel) return;
+    var root; try { root = S.citadel().exterior; while (root.parent) root = root.parent; } catch (e) { return; }
+    var steel = new T.MeshStandardMaterial({ color: 0x0a0f14, metalness: 0.85, roughness: 0.28 });
+    var log = [];
+    // A1: remove the green floor markers
+    var rm = []; root.traverse(function (o) { var c = o.isMesh && o.material && o.material.color; if (c && c.g > c.r * 1.3 && c.g > c.b * 1.1 && c.g > 0.4) rm.push(o); });
+    rm.forEach(function (o) { if (o.parent) o.parent.remove(o); }); log.push('green ' + rm.length);
+    // A2: remove the noisy grid helpers
+    var gh = []; root.traverse(function (o) { if (o.type === 'GridHelper') gh.push(o); }); gh.forEach(function (o) { if (o.parent) o.parent.remove(o); }); log.push('grids ' + gh.length);
+    // A3: stepped plinth with steel trim, clear of the courtyard datum (-0.02)
+    var PW = W + 1.4, PD = D + 1.4, plinthMat = new T.MeshStandardMaterial({ color: 0x0d1620, roughness: 0.6, metalness: 0.2 });
+    var plinth = new T.Mesh(new T.BoxGeometry(PW, 0.07, PD), plinthMat); plinth.position.set(0, 0.015, CZ); plinth.receiveShadow = true; root.add(plinth);
+    [[PW, 0.06, 0, PD / 2 - 0.03], [PW, 0.06, 0, -PD / 2 + 0.03], [0.06, PD, PW / 2 - 0.03, 0], [0.06, PD, -PW / 2 + 0.03, 0]].forEach(function (s) {
+      var t = new T.Mesh(new T.BoxGeometry(s[0], 0.03, s[1]), steel); t.position.set(s[2], 0.052, CZ + s[3]); root.add(t); });
+    // deck: poured matte-satin soundstage concrete, #05090E base
+    var deckTex = canvasTex(T, 1024, 1024, concrete);
+    var deck = new T.Mesh(new T.PlaneGeometry(W, D), new T.MeshStandardMaterial({ map: deckTex, roughness: 0.5, metalness: 0.05 }));
+    deck.rotation.x = -Math.PI / 2; deck.position.set(0, 0.0525, CZ); deck.receiveShadow = true; root.add(deck); log.push('deck');
+    // A4: Citadel wall washers, wide and warm (2800K)
+    var washed = 0; root.traverse(function (o) { if (o.isSpotLight && o.position.z <= -12 && o.position.y > 2 && Math.abs(o.position.x) <= 8) { o.penumbra = 0.85; o.intensity *= 0.6; o.color.setHex(0xffb36b); washed++; } }); log.push('washers ' + washed);
+    // A5: bollard lights on a rhythmic colonnade, plus contact shadows at each base
+    var bol = []; root.traverse(function (o) { if (o.isPointLight && Math.abs(o.position.y - 0.8) < 0.2 && Math.abs(Math.abs(o.position.x) - 7) < 1.5) bol.push(o); });
+    var zs = [16, 30, 44], left = 0, right = 0;
+    bol.forEach(function (o) {
+      var side = o.position.x < 0 ? -1 : 1, idx = side < 0 ? left++ : right++;
+      o.position.set(side * 7, 0.9, zs[idx % 3]); o.intensity = 0.8; o.decay = 2.5; o.distance = 9;
+      var sh = new T.Mesh(new T.CircleGeometry(0.45, 32), new T.MeshStandardMaterial({ color: 0x000000, transparent: true, opacity: 0.35, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+      sh.rotation.x = -Math.PI / 2; sh.position.set(o.position.x, 0.003, o.position.z); root.add(sh);
+    }); log.push('bollards ' + bol.length);
+    // A6: layered space-frame truss over the studio roof (glass top about y = 7.03)
+    var roof = new T.Group(); roof.name = 'Studio roof truss'; roof.position.set(0, 0, CZ); root.add(roof);
+    lattice(T, roof, W + 1.2, D + 1.2, 7.25, 8.3, 2.5);
+    var rdeck = new T.Mesh(new T.PlaneGeometry(W + 0.8, D + 0.8), new T.MeshStandardMaterial({ color: 0x0b1218, roughness: 0.7, metalness: 0.2, side: T.DoubleSide }));
+    rdeck.rotation.x = -Math.PI / 2; rdeck.position.y = 8.32; roof.add(rdeck);
+    [[W + 1.2, 0.4, 0, (D + 1.2) / 2], [W + 1.2, 0.4, 0, -(D + 1.2) / 2], [0.4, D + 1.2, (W + 1.2) / 2, 0], [0.4, D + 1.2, -(W + 1.2) / 2, 0]].forEach(function (s) {
+      var f = new T.Mesh(new T.BoxGeometry(s[0], 0.5, s[1]), steel); f.position.set(s[2], 8.1, s[3]); roof.add(f); });
+    log.push('roof');
+    // D: Backstage production LED wall on truss towers, outside the glass threshold
+    var wall = new T.Group(); wall.name = 'Backstage production LED wall'; wall.position.set(-18, 0, 26); wall.rotation.y = Math.PI; root.add(wall);
+    var WW = 9.6, WH = 5.4, WY = 2.0;
+    var tex = canvasTex(T, 1920, 1080, wallPaint);
+    var screen = new T.Mesh(new T.PlaneGeometry(WW, WH), new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.85, roughness: 0.4, metalness: 0 }));
+    screen.position.set(0, WY + WH / 2, 0.17); wall.add(screen);
+    var cab = new T.Mesh(new T.BoxGeometry(WW + 0.5, WH + 0.5, 0.3), steel); cab.position.set(0, WY + WH / 2, 0); wall.add(cab);
+    [-1, 1].forEach(function (s) {
+      var tx = s * (WW / 2 + 0.6), tower = new T.Group(); tower.position.x = tx; wall.add(tower);
+      [[-0.4, -0.4], [0.4, -0.4], [-0.4, 0.4], [0.4, 0.4]].forEach(function (c) { var leg = new T.Mesh(new T.CylinderGeometry(0.07, 0.07, 7.2, 10), steel); leg.position.set(c[0], 3.6, c[1]); tower.add(leg); });
+      var base = new T.Mesh(new T.BoxGeometry(1.4, 0.06, 1.4), steel); base.position.set(0, 0.03, 0); tower.add(base);
+      for (var k = 0; k < 4; k++) { var ring = new T.Mesh(new T.BoxGeometry(0.92, 0.07, 0.92), steel); ring.position.y = 1.8 * k + 1.2; tower.add(ring); }
+      lattice(T, tower, 0.92, 0.92, 0.3, 7.0, 0.92);
+    });
+    var rig = new T.Mesh(new T.BoxGeometry(WW + 1.8, 0.2, 0.5), steel); rig.position.set(0, WY + WH + 0.5, 0); wall.add(rig);
+    // expose the stage matrix hooks
+    window.UM_WALL = { tex: tex, paint: wallPaint, refresh: function () { tex._paint(); }, stages: STAGES, gates: GATES };
+    setInterval(function () { tex._paint(); }, 1000);
+    console.info('refactor pass', log.join(' · '));
+  }
+  if (document.documentElement.dataset.unmade === 'ready') go();
+  else { var mo = new MutationObserver(function () { if (document.documentElement.dataset.unmade === 'ready') { mo.disconnect(); go(); } }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-unmade'] }); }
+})();
+</script>
+<script>
+/* 9 Dec 2026 (39): Phase C, the video village and camera and grip kit, built from procedural PBR parts.
+   Each hero asset has a GLB slot at models/equipment/<name>.glb. If that file loads, it replaces the kit at the same transform. */
+(function () {
+  var T0 = null;
+  function mat(T, c, m, r, extra) { var o = { color: c, metalness: m, roughness: r }; if (extra) for (var k in extra) o[k] = extra[k]; return new T.MeshStandardMaterial(o); }
+  function build(T) {
+    var steel = mat(T, 0x0a0f14, 0.85, 0.28), matte = mat(T, 0x0d1116, 0.2, 0.65), bag = mat(T, 0x2b2f33, 0, 0.95), glass = mat(T, 0x050a10, 0.1, 0.12);
+    var rubber = mat(T, 0x060708, 0, 0.9), cable = mat(T, 0x07090c, 0.1, 0.7);
+    var root = new T.Group(); root.name = 'Video village and grip kit';
+    function box(w, h, d, m, x, y, z, parent) { var b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); (parent || root).add(b); return b; }
+    function cyl(rt, rb, h, m, x, y, z, parent, seg) { var c = new T.Mesh(new T.CylinderGeometry(rt, rb, h, seg || 12), m); c.position.set(x, y, z); (parent || root).add(c); return c; }
+    function roundedMonitor(w, h, d, r) { var s = new T.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3, steps: 1 }); }
+    var camTex = []; for (var i = 0; i < 11; i++) camTex.push(stationTex(T, i));
+    // one station: DIT cart, monitor in a ruggedised housing, sun hood, V-mount plate, wireless TX, C-stand with gobo arm, sandbags
+    function station(i, x, z, face) {
+      var g = new T.Group(); g.position.set(x, 0.06, z); g.rotation.y = face; root.add(g);
+      // DIT cart: two shelves on casters
+      box(0.9, 0.05, 0.6, steel, 0, 0.75, 0, g); box(0.9, 0.05, 0.6, steel, 0, 0.25, 0, g);
+      [[-0.4, -0.25], [0.4, -0.25], [-0.4, 0.25], [0.4, 0.25]].forEach(function (c) {
+        cyl(0.02, 0.02, 0.75, steel, c[0], 0.375, c[1], g, 8); cyl(0.05, 0.05, 0.04, rubber, c[0], 0.02, c[1], g, 14); });
+      // monitor housing, chamfered, on a tilt
+      var hw = 0.56, hh = 0.36, hd = 0.09, mon = new T.Group(); mon.position.set(0, 1.12, 0); g.add(mon);
+      var hous = new T.Mesh(roundedMonitor(hw, hh, hd, 0.03), matte); hous.position.set(0, 0, -hd / 2); mon.add(hous);
+      var scr = new T.Mesh(new T.PlaneGeometry(hw - 0.06, hh - 0.06), new T.MeshStandardMaterial({ map: camTex[i], emissiveMap: camTex[i], emissive: 0xffffff, emissiveIntensity: 0.9, roughness: 0.35 }));
+      scr.position.set(0, 0, 0.005); mon.add(scr);
+      // sun hood: three matte-black sides over the screen
+      box(hw + 0.04, 0.02, 0.22, matte, 0, hh / 2 + 0.02, 0.1, mon); box(0.02, hh, 0.22, matte, -hw / 2 - 0.02, 0, 0.1, mon); box(0.02, hh, 0.22, matte, hw / 2 + 0.02, 0, 0.1, mon);
+      box(0.22, 0.12, 0.05, matte, 0, -0.02, -hd - 0.02, mon);                          // V-mount plate on the back
+      cyl(0.008, 0.008, 0.28, rubber, hw / 2 - 0.05, hh / 2 + 0.12, -0.02, mon, 6);       // wireless TX antenna
+      // C-stand with gobo arm
+      var cx = x + 0.95, cz = z + 0.4, cs = new T.Group(); cs.position.set(cx, 0.06, cz); root.add(cs);
+      cyl(0.015, 0.015, 1.9, steel, 0, 1.0, 0, cs, 8);
+      [[0, 0.5], [2.094, 0.5], [4.19, 0.5]].forEach(function (a) { var l = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 1.25, 8), steel); l.position.set(Math.sin(a[0]) * 0.45, 0.6, Math.cos(a[0]) * 0.45); l.rotation.set(Math.cos(a[0]) * 0.45, 0, -Math.sin(a[0]) * 0.45); cs.add(l);
+        var sb = new T.Mesh(new T.BoxGeometry(0.2, 0.09, 0.16), bag); sb.position.set(Math.sin(a[0]) * 0.8, 0.045, Math.cos(a[0]) * 0.8); cs.add(sb); });
+      var arm = cyl(0.012, 0.012, 0.8, steel, 0.4, 1.55, 0, cs, 8); arm.rotation.z = Math.PI / 2;
+      var knuckle = new T.Mesh(new T.SphereGeometry(0.03, 10, 8), steel); knuckle.position.set(0, 1.55, 0); cs.add(knuckle);
+      var flag = box(0.22, 0.28, 0.02, mat(T, 0x0a0d10, 0, 0.9), 0.85, 1.55, 0, cs);      // gobo flag
+      // cable run from the cart to the ramp
+      var curve = new T.CatmullRomCurve3([new T.Vector3(x, 0.07, z + 0.35), new T.Vector3(x + 0.3, 0.05, z + 0.55), new T.Vector3(x + 0.6, 0.05, z + 0.9), new T.Vector3(x + 0.9, 0.05, z + 0.4)]);
+      root.add(new T.Mesh(new T.TubeGeometry(curve, 24, 0.012, 8, false), cable));
+      return g;
+    }
+    // camera dolly on tubular rails, lateral wall side
+    var dolly = new T.Group(); dolly.name = 'Cinema dolly and rails'; dolly.position.set(-10.2, 0, 0); root.add(dolly);
+    [-0.45, 0.45].forEach(function (rz) { var r = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 26, 10), steel); r.rotation.x = Math.PI / 2; r.position.set(0, 0.04, rz * 0.4); dolly.add(r); });
+    box(1.1, 0.12, 1.4, steel, 0, 0.15, 0, dolly);
+    [[-0.4, -0.55], [0.4, -0.55], [-0.4, 0.55], [0.4, 0.55]].forEach(function (c) { cyl(0.05, 0.05, 0.05, rubber, c[0], 0.05, c[1], dolly, 14); });
+    cyl(0.03, 0.03, 1.35, steel, 0, 0.82, 0, dolly, 8);                                  // pedestal
+    var head = box(0.35, 0.1, 0.2, steel, 0, 1.55, 0, dolly);                              // fluid head
+    box(0.32, 0.22, 0.32, matte, 0.02, 1.62, 0.0, dolly);                                  // camera body
+    var mb = box(0.34, 0.3, 0.04, matte, 0.3, 1.62, 0.0, dolly); mb.rotation.y = 0;         // matte box
+    var lens = cyl(0.07, 0.085, 0.35, glass, 0.5, 1.62, 0, dolly, 16); lens.rotation.z = Math.PI / 2;
+    // jib / technocrane on a rolling base, counterweight at the back
+    var jib = new T.Group(); jib.name = 'Jib technocrane'; jib.position.set(10.1, 0, -6); root.add(jib);
+    box(1.2, 0.1, 1.2, steel, 0, 0.12, 0, jib);
+    [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]].forEach(function (c) { cyl(0.06, 0.06, 0.06, rubber, c[0], 0.06, c[1], jib, 14); });
+    cyl(0.07, 0.09, 1.4, steel, 0, 0.82, 0, jib, 16);
+    box(0.6, 0.18, 0.5, steel, -0.5, 0.36, 0, jib); box(0.6, 0.18, 0.5, steel, -0.5, 0.56, 0, jib);   // counterweight plates
+    var arm = new T.Mesh(new T.CylinderGeometry(0.05, 0.03, 4.2, 14), steel); arm.rotation.z = Math.PI / 2 - 0.22; arm.position.set(-1.5, 2.8, 0); jib.add(arm);
+    var jh = box(0.35, 0.25, 0.35, matte, -3.45, 2.75, 0, jib);
+    var jhead = new T.Mesh(new T.BoxGeometry(0.26, 0.2, 0.22), matte); jhead.position.set(-3.5, 2.32, 0); jib.add(jhead);
+    // rim lights: cool spots from behind the dolly and the jib, catching the dark steel edges
+    [[-9.4, 3.2, 1.6, -10.2, 1.4, 0], [9.0, 3.6, -8.2, 10.1, 2.2, -6]].forEach(function (r) {
+      var sp = new T.SpotLight(0xb4ddff, 9, 14, 0.5, 0.85, 2);
+      sp.position.set(r[0], r[1], r[2]); sp.target.position.set(r[3], r[4], r[5]); root.add(sp, sp.target); });
+    // overhead SkyPanel softboxes with barn doors and diffusion frames
+    var sky = new T.Group(); sky.name = 'SkyPanel softboxes'; root.add(sky);
+    var skyMat = new T.MeshStandardMaterial({ color: 0xf6f3ee, emissive: new T.Color(0xffd9ad), emissiveIntensity: 0.7, roughness: 0.6 });
+    [[-4, -4], [4, -4], [-4, 4], [4, 4]].forEach(function (p) {
+      var sg = new T.Group(); sg.position.set(p[0], 5.6, p[1]); sky.add(sg);
+      var pn = new T.Mesh(new T.BoxGeometry(1.0, 0.55, 0.08), skyMat); sg.add(pn);
+      var fr = new T.Mesh(new T.BoxGeometry(1.1, 0.65, 0.04), steel); fr.position.z = 0.05; sg.add(fr);
+      for (var k = 0; k < 4; k++) { var bd = new T.Mesh(new T.BoxGeometry(1.1, 0.03, 0.2), steel); bd.position.set(0, 0.5 - (-0.5 + 0.1 + k * 0.4) * 0 + 0.0, 0.1); bd.position.y = -0.22 + k * 0.15; bd.rotation.x = -0.6; sg.add(bd); }
+      var clamp = new T.Mesh(new T.BoxGeometry(0.1, 0.1, 0.1), steel); clamp.position.y = 0.4; sg.add(clamp);
+    });
+    // stations: left wall row (6) and right wall row (5)
+    var slots = [[-8.6, -10, Math.PI / 2], [-8.6, -6, Math.PI / 2], [-8.6, -2, Math.PI / 2], [-8.6, 2, Math.PI / 2], [-8.6, 6, Math.PI / 2], [-8.6, 10, Math.PI / 2],
+                 [8.6, -8, -Math.PI / 2], [8.6, -4, -Math.PI / 2], [8.6, 0, -Math.PI / 2], [8.6, 4, -Math.PI / 2], [8.6, 8, -Math.PI / 2]];
+    slots.forEach(function (s, i) { station(i, s[0], s[1], s[2]); });
+    return root;
+  }
+  function stationTex(T, i) {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 320; var x = c.getContext('2d');
+    x.fillStyle = '#05090e'; x.fillRect(0, 0, 512, 320);
+    x.fillStyle = '#5ee1ff'; x.font = '600 34px "JetBrains Mono", monospace'; x.fillText('CAM ' + String(i + 1).padStart(2, '0'), 18, 44);
+    x.fillStyle = '#ff7d86'; x.beginPath(); x.arc(462, 34, 9, 0, 6.28); x.fill(); x.font = '600 22px "JetBrains Mono", monospace'; x.fillText('REC', 420, 40);
+    x.fillStyle = '#b4ddff'; for (var b = 0; b < 26; b++) { var h = 30 + Math.abs(Math.sin(b * 0.7 + i)) * 130; x.fillRect(18 + b * 18, 290 - h, 10, h); }
+    x.fillStyle = '#9fb3c2'; x.font = '20px "JetBrains Mono", monospace'; x.fillText('TC 01:0' + (i % 9) + ':1' + (i % 6), 18, 84);
+    var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t;
+  }
+  function slot(T, scene, name, fallback, pos, rot, scale) {
+    scene.add(fallback);
+    if (!T.GLTFLoader) return;
+    new T.GLTFLoader().load('models/equipment/' + name + '.glb', function (gltf) {
+      var obj = gltf.scene; obj.position.copy(fallback.position); obj.rotation.copy(fallback.rotation); obj.scale.copy(fallback.scale || new T.Vector3(1, 1, 1));
+      scene.remove(fallback); scene.add(obj); obj.name = 'GLB · ' + name;
+    }, undefined, function () { /* no file: keep the procedural kit */ });
+  }
+  function go() {
+    var T = window.THREE, S = window.UNMADE_SPATIAL; if (!T || !S || !S.citadel) return;
+    var root; try { root = S.citadel().exterior; while (root.parent) root = root.parent; } catch (e) { return; }
+    try { var kit = build(T); root.add(kit); window.UM_VIDEO_VILLAGE = kit; }
+    catch (e) { console.warn('video village', e); }
+  }
+  if (document.documentElement.dataset.unmade === 'ready') go();
+  else { var mo = new MutationObserver(function () { if (document.documentElement.dataset.unmade === 'ready') { mo.disconnect(); go(); } }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-unmade'] }); }
+})();
+</script>
+<script>
+/* 9 Dec 2026 (39): Backstage feed client. Set window.UM_BACKSTAGE_URL to a JSON endpoint returning
+   { "messages": [{ "agent": "Mizan", "text": "..." }], "stage": 6 }. stage is 1 to 11, the active station in the pipeline.
+   Polls every 4 s. On failure it keeps the last good data and the wall shows the state. No URL, no feed. */
+(function () {
+  var cache = { messages: [], stage: 0, ok: false, at: 0 };
+  window.UM_BACKSTAGE_FEED = function () { return cache.ok ? cache.messages : []; };
+  function poll() {
+    var url = window.UM_BACKSTAGE_URL; if (!url) return;
+    fetch(url, { credentials: 'omit', cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) {
+        cache.messages = Array.isArray(j.messages) ? j.messages.slice(-12) : [];
+        cache.stage = Math.max(0, Math.min(11, +j.stage || 0)); cache.ok = true; cache.at = Date.now();
+        window.UM_ACTIVE_STAGE = cache.stage;
+      })
+      .catch(function () { cache.ok = false; });
+  }
+  setInterval(poll, 4000); poll();
+})();
+</script>
 </html>
