@@ -293,7 +293,7 @@ window.UMFX = (function () {
   var onb = document.getElementById('um-onb'), q = new URLSearchParams(location.search);
   var MAC_LINKS = false;   // public build: nothing contacts the Mac. Off: no Backstage button, Backstage wall feed idle.
   window.UM_MAC_LINKS = MAC_LINKS;
-  var CODE_HASHES = [];   // SHA-256 of the access code, trimmed and lower-cased; the code itself is not stored. Empty = no code needed.
+  var CODE_HASHES = ['131ce2cb34706b63de454d4563bc3be37f281f56fa672d848fd7e30d8add3916'];   // SHA-256 of the access code, trimmed and lower-cased; the code itself is not stored. Empty = no code needed. 14 Dec 2026: rotated (Karsa).
   function sha256js(text) {   // SHA-256 of a UTF-8 string, hex; used where crypto.subtle is missing (plain-http test hosts)
     var ascii = unescape(encodeURIComponent(text)), rr = function (v, n) { return (v >>> n) | (v << (32 - n)); };
     var maxWord = 4294967296, words = [], bitLen = ascii.length * 8, hash = [], k = [], pc = 0, comp = {}, i, j, out = '';
