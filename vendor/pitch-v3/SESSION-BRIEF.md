@@ -5,7 +5,7 @@ Pitch Studio is 39's own project, separate from Hamza work. Do not change the Ha
 
 ## How to run and check it
 - Local: http://localhost:8787/vendor/pitch-studio-v3.html (the brain must be running: `npm run online`).
-- Online (the link the 2D stage's Pitch Studio button opens): https://apples-macbook-pro.tail930d9f.ts.net/vendor/pitch-studio-v3.html
+- Online (the link the 2D stage's Pitch Studio button opens): https://hamza.nojara.com/vendor/pitch-studio-v3.html
 - After every change: syntax-check every inline script, reload with a cache-buster (`?t=N`), and confirm there are no console errors.
 - Never claim anything was tested with a real camera or real hands unless 39 tested it.
 

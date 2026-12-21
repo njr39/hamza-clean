@@ -55,12 +55,16 @@ export function revokeCode(route, file = ACCESS_FILE) {
 }
 // Which route does this code open? Every entry is hashed and compared in constant time, with no early exit.
 const DUMMY_SALT = randomBytes(16).toString("hex");
-export async function matchCode(code, list) {
+export async function matchCode(code, list = [], { sha256Hashes = parseSha256Hashes() } = {}) {
   const c = cleanCode(code); let found = null;
-  if (!list.length || !c || c.length > MAX_CODE) { await hashAsync(c.slice(0, MAX_CODE) || "x", DUMMY_SALT); return null; }
+  const shaHit = matchSha256Code(c, sha256Hashes);
+  if (!list.length || !c || c.length > MAX_CODE) {
+    if (!shaHit) await hashAsync(c.slice(0, MAX_CODE) || "x", DUMMY_SALT);
+    return shaHit;
+  }
   const keys = await Promise.all(list.map((e) => hashAsync(c, e.salt)));
   list.forEach((e, i) => { if (timingSafeEqual(keys[i], Buffer.from(e.hash, "hex"))) found = found || e; });
-  return found;
+  return found || shaHit;
 }
 // a cached reader for the server: re-reads only when the file changes on disk
 export function makeCodeBook(file = ACCESS_FILE) {
@@ -119,4 +123,41 @@ export function scanPlaintext(root, needles, { skipDirs = ["node_modules", ".git
   };
   walk(root);
   return { hits, files };
+}
+
+// ---------- SHA-256 access-code gate (stage.nojara.com CODE_HASHES pattern) ----------
+// Configured via HAMZA_ACCESS_CODE_HASHES env var (comma/newline-separated):
+//   - "<64-hex-sha256>"              -> opens route "owner"
+//   - "<route>:<64-hex-sha256>"      -> opens <route>
+// Zero plaintext codes are ever stored, logged, or committed.
+export const sha256Code = (code) => createHash("sha256").update(cleanCode(code), "utf8").digest("hex");
+
+export function parseSha256Hashes(raw = process.env.HAMZA_ACCESS_CODE_HASHES) {
+  if (!raw || typeof raw !== "string") return [];
+  const out = [];
+  for (const token of raw.split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean)) {
+    const idx = token.indexOf(":");
+    const route = idx >= 0 ? token.slice(0, idx).toLowerCase() : OWNER_ROUTE;
+    const hash = (idx >= 0 ? token.slice(idx + 1) : token).toLowerCase();
+    if (validRoute(route) && /^[a-f0-9]{64}$/.test(hash)) {
+      out.push({ route, hash, method: "sha256" });
+    }
+  }
+  return out;
+}
+
+export function matchSha256Code(code, listOrRaw = process.env.HAMZA_ACCESS_CODE_HASHES) {
+  const entries = Array.isArray(listOrRaw) ? listOrRaw : parseSha256Hashes(listOrRaw);
+  const c = cleanCode(code);
+  if (!entries.length || !c || c.length > MAX_CODE) return null;
+  const candidate = Buffer.from(sha256Code(c), "hex");
+  let found = null;
+  for (const e of entries) {
+    if (!e || !/^[a-f0-9]{64}$/i.test(e.hash || "")) continue;
+    const target = Buffer.from(e.hash.toLowerCase(), "hex");
+    if (candidate.length === target.length && timingSafeEqual(candidate, target)) {
+      found = found || { route: e.route || OWNER_ROUTE, hash: e.hash.toLowerCase(), method: "sha256" };
+    }
+  }
+  return found;
 }

@@ -4,7 +4,7 @@ import { WebSocketServer } from "ws";
 import { gzip as zlibGzip } from "node:zlib";
 import http from "node:http";
 import os from "node:os";
-import { randomInt, randomBytes, timingSafeEqual } from "node:crypto";
+import { randomInt, randomBytes, timingSafeEqual, createHash } from "node:crypto";
 import { spawn as spawnProc, spawnSync } from "node:child_process";
 import { driverRun, makeStubDrive, makeRealDrive } from "./drive.mjs";
 import { makeLocalDrive, findDriveRoot } from "./drive-local.mjs";
@@ -26,14 +26,15 @@ import { ppmSheetIn, buildPpmDeck } from "./ppm-deck.mjs";   // 29 Nov 2026, 39:
 import { demoFile } from "./demo-pdf.mjs";
 import { reportFile } from "./agent-report.mjs";
 import { resolveOutputs, publishFiles, makeLiveDocs, KNOWLEDGE_DIR } from "./outputs.mjs";
-import { recipientsFromBrief, cleanRecipients, sendDeckMail, sendOwnerMail, sendTalentReport } from "./mail.mjs";
-import { makeKarsaOps, KARSA_OPS, KARSA_OPS_NAMES, opsAccess } from "./karsa-ops.mjs";   // Karsa in the chat: stage + environments like Hamza, and email to Tarek only
+import { recipientsFromBrief, cleanRecipients, composeEmail, composeTalentReport, formatMailReadback, hasMeNojaraOverride, sendDeckMail, sendTalentReport } from "./mail.mjs";
+import { makeKarsaOps, KARSA_OPS, KARSA_OPS_NAMES, opsAccess } from "./karsa-ops.mjs";   // Karsa in the chat: stage + environments only (email_owner disabled per 14 Dec Hamza-only email rule)
 import { makeHamza, loadWorld, isStatusQuestion, isSystemQuestion } from "./hamza.mjs";
-import { runCreditGate } from "./creditgate.mjs";   // 2 Dec 2026 (39, Batch F): automatic credit gate
+// 21 Dec 2026 (Rule 11): UNMADE Spend Gate (G3) and in-UNMADE pricing removed; creditgate.mjs no longer wired.
 import { assembleFilm, deptImages } from "./assemble.mjs";   // 2 Dec 2026 (39, Batch G/H): ffmpeg assembly as a brain step, department images
 import { applyAudit } from "./audit-policy.mjs";   // 30 Nov 2026 (39): Grandy audits project management for businesses only
 import { makeDispatcher, DISPATCH_TOOL } from "./dispatch.mjs";   // 21 Nov 2026 Karsa direct dispatch
-import { flags as mizanFlags, mizanAccess, resolveAgentKey } from "./mizan/core.mjs";   // MIZAN (candidate): owner-only decision-intelligence agent, every flag defaults OFF
+import { flags as mizanFlags, mizanAccess, resolveAgentKey, formatMizanVerdict, evaluateMizanGate } from "./mizan/core.mjs";   // 21 Dec 2026: MIZAN + solver active with per-environment switch config (PMO / UNMADE / El Batron)
+import { resolveAiEngine, resolveBrainUrl } from "./engine-config.mjs";
 import { createSolverService } from "./mizan/solver.mjs";
 import { buildMizanServer, mizanCanUse, guardClaims, MZ_ALLOWED } from "./mizan/tools.mjs";
 import { makeScout } from "./scout.mjs";
@@ -45,14 +46,15 @@ import { createRtHub } from "./rt-hub.mjs";   // 28 Nov 2026 (BN): HAMZA-CORE-RU
 const RTHUB = createRtHub();
 import { makeCodeBook, matchCode, trustDevice, deviceTrusted, OWNER_ROUTE, DEVICE_MS, DEVICES_FILE } from "./access.mjs";
 
-// v2.0 (22 Nov 2026) the agents run on Grok (xAI) through grok-agent.mjs. Key: `npm run grok-key` (saved in .cerebro-grok-key).
-// 23 Nov 2026 (evening): default switched back to Claude because the Grok account hit its spending limit (402). CEREBRO_AI=grok still selects Grok.
-const AI_ENGINE = (process.env.CEREBRO_AI || "claude").toLowerCase() === "grok" ? "grok" : "claude";
-// Claude sign-in (the default engine again): the long-life token saved by `npm run claude-token`.
+// 21 Dec 2026: Google Gemini is the default engine (Contract v2 Gemini-only lock).
+// Key: GEMINI_API_KEY (or GOOGLE_API_KEY) env var. Model: GEMINI_MODEL (default gemini-2.5-pro).
+// Legacy engines (claude / grok) require explicit HAMZA_ALLOW_LEGACY_ENGINE=1 + HAMZA_AI=<engine>.
+const AI_ENGINE = resolveAiEngine(process.env);
+const HAMZA_BRAIN_URL = resolveBrainUrl(process.env);
 const CLAUDE_TOKEN_FILE = process.env.CEREBRO_CLAUDE_TOKEN_FILE || ".cerebro-claude-token";
 if (AI_ENGINE === "claude" && !process.env.CLAUDE_CODE_OAUTH_TOKEN && existsSync(CLAUDE_TOKEN_FILE)) {
   const t = readFileSync(CLAUDE_TOKEN_FILE, "utf8").trim();
-  if (t) { process.env.CLAUDE_CODE_OAUTH_TOKEN = t; console.log("Claude sign-in: using the saved Hamza token (.cerebro-claude-token)."); }
+  if (t) { process.env.CLAUDE_CODE_OAUTH_TOKEN = t; console.log("Claude sign-in (legacy opt-in): using saved token."); }
 }
 
 const STUB = process.env.CEREBRO_STUB === "1";
@@ -73,12 +75,21 @@ const PLAN_MARK = "Return ONLY lines in the format CODE: task";
 const NO_PLAN = new Set(["KR", "DR", "GD", "HM"]);   // 27 Nov 2026: HM (Hamza) is the master agent, never a planned worker
 
 let query = null;
-let createSdkMcpServer = null, sdkTool = null, zodLib = null;   // custom in-process tools (Karsa's dispatch), same names on both engines
+let createSdkMcpServer = null, sdkTool = null, zodLib = null;   // custom in-process tools (Karsa's dispatch), same names across engines
 if (!STUB) {
-  if (AI_ENGINE === "claude") { const sdk = await import("@anthropic-ai/claude-agent-sdk"); ({ query } = sdk); createSdkMcpServer = sdk.createSdkMcpServer; sdkTool = sdk.tool; zodLib = (await import("zod")).z; }
-  else {
-    const g = await import("./grok-agent.mjs"); ({ query, createSdkMcpServer } = g); sdkTool = g.tool;   // Grok: tool inputs are plain JSON Schema, no zod
-    console.log(`Agents: Grok (${g.GROK_MODEL})` + (g.grokKey() ? "." : ". No Grok API key yet: run npm run grok-key, then restart."));
+  if (AI_ENGINE === "gemini") {
+    const gem = await import("./gemini-agent.mjs");
+    ({ query, createSdkMcpServer } = gem);
+    sdkTool = gem.tool;   // Gemini: tool inputs are plain JSON Schema, no zod
+    console.log(`Agents: Google Gemini (${gem.GEMINI_MODEL})` + (gem.geminiKey() ? "." : ". Missing GEMINI_API_KEY (or GOOGLE_API_KEY): set it in env and restart Hamza."));
+  } else if (AI_ENGINE === "claude") {
+    const sdk = await import("@anthropic-ai/claude-agent-sdk");
+    ({ query } = sdk); createSdkMcpServer = sdk.createSdkMcpServer; sdkTool = sdk.tool; zodLib = (await import("zod")).z;
+    console.log("Agents: Claude (legacy opt-in via HAMZA_ALLOW_LEGACY_ENGINE=1).");
+  } else {
+    const g = await import("./grok-agent.mjs");
+    ({ query, createSdkMcpServer } = g); sdkTool = g.tool;
+    console.log(`Agents: Grok (${g.GROK_MODEL}, legacy opt-in)` + (g.grokKey() ? "." : ". No Grok API key configured."));
   }
 }
 
@@ -169,7 +180,7 @@ const STATIC_FILES = new Set(["/stage.html", "/dist/stage.css", "/dist/stage.js"
 // ---- who may connect ----
 // npm start          this Mac only (127.0.0.1:8787), no key needed on the Mac itself.
 // npm run share      also devices on the same Wi-Fi, behind a 6-digit code.
-// npm run online     also a second door, 127.0.0.1:8788, for an HTTPS tunnel (Tailscale Funnel).
+// npm run online     also a second door, 127.0.0.1:8788, for the HTTPS online door (https://hamza.nojara.com).
 //                    Everything through that door needs the Hamza key. Nothing there is ever treated as local.
 const SHARE = process.env.CEREBRO_SHARE === "1";
 const ONLINE = process.env.CEREBRO_ONLINE === "1";
@@ -471,7 +482,7 @@ function staticResponse(url) {
   if (!real.startsWith(HERE + "/vendor/") && !STATIC_FILES.has("/" + real.slice(HERE.length + 1))) return { status: 403, headers: {}, body: "Not allowed" };
   const type = STATIC_TYPES[pathExt(real)];
   if (!type || !statSync(real).isFile()) return { status: 403, headers: {}, body: "Not allowed" };
-  const ext = pathExt(real), big = /^\/vendor\/(models|lib|mediapipe)\//.test(rel) || rel.startsWith("/assets/fonts/");   // 30 Nov 2026 (BN): libraries, models and fonts change rarely: kept a day, revalidated (ETag) after that; pages and scene code stay no-cache but get an ETag, so a revisit is a 304
+  const ext = pathExt(real), big = /^\/vendor\/(models|lib|mediapipe)\//.test(rel) || rel.startsWith("/assets/fonts/") || rel.startsWith("/assets/agents/");   // 21 Dec 2026 (Tier A): agent face/avatar PNGs also cached 24h + 7d stale-while-revalidate (personas.json stays no-cache via ext !== ".json")
   return { status: 200, headers: { "Content-Type": type, "Cache-Control": big && ext !== ".json" ? "public, max-age=86400, stale-while-revalidate=604800" : "no-cache", "Accept-Ranges": "bytes" }, file: real };
 }
 function handle(req, res) {
@@ -710,8 +721,11 @@ async function mizanApi(req, res, what) {
   const out = (code, obj) => { res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(obj)); };
   const q = new URL(req.url, "http://x").searchParams, f = mizanFlags();
   if (what === "status") { const v = f.solver ? await MIZAN.probe() : { available: false, note: "solver flag off" };
-    const recent = [...(MIZAN._store.get("owner") || new Map()).values()].slice(-10).reverse().map((r) => ({ receipt_id: r.receipt.receipt_id, tool: r.receipt.tool, status: r.receipt.status, problem_id: r.receipt.problem_id, at: r.receipt.at, source_state: r.receipt.source_state }));
-    return out(200, { enabled: f.enabled, solver: f.solver, stage_visible: f.stageVisible, engine: v, queue: MIZAN.active, recent, read_only: true }); }
+    const recent = [...(MIZAN._store.get("owner") || new Map()).values()].slice(-10).reverse().map((r) => ({ receipt_id: r.receipt.receipt_id, tool: r.receipt.tool, status: r.receipt.status, verdict: formatMizanVerdict(r.receipt.status, r.receipt.receipt_id), problem_id: r.receipt.problem_id, at: r.receipt.at, source_state: r.receipt.source_state }));
+    return out(200, { enabled: f.enabled, solver: f.solver, stage_visible: f.stageVisible, environments: f.environments, engine: v, queue: MIZAN.active, recent, read_only: true }); }
+  if (what === "config") {
+    return out(200, { enabled: f.enabled, solver: f.solver, stage_visible: f.stageVisible, environments: f.environments, verdict_format: "Mizan: FEASIBLE (<receipt_id>)", read_only: true });
+  }
   if (what === "receipt") { const r = MIZAN.recall("owner", String(q.get("id") || "")); return r ? out(200, { receipt: r.receipt, response: r.response }) : out(404, { error: "No such receipt for this session" }); }
   return out(404, { error: "No such MIZAN route" });
 }
@@ -930,9 +944,10 @@ TAREK ONLY DECIDES WHAT HE CAN SEE (v1.26, applies to every agent). Every stop i
 // 29 Nov 2026 (BN): El Generator's generations. hfNotify puts each file into the run's output list (and the stage); hfGoMsg is 39's "go" after the draft.
 function hfNotify(e) {
   try { if (e.file && e.chainId) (filesByChain.get(e.chainId) || filesByChain.set(e.chainId, new Set()).get(e.chainId)).add(e.file);
-    console.log(`[higgsfield] ${e.type} ${e.chainId}${e.rel ? " " + e.rel : ""}${e.why ? " :: " + e.why : ""}${e.estimated_cost_usd != null ? " est $" + e.estimated_cost_usd : ""}`);
+    console.log(`[higgsfield] ${e.type} ${e.chainId}${e.rel ? " " + e.rel : ""}${e.why ? " :: " + e.why : ""}`);
     const t = trail.get(e.chainId); if (t && e.type === "gen_output") writeIndex(t.dir, { task: t.task, chainId: e.chainId, revision: t.revision, status: "running", steps: t.steps, files: [...(filesByChain.get(e.chainId) || [])] }); } catch {}
-  send(e.type === "gen_output" ? { ...e, file: undefined, url: "/wfile/" + e.rel, label: "AI-generated" } : e);
+  const clean = { ...e }; delete clean.estimated_cost_usd; delete clean.draft_estimated_cost_usd;
+  send(clean.type === "gen_output" ? { ...clean, file: undefined, url: "/wfile/" + clean.rel, label: "AI-generated" } : clean);
 }
 // 1 Dec 2026 (fix 4): Go used to only write GO-<run>.json; nothing ran the other shots. Now Go records the go, then the brain runs El Generator's
 // gated tool for every approved shot that has no final yet (same gates, cap and cost log), keeps the run held at step 20 until they are done,
@@ -941,6 +956,7 @@ const GEN_RUNNING = new Set();
 async function hfGoRun(chainId, h) {
   const dirs = { chainId, workRoot: WORK_ROOT, receipts: pathResolve("receipts") };
   if (GEN_RUNNING.has(chainId)) return send({ type: "error", chainId, message: "The rest of the shots for this run are already being generated." });
+  try { hfSnapshotPlan({ ...dirs, cap: HF_CAP_MAX }); } catch {}   // 21 Dec 2026: Spend Gate G3 removed; ensure shot-plan hash exists before Go
   const r = hfRecordGo(dirs);
   if (!r.ok) { console.log(`[higgsfield] go ${chainId}: ${r.why}`); return send({ type: "error", chainId, message: "No go recorded: " + r.why }); }
   console.log(`[higgsfield] go ${chainId}: recorded, generating the remaining approved shots`);
@@ -989,13 +1005,13 @@ function ppmLayer(env, task, project, code) {
   return `\n\n${rules}` + (mine ? `\n\nYOUR PART OF THE PPM IN THIS UNMADE RUN: ${mine}. End your output with a PPM FILL SHEET block (the two marker lines) holding ONLY your slots, filled from your own work and the work before you. The brain merges every crew sheet, later lines winning, into the one master PPM (desktop and mobile).` : "") +
     (wants ? `\n\nTHE FILL SHEET (contracts/unmade/ppm/PPM-FILL-SHEET.txt, every slot in order; copy it, fill the values, keep every line):\n${rd("contracts/unmade/ppm/PPM-FILL-SHEET.txt")}` : "");
 }
-// 29 Nov 2026 (39: "agents have to hand over to them, make sure no agent stops the work"). Inside an UNMADE run the only stops are the
-// two approval gates (U6 route, U8 Spend Gate). Nothing else stops the run: a gap becomes a labelled placeholder and an open item.
+// 21 Dec 2026 (Rule 11): The Spend Gate (G3 in U8) is removed and there is NO pricing inside UNMADE.
+// Inside an UNMADE run the only stops are U6 route validation, U9 first-draft Go, and U11 delivery approval.
 function unmadeFlow(env, task, project, code, i, agents, names) {
   if (!isUnmadeRun(env, task, project) || String(env || "").toUpperCase() !== "UNMADE") return "";
   const next = i < agents.length - 1 ? `${names[i + 1]} (${agents[i + 1]})` : "Tarek";
   const crew = UNMADE_CREW_CODES.includes(code);
-  return `\n\nUNMADE RUN, NO STOPS (39, 29 Nov 2026):\n- You never stop this run. Never write HOLD. The only stops are the two approval gates the workflow already has (U6 route choice, U8 Spend Gate).\n- A missing logo, file, fact or approval is never a reason to stop. Use the approved value if it exists, otherwise a clearly labelled placeholder (e.g. "PENDING: NOJARA end-card logo, owner Fikra"). Put each gap under OPEN ITEMS with an owner, and finish your step.\n- Hand over: end with "HANDOVER TO ${next}" and exactly what they need from you.` +
+  return `\n\nUNMADE RUN, NO STOPS & NO PRICING (39, 21 Dec 2026):\n- You never stop this run and never write HOLD. The Spend Gate (G3) is removed, and no pricing, fees, USD figures or quotes ever appear inside UNMADE outputs.\n- The only stops are the workflow gates (U6 route choice, U9 generation Go after the first draft, and U11 delivery).\n- A missing logo, file, fact or approval is never a reason to stop. Use the approved value if it exists, otherwise a clearly labelled placeholder (e.g. "PENDING: NOJARA end-card logo, owner Fikra"). Put each gap under OPEN ITEMS with an owner, and finish your step.\n- Hand over: end with "HANDOVER TO ${next}" and exactly what they need from you.` +
     (crew ? `\n- You are the UNMADE crew. You own this stage of the work: decide and deliver, do not send it back to the house team.` : `\n- From U7 the UNMADE crew (Director, Director's Producer, Casting, Wardrobe, Production Designer, DOP, Assistant Director, Post Producer, Producer, Legal) owns the production work. Do your step and hand over to them; do not do their jobs.`);
 }
 function unmadeLayer(env, code) {
@@ -1003,11 +1019,11 @@ function unmadeLayer(env, code) {
   const rd = (f) => { try { return readFileSync(f, "utf8"); } catch { return ""; } };
   const pre = rd("contracts/_preamble.txt"), mine = rd(`contracts/unmade/${code}.md`) || rd(`contracts/unmade/roles/${code}.md`), pipe = rd("contracts/unmade/_pipeline.md"), tpl = rd("contracts/unmade/_templates.md"), map = rd("contracts/unmade/_engine-map.md"), crew = rd("contracts/unmade/UNMADE-Crew-Plan.md");
   console.log(`UNMADE step ${code}: loaded ${[pre && "_preamble.txt", mine && `unmade/${code}.md`, pipe && "unmade/_pipeline.md", tpl && "unmade/_templates.md"].filter(Boolean).join(", ")}`);
-  return `\n\nUNMADE OPERATING PACK v1.0 (39 chose it as the standard on 29 Nov 2026). This run is UNMADE. Follow everything below in full; it wins over any older UNMADE instruction.\n\nRULING, 30 Nov 2026 (39): Grandy (GD) is removed from UNMADE on the main stage. No agent gives a PASS or FAIL verdict. At G2 Zebda (ZB) writes a decision sheet (each route with Bolbol\'s claim statuses and Mizan\'s result, no verdict) and 39 picks the route. At G4a Zebda writes the delivery record (each acceptance line with its evidence path, or marked missing) and 39 decides. Wherever a line still says Grandy, GD or audit, read it this way. HAMZA\'s call overrides any agent\'s in the run; only 39 overrides HAMZA. The route choice, the Spend Gate and delivery still wait for 39\'s approve.` +
+  return `\n\nUNMADE OPERATING PACK v1.0 (updated 21 Dec 2026). This run is UNMADE. Follow everything below in full; it wins over any older UNMADE instruction.\n\nRULINGS (30 Nov – 21 Dec 2026, 39): Grandy (GD) is removed from UNMADE on the main stage. No agent gives a PASS or FAIL verdict. The Spend Gate (G3 in U8) is REMOVED and NO pricing, USD amounts, or budget quotes are permitted inside UNMADE (wherever an older template mentions G3, Spend Gate, or pricing inside UNMADE, omit it). At U6 Zebda (ZB) writes a decision sheet (each route with Bolbol\'s claim statuses and Mizan\'s result, no verdict) and 39 picks the route. At U10 Zebda writes the delivery record (each acceptance line with its evidence path, or marked missing) and 39 decides at U11. HAMZA\'s call overrides any agent\'s in the run; only 39 overrides HAMZA. Route choice (U6), generation Go (U9) and final delivery (U11) wait for 39\'s approve.` +
     (pre ? `\n\nHOUSE RULES:\n${pre}` : "") +
     `\n\nYOUR UNMADE CONTRACT:\n${mine || "(no UNMADE contract for your code: work under your normal contract and the pipeline below)"}` +
-    (pipe ? `\n\nTHE PIPELINE AND THE GATES (pack section 3, as given):\n${pipe}` : "") + (map ? `\n\nTHE STEPS ON THE STAGE:\n${map}` : "") + (crew ? `\n\n39'S UNMADE CREW PLAN (his document, as given; it binds alongside the pack: house rules, reference order, PDF handoff, roles):\n${crew}` : "") + (tpl ? `\n\nTEMPLATES:\n${tpl}` : "") +
-    (code === "EG" ? `\n\nGENERATION TOOL (29 Nov 2026, 39\'s order). Run id: ${CURRENT_CHAIN.id}. At step 18 save render-plan.json to generations/${CURRENT_CHAIN.id}/render-plan.json in your workspace as {"cap_usd": null, "cap_note": "set by 39 at the Spend Gate", "shots":[{"shot_id","still_prompt","model","draft_model","settings":{"resolution","aspect_ratio"},"estimated_cost_usd","draft_estimated_cost_usd","estimated_credits","dept"}]}. Prices are in CREDITS only (no money wording): write estimated_credits from the live price or receipts/CREDIT-PRICES.json, else null. Tag department images with dept "WD" (looks), "PD" (sets) or "CA" (faces, labelled generated); every image counts inside the 10% credit cap. Write cap_usd as null, always: you do not know the cap and you never state, guess or claim one. 39 sets the cap at the Spend Gate, when he approves, and the brain writes it into the plan then. Write real shots only (a prompt, a model and a settings block each); if an earlier step is blocked and there is nothing to shoot, write "shots": [] and say BLOCKED in your step: an empty plan cannot be approved. Models are limited to the documented image endpoints z-image/turbo, higgsfield-ai/soul/v2/standard and recraft/v4.1/text-to-image; quote the live estimate, otherwise write estimated_cost_usd as null, never an invented price. At step 20 you have one tool, mcp__higgsfield__higgsfield_generate(shot_id). It refuses unless this run is UNMADE, 39 approved step 19 (with his cap), the shot is in the approved render-plan.json and the spend stays under the cap. At step 20 make ONE call: one cheap draft of the first shot. Then STOP and tell 39 to press Go on the stage. After his Go the brain generates the other approved shots itself, so you do not call the tool again. Report the result in one line. If the tool says BLOCKED or Refused, say that one line, mark the step BLOCKED and never claim a generation that did not happen.` : "") +
+    (pipe ? `\n\nTHE PIPELINE AND THE GATES (pack section 3; ignore any legacy G3 Spend Gate line):\n${pipe}` : "") + (map ? `\n\nTHE STEPS ON THE STAGE:\n${map}` : "") + (crew ? `\n\n39'S UNMADE CREW PLAN (his document, as given; it binds alongside the pack: house rules, reference order, PDF handoff, roles):\n${crew}` : "") + (tpl ? `\n\nTEMPLATES:\n${tpl}` : "") +
+    (code === "EG" ? `\n\nGENERATION TOOL (21 Dec 2026, Rule 11: Spend Gate G3 removed, no pricing in UNMADE). Run id: ${CURRENT_CHAIN.id}. At step 18 save render-plan.json to generations/${CURRENT_CHAIN.id}/render-plan.json in your workspace as {"shots":[{"shot_id","still_prompt","model","draft_model","settings":{"resolution","aspect_ratio"},"dept"}]}. Do NOT write prices, USD costs, or cap figures inside UNMADE. Tag department images with dept "WD" (looks), "PD" (sets) or "CA" (faces, labelled generated; every casting line states ethnicity, age and look). Write real shots only (a prompt, a model and a settings block each); if an earlier step is blocked and there is nothing to shoot, write "shots": [] and say BLOCKED in your step. Models are limited to the documented image endpoints z-image/turbo, higgsfield-ai/soul/v2/standard and recraft/v4.1/text-to-image. The brain locks render-plan.json automatically after U8. At step 20 you have one tool, mcp__higgsfield__higgsfield_generate(shot_id). Make ONE call: one draft of the first shot. Then STOP and tell 39 to press Go on the stage. After his Go the brain generates the other shots itself, so you do not call the tool again. Report the result in one line. If the tool says BLOCKED or Refused, say that one line, mark the step BLOCKED and never claim a generation that did not happen.` : "") +
     `\n\nEnd your output with the RECEIPT block from the templates.`;
 }
 const instructionsFor = (agent) => {
@@ -1138,14 +1154,20 @@ const MIZAN = createSolverService({ receiptDir: "receipts", log: (m) => console.
 const mizanGate = (req) => mizanAccess({ enabled: mizanFlags().enabled, noGate: noGateOpen(), scope: partnerOf(req) ? "partner" : "owner", url: (req.url || "").split("?")[0] });
 const KARSA_TOOL_NAME = `mcp__karsa__${DISPATCH_TOOL}`;
 let KARSA_TURN = 0;   // one number per direct chat message to Karsa: a read-back and its approval can never share one
-const KOPS = makeKarsaOps({ hamza: { call: (t, a) => (HAMZA && HAMZA.call ? HAMZA.call(t, a) : { error: "Hamza's stage tools are not running on this brain." }) }, sendMail: sendOwnerMail, noGate: () => noGateOpen(), send: (e) => send(e), log: (m) => appendHamzaLog(m) });
+const KARSA_ALLOWED_OPS = KARSA_OPS.filter((def) => def.name !== "email_owner");
+const KARSA_ALLOWED_OP_NAMES = KARSA_OPS_NAMES.filter((n) => n !== "email_owner");
+const KOPS = makeKarsaOps({
+  hamza: { call: (t, a) => (HAMZA && HAMZA.call ? HAMZA.call(t, a) : { error: "Hamza's stage tools are not running on this brain." }) },
+  sendMail: async () => ({ ok: false, error: "Refused (14 Dec rule): only Hamza sends email, after Tarek's approval with read-back." }),
+  noGate: () => noGateOpen(), send: (e) => send(e), log: (m) => appendHamzaLog(m),
+});
 const KARSA_OPS_PREFIX = "mcp__karsaops__";
 function karsaOpsServer(state) {
   const z = zodLib, one = ([t, d]) => { const opt = t.endsWith("?"); let f = z.string().describe(d); return opt ? f.optional() : f; };
-  return createSdkMcpServer({ name: "karsaops", version: "1.0.0", tools: KARSA_OPS.map((def) => sdkTool(def.name, def.about,
+  return createSdkMcpServer({ name: "karsaops", version: "1.0.0", tools: KARSA_ALLOWED_OPS.map((def) => sdkTool(def.name, def.about,
     !z ? { type: "object", required: Object.entries(def.args).filter(([, v]) => !v[0].endsWith("?")).map(([k]) => k), properties: Object.fromEntries(Object.entries(def.args).map(([k, v]) => [k, { type: "string", description: v[1] }])) }
        : Object.fromEntries(Object.entries(def.args).map(([k, v]) => [k, one(v)])),
-    async (args) => { const out = await KOPS.run(def.name, args, state); send({ type: "working", agent: "Karsa", code: "KR", step: def.name, peek: def.name === "email_owner" ? "Emailing Tarek" : `Stage: ${def.name.replace(/_/g, " ")}` }); return { content: [{ type: "text", text: JSON.stringify(out) }], isError: !!(out && out.error) }; })) });
+    async (args) => { const out = await KOPS.run(def.name, args, state); send({ type: "working", agent: "Karsa", code: "KR", step: def.name, peek: `Stage: ${def.name.replace(/_/g, " ")}` }); return { content: [{ type: "text", text: JSON.stringify(out) }], isError: !!(out && out.error) }; })) });
 }
 const KARSA_DISPATCH_ON = !STUB;
 // v2.0 the dispatch tool's inputs, as plain JSON Schema for Grok (the same fields as the zod version used by the Claude engine)
@@ -1223,7 +1245,7 @@ async function think(agent, task, dispatchState = null) {
       ? `You can run code and use the terminal (Bash) without restriction -- builds, node, git, installs, anything a shell can do -- to build, test and verify your own work. This access is unrestricted, so be careful: never run a destructive or irreversible command outside your working roots, and never deploy or publish externally without Tarek's sign-off. `
       : `You cannot run code or use the terminal. `) +
     `When you finish, name the files you wrote, every command you ran and its result, and anything you did not test.` +
-    (karsaOps ? `\n\nSTAGE, ENVIRONMENTS AND EMAIL (Tarek is talking to you directly): you can run the stage like Hamza does with ${KARSA_OPS_NAMES.map((n) => KARSA_OPS_PREFIX + n).join(", ")}. A new environment, sub-agent, skin or upgrade goes: propose_change, then prepare_change (read it back to Tarek), then STOP and ask him to say approve. Only after his NEXT message contains the word approve do you call confirm_change; the brain checks his words, you cannot supply them, and a read-back and an approval in one message is refused. email_owner sends a plain-text note to Tarek's own address only. Say honestly if a tool answers with an error.` : "") + (karsaTool ? `\n\nDIRECT DISPATCH: you have the tool ${KARSA_TOOL_NAME}. When your plan names agents, call it once, in the same turn, with every job (agent code, exact assignment, done criteria, locked elements) in working order. It starts them at once; Grandy is added to audit. Do not stop at a written plan and do not ask Tarek first. If a job comes back skipped, fix it and call again only for the skipped ones.` : "");
+    (karsaOps ? `\n\nSTAGE AND ENVIRONMENTS (Tarek is talking to you directly): you can run the stage with ${KARSA_ALLOWED_OP_NAMES.map((n) => KARSA_OPS_PREFIX + n).join(", ")}. A new environment, sub-agent, skin or upgrade goes: propose_change, then prepare_change (read it back to Tarek), then STOP and ask him to say approve. Only after his NEXT message contains the word approve do you call confirm_change; the brain checks his words, you cannot supply them, and a read-back and an approval in one message is refused. EMAIL RULE (14 Dec): only Hamza sends email (after read-back and Tarek's explicit approval); you cannot send email. Say honestly if a tool answers with an error.` : "") + (karsaTool ? `\n\nDIRECT DISPATCH: you have the tool ${KARSA_TOOL_NAME}. When your plan names agents, call it once, in the same turn, with every job (agent code, exact assignment, done criteria, locked elements) in working order. It starts them at once; Grandy is added to audit. Do not stop at a written plan and do not ask Tarek first. If a job comes back skipped, fix it and call again only for the skipped ones.` : "");
   for await (const m of query({
     prompt: task,
     options: {
@@ -1238,8 +1260,9 @@ async function think(agent, task, dispatchState = null) {
           send({ type: "working", agent: agent.name, code: agent.code, step: "compute", peek: `Computing: ${toolName.replace(/^mcp__mizan__/, "")}` });
           return { behavior: "allow", updatedInput: input };
         }
-        if (hfCtx && hfCanUse(toolName)) { send({ type: "working", agent: agent.name, code: agent.code, step: "generate", peek: "Checking the Spend Gate, then generating one shot" }); return { behavior: "allow", updatedInput: input }; }
-        if (karsaOps && toolName.startsWith(KARSA_OPS_PREFIX) && KARSA_OPS_NAMES.includes(toolName.slice(KARSA_OPS_PREFIX.length))) return { behavior: "allow", updatedInput: input };
+        if (hfCtx && hfCanUse(toolName)) { send({ type: "working", agent: agent.name, code: agent.code, step: "generate", peek: "Checking generation lock, then generating one draft shot" }); return { behavior: "allow", updatedInput: input }; }
+        if (toolName === KARSA_OPS_PREFIX + "email_owner") return { behavior: "deny", message: "Only Hamza sends email (14 Dec rule)." };
+        if (karsaOps && toolName.startsWith(KARSA_OPS_PREFIX) && KARSA_ALLOWED_OP_NAMES.includes(toolName.slice(KARSA_OPS_PREFIX.length))) return { behavior: "allow", updatedInput: input };
         if (karsaTool && toolName === KARSA_TOOL_NAME) { send({ type: "working", agent: agent.name, code: agent.code, step: "dispatch", peek: `Dispatching: ${(Array.isArray(input?.jobs) ? input.jobs.map((j) => j.agent).join(", ") : "")}` }); return { behavior: "allow", updatedInput: input }; }
         if (toolName === "WebSearch" || toolName === "WebFetch") {
           send({ type: "working", agent: agent.name, code: agent.code, step: toolName === "WebSearch" ? "search" : "open", peek: toolName === "WebSearch" ? `Searching: ${String(input?.query || "").slice(0, 140)}` : `Opening: ${String(input?.url || "").slice(0, 140)}` });
@@ -1439,7 +1462,7 @@ function checkpoint(chainId, gate = null) {
   const cp = { chainId, task: t.task, project: t.project || null, revision: t.revision || 0, total: plan.length, done: t.steps.length, gate: g, steps,
     deck: t.deck ? { pdf: dfileUrl(t.deck.pdfFile || t.deck.htmlFile), thumb: dfileUrl(t.deck.thumbFile), pages: t.deck.pages } : null,
     drive: t.driveDir || null,
-    approve_does: g.kind === "approval" && g.resumeAt != null ? `Approve: this exact version of ${g.gate || "the step"} is locked and ${(plan[g.resumeAt] || {}).name || "the team"} starts step ${g.resumeAt + 1}. Nothing is emailed.` : g.kind === "approval" ? "Approve: the work is accepted as it is, filed as approved in Projects 26" + (g.mailTo && g.mailTo.length ? `, and the deck is emailed to ${g.mailTo.join(", ")}` : "") + "." : null,
+    approve_does: g.kind === "approval" && g.resumeAt != null ? `Approve: this exact version of ${g.gate || "the step"} is locked and ${(plan[g.resumeAt] || {}).name || "the team"} starts step ${g.resumeAt + 1}. Nothing is emailed.` : g.kind === "approval" ? "Approve: the work is accepted as it is, filed as approved in Projects 26" + (g.mailTo && g.mailTo.length ? (g.readBack ? `, and Hamza sends the read-back confirmed email to ${g.mailTo.join(", ")}` : `, after Hamza reads back the email to ${g.mailTo.join(", ")} for your confirmation`) : "") + "." : null,
     sendback_does: g.kind === "approval" && g.resumeAt != null ? `Send back: ${(plan[g.step - 1] || {}).name || "the agent"} redoes ${g.gate || "this step"} with your note, as revision ${(t.revision || 0) + 1}. The steps before it stay as they are.` : g.kind === "approval" ? `Send back: the team (${plan.map((a) => a.name).join(", ")}) runs again with your note as revision ${(t.revision || 0) + 1}.` : null,
     answer_does: g.kind === "question" ? `Answer: ${(plan[g.step - 1] || {}).name || "the agent"} gets your answer and the team carries on from step ${g.step + 1 <= plan.length ? g.step + 1 : g.step}.` : null,
     qa: g.kind === "approval" ? qaFlagsOnce() : null,   // 18 Nov 2026: non-blocking QA flags, shown on the Decision Card, never a reason to stop the build
@@ -1501,7 +1524,8 @@ async function runChainInner({ agents, task, note = null, revisionOf = null, rev
 
   const chainId = keepId || freshId || `CH-${Date.now()}`;
   const names = agents.map((c) => roster.agents.find((a) => a.code === c).name);
-  const gateAt = new Set(Array.isArray(gates) ? gates.filter((n) => Number.isInteger(n) && n >= 0 && n < agents.length - 1) : []);
+  const isUnmadeEnv = String(env || "").toUpperCase() === "UNMADE";
+  const gateAt = new Set(Array.isArray(gates) ? gates.filter((n) => Number.isInteger(n) && n >= 0 && n < agents.length - 1 && !(isUnmadeEnv && n === HF_GATE_STEP - 1)) : []);
   if (!keepId) send({ type: "chain_start", chainId, agents, names, task, revision, revisionOf, assign, project, env, gates: [...gateAt] });
   else send({ type: "chain_resume", chainId, fromStep: startAt + 1, agent: names[startAt], env });
   let input = task;
@@ -1548,6 +1572,9 @@ async function runChainInner({ agents, task, note = null, revisionOf = null, rev
       t.steps.push({ file, sender: last.sender, receipt_id: last.receipt_id, code: agents[i] });
       writeIndex(t.dir, { task, chainId, revision, status: "running", steps: t.steps, files: [...(filesByChain.get(chainId) || [])] });
       stepPdf(chainId, t, { step: i + 1, agent: names[i], code: agents[i], output: last.output }, task, project);
+      if (isUnmadeEnv && agents[i] === "EG" && i + 1 < HF_GEN_STEP) {
+        try { hfSnapshotPlan({ chainId, workRoot: WORK_ROOT, receipts: pathResolve("receipts"), cap: HF_CAP_MAX }); } catch {}
+      }
       checkpoint(chainId, { kind: "working" });
       send({ type: "deliverable", chainId, folder: t.dir, file, agent: last.sender });
     }
@@ -1562,7 +1589,6 @@ async function runChainInner({ agents, task, note = null, revisionOf = null, rev
         env, gates: [...gateAt], resumeAt: i + 1, gateStep: i + 1, gateTitle: stepTitle, dir: t ? t.dir : null,
         prior: done.map((d, k) => ({ ...d, output: String(d.output).slice(0, 12000), file: files[k] || null })) });
       saveHolds();
-      if (String(env || "").toUpperCase() === "UNMADE" && i + 1 === HF_GATE_STEP) setTimeout(() => { try { creditAutoGate(chainId); } catch (e) { console.log("[credit gate] " + e.message); } }, 50);
       if (t) writeIndex(t.dir, { task, chainId, revision, status: `gate: ${stepTitle} waits for Tarek's approval`, steps: t.steps, files: [...(filesByChain.get(chainId) || [])] });
       checkpoint(chainId, { kind: "approval", step: i + 1, gate: stepTitle, resumeAt: i + 1 });
       return send({ type: "hold", chainId, awaiting: "Tarek", lastReceipt: last.receipt_id, revision, gate: true, atStep: i + 1, gateTitle: stepTitle,
@@ -1599,11 +1625,13 @@ async function runChainInner({ agents, task, note = null, revisionOf = null, rev
         .then((d) => { h0.deck = d; if (held.has(chainId)) saveHolds(); send({ type: "deck_ready", chainId, deck: deckInfo(d) }); fileToDrive(chainId, t, [d.pdfFile || d.htmlFile], task, project, "the client deck"); t.deck = d; checkpoint(chainId); return d; })
         .catch((e) => { send({ type: "deck_failed", chainId, message: "Deck could not be built: " + String(e).slice(0, 160) }); return null; });
     } }
+  const briefRecipients = recipientsFromBrief(task);
+  h0.defaultMailTo = briefRecipients;
   held.set(chainId, h0); saveHolds();
-  checkpoint(chainId, { kind: "approval", mailTo: recipientsFromBrief(task) });
+  checkpoint(chainId, { kind: "approval", mailTo: briefRecipients });
   { const t = trail.get(chainId); if (t) writeIndex(t.dir, { task, chainId, revision, status: "on hold, awaiting Tarek", steps: t.steps, files: [...(filesByChain.get(chainId) || [])] }); }
   send({ type: "hold", chainId, awaiting: "Tarek", lastReceipt: last.receipt_id, revision,
-         deckPending: !!h0.deckPromise, mailTo: recipientsFromBrief(task),
+         deckPending: !!h0.deckPromise, mailTo: briefRecipients,
          message: "Chain finished. Nothing goes further until Tarek approves." });
 }
 
@@ -1619,40 +1647,152 @@ async function composeDeck(task, steps, { images = [] } = {}) {
     if (m.type === "assistant") for (const b of m.message.content) if (b.type === "text") text += b.text;
   return text;
 }
-async function mailDeck(chainId, h, to) {
+// 21 Dec 2026 (Rules 2 & 14): Hamza-only email with mandatory two-step read-back (recipient, subject, content) + me@nojara.com block.
+const MAIL_RB_FILE = pathResolve(DELIVERABLES_ROOT, "_ledger", "mail-readbacks.json");
+const MAIL_READBACKS = new Map();
+try {
+  const raw = JSON.parse(readFileSync(MAIL_RB_FILE, "utf8"));
+  if (raw && typeof raw === "object") for (const [k, v] of Object.entries(raw)) if (v && v.digest) MAIL_READBACKS.set(k, v);
+} catch {}
+function saveMailReadbacks() {
+  try {
+    mkdirSync(pathResolve(DELIVERABLES_ROOT, "_ledger"), { recursive: true });
+    writeFileSync(MAIL_RB_FILE, JSON.stringify(Object.fromEntries(MAIL_READBACKS), null, 2));
+  } catch {}
+}
+function mailDigest({ chainId, to, subject, text }) {
+  return createHash("sha256").update(JSON.stringify({ chainId, to: [...to].sort(), subject, text })).digest("hex");
+}
+
+async function mailDeck(chainId, h, to, { allowMeNojara = false, readBack = null } = {}) {
   if (!h.deck && h.deckPromise) { send({ type: "mail_sending", chainId, to, waiting: true }); await h.deckPromise; }
   if (!h.deck) return send({ type: "mail_failed", chainId, to, message: "No deck was made for this chain, so nothing was emailed." });
   send({ type: "mail_sending", chainId, to });
-  const r = await sendDeckMail({ to, deck: h.deck.deck, pages: h.deck.pages, pdfFile: h.deck.pdfFile, htmlFile: h.deck.htmlFile });
-  const rec = { chain_id: chainId, to, at: new Date().toISOString(), ok: r.ok, subject: r.subject || null, reason: r.reason || null };
+  const r = await sendDeckMail({
+    to, deck: h.deck.deck, pages: h.deck.pages, pdfFile: h.deck.pdfFile, htmlFile: h.deck.htmlFile,
+    sender: "Hamza", approvedByTarek: true, readBackConfirmed: true, allowMeNojara,
+  });
+  const rec = {
+    chain_id: chainId, sender: "Hamza", to, at: new Date().toISOString(), ok: r.ok,
+    subject: r.subject || null, reason: r.reason || null,
+    read_back_issued_at: readBack && readBack.issuedAt ? new Date(readBack.issuedAt).toISOString() : null,
+  };
   try { writeFileSync(`receipts/EMAIL-${chainId}.json`, JSON.stringify(rec, null, 2)); } catch {}
   send(r.ok ? { type: "mail_sent", chainId, to, subject: r.subject } : { type: "mail_failed", chainId, to, message: r.reason });
 }
 
-function decide({ chainId, decision, note, mailTo, cap_usd }) {
-  const h = held.get(chainId);
-  if (!h) return send({ type: "error", message: `No chain on hold with id ${chainId}` });
-  if (h.resumeAt != null && (decision === "approve" || decision === "send_back")) return decideGate(chainId, h, decision, note, cap_usd);
-  if (decision === "approve") {
-    const mail = cleanRecipients(mailTo || []);
-    if (!mail.ok) return send({ type: "error", message: mail.tooMany ? "Ten email addresses at most" : "Not a valid email: " + mail.bad.join(", ") });
-    held.delete(chainId); saveHolds();
-    const rec = { chain_id: chainId, decision: "approved", by: "Tarek", at: new Date().toISOString(),
-                  approved_receipt: h.lastReceipt, revision: h.revision, note: note || null };
-    writeFileSync(`receipts/APPROVAL-${chainId}.json`, JSON.stringify(rec, null, 2));
-    { const t = trail.get(chainId); if (t) writeIndex(t.dir, { task: t.task, chainId, revision: h.revision, status: "APPROVED by Tarek", steps: t.steps, files: [...(filesByChain.get(chainId) || [])] }); }
+function queueTalentReportMail(msg) {
+  const reqId = String(msg.reqId || "").slice(0, 40);
+  const allowMe = hasMeNojaraOverride(msg.note);
+  const mail = cleanRecipients([msg.to], { allowMeNojara: allowMe });
+  if (!mail.ok || mail.to.length !== 1) {
+    return send({ type: "talent_mail", reqId, ok: false, to: msg.to, message: mail.reason || "That is not a valid email address." });
+  }
+  if (!msg.report || !Array.isArray(msg.report.answers) || !msg.report.answers.length) {
+    return send({ type: "talent_mail", reqId, ok: false, to: mail.to[0], message: "There are no answers to send yet." });
+  }
+  const chainId = `TR-${Date.now()}`;
+  const { subject, text } = composeTalentReport(msg.report);
+  const digest = mailDigest({ chainId, to: mail.to, subject, text });
+  const readbackText = formatMailReadback({ to: mail.to, subject, text });
+  MAIL_READBACKS.set(chainId, { chainId, digest, to: mail.to, subject, text, allowMeNojara: allowMe, issuedAt: Date.now() });
+  saveMailReadbacks();
+  held.set(chainId, {
+    kind: "talent_report", reqId, report: msg.report, pendingMailTo: mail.to, defaultMailTo: mail.to,
+    lastReceipt: chainId, revision: 0, task: `El Batron talent report email to ${mail.to[0]}`, at: new Date().toISOString(),
+  });
+  saveHolds();
+  appendHamzaLog(`Email read-back queued (${chainId}) -> ${mail.to[0]} :: ${subject}`);
+  hamzaLine({ who: "hamza", text: readbackText, id: `MRB${Date.now().toString(36)}` });
+  send({ type: "mail_readback", chainId, to: mail.to, subject, body: text, message: readbackText });
+  send({ type: "hold", chainId, awaiting: "Tarek", lastReceipt: chainId, revision: 0, readBack: true, gateTitle: "Hamza Email Read-Back", mailTo: mail.to, message: readbackText });
+  return send({ type: "talent_mail", reqId, ok: false, pendingApproval: true, chainId, to: mail.to[0], message: "Queued with Hamza: read-back shown to Tarek for approval before sending." });
+}
+
+function finalizeChainApproval(chainId, h, { note = null, mailTo = [], allowMeNojara = false, readBack = null } = {}) {
+  held.delete(chainId); saveHolds();
+  MAIL_READBACKS.delete(chainId); saveMailReadbacks();
+  const nowIso = new Date().toISOString();
+  const rec = {
+    chain_id: chainId, decision: "approved", by: "Tarek", at: nowIso,
+    approved_receipt: h.lastReceipt, revision: h.revision, note: note || null,
+    ...(mailTo.length && readBack ? { mail_readback: { confirmed_by: "Tarek", sender: "Hamza", to: mailTo, subject: readBack.subject, issued_at: new Date(readBack.issuedAt).toISOString(), confirmed_at: nowIso } } : {}),
+  };
+  writeFileSync(`receipts/APPROVAL-${chainId}.json`, JSON.stringify(rec, null, 2));
+  if (h.kind === "talent_report") {
     pushStats();
-    send({ type: "approved", chainId, receipt: h.lastReceipt, revision: h.revision, mailTo: mail.to });
-    checkpoint(chainId, { kind: "approved" });
-    { const t = trail.get(chainId); if (t) for (const st of t.steps) if (st.code) LIVE.addFromOutput(st.code, st.sender, stepOutputs.get(st.receipt_id), chainId)
-        .then((r) => r.forEach((x) => send({ type: "kb_added", chainId, doc: x.doc, ok: x.ok, message: x.ok ? `${st.sender}'s idea was added to ${x.doc}.` : `${st.sender}'s idea for ${x.doc} is saved on the Mac (${x.reason}).` }))).catch(() => {}); }
-    if (mail.to.length) mailDeck(chainId, h, mail.to);
+    send({ type: "approved", chainId, receipt: h.lastReceipt, revision: 0, mailTo });
+    (async () => {
+      const r = await sendTalentReport({ to: mailTo[0], report: h.report, sender: "Hamza", approvedByTarek: true, readBackConfirmed: true, allowMeNojara });
+      try { writeFileSync(`receipts/EMAIL-${chainId}.json`, JSON.stringify({ chain_id: chainId, sender: "Hamza", to: mailTo, at: new Date().toISOString(), ok: r.ok, subject: r.subject || null, reason: r.reason || null, read_back_issued_at: readBack ? new Date(readBack.issuedAt).toISOString() : null }, null, 2)); } catch {}
+      send({ type: "talent_mail", reqId: h.reqId || "", ok: r.ok, to: mailTo[0], message: r.ok ? "Sent by Hamza after Tarek's approval." : r.reason });
+      send(r.ok ? { type: "mail_sent", chainId, to: mailTo, subject: r.subject } : { type: "mail_failed", chainId, to: mailTo, message: r.reason });
+    })();
     return;
   }
+  { const t = trail.get(chainId); if (t) writeIndex(t.dir, { task: t.task, chainId, revision: h.revision, status: "APPROVED by Tarek", steps: t.steps, files: [...(filesByChain.get(chainId) || [])] }); }
+  pushStats();
+  send({ type: "approved", chainId, receipt: h.lastReceipt, revision: h.revision, mailTo });
+  checkpoint(chainId, { kind: "approved" });
+  { const t = trail.get(chainId); if (t) for (const st of t.steps) if (st.code) LIVE.addFromOutput(st.code, st.sender, stepOutputs.get(st.receipt_id), chainId)
+      .then((r) => r.forEach((x) => send({ type: "kb_added", chainId, doc: x.doc, ok: x.ok, message: x.ok ? `${st.sender}'s idea was added to ${x.doc}.` : `${st.sender}'s idea for ${x.doc} is saved on the Mac (${x.reason}).` }))).catch(() => {}); }
+  if (mailTo.length) mailDeck(chainId, h, mailTo, { allowMeNojara, readBack });
+}
+
+function decide({ chainId, decision, note, mailTo }) {
+  const h = held.get(chainId);
+  if (!h) return send({ type: "error", message: `No chain on hold with id ${chainId}` });
+  if (h.resumeAt != null && (decision === "approve" || decision === "send_back")) return decideGate(chainId, h, decision, note);
+  if (decision === "approve") {
+    const rawMail = mailTo !== undefined ? mailTo : (h.pendingMailTo || h.defaultMailTo || []);
+    const allowMe = hasMeNojaraOverride(note) || hasMeNojaraOverride(h.task);
+    const mail = cleanRecipients(rawMail, { allowMeNojara: allowMe });
+    if (!mail.ok) {
+      if (mail.blockedMe) hamzaLine({ who: "hamza", text: mail.reason, id: `MBLK${Date.now().toString(36)}` });
+      return send({ type: "error", chainId, message: mail.reason });
+    }
+    if (!mail.to.length) return finalizeChainApproval(chainId, h, { note, mailTo: [] });
+    return void (async () => {
+      let subject = "", text = "", attachment = null;
+      if (h.kind === "talent_report") {
+        ({ subject, text } = composeTalentReport(h.report));
+      } else {
+        if (!h.deck && h.deckPromise) { send({ type: "mail_sending", chainId, to: mail.to, waiting: true }); await h.deckPromise; }
+        if (!h.deck) return send({ type: "mail_failed", chainId, to: mail.to, message: "No deck was made for this chain, so nothing can be emailed. Clear EMAIL TO to approve without emailing." });
+        ({ subject, text } = composeEmail({ deck: h.deck.deck, pages: h.deck.pages, hasPdf: !!h.deck.pdfFile }));
+        const f = h.deck.pdfFile || h.deck.htmlFile;
+        attachment = f ? f.split("/").pop() : null;
+      }
+      const digest = mailDigest({ chainId, to: mail.to, subject, text });
+      const rb = MAIL_READBACKS.get(chainId);
+      if (!rb || rb.digest !== digest) {
+        const entry = { chainId, digest, to: mail.to, subject, text, attachment, allowMeNojara: allowMe, issuedAt: Date.now() };
+        MAIL_READBACKS.set(chainId, entry); saveMailReadbacks();
+        h.pendingMailTo = mail.to; saveHolds();
+        const readbackText = formatMailReadback({ to: mail.to, subject, text, attachment });
+        appendHamzaLog(`Email read-back shown to Tarek (${chainId}) -> ${mail.to.join(", ")} :: ${subject}`);
+        checkpoint(chainId, { kind: "approval", mailTo: mail.to, readBack: true });
+        hamzaLine({ who: "hamza", text: readbackText, id: `MRB${Date.now().toString(36)}` });
+        send({ type: "mail_readback", chainId, to: mail.to, subject, body: text, attachment, message: readbackText });
+        send({ type: "hold", chainId, awaiting: "Tarek", lastReceipt: h.lastReceipt, revision: h.revision, readBack: true, gateTitle: "Hamza Email Read-Back", mailTo: mail.to, message: readbackText });
+        return;
+      }
+      if (Date.now() - rb.issuedAt < 250) {
+        return send({ type: "error", chainId, message: "Review Hamza's email read-back first, then press Approve again to confirm and send." });
+      }
+      finalizeChainApproval(chainId, h, { note, mailTo: mail.to, allowMeNojara: allowMe || rb.allowMeNojara, readBack: rb });
+    })().catch((e) => send({ type: "error", chainId, message: "Email approval check failed: " + String((e && e.message) || e).slice(0, 140) }));
+  }
   if (decision === "send_back") {
+    if (h.kind === "talent_report") {
+      held.delete(chainId); saveHolds();
+      MAIL_READBACKS.delete(chainId); saveMailReadbacks();
+      return send({ type: "sent_back", chainId, note: note || "Cancelled before send", revision: 0 });
+    }
     if (!note || !String(note).trim()) return send({ type: "error", message: "Send back needs a note" });
     if (h.revision >= 3) return send({ type: "error", message: "Three revisions already; approve, or start a new chain" });
     held.delete(chainId); saveHolds();
+    MAIL_READBACKS.delete(chainId); saveMailReadbacks();
     const rec = { chain_id: chainId, decision: "sent back", by: "Tarek", at: new Date().toISOString(),
                   returned_receipt: h.lastReceipt, revision: h.revision, note };
     writeFileSync(`receipts/SENTBACK-${chainId}-r${h.revision}.json`, JSON.stringify(rec, null, 2));
@@ -1666,68 +1806,13 @@ function decide({ chainId, decision, note, mailTo, cap_usd }) {
   send({ type: "error", message: "Decision must be approve or send_back" });
 }
 
-
-// 2 Dec 2026 (39, Batch F): the Spend Gate is automatic on credits. Fits the 10% cap on every account -> it passes by itself and logs one line
-// (credits before, planned, after). It comes to 39 only when: over the cap (with the cheapest plan that fits), a balance or price can't be read, or a shot failed twice.
-// Step 19 stays the point where the plan is locked: the pass goes through decideGate, so hfSnapshotPlan still hashes the plan.
-function creditAutoGate(chainId) {
-  const h = held.get(chainId); if (!h || h.gateStep !== HF_GATE_STEP || String(h.env || "").toUpperCase() !== "UNMADE") return null;
-  // 2 Dec 2026: no render plan = no spend. A build or review job passes on its own; a campaign whose EG step saved no plan goes to 39 with the reason.
-  if (!(() => { try { const pl = JSON.parse(readFileSync(pathResolve(hfRunDir(WORK_ROOT, chainId), "render-plan.json"), "utf8")); return Array.isArray(pl.shots) && pl.shots.length > 0; } catch { return false; } })()) {
-    if (!CAMPAIGN_RX.test(String(h.task || ""))) { console.log(`[credit gate] ${chainId}: no render plan or no shots, nothing to spend: passes, generation skipped`); return passNoSpend(chainId, h, "auto: no render plan"); }
-    hamzaLine({ who: "hamza", text: `Spend Gate on ${chainId}: El Generator saved no render plan (or one with no shots) at step 18, so there is nothing to spend. Send it back to step 18, or approve to continue without generation.`, id: `CG${Date.now().toString(36)}` });
-    return null;
-  }
-  const dirs = hfRunDir(WORK_ROOT, chainId), failed = (() => { try { const c = JSON.parse(readFileSync(pathResolve(dirs, "cost-log.json"), "utf8")); const n = {}; c.filter((e) => e.status && e.status !== "completed").forEach((e) => { n[e.shot_id] = (n[e.shot_id] || 0) + 1; }); return Object.entries(n).map(([shot_id, fails]) => ({ shot_id, fails })); } catch { return []; } })();
-  const g = runCreditGate({ chainId, planFile: pathResolve(dirs, "render-plan.json"), receipts: pathResolve("receipts"), failed });
-  if (!g.pass) {
-    console.log(`[credit gate] ${chainId}: goes to 39: ${g.why.join("; ")}`);
-    send({ type: "credit_gate", chainId, state: "needs_39", why: g.why, accounts: g.accounts, cheapest: g.cheapest });
-    hamzaLine({ who: "hamza", text: `Spend Gate needs you: ${g.why.join("; ")}.` + (g.cheapest ? ` Cheapest plan that fits keeps ${g.cheapest.keep.length} shots and drops ${g.cheapest.drop.join(", ") || "none"}.` : ""), id: `CG${Date.now().toString(36)}` });
-    return g;
-  }
-  console.log("[credit gate] " + chainId + ": " + g.line);
-  appendHamzaLog(g.line);
-  send({ type: "credit_gate", chainId, state: "passed", line: g.line, accounts: g.accounts });
-  const hf = g.accounts.find((a) => a.account === "higgsfield"), cap = Math.min(HF_CAP_MAX, hf ? hf.cap : HF_CAP_MAX);   // cap field in the plan is a credit number here
-  decideGate(chainId, h, "approve", null, cap);
-  return g;
-}
-// 2 Dec 2026: step 19 with no render plan. Writes the approval (marked no_spend), drops the step-20 Go gate and resumes at step 21.
-function passNoSpend(chainId, h, by) {
-  held.delete(chainId); saveHolds();
-  const at = new Date().toISOString();
-  writeFileSync(`receipts/APPROVAL-${chainId}-step${h.gateStep}.json`, JSON.stringify({ chain_id: chainId, decision: "approved", gate: h.gateTitle, step: h.gateStep, by, at, approved_receipt: h.lastReceipt, revision: h.revision, no_spend: true, note: "no render plan: nothing to generate; step 20 skipped" }, null, 2));
-  send({ type: "approved", chainId, receipt: h.lastReceipt, revision: h.revision, gate: true, atStep: h.gateStep, mailTo: [], noSpend: true });
-  appendHamzaLog(`Spend Gate ${chainId}: no render plan, no spend (${by}); generation skipped, continues at step ${HF_GEN_STEP + 1}.`);
-  checkpoint(chainId, { kind: "working" });
-  const gates = (h.gates || []).filter((g) => g !== HF_GEN_STEP - 1);
-  return runChain({ agents: h.agents, task: h.task, assign: h.assign, project: h.project, gates, env: h.env, chainId, startAt: HF_GEN_STEP, prior: h.prior, revision: h.revision, dir: h.dir });
-}
-// v1.27 a gate inside an environment workflow: Approve locks the step and the run carries on; Send back redoes only that step
-function decideGate(chainId, h, decision, note, capUsd) {
+// v1.27 a gate inside an environment workflow (21 Dec 2026: UNMADE Spend Gate G3 removed; U6 route choice and U9 generation Go remain)
+function decideGate(chainId, h, decision, note) {
   if (decision === "send_back") {
     if (!note || !String(note).trim()) return send({ type: "error", message: "Send back needs a note" });
     if (h.revision >= 3) return send({ type: "error", message: "Three revisions already; approve, or start a new chain" });
   }
   const unmade = String(h.env || "").toUpperCase() === "UNMADE";
-  // 1 Dec 2026 (fixes 1 and 2): the Spend Gate. 39's cap is checked and written into the plan, and the plan is locked, BEFORE anything is approved.
-  // If that fails there is no approval receipt, no "approved" event and no resume: the hold stays, and the stage is told exactly why.
-  if (decision === "approve" && unmade && h.gateStep === HF_GATE_STEP) {
-    const sp = hfSnapshotPlan({ chainId, workRoot: WORK_ROOT, receipts: pathResolve("receipts"), cap: capUsd });
-    // 2 Dec 2026 (39: "why are we still stuck with the Producer"): a run with no render plan has nothing to generate and nothing to spend.
-    // 39's Approve passes step 19 as no-spend, skips step 20 (generation) and its Go gate, and the run goes on from step 21.
-    if (!sp.ok && /no render plan was saved|render plan has no shots/.test(String(sp.why))) return passNoSpend(chainId, h, "Tarek");
-    if (!sp.ok) {
-      rmSync(`receipts/APPROVAL-${chainId}-step${h.gateStep}.json`, { force: true });
-      console.log(`[higgsfield] step ${HF_GATE_STEP} NOT approved on ${chainId}: ${sp.why}`);
-      send({ type: "error", chainId, message: `Can't approve: ${sp.why}.` });
-      if (!/no shots/.test(sp.why)) { let n = 0, est = null; try { const pl = JSON.parse(readFileSync(pathResolve(hfRunDir(WORK_ROOT, chainId), "render-plan.json"), "utf8")); const sh = Array.isArray(pl.shots) ? pl.shots : []; n = sh.length; const e = sh.map((x) => Number(x.estimated_cost_usd)); if (e.length && e.every(Number.isFinite)) est = Math.round(e.reduce((a, b) => a + b, 0) * 100) / 100; } catch {}
-        send({ type: "cap_needed", chainId, why: sp.why, max: HF_CAP_MAX, shots: n, est_total_usd: est }); }
-      return;
-    }
-  }
-  // 1 Dec 2026 (fix 4): the step-20 gate. Approve here is 39's Go: it needs the first draft, generates the rest, and only then the run goes on.
   if (decision === "approve" && unmade && h.gateStep === HF_GEN_STEP) return hfGoRun(chainId, h);
   if (decision === "send_back" && unmade && h.gateStep === HF_GEN_STEP && GEN_RUNNING.has(chainId)) return send({ type: "error", chainId, message: "Shots are being generated right now. Wait for them to finish, then send it back." });
   held.delete(chainId); saveHolds();
@@ -1804,15 +1889,17 @@ async function runBriefInner({ task, project = null, client = null, onChain = nu
   const named = roster.agents.filter((a) => !NO_PLAN.has(a.code) && new RegExp(`\\b${a.name}\\b`, "i").test(String(task))).length, stageFix = isStageFix(task), direct = named >= 2 || stageFix;
   { const env = direct ? null : envFor(project, task), wf = env && env.workflow;
     if (wf && wf.length >= 2 && wf.length <= 30 && wf.every((s) => s.code && roster.agents.some((a) => a.code === s.code))) {
-      const codes = wf.map((s) => s.code), assign = wf.map((s) => `${s.title}: ${s.detail || ""}`.trim()),
-        gates = wf.map((s, i) => s.gate === "approval" ? i : -1).filter((i) => i >= 0);
+      const isUnm = String(env.name).toUpperCase() === "UNMADE";
+      const isSpendGateStep = (s, i) => isUnm && (i === HF_GATE_STEP - 1 || /\bspend\s*gate\b|\bG3\b/i.test(String(s.title || "")));
+      const codes = wf.map((s) => s.code),
+        assign = wf.map((s, i) => isSpendGateStep(s, i) ? "U8 Production lock: verify production package completeness and hand off to U9 generation (Spend Gate G3 removed; no pricing in UNMADE)." : `${s.title}: ${s.detail || ""}`.trim()),
+        gates = wf.map((s, i) => (s.gate === "approval" && !isSpendGateStep(s, i)) ? i : -1).filter((i) => i >= 0);
       // 1 Dec 2026 (fix 4): UNMADE holds the run after U9 Generation's first draft, so assembly never starts before 39's Go and the rest of the shots
-      { const gi = String(env.name).toUpperCase() === "UNMADE" ? wf.findIndex((s) => s.code === "EG" && /^U9\b[^\n]*generation/i.test(String(s.title || ""))) : -1;
+      { const gi = isUnm ? wf.findIndex((s) => s.code === "EG" && /^U9\b[^\n]*generation/i.test(String(s.title || ""))) : -1;
         if (gi === HF_GEN_STEP - 1 && !gates.includes(gi)) gates.push(gi); gates.sort((a, b) => a - b); }
       send({ type: "brief_plan", briefId, agents: codes, assign, env: env.name, fixed: true });
-      // 29 Nov 2026 (39: "the unmade agents are not wired"): a brief that says "continue from U7" (or "from step 9") runs the same
-      // workflow from that stage, with the project's approved work carried in, so the crew (Director, DOP, Casting...) does the next stages
-      // instead of starting over at intake. Step numbers stay absolute, so the gates and the Spend Gate keep their places.
+      // 29 Nov 2026: a brief that says "continue from U7" (or "from step 9") runs the same workflow from that stage with approved work carried in.
+      // Step numbers stay absolute so U6, U9 Go, and U11 delivery gates keep their exact indices.
       const fm = String(task).match(/\b(?:continue|resume|start|pick up|carry on|go on)\b[^\n]{0,60}?\bfrom\s+(?:stage\s+|step\s+)?(U\d{1,2}|\d{1,2})\b/i);
       let startAt = 0;
       if (fm) { const tok = fm[1].toUpperCase(); startAt = tok.startsWith("U") ? wf.findIndex((s) => new RegExp(`^${tok}\\b`).test(String(s.title || ""))) : Number(tok) - 1; if (!(startAt > 0 && startAt < wf.length)) startAt = 0; }
@@ -1967,7 +2054,7 @@ function onConnection(socket, req) {
     catch { return send({ type: "error", message: "Bad message" }); }
     if (msg && WS_WRITE.has(msg.type) && socket.__req) accessLog(socket.__req, `ws command ${msg.type}${msg.decision ? " " + String(msg.decision).slice(0, 12) : ""} (owner ${isLocal(socket.__req) ? "local" : "token"}) | ua ${String(socket.__req.headers["user-agent"] || "-").replace(/\s+/g, " ").slice(0, 70)}`);
     if (RTHUB.onMessage(socket, msg)) return;   // runtime control channel (rt.*)
-    if (msg.type === "talent_report") return (async () => { const r = await sendTalentReport({ to: msg.to, report: msg.report }); send({ type: "talent_mail", reqId: String(msg.reqId || "").slice(0, 40), ok: r.ok, to: r.to, message: r.ok ? "Sent." : r.reason }); })();   // 29 Nov 2026 WS: El Batron report, only on the person's own Send click
+    if (msg.type === "talent_report") return queueTalentReportMail(msg);   // 21 Dec 2026 (Rule 14): routed through Hamza read-back + Tarek approval
     if (msg.type === "gen_go") return hfGoMsg(msg);
     if (msg.type === "hamza_line") return hamzaLine(msg);
     if (msg.type === "reg") return regFromStage(msg);
@@ -2071,8 +2158,8 @@ server.listen(PORT, HOST, () => {
 if (ONLINE) onlineServer.listen(ONLINE_PORT, "127.0.0.1", () => {
   console.log(`\nONLINE DOOR IS OPEN on 127.0.0.1:${ONLINE_PORT}, for the HTTPS tunnel only.\n` +
     `  Your Hamza key is in ${KEY_FILE} (it ends ${KEY.slice(-4)}). Open your owner link file on this Mac, or paste the key in the key box.\n` +
-    `  Turn the tunnel on (once, in another Terminal window):  tailscale funnel --bg ${ONLINE_PORT}\n` +
-    `  Then open your https://....ts.net address, or the Hamza page on nojara.com, and type the key.\n` +
+    `  Route your HTTPS tunnel / reverse proxy (https://hamza.nojara.com) to 127.0.0.1:${ONLINE_PORT}\n` +
+    `  Then open https://hamza.nojara.com (or the Hamza page on nojara.com) and type the key.\n` +
     `  Keep this Mac awake and this window open. Control and C closes both doors.\n`);
   if (process.platform === "darwin") { try { spawnProc("caffeinate", ["-i", "-w", String(process.pid)], { stdio: "ignore", detached: true }).unref(); console.log("  The Mac is being kept awake while the brain runs."); } catch {} }
 });

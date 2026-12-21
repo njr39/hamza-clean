@@ -16,7 +16,7 @@ Karsa's contract holds the routing table for all nineteen.
 10 Wasla (front end, stage)
 
 HOW TO USE
-1. Put this whole folder inside your cerebro folder on the Mac, named contracts.
+1. Put this whole folder inside your hamza folder on the Mac, named contracts.
 2. Hamza reads each file as that agent's standing instructions.
    (Hamza v0.6 has to load these files. That change is still to be made.)
 
@@ -56,3 +56,11 @@ STATE LANGUAGE AND DATA CONTRACT. Proposed, draft, locally reviewed, prepared, s
 
 HONESTY AND LIMITS. Done evidence is a saved output or decision linked to its input and source context; a role assignment alone does not establish autonomous execution. External service access, spending and communication are not inherited. Built: one Three.js factory scene with three non-sphere rooms, semantic DOM workflows, local drafts, version review, PDF-print reports, JSON/ZIP packages, silent browser review capture. Not measured: rendered 3D fidelity, live hand accuracy, speech recognition, haptics. The cloud browser disables WebGL; the DOM fallback keeps every task available. 20 automated checks pass.
 === END SHARED KNOWLEDGE ===
+
+=== CONTRACT ALIGNMENT (21 Dec 2026 · feat/gemini-mizan-stage-21dec) ===
+- Product name: Hamza (legacy project name removed from product copy and contracts).
+- Model lock: Google Gemini is the default and primary engine (AI_ENGINE=gemini, GEMINI_MODEL default gemini-2.5-pro, key via GEMINI_API_KEY / GOOGLE_API_KEY). Legacy engines require explicit opt-in (HAMZA_ALLOW_LEGACY_ENGINE=1).
+- Public brain URL: https://hamza.nojara.com (configurable via HAMZA_BRAIN_URL / BRAIN_URL; legacy Tailscale host removed).
+- Mizan + solver: active with per-environment switch config (PMO, UNMADE, El Batron -> off | shadow | enforce; default shadow pending Tarek read-back). Verdict format: "Mizan: FEASIBLE (<receipt_id>)" (never "Mizan approved").
+- Access-code gate: supports SHA-256 hash list via HAMZA_ACCESS_CODE_HASHES (stage.nojara.com CODE_HASHES pattern, timing-safe compare, zero plaintext codes) alongside scrypt .hamza-access-codes.
+=== END CONTRACT ALIGNMENT ===

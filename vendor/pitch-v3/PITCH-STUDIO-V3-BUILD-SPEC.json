@@ -13,7 +13,7 @@
     "helper_scripts": ["vendor/pitch-v3/hand-id.js (hand identity tracking)", "vendor/pitch-v3/gesture-sm.js (gesture state machine, opt-in with ?gestsm=1)", "vendor/pitch-v3/infer-worker.js (MediaPipe inference worker)", "vendor/lib/omggif.js (GIF decoding, MIT)"],
     "models": ["vendor/mediapipe/vision_bundle.mjs + wasm (MediaPipe Tasks Vision 0.10.21, CDN fallback)", "Hand landmarker (21 points per hand, 2 hands)", "vendor/models/selfie_multiclass_256x256.tflite (skin mask; Google storage fallback)", "vendor/lib/webxr-hands/left.glb and right.glb (rigged glove meshes, also inlined)"],
     "data": ["vendor/data/ne_110m_land.json (Natural Earth land polygons for the globe dots)", "vendor/env/unmade-videos/s1.mp4 and vendor/env/media/eg-hologram.mp4 (default glass panel clips)"],
-    "served_by": "brain.mjs static server: local http://localhost:8787/vendor/pitch-studio-v3.html, online https://apples-macbook-pro.tail930d9f.ts.net/vendor/pitch-studio-v3.html (Tailscale Funnel). .tflite must be in STATIC_TYPES.",
+    "served_by": "brain.mjs static server: local http://localhost:8787/vendor/pitch-studio-v3.html, online https://hamza.nojara.com/vendor/pitch-studio-v3.html (Tailscale Funnel). .tflite must be in STATIC_TYPES.",
     "opened_from": "2D stage (stage-2d.html) Pitch Studio button, own pop-up window at the online link"
   },
 

@@ -1,18 +1,59 @@
-// MIZAN core: feature flags, canonical JSON + SHA-256 hashing, agent aliases and the access policy. No I/O, no solver here.
+// MIZAN core: feature flags, per-environment switch config, canonical JSON + SHA-256 hashing,
+// agent aliases and the access policy. No I/O beyond optional flag file, no solver here.
 import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import {
+  MIZAN_ENVIRONMENTS,
+  MIZAN_MODES,
+  DEFAULT_MIZAN_ENV_MODES,
+  normalizeEnvironment,
+  normalizeMode,
+  loadMizanEnvConfig,
+  formatMizanVerdict,
+  evaluateMizanGate,
+} from "./config.mjs";
+
+export {
+  MIZAN_ENVIRONMENTS,
+  MIZAN_MODES,
+  DEFAULT_MIZAN_ENV_MODES,
+  normalizeEnvironment,
+  normalizeMode,
+  loadMizanEnvConfig,
+  formatMizanVerdict,
+  evaluateMizanGate,
+};
 
 export const CANON_VERSION = "mizan-canon-1";   // sorted keys, no whitespace, UTF-8, integers as written; hashing is NOT signing
 export const MODEL_VERSION = "mizan-model-0.1";
 
-// Feature flags: every one defaults to OFF (read at call time so a test or an owner restart can flip them).
-// On a machine they can also be switched on with a file named .hamza-mizan (one word per line: enabled, solver, stage), like .hamza-no-gate.
-// An explicit environment variable always wins; the file is read only for the real process environment.
-import { existsSync, readFileSync } from "node:fs";
-const fileWords = (env) => { if (env !== process.env) return new Set(); try { const f = env.HAMZA_MIZAN_FILE || ".hamza-mizan"; return existsSync(f) ? new Set(readFileSync(f, "utf8").toLowerCase().split(/[\s,]+/).filter(Boolean)) : new Set(); } catch { return new Set(); } };
+// Feature flags (21 Dec 2026 activation):
+// - enabled & solver now default ON so Mizan + solver are active out of the box in shadow mode
+//   (set MIZAN_ENABLED=0 or MIZAN_SOLVER_ENABLED=0 to explicitly disable).
+// - stageVisible remains opt-in (MIZAN_STAGE_VISIBLE=1 or .hamza-mizan "stage").
+// - environments holds the per-environment switch table: { PMO, UNMADE, "El Batron" } -> "off" | "shadow" | "enforce".
+const fileWords = (env) => {
+  if (env !== process.env) return new Set();
+  try {
+    const f = env.HAMZA_MIZAN_FILE || ".hamza-mizan";
+    return existsSync(f) ? new Set(readFileSync(f, "utf8").toLowerCase().split(/[\s,]+/).filter(Boolean)) : new Set();
+  } catch { return new Set(); }
+};
+
 export const flags = (env = process.env) => {
-  const w = fileWords(env), on = (v, word) => env[v] === "1" || (env[v] == null && w.has(word));
-  const enabled = on("MIZAN_ENABLED", "enabled");
-  return { enabled, solver: enabled && on("MIZAN_SOLVER_ENABLED", "solver"), stageVisible: enabled && on("MIZAN_STAGE_VISIBLE", "stage") };
+  const w = fileWords(env);
+  const onDefaultTrue = (v, word) => {
+    if (env[v] === "0" || env[v] === "false") return false;
+    if (env[v] === "1" || env[v] === "true") return true;
+    if (w.has("off") || w.has(`no-${word}`)) return false;
+    return true;
+  };
+  const onDefaultFalse = (v, word) => env[v] === "1" || env[v] === "true" || (env[v] == null && w.has(word));
+  const enabled = onDefaultTrue("MIZAN_ENABLED", "enabled");
+  const solver = enabled && onDefaultTrue("MIZAN_SOLVER_ENABLED", "solver");
+  const stageVisible = enabled && onDefaultFalse("MIZAN_STAGE_VISIBLE", "stage");
+  const environments = loadMizanEnvConfig(env);
+  return { enabled, solver, stageVisible, environments };
 };
 
 export function canonicalize(v) {
@@ -46,7 +87,7 @@ export function mizanAccess({ enabled, noGate = false, scope = "owner", url = ""
 // Secret scrubber for anything MIZAN logs or returns from the worker.
 export function scrub(s) {
   return String(s == null ? "" : s)
-    .replace(/(sk-[A-Za-z0-9_-]{8,}|ghp_[A-Za-z0-9]{8,}|xox[bap]-[A-Za-z0-9-]{8,}|Bearer\s+[A-Za-z0-9._-]{12,})/g, "[redacted]")
+    .replace(/(sk-[A-Za-z0-9_-]{8,}|AIza[0-9A-Za-z_-]{20,}|ghp_[A-Za-z0-9]{8,}|xox[bap]-[A-Za-z0-9-]{8,}|Bearer\s+[A-Za-z0-9._-]{12,})/g, "[redacted]")
     .replace(/((?:api[_-]?key|token|secret|password|access[_-]?code)["'\s:=]+)[^\s"',}]{4,}/gi, "$1[redacted]")
     .slice(0, 4000);
 }

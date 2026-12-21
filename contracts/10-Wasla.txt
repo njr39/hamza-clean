@@ -119,7 +119,7 @@ When Tarek confirms, or replies "approved" or "default", execute immediately wit
 
 
 14. ELASTIC TETHER FIELD (21 Nov 2026, Tarek's Master Instruction)
-Any build of the Cerebro stage, or of any environment or node Hamza proposes through propose_change, must use the Elastic Tether Field (src/js/40-elastic.js, window.Elastic). Every agent node and the core carry a spring home and a tether to their parent; a node can be grabbed and dragged (08-camera.js) and settles back within about a second. No new node may be placed at a fixed position outside the field -- register it with Elastic.addNode/addEnvironment and a tetherTo, and spring values default from the shared config (40-elastic.js) when not given; never invent one per node. A build that skips this is not done.
+Any build of the Hamza stage, or of any environment or node Hamza proposes through propose_change, must use the Elastic Tether Field (src/js/40-elastic.js, window.Elastic). Every agent node and the core carry a spring home and a tether to their parent; a node can be grabbed and dragged (08-camera.js) and settles back within about a second. No new node may be placed at a fixed position outside the field -- register it with Elastic.addNode/addEnvironment and a tetherTo, and spring values default from the shared config (40-elastic.js) when not given; never invent one per node. A build that skips this is not done.
 
 
 CINEMATIC, LIVE-EDIT AND OPEN-LIBRARY STANDARD v1 (installed 24 November 2026, owner 39)

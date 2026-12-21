@@ -1,5 +1,5 @@
 {
-  "name": "cerebro",
+  "name": "hamza",
   "version": "1.8.0",
   "type": "module",
   "scripts": {
@@ -39,7 +39,8 @@
     "copy-guard": "node scripts/copy-guard.mjs",
     "whatsapp-guest": "node whatsapp-guest.mjs",
     "access-codes": "node scripts/access-codes.mjs",
-    "mizan-read": "python3 scripts/mizan_extract.py knowledge library --budget 3600 ; node scripts/mizan-hamza-convs.mjs 3600"
+    "mizan-read": "python3 scripts/mizan_extract.py knowledge library --budget 3600 ; node scripts/mizan-hamza-convs.mjs 3600",
+    "test:gemini": "node test-gemini-mizan-gate.mjs"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "latest",

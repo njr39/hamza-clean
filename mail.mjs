@@ -23,10 +23,25 @@ export function recipientsFromBrief(task) {
 }
 
 /** Clean and check a recipient list typed on the hold screen. */
-export function cleanRecipients(list) {
+export function hasMeNojaraOverride(text) {
+  return /\b(allow\s+me@nojara\.com|override\s+me@nojara\.com|send\s+to\s+me@nojara\.com)\b/i.test(String(text || ""));
+}
+
+export function formatMailReadback({ to = [], subject = "", text = "" } = {}) {
+  const list = Array.isArray(to) ? to.join(", ") : String(to || "");
+  return `EMAIL READ-BACK (Hamza-only send):\nTo: ${list}\nSubject: ${subject}\n\n${String(text || "").slice(0, 1200)}`;
+}
+
+export function cleanRecipients(list, { allowMeNojara = false } = {}) {
   const arr = (Array.isArray(list) ? list : String(list || "").split(/[,\s;]+/)).map((s) => String(s).trim().toLowerCase()).filter(Boolean);
   const bad = arr.filter((e) => !ONE_EMAIL.test(e));
-  return { ok: !bad.length && arr.length <= 10, to: [...new Set(arr)], bad, tooMany: arr.length > 10 };
+  const blockedMe = !allowMeNojara && arr.includes("me@nojara.com");
+  const reason = blockedMe
+    ? "Sending to me@nojara.com is blocked by default unless explicitly overridden by Tarek."
+    : bad.length ? `Invalid email address: ${bad.join(", ")}`
+    : arr.length > 10 ? "At most 10 recipients are allowed."
+    : null;
+  return { ok: !bad.length && !blockedMe && arr.length <= 10, to: [...new Set(arr)], bad, blockedMe, tooMany: arr.length > 10, reason };
 }
 
 const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
