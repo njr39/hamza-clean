@@ -292,6 +292,8 @@ window.UMFX = (function () {
 (function () {
   var onb = document.getElementById('um-onb'), q = new URLSearchParams(location.search);
   var MAC_LINKS = false;   // public build: nothing contacts the Mac. Off: no Backstage button, Backstage wall feed idle.
+  var HAMZA_BRAIN = 'https://hamza.nojara.com';   // 21 Dec 2026 (Karsa): the Hamza brain host, replacing the legacy Tailscale door removed in the 9 Dec public build. Recorded only: MAC_LINKS stays false, so the public stage sends nothing to it.
+  window.UM_HAMZA_BRAIN = HAMZA_BRAIN;
   window.UM_MAC_LINKS = MAC_LINKS;
   var CODE_HASHES = ['131ce2cb34706b63de454d4563bc3be37f281f56fa672d848fd7e30d8add3916'];   // SHA-256 of the access code, trimmed and lower-cased; the code itself is not stored. Empty = no code needed. 14 Dec 2026: rotated (Karsa).
   function sha256js(text) {   // SHA-256 of a UTF-8 string, hex; used where crypto.subtle is missing (plain-http test hosts)
@@ -319,7 +321,7 @@ window.UMFX = (function () {
     if (window.crypto && crypto.subtle && window.TextEncoder) return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) { return Array.from(new Uint8Array(b)).map(function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join(''); });
     return Promise.resolve(sha256js(t));
   }
-  var viaDoor = /^\/citadel(\/|$)/.test(location.pathname);                       // served by Cerebro: already behind its own code gate
+  var viaDoor = /^\/citadel(\/|$)/.test(location.pathname);                       // served by Hamza: already behind its own code gate
   var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
   var bs = document.getElementById('um-backstage'); if (bs && !viaDoor && !MAC_LINKS) bs.remove();   // the Backstage page lives on the Mac
   window.addEventListener('DOMContentLoaded', function () { var inj = document.getElementById('hz-backstage'); if (inj && bs) inj.remove(); });
@@ -8086,10 +8088,10 @@ window.createUNMADETracker=function(localAsset){
     return G;
   };
 
-  root.CerebroHands = api;
+  root.HamzaHands = api;
 })(typeof window !== "undefined" ? window : globalThis);
 
-return window.CerebroHands;
+return window.HamzaHands;
 };
 </script><script>
 (() => {
