@@ -33,7 +33,7 @@ import { makeHamza, loadWorld, isStatusQuestion, isSystemQuestion } from "./hamz
 import { assembleFilm, deptImages } from "./assemble.mjs";   // 2 Dec 2026 (39, Batch G/H): ffmpeg assembly as a brain step, department images
 import { applyAudit } from "./audit-policy.mjs";   // 30 Nov 2026 (39): Grandy audits project management for businesses only
 import { makeDispatcher, DISPATCH_TOOL } from "./dispatch.mjs";   // 21 Nov 2026 Karsa direct dispatch
-import { flags as mizanFlags, mizanAccess, resolveAgentKey, formatMizanVerdict, evaluateMizanGate } from "./mizan/core.mjs";   // 21 Dec 2026: MIZAN + solver active with per-environment switch config (PMO / UNMADE / El Batron)
+import { flags as mizanFlags, mizanAccess, resolveAgentKey, formatMizanVerdict, evaluateMizanGate, applyMizanRunGate, environmentForRun, INVALID_MIZAN_MODES } from "./mizan/core.mjs";   // 21 Dec 2026: MIZAN + solver active with per-environment switch config (PMO / UNMADE / El Batron)
 import { resolveAiEngine, resolveBrainUrl } from "./engine-config.mjs";
 import { createSolverService } from "./mizan/solver.mjs";
 import { buildMizanServer, mizanCanUse, guardClaims, MZ_ALLOWED } from "./mizan/tools.mjs";
@@ -724,7 +724,7 @@ async function mizanApi(req, res, what) {
     const recent = [...(MIZAN._store.get("owner") || new Map()).values()].slice(-10).reverse().map((r) => ({ receipt_id: r.receipt.receipt_id, tool: r.receipt.tool, status: r.receipt.status, verdict: formatMizanVerdict(r.receipt.status, r.receipt.receipt_id), problem_id: r.receipt.problem_id, at: r.receipt.at, source_state: r.receipt.source_state }));
     return out(200, { enabled: f.enabled, solver: f.solver, stage_visible: f.stageVisible, environments: f.environments, engine: v, queue: MIZAN.active, recent, read_only: true }); }
   if (what === "config") {
-    return out(200, { enabled: f.enabled, solver: f.solver, stage_visible: f.stageVisible, environments: f.environments, verdict_format: "Mizan: FEASIBLE (<receipt_id>)", read_only: true });
+    return out(200, { enabled: f.enabled, solver: f.solver, stage_visible: f.stageVisible, environments: f.environments, verdict_format: "Mizan: FEASIBLE (<receipt_id>)", invalid_modes: INVALID_MIZAN_MODES.slice(-10), read_only: true });
   }
   if (what === "receipt") { const r = MIZAN.recall("owner", String(q.get("id") || "")); return r ? out(200, { receipt: r.receipt, response: r.response }) : out(404, { error: "No such receipt for this session" }); }
   return out(404, { error: "No such MIZAN route" });
@@ -1212,6 +1212,14 @@ async function think(agent, task, dispatchState = null) {
     const dirs = { chainId: CURRENT_CHAIN.id, workRoot: WORK_ROOT, receipts: pathResolve("receipts") }, first = (hfRemainingShots(dirs) || [])[0];
     const r = first ? await hfGenerate({ shot_id: first }, { ...dirs, env: CURRENT_CHAIN.env, notify: hfNotify, pollStartMs: 1 }) : { line: "BLOCKED: no locked render plan. Nothing was generated for this step." };
     return `[STUB] ${agent.name}: ${r.line}`; }
+  if (STUB && agent.code === "MZ") {   // test hook: a stub MZ run; CEREBRO_MZ_TEST_STATUS / CEREBRO_MZ_TEST_RECEIPT script the solver receipt the run "produced"
+    const stubRun = process.env.CEREBRO_MZ_TEST_STATUS ? [{ receipt_id: process.env.CEREBRO_MZ_TEST_RECEIPT || "MZ-STUB-RECEIPT", status: process.env.CEREBRO_MZ_TEST_STATUS }] : [];
+    const mzCtx = CURRENT_CHAIN.active ? CURRENT_CHAIN : STANDALONE_CTX;
+    const g = applyMizanRunGate({ environment: environmentForRun({ env: mzCtx.env, project: mzCtx.project, task }), receipts: stubRun, text: `[STUB] ${agent.name} received: ${task}`, enabled: mizanFlags().enabled });
+    if (g.blocked) { if (CURRENT_CHAIN.id) CURRENT_CHAIN.mizanBlock = g.hold; send({ type: "mizan_hold", environment: g.environment, mode: g.mode, verdict: g.verdict, receipt_id: g.receipt_id, chainId: CURRENT_CHAIN.id || null, message: g.hold.message }); }
+    else if (!g.skipped && g.warning) send({ type: "mizan_warning", environment: g.environment, mode: g.mode, verdict: g.verdict, receipt_id: g.receipt_id, chainId: CURRENT_CHAIN.id || null });
+    return g.text;
+  }
   if (STUB) return `[STUB] ${agent.name} received: ${task}`;
   let text = "", finalText = "", toolUses = 0;
   const baseTools = agent.tools?.length ? agent.tools : (MAKER_AGENTS.has(agent.code) ? ["Read", "Write", "Edit", "Glob", "Grep"] : []);
@@ -1293,7 +1301,20 @@ async function think(agent, task, dispatchState = null) {
   console.log(`[think] ${agent.code} tools=${tools.join(",") || "none"} tool_calls=${toolUses} chars=${String(text).length}`);
   if (!String(text).trim()) text = `${agent.name} finished without a written answer. Nothing was invented. Ask again with a narrower question, or check the Live panel for the searches that ran.`;
   if (snap) text += buildCheck(agent, snap);
-  if (isMZ) text = guardClaims(text, mzRun);   // no OPTIMAL / FEASIBLE / INFEASIBLE claim without a solver receipt from this run
+  if (isMZ) {
+    text = guardClaims(text, mzRun);   // no OPTIMAL / FEASIBLE / INFEASIBLE claim without a solver receipt from this run
+    // 21 Dec 2026 (Mizan B2): per-environment switch on the real MZ run path. off = skip; shadow = verdict + warning, never blocks; enforce = blocks when not feasible.
+    const mzCtx = CURRENT_CHAIN.active ? CURRENT_CHAIN : STANDALONE_CTX;
+    const mzEnv = environmentForRun({ env: mzCtx.env, project: mzCtx.project, task });
+    const mzGate = applyMizanRunGate({ environment: mzEnv, receipts: mzRun?.receipts || [], text, enabled: mizanFlags().enabled });
+    text = mzGate.text;
+    if (mzGate.blocked) {
+      if (CURRENT_CHAIN.id) CURRENT_CHAIN.mizanBlock = mzGate.hold;
+      send({ type: "mizan_hold", environment: mzGate.environment, mode: mzGate.mode, verdict: mzGate.verdict, receipt_id: mzGate.receipt_id, chainId: CURRENT_CHAIN.id || null, message: mzGate.hold.message });
+    } else if (!mzGate.skipped && mzGate.warning) {
+      send({ type: "mizan_warning", environment: mzGate.environment, mode: mzGate.mode, verdict: mzGate.verdict, receipt_id: mzGate.receipt_id, chainId: CURRENT_CHAIN.id || null });
+    }
+  }
   appendMemory(agent.code, task, text);
   return text;
 }
@@ -1371,6 +1392,7 @@ async function runTaskCore({ agentCode, task, receiver = "Grandy", chainId = nul
 // Chains, Karsa's own chat, quick answers (ASK-), roll calls and proposals are untouched: they keep their own flow.
 async function runTask(o) {
   const code = o && o.agentCode, cid = o && o.chainId;
+  if (cid == null) { STANDALONE_CTX.env = (o && o.env) || null; STANDALONE_CTX.project = (o && o.project) || null; }
   const agent = code && roster.agents.find((a) => a.code === code);
   const solo = !!agent && code !== "KR" && !o.dispatchState && o.task && String(o.task).trim() && (cid == null || /^(ENV|REFS)-/.test(String(cid)));
   if (!solo) return runTaskCore(o);
@@ -1437,7 +1459,8 @@ function loadHolds() {
   return held.size;
 }
 { const n = loadHolds(); if (n) { for (const [id, h] of held) try { REG && REG.ensureHold(id, h); } catch {} console.log(`Approvals on hold: ${n} restored from before the restart (deliverables/_ledger/holds.json).`); } }
-const CURRENT_CHAIN = { id: null, env: null };
+const CURRENT_CHAIN = { id: null, env: null, project: null, mizanBlock: null, active: false };   // mizanBlock: set by the enforce-mode Mizan gate when an MZ step is not feasible
+const STANDALONE_CTX = { env: null, project: null };   // environment context of a stand-alone task (set by runTask)
 const trail = new Map(); // chainId -> { dir, steps, files, task, revision }
 // v1.26 CHECKPOINTS. Tarek never approves or answers what he cannot see. Every chain keeps one checkpoint: the agents in order
 // (done, working, asking, next), each finished step's own page as a thumbnail with its PDF, where it stands now, and exactly what
@@ -1510,8 +1533,9 @@ async function runChain(opts) {
   const id = opts.chainId || opts.freshId || `CH-${Date.now()}`;
   const { agents, task, note = null, revisionOf = null, revision = 0, assign = null, project = null, gates = null, env = null } = opts;
   runningPut(id, { kind: "chain", agents, task, note, revisionOf, revision, assign, project, gates, env, startAt: opts.startAt || 0, prior: opts.prior || [], dir: opts.dir || null, attempts: opts._attempt || 0, resumed: !!opts.chainId });
+  CURRENT_CHAIN.active = true;
   try { return await runChainInner(opts.chainId ? opts : { ...opts, freshId: id }); }
-  finally { runningDrop(id); }
+  finally { CURRENT_CHAIN.active = false; runningDrop(id); }
 }
 async function runChainInner({ agents, task, note = null, revisionOf = null, revision = 0, assign = null, project = null, gates = null, env = null, chainId: keepId = null, startAt = 0, prior = null, dir = null, freshId = null }) {
   // v1.27 an environment workflow (UNMADE) runs its own fixed steps, up to 12, and stops at its approval gates on the way
@@ -1523,6 +1547,7 @@ async function runChainInner({ agents, task, note = null, revisionOf = null, rev
   if (!task || !String(task).trim()) return send({ type: "error", message: "Empty task" });
 
   const chainId = keepId || freshId || `CH-${Date.now()}`;
+  CURRENT_CHAIN.mizanBlock = null; CURRENT_CHAIN.project = project;
   const names = agents.map((c) => roster.agents.find((a) => a.code === c).name);
   const isUnmadeEnv = String(env || "").toUpperCase() === "UNMADE";
   const gateAt = new Set(Array.isArray(gates) ? gates.filter((n) => Number.isInteger(n) && n >= 0 && n < agents.length - 1 && !(isUnmadeEnv && n === HF_GATE_STEP - 1)) : []);
@@ -1553,7 +1578,7 @@ async function runChainInner({ agents, task, note = null, revisionOf = null, rev
       : `Original request from Tarek:\n${task}${mine}\n\n` + (earlier ? `Earlier steps (for context):\n${earlier}\n\n` : "") +
         `Input from ${names[i - 1]} (${agents[i - 1]}), whose receipt is ${last.receipt_id}:\n${String(input).slice(0, 9000)}\n\nDo only your own role's part, using all of the work above. Do not redo another agent's work.` + redo) +
       (agents[i] === "GD" ? "" : (String(env || "").toUpperCase() === "UNMADE" ? "" : STAGE_RULES(task)) + CLIENT_FACTS) + unmadeLayer(isUnmadeRun(env, task, project) ? "UNMADE" : env, agents[i]) + ppmLayer(env, task, project, agents[i]) + unmadeFlow(env, task, project, agents[i], i, agents, names);
-    CURRENT_CHAIN.id = chainId; CURRENT_CHAIN.env = env;
+    CURRENT_CHAIN.id = chainId; CURRENT_CHAIN.env = env; CURRENT_CHAIN.project = project; CURRENT_CHAIN.mizanBlock = null;
     last = await runTask({ agentCode: agents[i], task: prompt, receiver: nextName, chainId, step: i + 1 });
     // 29 Nov 2026 (39: no agent stops the work): inside an UNMADE run a step that comes back empty is tried again once before the run stops
     if (!last && !STUB && String(env || "").toUpperCase() === "UNMADE") { send({ type: "working", agent: names[i], code: agents[i], step: "retry", peek: `${names[i]} is trying the step again.` }); last = await runTask({ agentCode: agents[i], task: prompt, receiver: nextName, chainId, step: i + 1 }); }
@@ -1577,6 +1602,14 @@ async function runChainInner({ agents, task, note = null, revisionOf = null, rev
       }
       checkpoint(chainId, { kind: "working" });
       send({ type: "deliverable", chainId, folder: t.dir, file, agent: last.sender });
+    }
+    // 21 Dec 2026 (Mizan B2): enforce mode stops the chain after an MZ step whose solver verdict is not feasible (shadow/off never reach here)
+    if (CURRENT_CHAIN.mizanBlock) {
+      const blk = CURRENT_CHAIN.mizanBlock; CURRENT_CHAIN.mizanBlock = null;
+      const t = trail.get(chainId); if (t) writeIndex(t.dir, { task, chainId, revision, status: `stopped at step ${i + 1}: ${blk.verdict} (Mizan enforce)`, steps: t.steps, files: [...(filesByChain.get(chainId) || [])] });
+      try { checkpoint(chainId, { kind: "blocked", reason: "mizan_enforce" }); } catch {}
+      try { writeFileSync(`receipts/BLOCKED-MIZAN-${chainId}-${Date.now()}.json`, JSON.stringify({ chain_id: chainId, at_step: i + 1, ...blk, at: new Date().toISOString() }, null, 2)); } catch {}
+      return send({ type: "chain_stopped", chainId, atStep: i + 1, reason: "mizan_enforce", agent: names[i], environment: blk.environment, mode: blk.mode, verdict: blk.verdict, receipt_id: blk.receipt_id, message: `${blk.message} No further agents were run.` });
     }
     if (!last) { const t = trail.get(chainId); if (t) writeIndex(t.dir, { task, chainId, revision, status: `stopped at step ${i + 1}`, steps: t.steps, files: [...(filesByChain.get(chainId) || [])] }); try { checkpoint(chainId, { kind: "blocked", reason: "step failed" }); } catch {} return send({ type: "chain_stopped", chainId, atStep: i + 1, reason: "step failed, no further agents were run" }); }
     input = last.output; done.push({ name: names[i], code: agents[i], receipt: last.receipt_id, output: last.output });
@@ -2143,7 +2176,7 @@ function resumeRunning() {
   }
 }
 if (!STUB || process.env.CEREBRO_RESUME === "1") setTimeout(() => { try { resumeRunning(); } catch (err) { console.error(err); } }, 6000);
-// 30 Nov 2026 (39): Mizan's first pass. A minute after start, Cerebro pulls Tarek's conversations with Hamza (only his own) into
+// 30 Nov 2026 (39): Mizan's first pass. A minute after start, Hamza pulls Tarek's conversations with Hamza (only his own) into
 // mizan/corpus/hamza-conversations. Resumable and read-only; it skips what it already has. Not in stub mode.
 if (!STUB) setTimeout(() => { try { const c = spawnProc(process.execPath, ["scripts/mizan-hamza-convs.mjs", "1200"], { stdio: ["ignore", "pipe", "pipe"] });
   let out = ""; c.stdout.on("data", (d) => { out += d; }); c.on("close", () => { try { appendFileSync("runs/mizan-read.log", new Date().toISOString() + " " + out.trim().slice(-300) + "\n"); } catch {} }); } catch {} }, 60000);

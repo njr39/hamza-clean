@@ -12,7 +12,7 @@ export const REPORT_DIR = path.resolve(process.env.CEREBRO_WORK || "workspace", 
 const FONTS = path.resolve(process.env.CEREBRO_FONTS || "assets/fonts");
 const TZ = "Africa/Cairo";
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const lc = (s) => String(s || "").replace(/^([A-Z])(?![A-Z])/, (c) => c.toLowerCase()).replace(/^cerebro/i, "Cerebro");
+const lc = (s) => String(s || "").replace(/^([A-Z])(?![A-Z])/, (c) => c.toLowerCase()).replace(/^cerebro/i, "Hamza");
 const clip = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
 const hhmm = (t) => t ? new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : "";
 const dayTime = (t) => t ? new Intl.DateTimeFormat("en-GB", { timeZone: TZ, day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : "never";
@@ -23,7 +23,7 @@ export function houseWords(s) {
   return String(s || "")
     .replace(/higgsfield|higgs field|lovart|midjourney|runway|kling|veo|sora|flux|nano banana|seedance|seedream|ideogram|leonardo/gi, "Maadi")   // every visual generation tool is Maadi
     .replace(/claude code|claude|anthropic|openai|gpt-?\d*|grok|x\.ai|xai|elevenlabs|eleven labs|playwright|chrome|tailscale/gi, "the engine")
-    .replace(/\bthe mac\b|\bmacbook[\w ]*|\bmac\b/gi, "Cerebro")
+    .replace(/\bthe mac\b|\bmacbook[\w ]*|\bmac\b/gi, "Hamza")
     .replace(/\bapi (error|server)\b/gi, "connection").replace(/\bapi\b/gi, "service")
     .replace(/https?:\/\/\S+/g, "").replace(/\{[^}]*\}/g, "").replace(/\s+/g, " ").trim();
 }
@@ -32,9 +32,9 @@ export function plainStopper(msg) {
   const m = String(msg || "");
   const reset = (m.match(/resets?\s+([0-9:apm ]+(?:\([^)]*\))?)/i) || [])[1];
   if (/weekly limit|usage limit|hit your .{0,20}limit|rate.?limit/i.test(m)) return { key: "limit", text: "Engine hit its usage limit" + (reset ? ` (resets ${reset.replace(/\s*\(.*\)/, "").trim()} Cairo)` : ""), fix: `Resume after the reset${reset ? " at " + reset.replace(/\s*\(.*\)/, "").trim() : ""}, then say: continue.` };
-  if (/ENOTFOUND|can't reach|cannot reach|ECONN|EAI_AGAIN|fetch failed|network|offline/i.test(m)) return { key: "net", text: "Cerebro lost the internet mid-task", fix: "Check Cerebro's connection, then say: continue." };
+  if (/ENOTFOUND|can't reach|cannot reach|ECONN|EAI_AGAIN|fetch failed|network|offline/i.test(m)) return { key: "net", text: "Hamza lost the internet mid-task", fix: "Check Hamza's connection, then say: continue." };
   if (/\b402\b|credits|spending.?limit|billing|quota/i.test(m)) return { key: "credits", text: "A paid engine is out of credits", fix: "Top up the engine credits, then say: continue." };
-  if (/\b401\b|\b403\b|unauthori[sz]ed|invalid.{0,10}key|forbidden/i.test(m)) return { key: "key", text: "A key on Cerebro needs renewing", fix: "Renew the key on Cerebro, then say: continue." };
+  if (/\b401\b|\b403\b|unauthori[sz]ed|invalid.{0,10}key|forbidden/i.test(m)) return { key: "key", text: "A key on Hamza needs renewing", fix: "Renew the key on Hamza, then say: continue." };
   if (/timed? ?out|timeout|took too long/i.test(m)) return { key: "time", text: "The run ran out of time", fix: "Split the task smaller, or say: continue." };
   if (/no.?sources|no files|nothing to read/i.test(m)) return { key: "src", text: "No source files to work from", fix: "Attach the files or name the Drive folder." };
   if (/\bhold\b|approv|needs? (tarek|39)|waiting (for|on) (tarek|39)/i.test(m)) return { key: "you", text: "Waiting on your decision", fix: "Reply approve, or tell him what to change." };
@@ -180,7 +180,7 @@ function sparkHTML(days) {
   return `<div class="spark">${d.map((x) => `<b style="height:${Math.max(3, Math.round((x / mx) * 100))}%;opacity:${x ? 1 : .25}"></b>`).join("")}</div><div class="axis"><span>14 days ago</span><span>peak ${mx}/day</span><span>today</span></div>`;
 }
 const head = (m, title) => `<div class="top"><div class="brand">HAMZA</div><div class="meta">${esc(title)}<br>${esc(dayTime(m.now))} CAIRO</div></div>`;
-const foot = (m) => `<div class="foot"><span>FROM THE LEDGER AND RECEIPTS ON CEREBRO</span><span>CONFIDENTIAL · 39</span></div>`;
+const foot = (m) => `<div class="foot"><span>FROM THE LEDGER AND RECEIPTS ON HAMZA</span><span>CONFIDENTIAL · 39</span></div>`;
 
 export function reportHTML(m) {
   const body = m.kind === "team" ? teamBody(m) : agentBody(m);
@@ -233,7 +233,7 @@ ${foot(m)}`;
 // ---------- render + serve ----------
 function shoot(htmlFile, pngFile, timeoutMs = 60000) {
   const chrome = findChrome();
-  if (!chrome) return Promise.resolve({ ok: false, reason: "No browser on Cerebro to draw the image." });
+  if (!chrome) return Promise.resolve({ ok: false, reason: "No browser on Hamza to draw the image." });
   const args = ["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "--allow-file-access-from-files",
     "--window-size=1080,1920", "--force-device-scale-factor=1", "--virtual-time-budget=3000", `--screenshot=${pngFile}`, "file://" + path.resolve(htmlFile)];
   return new Promise((resolve) => execFile(chrome, args, { timeout: timeoutMs }, (err) => resolve(existsSync(pngFile) ? { ok: true } : { ok: false, reason: String(err && err.message || "no image").slice(0, 160) })));

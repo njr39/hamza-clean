@@ -11,6 +11,10 @@ import {
   loadMizanEnvConfig,
   formatMizanVerdict,
   evaluateMizanGate,
+  INVALID_MIZAN_MODES,
+  environmentForRun,
+  pickRunVerdict,
+  applyMizanRunGate,
 } from "./config.mjs";
 
 export {
@@ -22,6 +26,10 @@ export {
   loadMizanEnvConfig,
   formatMizanVerdict,
   evaluateMizanGate,
+  INVALID_MIZAN_MODES,
+  environmentForRun,
+  pickRunVerdict,
+  applyMizanRunGate,
 };
 
 export const CANON_VERSION = "mizan-canon-1";   // sorted keys, no whitespace, UTF-8, integers as written; hashing is NOT signing

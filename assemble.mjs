@@ -21,7 +21,7 @@ export function assembleFilm({ chainId, runDir, bin = ffmpegBin() }) {
   const done = (c) => { try { writeFileSync(path.join(runDir, "film-card.json"), JSON.stringify(c, null, 2)); } catch {} return c; };
   const cut = rd(path.join(runDir, "cut-list.json"));
   if (!cut || !Array.isArray(cut.shots) || !cut.shots.length) return done({ ...card, why: "PO has not written a cut list (cut-list.json) for this run" });
-  if (!bin) return done({ ...card, why: "ffmpeg is not installed on Cerebro (run: .mizan-venv/bin/pip install imageio-ffmpeg); nothing was assembled" });
+  if (!bin) return done({ ...card, why: "ffmpeg is not installed on Hamza (run: .mizan-venv/bin/pip install imageio-ffmpeg); nothing was assembled" });
   const missing = cut.shots.filter((s) => !s.file || !existsSync(path.join(runDir, s.file)));
   if (missing.length) return done({ ...card, why: `shot file missing: ${missing.map((s) => s.shot_id).join(", ")}; no stretched clip is used to cover a gap` });
   const music = ["mp3", "wav", "m4a"].map((e) => path.join(runDir, "music." + e)).find(existsSync) || null;

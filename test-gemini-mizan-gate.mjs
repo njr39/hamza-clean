@@ -286,5 +286,112 @@ await test("Repo hygiene: zero legacy Tailscale host, zero Shweekar, package nam
   assert.deepEqual(shwHits, [], "Found remaining Shweekar in: " + shwHits.join(", "));
 });
 
+
+// ---------- 7. Mizan B2: per-environment gate on the real run path ----------
+import { applyMizanRunGate, environmentForRun, INVALID_MIZAN_MODES } from "./mizan/core.mjs";
+import { spawn } from "node:child_process";
+import { mkdtempSync, mkdirSync } from "node:fs";
+import os from "node:os";
+import WebSocket from "ws";
+
+await test("Invalid Mizan mode is warned and recorded, not silently applied", () => {
+  const warns = []; const orig = console.warn; console.warn = (m) => warns.push(String(m));
+  let modes;
+  try { modes = loadMizanEnvConfig({ MIZAN_ENV_PMO: "enfroce", MIZAN_ENV_UNMADE: "enforce" }); } finally { console.warn = orig; }
+  assert.equal(modes.PMO, "shadow");
+  assert.equal(modes.UNMADE, "enforce");
+  assert.ok(warns.some((w) => /invalid Mizan mode "enfroce" in MIZAN_ENV_PMO/.test(w)));
+  assert.ok(INVALID_MIZAN_MODES.some((x) => x.source === "MIZAN_ENV_PMO" && x.value === "enfroce"));
+});
+
+await test("environmentForRun maps UNMADE / El Batron / default PMO", () => {
+  assert.equal(environmentForRun({ env: "UNMADE" }), "UNMADE");
+  assert.equal(environmentForRun({ env: "El Batron Talent" }) === "El Batron" || environmentForRun({ project: "El Batron" }) === "El Batron", true);
+  assert.equal(environmentForRun({ task: "check the elbatron schedule" }), "El Batron");
+  assert.equal(environmentForRun({}), "PMO");
+});
+
+await test("applyMizanRunGate: off skips, shadow warns without blocking, enforce blocks non-feasible", () => {
+  const bad = [{ receipt_id: "MZ-R-BAD", status: "INFEASIBLE" }];
+  const good = [{ receipt_id: "MZ-R-OK", status: "FEASIBLE" }];
+  const log = () => {};
+  for (const e of ["PMO", "UNMADE", "El Batron"]) {
+    const key = e === "PMO" ? "MIZAN_ENV_PMO" : e === "UNMADE" ? "MIZAN_ENV_UNMADE" : "MIZAN_ENV_EL_BATRON";
+    const off = applyMizanRunGate({ environment: e, receipts: bad, text: "answer", env: { [key]: "off" }, log });
+    assert.equal(off.skipped, true); assert.equal(off.blocked, false); assert.equal(off.text, "answer");
+    const sh = applyMizanRunGate({ environment: e, receipts: bad, text: "answer", env: { [key]: "shadow" }, log });
+    assert.equal(sh.blocked, false); assert.equal(sh.warning, true); assert.ok(sh.text.startsWith("Mizan: INFEASIBLE (MZ-R-BAD)")); assert.ok(!/^HOLD/.test(sh.text));
+    const en = applyMizanRunGate({ environment: e, receipts: bad, text: "answer", env: { [key]: "enforce" }, log });
+    assert.equal(en.blocked, true); assert.equal(en.hold.type, "mizan_hold"); assert.ok(en.text.startsWith("HOLD: Mizan: INFEASIBLE (MZ-R-BAD)"));
+    const enOk = applyMizanRunGate({ environment: e, receipts: good, text: "answer", env: { [key]: "enforce" }, log });
+    assert.equal(enOk.blocked, false); assert.ok(enOk.text.startsWith("Mizan: FEASIBLE (MZ-R-OK)"));
+    const none = applyMizanRunGate({ environment: e, receipts: [], text: "answer", env: { [key]: "enforce" }, log });
+    assert.equal(none.blocked, true); assert.ok(none.verdict.startsWith("Mizan: UNKNOWN"));
+  }
+  assert.ok(!/approved/i.test(applyMizanRunGate({ environment: "PMO", receipts: good, env: {}, log }).text));
+});
+
+// End-to-end on a stub brain (no network, no keys): chain BL -> MZ -> KT.
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function bootStub(tag, extraEnv, port) {
+  const T = mkdtempSync(path.join(os.tmpdir(), "mz-gate-" + tag + "-"));
+  const env = { ...process.env, CEREBRO_STUB: "1", PORT: String(port), CEREBRO_DELIVERABLES: path.join(T, "deliv"),
+    HAMZA_ACCESS_FILE: path.join(T, "codes"), HAMZA_DEVICES_FILE: path.join(T, "dev"), HAMZA_NOGATE_FILE: path.join(T, "ng"),
+    CEREBRO_WORK: path.join(T, "ws"), CEREBRO_WORLD_FILE: path.join(T, "world.json"), MIZAN_RECEIPT_DIR: path.join(T, "mzr"),
+    HAMZA_MIZAN_FILE: path.join(T, "nomizan"), ...extraEnv };
+  for (const k of ["MIZAN_ENABLED", "MIZAN_SOLVER_ENABLED", "MIZAN_ENV_PMO", "MIZAN_ENV_UNMADE", "MIZAN_ENV_EL_BATRON", "MIZAN_ENV_MODES"]) if (!(k in extraEnv)) delete env[k];
+  mkdirSync(path.join(T, "deliv"), { recursive: true });
+  const proc = spawn("node", ["brain.mjs"], { env, cwd: process.cwd() });
+  let log = ""; proc.stdout.on("data", (d) => (log += d)); proc.stderr.on("data", (d) => (log += d));
+  for (let i = 0; i < 80; i++) { try { if ((await fetch(`http://127.0.0.1:${port}/api/whoami`)).ok) break; } catch {} await sleep(250); }
+  return { proc, port, get log() { return log; }, stop: () => { try { proc.kill("SIGKILL"); } catch {} } };
+}
+function runChainWs(port, agents, task) {
+  return new Promise((res) => {
+    const w = new WebSocket(`ws://127.0.0.1:${port}`), got = [];
+    const end = () => { clearTimeout(tm); try { w.close(); } catch {} res(got); };
+    const tm = setTimeout(end, 15000);
+    w.on("open", () => w.send(JSON.stringify({ type: "chain", agents, task })));
+    w.on("message", (d) => { const m = JSON.parse(d); got.push(m);
+      if (m.type === "chain_stopped" || m.type === "hold" || m.type === "error") return end();
+      if (m.type === "done" && m.code === agents[agents.length - 1]) setTimeout(end, 1500);
+    });
+    w.on("error", end);
+  });
+}
+
+const e2e = [
+  { tag: "off", env: { MIZAN_ENV_PMO: "off" }, status: "INFEASIBLE", blocked: false, verdict: false },
+  { tag: "shadow", env: { MIZAN_ENV_PMO: "shadow" }, status: "INFEASIBLE", blocked: false, verdict: true },
+  { tag: "enforce-bad", env: { MIZAN_ENV_PMO: "enforce" }, status: "INFEASIBLE", blocked: true, verdict: true },
+  { tag: "enforce-ok", env: { MIZAN_ENV_PMO: "enforce" }, status: "FEASIBLE", blocked: false, verdict: true },
+];
+let port = 8991;
+for (const c of e2e) {
+  const s = await bootStub(c.tag, { ...c.env, CEREBRO_MZ_TEST_STATUS: c.status, CEREBRO_MZ_TEST_RECEIPT: "MZ-E2E-" + c.tag }, port++);
+  try {
+    const got = await runChainWs(s.port, ["BL", "MZ", "KT"], "PMO feasibility check for the brand deck");
+    const stopped = got.find((m) => m.type === "chain_stopped" && m.reason === "mizan_enforce");
+    const ktRan = got.some((m) => m.type === "done" && m.code === "KT");
+    const mzDone = got.find((m) => m.type === "done" && m.code === "MZ");
+    const warned = got.some((m) => m.type === "mizan_warning");
+    await test(`E2E stub brain, PMO ${c.tag}: ${c.blocked ? "enforce blocks the chain after MZ" : "chain continues to KT"}`, () => {
+      assert.ok(mzDone, "MZ step ran: " + JSON.stringify(got.map((m) => m.type + ":" + (m.code || m.reason || ""))));
+      if (c.blocked) {
+        assert.ok(stopped, "expected chain_stopped mizan_enforce");
+        assert.equal(stopped.verdict, `Mizan: ${c.status} (MZ-E2E-${c.tag})`);
+        assert.equal(ktRan, false, "KT must not run after an enforce block");
+      } else {
+        assert.equal(!!stopped, false);
+        assert.equal(ktRan, true, "KT should run");
+      }
+      const out = String(mzDone.output || "");
+      if (c.verdict) assert.ok(out.includes(`Mizan: ${c.status} (MZ-E2E-${c.tag})`), "MZ output carries verdict: " + out.slice(0, 120));
+      else assert.ok(!out.includes("Mizan: "), "off: no verdict line");
+      if (c.tag === "shadow") assert.equal(warned, true, "shadow emits mizan_warning");
+    });
+  } finally { s.stop(); }
+}
+
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);
